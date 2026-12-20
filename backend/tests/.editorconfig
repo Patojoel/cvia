@@ -1,0 +1,3 @@
+[*.cs]
+# Un nom de test énonce une règle en phrase : Refuses_to_reserve_more_credits_than_available.
+dotnet_diagnostic.CA1707.severity = none

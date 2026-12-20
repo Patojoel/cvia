@@ -1,0 +1,36 @@
+using CvIa.Application.Shared;
+using CvIa.Infrastructure.Shared;
+using CvIa.Infrastructure.Shared.Persistence;
+
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+
+namespace CvIa.Infrastructure;
+
+public static class DependencyInjection
+{
+    public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
+    {
+        var connectionString = configuration.GetConnectionString("CvIa")
+            ?? throw new InvalidOperationException(
+                "ConnectionStrings:CvIa est absente. En local : dotnet user-secrets set \"ConnectionStrings:CvIa\" \"...\"");
+
+        services.AddDbContext<CvIaDbContext>(options => options
+            .UseNpgsql(connectionString, npgsql => npgsql.EnableRetryOnFailure())
+            .UseSnakeCaseNamingConvention());
+        services.AddScoped<ICommandDispatcher>(provider =>
+            new TransactionalCommandDispatcher(
+                provider.GetRequiredService<CvIaDbContext>(),
+                provider,
+                provider.GetRequiredService<ILogger<TransactionalCommandDispatcher>>()));
+
+        services.AddScoped<IQueryDispatcher, QueryDispatcher>();
+
+        services.AddSingleton(TimeProvider.System);
+        services.AddSingleton<IIdGenerator, GuidV7IdGenerator>();
+
+        return services;
+    }
+}

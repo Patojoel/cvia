@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CvIa.Api/CvIa.Api.csproj" />
+    <Project Path="src/CvIa.Application/CvIa.Application.csproj" />
+    <Project Path="src/CvIa.Domain/CvIa.Domain.csproj" />
+    <Project Path="src/CvIa.Infrastructure/CvIa.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CvIa.ArchitectureTests/CvIa.ArchitectureTests.csproj" />
+    <Project Path="tests/CvIa.IntegrationTests/CvIa.IntegrationTests.csproj" />
+    <Project Path="tests/CvIa.UnitTests/CvIa.UnitTests.csproj" />
+  </Folder>
+</Solution>

@@ -135,6 +135,7 @@ export function useAuthFlow() {
       if (!verifyOtpAsync.fulfilled.match(result))
         return failure(result.payload);
 
+      authLocalStorage.setSignedIn(true);
       authLocalStorage.forgetReferralCode();
       authLocalStorage.setWelcomeDone();
       setLanguage(fromUiLanguage(result.payload.uiLanguage));
@@ -144,6 +145,8 @@ export function useAuthFlow() {
     /** UC-004 : navigation vers Google (pas un appel `fetch`). */
     startGoogle: (countryCode: string) => {
       authLocalStorage.setWelcomeDone();
+      // Le retour de Google arrive sur /app : sa garde vérifiera la session.
+      authLocalStorage.setSignedIn(true);
       window.location.assign(
         googleStartUrl({
           countryCode,

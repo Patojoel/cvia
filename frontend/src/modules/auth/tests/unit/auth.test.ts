@@ -233,3 +233,15 @@ describe("Parrainage et Google (UC-001 R8, UC-004)", () => {
     expect(isAuthRoute("author/1")).toBe(false);
   });
 });
+
+describe("Indice de session (aucun 401 pour un visiteur)", () => {
+  it("est posé à la connexion et retiré à la déconnexion", async () => {
+    const { dispatch } = setup();
+    authLocalStorage.setSignedIn(true);
+    expect(authLocalStorage.mayBeSignedIn()).toBe(true);
+
+    await dispatch(logOutAsync());
+
+    expect(authLocalStorage.mayBeSignedIn()).toBe(false);
+  });
+});

@@ -13,6 +13,7 @@ export const logOutAsync = createAppAsyncThunk<void, void>(
   "auth/logOut",
   async (_arg, { dispatch, extra }) => {
     dispatch(api.util.resetApiState());
+    authLocalStorage.setSignedIn(false);
 
     try {
       await extra.auth.authWriteGateway.logOut();

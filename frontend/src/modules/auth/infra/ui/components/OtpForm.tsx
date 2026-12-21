@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -50,6 +50,11 @@ export function OtpForm({
   const [resent, setResent] = useState(false);
   const { remaining, restart } = useCountdown(flow.resendAfterSeconds);
   const complete = code.length === LENGTH;
+  const slotsRef = useRef<HTMLDivElement>(null);
+
+  /** Après un refus, le pouce reprend à la première case, sans toucher l'écran. */
+  const focusFirstSlot = () =>
+    slotsRef.current?.querySelector("input")?.focus();
 
   const verify = async (value: string) => {
     if (pending || value.length !== LENGTH) return;
@@ -61,6 +66,7 @@ export function OtpForm({
     if (refusal) {
       setError(refusal);
       setCode("");
+      requestAnimationFrame(focusFirstSlot);
     }
   };
 
@@ -71,6 +77,7 @@ export function OtpForm({
     if (result.ok) {
       setResent(true);
       setCode("");
+      requestAnimationFrame(focusFirstSlot);
       restart(result.response.resendAfterSeconds);
     } else {
       setError(result.error);
@@ -131,26 +138,27 @@ export function OtpForm({
         </p>
       )}
 
-      <InputOTP
-        length={LENGTH}
-        value={code}
-        onValueChange={setCode}
-        onValueComplete={(value: string) => void verify(value)}
-        disabled={pending}
-        aria-label={formatMessage({ id: "auth.otp.title" })}
-      >
-        {Array.from({ length: LENGTH }, (_, i) => (
-          <InputOTPSlot
-            key={i}
-            autoFocus={i === 0}
-            aria-invalid={!!error}
-            aria-label={formatMessage({
-              id: "auth.otp.digit",
-              values: { index: i + 1 },
-            })}
-          />
-        ))}
-      </InputOTP>
+      <div ref={slotsRef}>
+        <InputOTP
+          length={LENGTH}
+          value={code}
+          onValueChange={setCode}
+          onValueComplete={(value: string) => void verify(value)}
+          aria-label={formatMessage({ id: "auth.otp.title" })}
+        >
+          {Array.from({ length: LENGTH }, (_, i) => (
+            <InputOTPSlot
+              key={i}
+              autoFocus={i === 0}
+              aria-invalid={!!error}
+              aria-label={formatMessage({
+                id: "auth.otp.digit",
+                values: { index: i + 1 },
+              })}
+            />
+          ))}
+        </InputOTP>
+      </div>
 
       <div className="flex flex-col items-center gap-1 text-sm">
         {remaining > 0 ? (

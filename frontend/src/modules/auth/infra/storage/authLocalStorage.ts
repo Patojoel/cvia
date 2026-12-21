@@ -4,6 +4,7 @@ const KEYS = {
   welcomeDone: "cv-ia:welcome-done",
   referralCode: "cv-ia:referral-code",
   pendingLogOut: "cv-ia:pending-logout",
+  signedIn: "cv-ia:signed-in",
 } as const;
 
 const read = (key: string): string | null => {
@@ -41,6 +42,15 @@ export const authLocalStorage = {
     if (isValidReferralCode(value)) write(KEYS.referralCode, value);
   },
   forgetReferralCode: (): void => write(KEYS.referralCode, null),
+
+  /**
+   * Indice « une session a été ouverte sur ce téléphone » (aucun jeton : ils
+   * sont en cookies HttpOnly). Sans lui, inutile d'interroger l'API : un
+   * visiteur n'envoie aucune requête vouée au 401.
+   */
+  mayBeSignedIn: (): boolean => read(KEYS.signedIn) === "1",
+  setSignedIn: (signedIn: boolean): void =>
+    write(KEYS.signedIn, signedIn ? "1" : null),
 
   hasPendingLogOut: (): boolean => read(KEYS.pendingLogOut) === "1",
   setPendingLogOut: (pending: boolean): void =>

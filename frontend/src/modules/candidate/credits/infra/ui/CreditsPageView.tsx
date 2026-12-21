@@ -60,7 +60,7 @@ export function CreditsPageView() {
             id="credits-cta-hint"
             className="text-center text-xs text-muted-foreground md:text-right"
           >
-            {formatMessage({ id: "common.afterSignIn" })}
+            {formatMessage({ id: "common.comingSoon" })}
           </p>
         </div>
       </AppShellActionBar>

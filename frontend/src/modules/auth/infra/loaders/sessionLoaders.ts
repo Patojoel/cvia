@@ -12,6 +12,8 @@ import { authLocalStorage } from "../storage/authLocalStorage";
 /** Lit le compte connecté (`GET /me`, renouvellement de session compris). */
 async function readSession(store: AppStore) {
   await store.dispatch(sendPendingLogOut());
+  if (!authLocalStorage.mayBeSignedIn()) return "signedOut" as const;
+
   const request = store.dispatch(authApi.endpoints.getMe.initiate());
   try {
     await request.unwrap();
@@ -19,9 +21,9 @@ async function readSession(store: AppStore) {
   } catch (error: unknown) {
     const kind = (error as ErrorState | undefined)?.kind;
     // Hors ligne ou API injoignable : on laisse entrer, l'écran dira ce qui manque.
-    return kind === "unauthorized"
-      ? ("signedOut" as const)
-      : ("unknown" as const);
+    if (kind !== "unauthorized") return "unknown" as const;
+    authLocalStorage.setSignedIn(false);
+    return "signedOut" as const;
   } finally {
     request.unsubscribe();
   }

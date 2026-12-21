@@ -1,7 +1,7 @@
 export const pagesFrLang = {
   "common.soon": "Bientôt disponible",
   "common.free": "Gratuit",
-  "common.afterSignIn": "Disponible après connexion",
+  "common.comingSoon": "Bientôt disponible",
 
   "pages.home.heroTitle": "Un CV adapté à chaque offre",
   "pages.home.heroDescription":

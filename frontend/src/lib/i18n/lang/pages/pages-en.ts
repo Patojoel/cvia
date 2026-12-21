@@ -3,7 +3,7 @@ import type { pagesFrLang } from "./pages-fr";
 export const pagesEnLang: Record<keyof typeof pagesFrLang, string> = {
   "common.soon": "Coming soon",
   "common.free": "Free",
-  "common.afterSignIn": "Available after sign-in",
+  "common.comingSoon": "Coming soon",
 
   "pages.home.heroTitle": "A CV tailored to every offer",
   "pages.home.heroDescription":

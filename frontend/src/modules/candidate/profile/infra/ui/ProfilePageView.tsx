@@ -83,7 +83,7 @@ function ChoiceRow({
 export function ProfilePageView() {
   const { formatMessage, language, setLanguage } = useI18n();
   const { theme, setTheme } = useTheme();
-  const afterSignIn = formatMessage({ id: "common.afterSignIn" });
+  const comingSoon = formatMessage({ id: "common.comingSoon" });
   const notSet = formatMessage({ id: "pages.profile.notSet" });
   const { data: me } = useGetMeQuery();
   const dispatch = useAppDispatch();
@@ -183,7 +183,7 @@ export function ProfilePageView() {
         <ListRow
           icon={DownloadIcon}
           title={formatMessage({ id: "pages.profile.export" })}
-          description={afterSignIn}
+          description={comingSoon}
           disabled
         />
         <ListRow

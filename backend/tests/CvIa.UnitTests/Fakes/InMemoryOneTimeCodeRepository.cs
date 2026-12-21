@@ -17,7 +17,7 @@ internal sealed class InMemoryOneTimeCodeRepository : IOneTimeCodeRepository
         PhoneNumberFingerprint phoneFingerprint, DeviceId device, DateTimeOffset since, CancellationToken cancellationToken)
     {
         var ofNumber = _saved.Where(code => code.PhoneFingerprint.Equals(phoneFingerprint)).OrderByDescending(code => code.SentAt).ToList();
-        var kept = ofNumber.Where((code, index) => index == 0 || code.SentAt > since).Select(code => new SentCode(code.SentAt, []));
+        var kept = ofNumber.Where((code, index) => index == 0 || code.SentAt > since).Select(code => new SentCode(code.SentAt, [], code.Device));
         var ofDevice = _saved.Where(code => code.Device == device && code.SentAt > since).Select(code => code.SentAt);
         return Task.FromResult(new OneTimeCodeHistory([.. kept], [.. ofDevice]));
     }

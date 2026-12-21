@@ -224,21 +224,23 @@ Toutes sont validées au démarrage (`ValidateDataAnnotations().ValidateOnStart(
 | `Identity:Otp:CodeLifetimeSeconds` | 300 | 300 | UC-002 R8 |
 | `Identity:Otp:ResendDelaySeconds` | 60 | 60 | UC-002 R5 |
 | `Identity:Otp:WindowMinutes` | 60 | 60 | UC-002 R6, R7 |
-| `Identity:Otp:MaxCodesPerNumber` | 5 | 5 | UC-002 R6 |
+| `Identity:Otp:MaxCodesPerNumberAndDevice` | 5 | 5 | UC-002 R6 : par couple (numéro, appareil) |
+| `Identity:Otp:MaxCodesPerNumber` | 10 | 10 | UC-002 R6 : plafond global du numéro (≥ le précédent) |
 | `Identity:Otp:MaxCodesPerDevice` | 10 | 10 | UC-002 R7 |
 | `Identity:Otp:MaxAttempts` | 3 | 3 | UC-003 R1, R2 |
 | `Identity:Otp:LockoutMinutes` | 15 | 15 | UC-002 R4, UC-003 R2 |
 | `Identity:Otp:VerificationReplaySeconds` | 60 | 60 | UC-003 R11 |
-| `Identity:Otp:Sender` | (requis) | `Smtp` | `Smtp` refusé en Production |
+| `Identity:Otp:Sender` | (requis) | `Smtp` | `Smtp` accepté en Development et Test seulement (Staging compris refusé) ; `LockoutMinutes*60` doit dépasser `CodeLifetimeSeconds` |
 | `Identity:Session:LifetimeDays` | 30 | 30 | UC-005 R2 |
 | `Identity:Session:PreviousTokenGraceSeconds` | 60 | 60 | UC-005 R5, R6 |
 | `Identity:Consent:TermsVersion` | (requis) | `2026-12-20` | version des conditions en vigueur |
-| `Identity:Cookies:Secure` | `true` | `true` | `false` refusé en Production |
+| `Identity:Cookies:Secure` | `true` | `false` (test sur http) | `false` accepté en Development et Test seulement |
 | `Smtp:Host` / `Smtp:Port` / `Smtp:UseTls` / `Smtp:From` / `Smtp:Username` | | `localhost` / `1026` / `false` / `CV IA <no-reply@cvia.local>` / vide | |
 | `Google:ClientId` | vide | vide (fake) | avec `Google:ClientSecret` : vrai Google |
 | `Google:RedirectUri` | (requis) | `http://localhost:5173/api/v1/auth/google/callback` | doit être déclarée telle quelle dans la console Google |
 | `Frontend:BaseUrl` | (requis) | `http://localhost:5173` | `https://` exigé en Production ; jamais lue dans la requête |
 | `Outbox:PollIntervalSeconds` / `BatchSize` / `MaxAttempts` / `LeaseSeconds` / `RetentionDays` | 2 / 20 / 10 / 60 / 7 | idem | relais |
+| `ReverseProxy:KnownProxies` / `ReverseProxy:KnownNetworks` | vides | vides | proxys dont `X-Forwarded-For` est cru (adresses, CIDR). Vides : l'en-tête est ignoré. Le limiteur compte le /64 en IPv6 |
 | `RateLimiting:OtpRequestsPerIpPerHour` | 30 | 30 | filet anti-SMS pumping |
 | `RateLimiting:AuthRequestsPerIpPerMinute` | 30 | 30 | vérification, Google, renouvellement |
 

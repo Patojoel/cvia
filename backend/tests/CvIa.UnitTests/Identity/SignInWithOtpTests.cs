@@ -91,12 +91,14 @@ public sealed class SignInWithOtpTests
     }
 
     [Fact]
-    public async Task A_visitor_without_a_device_cannot_replay_a_used_code()
+    public async Task R12_a_visitor_without_the_device_that_asked_for_the_code_is_told_it_expired_and_nothing_is_recorded()
     {
-        SendCode("123456");
-        await Handle("123456", noDevice: true);
+        var code = SendCode("123456");
 
-        await Assert.ThrowsAsync<OtpNoLongerValid>(() => Handle("123456", noDevice: true));
+        await Assert.ThrowsAsync<OtpExpired>(() => Handle("123456", noDevice: true));
+
+        Assert.Empty(_codes.VerificationsOf(code));
+        Assert.Empty(_users.Saved);
     }
 
     // --- Mise en place ---

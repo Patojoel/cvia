@@ -41,6 +41,7 @@ internal static class IdentityServiceCollectionExtensions
                 TimeSpan.FromSeconds(otp.ResendDelaySeconds),
                 TimeSpan.FromMinutes(otp.WindowMinutes),
                 otp.MaxCodesPerNumber,
+                otp.MaxCodesPerNumberAndDevice,
                 otp.MaxCodesPerDevice,
                 otp.MaxAttempts,
                 TimeSpan.FromMinutes(otp.LockoutMinutes),

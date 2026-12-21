@@ -14,6 +14,9 @@ public sealed class RecordingOtpSender : IOtpSender
 
     public TimeSpan Delay { get; set; }
 
+    /// <summary>Appelé quand l'envoi a réussi, avant le retour : sert à couper la connexion du client à ce moment précis.</summary>
+    public Func<Task>? AfterSend { get; set; }
+
     public async Task Send(OtpMessage message, CancellationToken cancellationToken)
     {
         if (Delay > TimeSpan.Zero)
@@ -29,6 +32,11 @@ public sealed class RecordingOtpSender : IOtpSender
         lock (_gate)
         {
             _sent.Add(message);
+        }
+
+        if (AfterSend is not null)
+        {
+            await AfterSend();
         }
     }
 }

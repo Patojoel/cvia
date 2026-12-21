@@ -177,13 +177,14 @@ Trois agrégats dans une même transaction (**exception à valider**, Q1 de la c
 | R2 | `OneTimeCode.Verify` : au 3e rejet, blocage de 15 min (enregistré) ; ensuite, toute saisie est refusée | 422 `PHONE_NUMBER_LOCKED` + `retryAfterSeconds` |
 | R3 | les rejets se comptent **par code** ; un nouveau code (UC-002) repart à 3 | |
 | R4 | `OneTimeCode.Verify` : `now >= expires_at` (accepté à 4 min 59 s, refusé à 5 min 00 s) ; aussi quand aucun code n'existe pour ce numéro | 422 `OTP_EXPIRED` |
+| R12 (ajoutée à l'audit sécurité, I2) | `OneTimeCode.Verify`, **avant toute autre règle** : un `deviceId` différent de celui qui a demandé le code (ou absent) → refus, **sans rien enregistrer** (aucun rejet compté, donc aucun blocage provoqué par un tiers) | 422 `OTP_EXPIRED` (même réponse que « aucun code », rien n'est révélé) |
 | R5 | `OneTimeCode.Verify` : code déjà utilisé (hors R11) ; un code remplacé n'est jamais chargé, il est donc refusé comme un code faux (Q5) | 422 `OTP_NO_LONGER_VALID` |
 | R6 | `User.RegisterWithPhone` : pays, langue et version des conditions lus dans `one_time_code_contexts` (choisis en UC-002), consentement daté de la création | |
 | R7 | `User.RegisterWithPhone` : `referralCode` de la requête gardé tel quel dans `user_registrations.referral_code`, sans vérification | |
 | R8 | verrou du numéro + `UNIQUE` partiel sur `users.phone_number` (une course restante devient `ConflictError` 409) | |
 | R9 | handler : `FindByPhone` trouve le compte → aucune écriture sur `User` ; `Response.uiLanguage` = langue du compte | |
 | R10 | `UserRegistered` et `PhoneNumberVerified` sont enregistrés **seulement** par `RegisterWithPhone` | |
-| R11 | `OneTimeCode.Verify` : code déjà utilisé, même `device_id` (cookie `cvia_device`) que la première utilisation, `now < première utilisation + 60 s` → vérification confirmée de nouveau, compte existant reconnecté, nouvelle session | refusé au-delà : `OTP_NO_LONGER_VALID` |
+| R11 | `OneTimeCode.Verify` : code déjà utilisé, même `device_id` (cookie `cvia_device`) que la première utilisation, `now < première utilisation + 60 s` **et code saisi identique au code** (comparé par `FixedTimeEquals`, audit M1) → vérification confirmée de nouveau, compte existant reconnecté, nouvelle session | refusé au-delà : `OTP_NO_LONGER_VALID` |
 | R12 | `Session.Open` + cookies `cvia_at` (15 min) et `cvia_rt` (30 jours) | |
 
 ## Tables

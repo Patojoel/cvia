@@ -1,4 +1,6 @@
 using System.Globalization;
+using System.Net;
+using System.Net.Sockets;
 using System.Threading.RateLimiting;
 
 using Microsoft.AspNetCore.Mvc;
@@ -35,7 +37,7 @@ internal static class RateLimitingExtensions
 
     private static RateLimitPartition<string> PerIp(HttpContext context, int permits, TimeSpan window) =>
         RateLimitPartition.GetSlidingWindowLimiter(
-            context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            ClientKey(context.Connection.RemoteIpAddress),
             _ => new SlidingWindowRateLimiterOptions
             {
                 PermitLimit = permits,
@@ -43,6 +45,24 @@ internal static class RateLimitingExtensions
                 SegmentsPerWindow = SegmentsPerWindow,
                 QueueLimit = 0,
             });
+
+    // Un foyer ou un opérateur reçoit un /64 entier en IPv6 : compter chaque adresse laisserait l'attaquant changer de compteur à volonté.
+    private static string ClientKey(IPAddress? address)
+    {
+        if (address is null)
+        {
+            return "unknown";
+        }
+
+        if (address.IsIPv4MappedToIPv6)
+        {
+            address = address.MapToIPv4();
+        }
+
+        return address.AddressFamily == AddressFamily.InterNetworkV6
+            ? "v6:" + Convert.ToHexString(address.GetAddressBytes().AsSpan(0, 8))
+            : address.ToString();
+    }
 
     // Une fenêtre glissante ne donne pas son délai : on annonce la fenêtre entière, la borne haute sûre.
     private static TimeSpan WindowOf(HttpContext context) =>

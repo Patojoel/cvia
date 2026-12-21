@@ -89,7 +89,7 @@ public sealed class OneTimeCodeIssuanceTests
         Assert.Equal(50, refusal.RetryAfterSeconds);
     }
 
-    // --- R6 : 5 codes par numéro et par heure glissante ---
+    // --- R6 : 5 codes par couple (numéro, appareil) et par heure glissante ---
 
     [Fact]
     public void R6_the_fifth_code_in_the_hour_is_sent()
@@ -132,6 +132,32 @@ public sealed class OneTimeCodeIssuanceTests
         var history = Number(Sent(T10.AddHours(-3), 5, apartSeconds: 60));
 
         Assert.NotNull(Issue(history, now: T10));
+    }
+
+    [Fact]
+    public void R6_codes_sent_to_the_number_from_other_devices_do_not_use_up_this_devices_five()
+    {
+        var history = Number(Sent(T10, 9, apartSeconds: 300, device: OtherDevice));
+
+        Assert.NotNull(Issue(history, now: T10.AddMinutes(50)));
+    }
+
+    [Fact]
+    public void R6_a_global_ceiling_of_ten_codes_per_number_applies_whatever_the_device()
+    {
+        var history = Number(Sent(T10, 5, apartSeconds: 300, device: OtherDevice).Concat(Sent(T10.AddMinutes(30), 5, apartSeconds: 60, device: new DeviceId(Guid.CreateVersion7()))));
+
+        var refusal = Assert.Throws<OtpTooManyRequests>(() => Issue(history, now: T10.AddMinutes(50)));
+
+        Assert.Equal(10 * 60, refusal.RetryAfterSeconds);
+    }
+
+    [Fact]
+    public void R6_the_ninth_code_of_a_number_from_four_devices_is_sent()
+    {
+        var history = Number(Sent(T10, 9, apartSeconds: 300, device: OtherDevice));
+
+        Assert.NotNull(Issue(history, now: T10.AddMinutes(50)));
     }
 
     // --- R7 : 10 codes par appareil et par heure glissante ---
@@ -197,7 +223,7 @@ public sealed class OneTimeCodeIssuanceTests
         OneTimeCodeIssuance.Issue(history, Policy, now, new NewOneTimeCode(
             Guid.Parse("0193d5a0-0000-7000-8000-000000000001"),
             PhoneNumberFingerprint.FromBytes(new byte[32]),
-            new DeviceId(Guid.Parse("0193d5a0-0000-7000-8000-0000000000d1")),
+            ThisDevice,
             [1, 2, 3],
             new OneTimeCodeContext("CM", OtpChannel.Sms, UiLanguage.Fr, "2026-12-20")));
 
@@ -209,8 +235,11 @@ public sealed class OneTimeCodeIssuanceTests
 
     private static DateTimeOffset[] Rejections(params DateTimeOffset[] at) => at;
 
-    private static IEnumerable<SentCode> Sent(DateTimeOffset first, int count, int apartSeconds) =>
-        SentAt(first, count, apartSeconds).Select(at => new SentCode(at, []));
+    private static readonly DeviceId ThisDevice = new(Guid.Parse("0193d5a0-0000-7000-8000-0000000000d1"));
+    private static readonly DeviceId OtherDevice = new(Guid.Parse("0193d5a0-0000-7000-8000-0000000000d2"));
+
+    private static IEnumerable<SentCode> Sent(DateTimeOffset first, int count, int apartSeconds, DeviceId? device = null) =>
+        SentAt(first, count, apartSeconds).Select(at => new SentCode(at, [], device ?? ThisDevice));
 
     private static IEnumerable<DateTimeOffset> SentAt(DateTimeOffset first, int count, int apartSeconds) =>
         Enumerable.Range(0, count).Select(i => first.AddSeconds(i * apartSeconds));

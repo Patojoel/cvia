@@ -189,7 +189,7 @@ public sealed class OneTimeCodeRepositoryTests(PostgresFixture postgres) : IAsyn
             id, phone, device, hash ?? [9, 9], new OneTimeCodeContext("CM", OtpChannel.Sms, UiLanguage.Fr, "2026-12-20")));
 
     private static readonly OtpPolicy Policy = new(
-        TimeSpan.FromSeconds(300), TimeSpan.FromSeconds(60), TimeSpan.FromMinutes(60), 5, 10, 3, TimeSpan.FromMinutes(15), TimeSpan.FromSeconds(60));
+        TimeSpan.FromSeconds(300), TimeSpan.FromSeconds(60), TimeSpan.FromMinutes(60), 10, 5, 10, 3, TimeSpan.FromMinutes(15), TimeSpan.FromSeconds(60));
 
     private async Task Save(OneTimeCode code)
     {

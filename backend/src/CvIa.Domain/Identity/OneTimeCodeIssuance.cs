@@ -4,7 +4,7 @@ namespace CvIa.Domain.Identity;
 
 /// <summary>
 /// Service de domaine : les règles qui demandent d'autres instances, dans l'ordre R4 (numéro bloqué),
-/// R5 (délai de renvoi), R6 (plafond par numéro), R7 (plafond par appareil), puis la création du code (R8).
+/// R5 (délai de renvoi), R6 (plafond par couple numéro et appareil, puis plafond global du numéro), R7 (plafond par appareil), puis la création du code (R8).
 /// </summary>
 public static class OneTimeCodeIssuance
 {
@@ -19,6 +19,9 @@ public static class OneTimeCodeIssuance
         }
 
         var windowStart = now - policy.Window;
+        EnsureBelowLimit(
+            history.OfNumber.Where(code => code.Device == request.Device).Select(code => code.SentAt),
+            policy.MaxCodesPerNumberAndDevice, windowStart, policy.Window, now);
         EnsureBelowLimit(history.OfNumber.Select(code => code.SentAt), policy.MaxCodesPerNumber, windowStart, policy.Window, now);
         EnsureBelowLimit(history.SentToDevice, policy.MaxCodesPerDevice, windowStart, policy.Window, now);
 

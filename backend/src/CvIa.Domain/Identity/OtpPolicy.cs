@@ -6,6 +6,7 @@ public sealed record OtpPolicy(
     TimeSpan ResendDelay,
     TimeSpan Window,
     int MaxCodesPerNumber,
+    int MaxCodesPerNumberAndDevice,
     int MaxCodesPerDevice,
     int MaxAttempts,
     TimeSpan Lockout,

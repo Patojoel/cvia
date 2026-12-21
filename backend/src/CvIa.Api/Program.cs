@@ -7,6 +7,7 @@ using CvIa.Api.Shared.Authentication;
 using CvIa.Api.Shared.Csrf;
 using CvIa.Api.Shared.Logging;
 using CvIa.Api.Shared.Middleware;
+using CvIa.Api.Shared.Network;
 using CvIa.Api.Shared.RateLimiting;
 using CvIa.Application.Shared;
 using CvIa.Infrastructure;
@@ -41,7 +42,8 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 
 builder.Services.AddJwtAuthentication();
 builder.Services.AddRateLimiting();
-builder.Services.AddIdentityCookies(builder.Environment);
+builder.Services.AddTrustedProxies();
+builder.Services.AddIdentityCookies();
 builder.Services.AddCorsAllowList(builder.Configuration, builder.Environment.IsProduction());
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
@@ -49,6 +51,7 @@ builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
 var app = builder.Build();
 
 // 2. Pipeline et routes : après Build(). L'ordre compte.
+app.UseTrustedProxies();
 app.UseSecurityHeaders();
 app.UseSerilogRequestLogging();
 app.UseExceptionHandler();

@@ -179,7 +179,7 @@ Varient par pays, paramétrés en base : la liste des pays actifs, l'indicatif, 
 | R3 | `Consent.Give` (version en vigueur : option `Identity:Consent:TermsVersion`) | 422 `TERMS_NOT_ACCEPTED` |
 | R4 | `OneTimeCodeIssuance` : dernier code épuisé (3 rejets) et `now < 3e rejet + 15 min` | 422 `PHONE_NUMBER_LOCKED` + `retryAfterSeconds` |
 | R5 | `OneTimeCodeIssuance` : `now - dernier envoi < 60 s` | 422 `OTP_RESEND_TOO_EARLY` + `retryAfterSeconds` |
-| R6 | `OneTimeCodeIssuance` : 5 codes avec `sent_at > now - 60 min` pour l'empreinte du numéro | 422 `OTP_TOO_MANY_REQUESTS` + `retryAfterSeconds` (plus ancien envoi + 60 min - now) |
+| R6 (changée à l'audit sécurité, I2) | `OneTimeCodeIssuance` : **5 codes par couple (numéro, appareil)** avec `sent_at > now - 60 min`, puis un **plafond global par numéro** (`Identity:Otp:MaxCodesPerNumber`, 10 par heure, tous appareils). Un tiers ne peut donc plus épuiser les 5 demandes du vrai appareil ; le plafond global reste un blocage possible, borné à 10 demandes par heure | 422 `OTP_TOO_MANY_REQUESTS` + `retryAfterSeconds` (plus ancien envoi + 60 min - now) |
 | R7 | `OneTimeCodeIssuance` : 10 codes avec `sent_at > now - 60 min` pour l'appareil | 422 `OTP_TOO_MANY_REQUESTS` + `retryAfterSeconds` |
 | R8 | `OneTimeCode` : 6 chiffres (`IOneTimeCodeGenerator`), `expires_at = sent_at + 300 s` ; seul le dernier code est vérifié | |
 | R9 | `Country.EnsureChannel` (canaux actifs en base) | 422 `OTP_CHANNEL_UNAVAILABLE` |

@@ -21,6 +21,8 @@ internal sealed partial class TransactionalCommandDispatcher(
     IServiceProvider handlers,
     ILogger<TransactionalCommandDispatcher> logger) : ICommandDispatcher
 {
+    private static readonly TimeSpan CommitTimeout = TimeSpan.FromSeconds(30);
+
     public async Task<TResponse> Send<TResponse>(ICommand<TResponse> command, CancellationToken cancellationToken)
     {
         var commandName = command.GetType().Name;
@@ -67,17 +69,21 @@ internal sealed partial class TransactionalCommandDispatcher(
             }
             catch (DomainError error) when (error is IRecordedRefusal)
             {
-                await SaveAndCommit(transaction, cancellationToken);
+                await SaveAndCommit(transaction);
                 throw;
             }
 
-            await SaveAndCommit(transaction, cancellationToken);
+            await SaveAndCommit(transaction);
             return response;
         });
     }
 
-    private async Task SaveAndCommit(IDbContextTransaction transaction, CancellationToken cancellationToken)
+    // Une fois le handler terminé, ses effets au-dehors ont eu lieu (SMS parti, refus à garder) : l'écriture ne dépend plus
+    // de la connexion du client. Seule une limite de temps côté serveur la borne.
+    private async Task SaveAndCommit(IDbContextTransaction transaction)
     {
+        using var timeout = new CancellationTokenSource(CommitTimeout);
+        var cancellationToken = timeout.Token;
         try
         {
             await db.SaveChangesAsync(cancellationToken);

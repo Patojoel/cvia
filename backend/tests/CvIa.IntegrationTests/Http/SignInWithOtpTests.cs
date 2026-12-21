@@ -123,7 +123,7 @@ public sealed class SignInWithOtpTests(PostgresFixture postgres) : IAsyncLifetim
         var device = await RequestCode();
         await Verify(Phone, LastCode(), device);
         _time.Advance(TimeSpan.FromMinutes(2));
-        await Post("/api/v1/auth/otp/request", RequestBody(), $"cvia_device={device}");
+        await Post("/api/v1/auth/otp/request", RequestBody(), device);
 
         var answer = await Verify(Phone, LastCode(), device);
 
@@ -247,7 +247,7 @@ public sealed class SignInWithOtpTests(PostgresFixture postgres) : IAsyncLifetim
         var device = await RequestCode();
         var old = LastCode();
         _time.Advance(TimeSpan.FromSeconds(60));
-        await Post("/api/v1/auth/otp/request", RequestBody(), $"cvia_device={device}");
+        await Post("/api/v1/auth/otp/request", RequestBody(), device);
         var latest = LastCode();
 
         var withOld = await Verify(Phone, old, device);
@@ -275,7 +275,7 @@ public sealed class SignInWithOtpTests(PostgresFixture postgres) : IAsyncLifetim
     }
 
     [Fact]
-    public async Task R11_another_device_cannot_replay_a_used_code()
+    public async Task R12_another_device_cannot_replay_a_used_code_and_is_told_it_expired()
     {
         var device = await RequestCode();
         var code = LastCode();
@@ -283,7 +283,49 @@ public sealed class SignInWithOtpTests(PostgresFixture postgres) : IAsyncLifetim
 
         var other = await Verify(Phone, code, await RequestCode(number: "699999999"));
 
-        Assert.Equal("OTP_NO_LONGER_VALID", other.Code);
+        Assert.Equal("OTP_EXPIRED", other.Code);
+    }
+
+    [Fact]
+    public async Task I2_three_wrong_codes_from_another_device_neither_lock_the_number_nor_count_and_the_real_device_still_signs_in()
+    {
+        var device = await RequestCode();
+        var code = LastCode();
+        var attacker = await RequestCode(number: "699999999");
+
+        var attempts = new[] { await Verify(Phone, "000000", attacker), await Verify(Phone, "000000", attacker), await Verify(Phone, "000000", attacker) };
+        var real = await Verify(Phone, code, device);
+
+        Assert.All(attempts, a => Assert.Equal((HttpStatusCode.UnprocessableEntity, "OTP_EXPIRED"), (a.Status, a.Code)));
+        Assert.Equal(0, await Scalar<int>("SELECT count(*)::int FROM one_time_code_completed_steps WHERE outcome = 'rejected'"));
+        Assert.Equal(HttpStatusCode.OK, real.Status);
+    }
+
+    [Fact]
+    public async Task I2_three_wrong_codes_without_any_device_cookie_do_not_count_either()
+    {
+        var device = await RequestCode();
+        var code = LastCode();
+
+        for (var i = 0; i < 3; i++)
+        {
+            Assert.Equal("OTP_EXPIRED", (await Verify(Phone, "000000", device: null)).Code);
+        }
+
+        Assert.Equal(HttpStatusCode.OK, (await Verify(Phone, code, device)).Status);
+    }
+
+    [Fact]
+    public async Task M1_a_replay_at_40_seconds_by_the_same_device_with_another_code_is_no_longer_valid()
+    {
+        var device = await RequestCode();
+        await Verify(Phone, LastCode(), device);
+
+        _time.Advance(TimeSpan.FromSeconds(40));
+        var replay = await Verify(Phone, "000000", device);
+
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "OTP_NO_LONGER_VALID"), (replay.Status, replay.Code));
+        Assert.Equal(1, await Scalar<int>("SELECT count(*)::int FROM users"));
     }
 
     [Fact]

@@ -130,13 +130,48 @@ public sealed class OneTimeCodeVerificationTests
     }
 
     [Fact]
-    public void R5_a_used_code_is_no_longer_valid_for_another_device_even_within_60_seconds()
+    public void R12_a_device_other_than_the_one_that_asked_for_the_code_gets_expired_and_nothing_is_recorded()
+    {
+        var code = AnExistingOneTimeCode.Sent().Build();
+
+        Assert.Throws<OtpExpired>(() =>
+            code.Verify(AnExistingOneTimeCode.WrongHash, Other, Guid.CreateVersion7(), Sent.AddSeconds(10), Policy));
+        Assert.Empty(code.ToSnapshot().NewVerifications);
+    }
+
+    [Fact]
+    public void R12_three_wrong_codes_from_another_device_do_not_lock_the_number_for_the_real_device()
+    {
+        var code = AnExistingOneTimeCode.Sent().Build();
+        for (var i = 0; i < 3; i++)
+        {
+            Assert.Throws<OtpExpired>(() => code.Verify(AnExistingOneTimeCode.WrongHash, Other, Guid.CreateVersion7(), Sent.AddSeconds(10), Policy));
+        }
+
+        code.Verify(AnExistingOneTimeCode.RightHash, Device, Guid.CreateVersion7(), Sent.AddSeconds(20), Policy);
+
+        Assert.Equal(VerificationOutcome.Confirmed, Assert.Single(code.ToSnapshot().NewVerifications).Outcome);
+    }
+
+    [Fact]
+    public void R12_another_device_cannot_replay_a_used_code_either()
+    {
+        var usedAt = Sent.AddSeconds(30);
+        var code = AnExistingOneTimeCode.Sent().Confirmed(usedAt).Build();
+
+        Assert.Throws<OtpExpired>(() =>
+            code.Verify(AnExistingOneTimeCode.RightHash, Other, Guid.CreateVersion7(), usedAt.AddSeconds(5), Policy));
+    }
+
+    [Fact]
+    public void R11_a_replay_by_the_same_device_with_another_code_is_no_longer_valid_and_records_nothing()
     {
         var usedAt = Sent.AddSeconds(30);
         var code = AnExistingOneTimeCode.Sent().Confirmed(usedAt).Build();
 
         Assert.Throws<OtpNoLongerValid>(() =>
-            code.Verify(AnExistingOneTimeCode.RightHash, Other, Guid.CreateVersion7(), usedAt.AddSeconds(5), Policy));
+            code.Verify(AnExistingOneTimeCode.WrongHash, Device, Guid.CreateVersion7(), usedAt.AddSeconds(10), Policy));
+        Assert.Empty(code.ToSnapshot().NewVerifications);
     }
 
     [Fact]

@@ -119,6 +119,56 @@ public sealed class RequestOtpCodeTests(PostgresFixture postgres) : IAsyncLifeti
     }
 
     [Fact]
+    public async Task I1_a_client_that_hangs_up_after_the_SMS_left_still_has_the_code_counted_and_the_resend_delay_applies()
+    {
+        using var hangUp = new CancellationTokenSource();
+        _sender.AfterSend = async () =>
+        {
+            await hangUp.CancelAsync();
+            await Task.Delay(500);
+        };
+        using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = false });
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/v1/auth/otp/request")
+        {
+            Content = new StringContent(Valid(), System.Text.Encoding.UTF8, "application/json"),
+        };
+        request.Headers.Add("X-CvIa-Request", "1");
+        try
+        {
+            using var _ = await client.SendAsync(request, hangUp.Token);
+        }
+        catch (OperationCanceledException)
+        {
+        }
+
+        await Task.Delay(1500, TestContext.Current.CancellationToken);
+        _sender.AfterSend = null;
+        var again = await Post(Valid());
+
+        Assert.Single(_sender.Sent);
+        Assert.Equal(1, await CountCodes());
+        Assert.Equal("OTP_RESEND_TOO_EARLY", again.Code);
+    }
+
+    [Fact]
+    public async Task I2_the_five_codes_of_one_device_do_not_stop_another_device_from_asking_for_the_same_number()
+    {
+        var device = $"cvia_device={DeviceOf(await Post(Valid()))}";
+        for (var i = 1; i < 5; i++)
+        {
+            _time.Advance(TimeSpan.FromSeconds(60));
+            await Post(Valid(), cookie: device);
+        }
+
+        _time.Advance(TimeSpan.FromSeconds(60));
+        var sixthOfDevice = await Post(Valid(), cookie: device);
+        var otherDevice = await Post(Valid());
+
+        Assert.Equal("OTP_TOO_MANY_REQUESTS", sixthOfDevice.Code);
+        Assert.Equal(HttpStatusCode.OK, otherDevice.Status);
+    }
+
+    [Fact]
     public async Task A_write_without_the_CSRF_header_is_refused_with_403_and_sends_nothing()
     {
         var answer = await Post(Valid(), csrf: false);

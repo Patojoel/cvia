@@ -59,6 +59,10 @@ Les modules ci-dessous restent **à découper par `usecase-writer`**. Les identi
 |---|---|---|
 | Avant le premier déploiement | `UseForwardedHeaders` (proxies connus de l'hébergeur), HSTS hors Development, `AllowedHosts` en Production, URL publiques depuis une option `PublicBaseUrl` (jamais `Request.Host`) | sans eux, le limiteur par IP voit l'IP du proxy, et un en-tête `Host` forgé empoisonne les liens envoyés |
 | Avant le premier déploiement | Redis avec `requirepass` ou ACL, et TLS | Redis local sans mot de passe n'écoute que sur 127.0.0.1 |
+| Avant le premier fournisseur SMS réel (audit I3) | Budget global d'envoi de SMS par pays et par jour (plafond de coût, alerte), en plus des limiteurs par IP, par numéro et par appareil | un attaquant qui change d'IP et de numéro peut faire payer des SMS (SMS pumping) |
+| Cas d'usage Identity (audit M3) | Énumération d'une connexion en cours : en grande partie résolue par I2 (un autre appareil reçoit `OTP_EXPIRED` sans rien compter) ; à revoir si un second canal de vérification apparaît | |
+| Avant le premier déploiement (audit M5) | HSTS et redirection HTTPS | les cookies `Secure` n'ont de sens que derrière HTTPS |
+| Si le fournisseur SMS réel est lent (audit M7) | Envoi des SMS par l'outbox (le relais envoie, la requête n'attend plus) | aujourd'hui l'envoi est dans la transaction de la requête |
 | Cas d'usage Identity | Limiteur de débit (OTP par numéro et par IP, routes publiques), refresh token, révocation, durée de vie du jeton, claim de rôle admin | dépend de la conception d'Identity |
 | Cas d'usage Identity | CORS avec `AllowCredentials` et `SameSite` si le refresh token passe en cookie | aujourd'hui, pas de cookie |
 | Avant le premier déploiement | `/health` : séparer liveness (publique, sans base) et readiness (interne) | une requête en base par appel anonyme |

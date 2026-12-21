@@ -126,6 +126,28 @@ public sealed class TransactionalCommandDispatcherTests(PostgresFixture postgres
     }
 
     [Fact]
+    public async Task M4_a_recorded_refusal_is_committed_even_when_the_caller_hung_up_meanwhile()
+    {
+        var id = Guid.CreateVersion7();
+        using var hangUp = new CancellationTokenSource();
+
+        await Assert.ThrowsAsync<ProbeRefusedAndRecorded>(() => Send(new AddProbeHangUpThenRefuse(id, hangUp), hangUp.Token));
+
+        Assert.Equal(1, await CountProbes(id));
+    }
+
+    [Fact]
+    public async Task I1_a_command_that_succeeded_is_committed_even_when_the_caller_hung_up_before_the_commit()
+    {
+        var id = Guid.CreateVersion7();
+        using var hangUp = new CancellationTokenSource();
+
+        await Send(new AddProbeThenHangUp(id, hangUp), hangUp.Token);
+
+        Assert.Equal(1, await CountProbes(id));
+    }
+
+    [Fact]
     public async Task A_recorded_refusal_from_a_nested_command_is_kept_with_the_outer_command()
     {
         var outerId = Guid.CreateVersion7();
@@ -154,6 +176,8 @@ public sealed class TransactionalCommandDispatcherTests(PostgresFixture postgres
         services.AddScoped<ICommandHandler<ChangeProbeBehindItsOwnBack, AddProbeResponse>, ChangeProbeBehindItsOwnBackHandler>();
         services.AddScoped<ICommandHandler<AddProbeThenRefuseAndRecord, AddProbeResponse>, AddProbeThenRefuseAndRecordHandler>();
         services.AddScoped<ICommandHandler<AddProbeThenNestRecordedRefusal, AddProbeResponse>, AddProbeThenNestRecordedRefusalHandler>();
+        services.AddScoped<ICommandHandler<AddProbeHangUpThenRefuse, AddProbeResponse>, AddProbeHangUpThenRefuseHandler>();
+        services.AddScoped<ICommandHandler<AddProbeThenHangUp, AddProbeResponse>, AddProbeThenHangUpHandler>();
         _services = services.BuildServiceProvider();
 
         await using var scope = _services.CreateAsyncScope();
@@ -165,11 +189,13 @@ public sealed class TransactionalCommandDispatcherTests(PostgresFixture postgres
     public ValueTask DisposeAsync() => _services.DisposeAsync();
 
     /// <summary>Une requête HTTP = un scope : un DbContext neuf, comme en production.</summary>
-    private async Task<TResponse> Send<TResponse>(ICommand<TResponse> command)
+    private Task<TResponse> Send<TResponse>(ICommand<TResponse> command) => Send(command, TestContext.Current.CancellationToken);
+
+    private async Task<TResponse> Send<TResponse>(ICommand<TResponse> command, CancellationToken cancellationToken)
     {
         await using var scope = _services.CreateAsyncScope();
         var dispatcher = scope.ServiceProvider.GetRequiredService<ICommandDispatcher>();
-        return await dispatcher.Send(command, TestContext.Current.CancellationToken);
+        return await dispatcher.Send(command, cancellationToken);
     }
 
     private List<FakeLogRecord> DispatcherLogs() =>
@@ -219,6 +245,30 @@ public sealed class TransactionalCommandDispatcherTests(PostgresFixture postgres
 
     private sealed class ProbeRefusedAndRecorded()
         : BusinessRuleViolation("PROBE_REFUSED_AND_RECORDED", "La sonde refuse et garde une trace."), IRecordedRefusal;
+
+    private sealed record AddProbeHangUpThenRefuse(Guid Id, CancellationTokenSource HangUp) : ICommand<AddProbeResponse>;
+
+    private sealed record AddProbeThenHangUp(Guid Id, CancellationTokenSource HangUp) : ICommand<AddProbeResponse>;
+
+    private sealed class AddProbeHangUpThenRefuseHandler(ProbeDbContext db) : ICommandHandler<AddProbeHangUpThenRefuse, AddProbeResponse>
+    {
+        public async Task<AddProbeResponse> Handle(AddProbeHangUpThenRefuse command, CancellationToken cancellationToken)
+        {
+            db.Probes.Add(new Probe { Id = command.Id });
+            await command.HangUp.CancelAsync();
+            throw new ProbeRefusedAndRecorded();
+        }
+    }
+
+    private sealed class AddProbeThenHangUpHandler(ProbeDbContext db) : ICommandHandler<AddProbeThenHangUp, AddProbeResponse>
+    {
+        public async Task<AddProbeResponse> Handle(AddProbeThenHangUp command, CancellationToken cancellationToken)
+        {
+            db.Probes.Add(new Probe { Id = command.Id });
+            await command.HangUp.CancelAsync();
+            return new AddProbeResponse(command.Id);
+        }
+    }
 
     private sealed class AddProbeThenRefuseAndRecordHandler(ProbeDbContext db)
         : ICommandHandler<AddProbeThenRefuseAndRecord, AddProbeResponse>

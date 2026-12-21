@@ -21,8 +21,13 @@ public sealed class OtpOptions
     [Range(1, 1440)]
     public int WindowMinutes { get; set; } = 60;
 
+    /// <summary>Plafond global de codes par numéro et par fenêtre, tous appareils confondus (UC-002 R6).</summary>
     [Range(1, 100)]
-    public int MaxCodesPerNumber { get; set; } = 5;
+    public int MaxCodesPerNumber { get; set; } = 10;
+
+    /// <summary>Plafond de codes par couple (numéro, appareil) et par fenêtre : un tiers ne peut pas épuiser celui du vrai appareil.</summary>
+    [Range(1, 100)]
+    public int MaxCodesPerNumberAndDevice { get; set; } = 5;
 
     [Range(1, 1000)]
     public int MaxCodesPerDevice { get; set; } = 10;

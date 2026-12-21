@@ -43,17 +43,25 @@ public sealed class OneTimeCode : AggregateRoot
         new(snapshot, verifications);
 
     /// <summary>
-    /// Vérifie le code saisi (UC-003), dans l'ordre : numéro bloqué, code déjà utilisé, expiré, faux, bon.
+    /// Vérifie le code saisi (UC-003), dans l'ordre : appareil d'origine, numéro bloqué, code déjà utilisé, expiré, faux, bon.
     /// Un faux code est enregistré avant le refus ; le troisième bloque le numéro.
     /// </summary>
     public CodeConfirmation Verify(byte[] candidateHash, DeviceId device, Guid stateId, DateTimeOffset now, OtpPolicy policy)
     {
+        // Seul l'appareil qui a demandé le code peut le vérifier : un autre ne peut ni le deviner, ni compter de faux
+        // (donc bloquer le numéro), ni savoir qu'un code existe.
+        if (device != _data.Device)
+        {
+            throw new OtpExpired();
+        }
+
         EnsureNotLocked(now, policy);
 
         var firstUse = _verifications.Where(v => v.Outcome == VerificationOutcome.Confirmed).MinBy(v => v.At);
         if (firstUse is not null)
         {
-            if (firstUse.Device != device || now >= firstUse.At + policy.VerificationReplay)
+            var sameCode = CryptographicOperations.FixedTimeEquals(candidateHash, _data.CodeHash);
+            if (!sameCode || firstUse.Device != device || now >= firstUse.At + policy.VerificationReplay)
             {
                 throw new OtpNoLongerValid();
             }

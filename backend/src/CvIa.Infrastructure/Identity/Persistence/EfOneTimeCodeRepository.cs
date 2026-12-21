@@ -19,18 +19,18 @@ internal sealed class EfOneTimeCodeRepository(CvIaDbContext db, OutboxWriter out
 
         var inWindow = await db.OneTimeCodes.AsNoTracking()
             .Where(c => c.PhoneFingerprint == fingerprint && c.SentAt > since)
-            .Select(c => new { c.Id, c.SentAt })
+            .Select(c => new { c.Id, c.SentAt, c.DeviceId })
             .ToListAsync(cancellationToken);
         var latest = await db.OneTimeCodes.AsNoTracking()
             .Where(c => c.PhoneFingerprint == fingerprint)
             .OrderByDescending(c => c.SentAt)
-            .Select(c => new { c.Id, c.SentAt })
+            .Select(c => new { c.Id, c.SentAt, c.DeviceId })
             .FirstOrDefaultAsync(cancellationToken);
 
         var ofNumber = new List<SentCode>();
         foreach (var code in inWindow.Where(c => c.Id != latest?.Id))
         {
-            ofNumber.Add(new SentCode(code.SentAt, []));
+            ofNumber.Add(new SentCode(code.SentAt, [], new DeviceId(code.DeviceId)));
         }
 
         if (latest is not null)
@@ -39,7 +39,7 @@ internal sealed class EfOneTimeCodeRepository(CvIaDbContext db, OutboxWriter out
                 .Where(s => s.OneTimeCodeId == latest.Id && s.Outcome == Rejected)
                 .Select(s => s.CompletedAt)
                 .ToListAsync(cancellationToken);
-            ofNumber.Add(new SentCode(latest.SentAt, rejections));
+            ofNumber.Add(new SentCode(latest.SentAt, rejections, new DeviceId(latest.DeviceId)));
         }
 
         var sentToDevice = await db.OneTimeCodes.AsNoTracking()

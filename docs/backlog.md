@@ -4,7 +4,10 @@ Un seul cas d'usage « En cours » à la fois (skill `backend-workflow`). L'ordr
 
 ## En cours
 
-Aucun. Le prochain est à choisir avec le user (onboarding CV global, puis cœur IA).
+Aucun. Le prochain est à choisir avec le user. Ordre conseillé (2026-12-21) :
+
+1. UC-012 (numéro sur un compte Google), puis Billing (crédits, packs, recharge Mobile Money) : ils débloquent les 10 crédits offerts. L'événement `identity.phone_number_verified` est publié mais n'a encore aucun abonné.
+2. Ou, pour avancer sur l'expérience : le parcours d'accueil et le CV global (module Cv).
 
 ## Terminé
 
@@ -67,10 +70,13 @@ Les modules ci-dessous restent **à découper par `usecase-writer`**. Les identi
 | Cas d'usage Identity (audit M3) | Énumération d'une connexion en cours : en grande partie résolue par I2 (un autre appareil reçoit `OTP_EXPIRED` sans rien compter) ; à revoir si un second canal de vérification apparaît | |
 | Avant le premier déploiement (audit M5) | HSTS et redirection HTTPS | les cookies `Secure` n'ont de sens que derrière HTTPS |
 | Si le fournisseur SMS réel est lent (audit M7) | Envoi des SMS par l'outbox (le relais envoie, la requête n'attend plus) | aujourd'hui l'envoi est dans la transaction de la requête |
-| Cas d'usage Identity | Limiteur de débit (OTP par numéro et par IP, routes publiques), refresh token, révocation, durée de vie du jeton, claim de rôle admin | dépend de la conception d'Identity |
-| Cas d'usage Identity | CORS avec `AllowCredentials` et `SameSite` si le refresh token passe en cookie | aujourd'hui, pas de cookie |
 | Avant le premier déploiement | `/health` : séparer liveness (publique, sans base) et readiness (interne) | une requête en base par appel anonyme |
-| Premier cas d'usage avec une contrainte d'unicité | traduction de `23505` en `ConflictError` dans la persistance | prévu par `backend/CLAUDE.md` §I.5 |
+| Premier module avec un rôle admin (Admin) | Claim de rôle admin dans le jeton d'accès et politique d'autorisation | le limiteur, le refresh token, la révocation et les cookies sont faits (UC-002 à UC-006) |
+| Avant le premier déploiement | Fournisseur SMS et WhatsApp réel derrière `IOtpSender` : l'API refuse de démarrer avec l'adaptateur SMTP (Mailpit) hors Development et Test | |
+| Avant le premier déploiement | Data Protection persistée (clés partagées, chiffrées, `SetApplicationName`) : voir D5 | sans elle, un redémarrage invalide le cookie `cvia_google` en cours |
+| Avant le premier déploiement | `Frontend:BaseUrl` et `Google:RedirectUri` en https, `ReverseProxy:KnownProxies`, `Identity:Secrets:HashingKey`, `Jwt:SigningKey` et chaîne de connexion dans le coffre | |
+| User, en local | Mettre `VITE_API_BASE_URL=/api/v1` dans `frontend/.env` (il contient encore une adresse absolue). `frontend/.env.development`, non commité, le remplace en dev en attendant ; `.env.example` a déjà la bonne valeur | une autre origine que le front fait perdre les cookies de session |
+| Avant la bêta | Textes définitifs des diapositives d'accueil et des conditions ; confirmer la grâce de 60 s du refresh token (Q à valider) | |
 
 ## Audit sécurité UC-005 et UC-006
 

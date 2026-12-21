@@ -106,6 +106,10 @@ export const authEnLang: Record<keyof typeof authFrLang, string> = {
     "Google sign-in cancelled. You can start again or use your number.",
   "auth.errors.TOO_MANY_REQUESTS":
     "Too many attempts from this network. Try again in a few minutes.",
+  "auth.errors.SIGN_IN_CONFLICT":
+    "Two sign-ins arrived at the same time. Start again.",
+  "auth.errors.INVALID_REQUEST":
+    "The sign-in could not start. Reload the page, then start again.",
 
   // Top bar
   "auth.back": "Back",

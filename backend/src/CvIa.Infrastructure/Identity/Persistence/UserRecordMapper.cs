@@ -20,4 +20,18 @@ internal static class UserRecordMapper
         TermsAcceptedAt = registration.TermsAcceptedAt,
         ReferralCode = registration.ReferralCode,
     };
+
+    public static UserEmailRecord ToRecord(Guid userId, UserEmail email) => new()
+    {
+        UserId = userId,
+        Email = email.Address,
+        VerifiedAt = email.VerifiedAt,
+    };
+
+    public static UserGoogleIdentityRecord ToRecord(Guid userId, GoogleLink link) => new()
+    {
+        UserId = userId,
+        GoogleId = link.GoogleId,
+        LinkedAt = link.LinkedAt,
+    };
 }

@@ -41,3 +41,28 @@ X-CvIa-Request: 1
 
 ### Profil de l'utilisateur connecté (cookie cvia_at posé par la vérification)
 GET {{baseUrl}}/api/v1/me
+
+
+### Renouveler la session (le cookie cvia_rt est envoyé par le navigateur ; avec ce client, collez-le dans Cookie).
+### Réponse : { accessTokenExpiresAt } + nouveaux cookies cvia_at et cvia_rt. Aucun corps n'est envoyé.
+POST {{baseUrl}}/api/v1/auth/session/refresh
+X-CvIa-Request: 1
+Cookie: cvia_rt=COLLER_LE_COOKIE
+
+
+### Se déconnecter : toujours 204, les cookies cvia_at et cvia_rt sont effacés
+DELETE {{baseUrl}}/api/v1/auth/session
+X-CvIa-Request: 1
+Cookie: cvia_rt=COLLER_LE_COOKIE
+
+
+### Connexion Google, départ : navigation du navigateur (ouvrir l'adresse dans un navigateur plutôt qu'ici).
+### Sans Google:ClientId ni Google:ClientSecret (Development), le fake redirige directement vers le retour avec code=fake.
+### Le cookie cvia_google (état chiffré) doit être renvoyé au retour.
+GET {{baseUrl}}/api/v1/auth/google/start?country=CM&language=fr&termsVersion=2026-12-20&referralCode=AWA123
+
+
+### Connexion Google, retour (state = celui de l'adresse de redirection du départ ; cookie cvia_google requis)
+### 302 vers {Frontend:BaseUrl}/app avec les cookies cvia_at et cvia_rt, ou vers /auth?error=CODE
+GET {{baseUrl}}/api/v1/auth/google/callback?code=fake&state=COLLER_LE_STATE
+Cookie: cvia_google=COLLER_LE_COOKIE

@@ -1,4 +1,5 @@
 using CvIa.Api.Identity.Cookies;
+using CvIa.Api.Identity.Google;
 using CvIa.Api.Identity.Mappers;
 using CvIa.Api.Identity.Requests;
 using CvIa.Api.Identity.Responses;
@@ -64,6 +65,60 @@ public static class IdentityEndpoints
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status409Conflict)
             .ProducesProblem(StatusCodes.Status422UnprocessableEntity)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests);
+
+        // Exception validée : le jeton vient du cookie cvia_rt seulement, les nouveaux jetons repartent en cookies.
+        // Anonyme : l'accès court est échu par définition, la preuve est le cookie de renouvellement.
+        auth.MapPost("/session/refresh", async (HttpRequest request, HttpResponse response, ICommandDispatcher commands,
+                IOptions<IdentityCookiesOptions> cookies, TimeProvider clock, CancellationToken ct) =>
+                SessionCookies.Renewed(
+                    response, await commands.Send(RenewSessionMapper.ToCommand(SessionCookies.ReadRefreshToken(request)), ct), cookies, clock))
+            .AddEndpointFilter<ClearSessionCookiesOnRefusalFilter>()
+            .AllowAnonymous()
+            .RequireRateLimiting(RateLimitPolicies.AuthPerIp)
+            .WithName("RenewSession")
+            .WithSummary("Renouveler la session avec le cookie de renouvellement")
+            .Produces<RenewSessionBody>()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests);
+
+        // Anonyme : doit marcher avec un accès échu. Toujours 204, et les cookies de session sont effacés.
+        auth.MapDelete("/session", async (HttpRequest request, HttpResponse response, ICommandDispatcher commands,
+                IOptions<IdentityCookiesOptions> cookies, CancellationToken ct) =>
+            {
+                await commands.Send(LogOutMapper.ToCommand(SessionCookies.ReadRefreshToken(request)), ct);
+                SessionCookies.Cleared(response, cookies);
+                return TypedResults.NoContent();
+            })
+            .AllowAnonymous()
+            .RequireRateLimiting(RateLimitPolicies.AuthPerIp)
+            .WithName("LogOut")
+            .WithSummary("Se déconnecter : termine la session et efface les cookies")
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests);
+
+        // Exception validée : navigations du navigateur (302), pas des appels fetch ; les cookies de session sont posés au retour.
+        var google = auth.MapGroup("/google");
+        google.MapGet("/start", ([AsParameters] GoogleStartRequest query, HttpResponse response, GoogleSignInFlow flow) => flow.Start(query, response))
+            .AllowAnonymous()
+            .RequireRateLimiting(RateLimitPolicies.AuthPerIp)
+            .WithName("StartGoogleSignIn")
+            .WithSummary("Démarrer la connexion Google : redirige vers Google (ou, avec le fake, directement vers le retour)")
+            .Produces(StatusCodes.Status302Found)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests);
+
+        google.MapGet("/callback", ([AsParameters] GoogleCallbackRequest query, HttpRequest request, HttpResponse response,
+                ICommandDispatcher commands, GoogleSignInFlow flow, CancellationToken ct) => flow.Callback(query, request, response, commands, ct))
+            .AddEndpointFilter<RedirectOnDomainErrorFilter>()
+            .AllowAnonymous()
+            .RequireRateLimiting(RateLimitPolicies.AuthPerIp)
+            .WithName("CompleteGoogleSignIn")
+            .WithSummary("Retour de Google : pose les cookies de session puis redirige vers le front (/app ou /auth?error=CODE)")
+            .Produces(StatusCodes.Status302Found)
             .ProducesProblem(StatusCodes.Status429TooManyRequests);
 
         api.MapGet("/me", (ICurrentUser user, IQueryDispatcher queries, CancellationToken ct) =>

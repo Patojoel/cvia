@@ -1,5 +1,6 @@
 using CvIa.Application.Shared;
 using CvIa.Domain.Identity;
+using CvIa.Domain.Identity.Errors;
 using CvIa.Domain.Shared.Errors;
 using CvIa.Infrastructure;
 using CvIa.IntegrationTests.Infrastructure;
@@ -32,6 +33,9 @@ public sealed class UserAndSessionRepositoryTests(PostgresFixture postgres) : IA
             .AddScoped<ICommandHandler<SaveUserCommand, int>, SaveUserHandler>()
             .AddScoped<ICommandHandler<SaveSessionCommand, int>, SaveSessionHandler>()
             .AddScoped<ICommandHandler<FindUserCommand, Guid?>, FindUserHandler>()
+            .AddScoped<ICommandHandler<EditSessionCommand, bool>, EditSessionHandler>()
+            .AddScoped<ICommandHandler<FindGoogleUserCommand, Guid?>, FindGoogleUserHandler>()
+            .AddScoped<ICommandHandler<EmailIsTakenCommand, bool>, EmailIsTakenHandler>()
             .BuildServiceProvider();
     }
 
@@ -111,6 +115,151 @@ public sealed class UserAndSessionRepositoryTests(PostgresFixture postgres) : IA
             Dispatch(new SaveSessionCommand(Session.Open(Guid.CreateVersion7(), Guid.CreateVersion7(), Guid.CreateVersion7(), [1], Now, Policy))));
     }
 
+    // --- UC-005 / UC-006 : relire et réécrire une session ---
+
+    [Fact]
+    public async Task A_session_is_found_by_any_of_its_token_hashes_and_never_by_an_unknown_one()
+    {
+        var (userId, first) = await OpenSession();
+        await Edit(first, s => s.Renew(first, Guid.CreateVersion7(), Hash(6), Now.AddHours(1), Policy));
+
+        Assert.True(await Edit(first, _ => { }));
+        Assert.True(await Edit(Hash(6), _ => { }));
+        Assert.False(await Edit(Hash(99), _ => { }));
+        Assert.Equal(userId, await Scalar<Guid>("SELECT user_id FROM sessions"));
+    }
+
+    [Fact]
+    public async Task A_renewal_inserts_a_step_its_end_and_a_token_and_raises_the_version_by_one()
+    {
+        var (_, first) = await OpenSession();
+
+        await Edit(first, s => s.Renew(first, Guid.CreateVersion7(), Hash(6), Now.AddHours(1), Policy));
+
+        Assert.Equal(2, await Count("session_states"));
+        Assert.Equal(2, await Count("session_completed_steps"));
+        Assert.Equal(2, await Count("session_refresh_tokens"));
+        Assert.Equal(1, await Scalar<int>("SELECT version FROM sessions"));
+        Assert.Equal("renewed", await Scalar<string>("SELECT step FROM session_states ORDER BY requested_at DESC LIMIT 1"));
+    }
+
+    [Fact]
+    public async Task A_renewed_session_remembers_only_what_the_database_says_the_old_token_is_the_previous_one()
+    {
+        var (_, first) = await OpenSession();
+        await Edit(first, s => s.Renew(first, Guid.CreateVersion7(), Hash(6), Now.AddHours(1), Policy));
+
+        // Rechargée depuis la base : le jeton d'origine est « précédent », donc accepté dans la grâce et refusé après.
+        Assert.True(await Edit(first, s => s.Renew(first, Guid.CreateVersion7(), Hash(7), Now.AddHours(1).AddSeconds(59), Policy)));
+        await Assert.ThrowsAsync<RefreshTokenReused>(() =>
+            Edit(first, s => s.Renew(first, Guid.CreateVersion7(), Hash(8), Now.AddHours(1).AddSeconds(59 + 61), Policy)));
+        Assert.Equal("revoked", await Scalar<string>("SELECT step FROM session_states ORDER BY requested_at DESC, id DESC LIMIT 1"));
+    }
+
+    [Fact]
+    public async Task A_logged_out_session_is_ended_once_and_stays_ended_when_reloaded()
+    {
+        var (_, first) = await OpenSession();
+
+        Assert.True(await Edit(first, s => Assert.True(s.LogOut(Guid.CreateVersion7(), Now.AddMinutes(1)))));
+        await Assert.ThrowsAsync<SessionEnded>(() =>
+            Edit(first, s => s.Renew(first, Guid.CreateVersion7(), Hash(6), Now.AddMinutes(2), Policy)));
+
+        Assert.Equal(2, await Count("session_states"));
+    }
+
+    [Fact]
+    public async Task Two_renewals_started_from_the_same_version_cannot_both_win_the_second_is_a_concurrency_conflict()
+    {
+        var (_, first) = await OpenSession();
+        var meeting = new TaskCompletionSource();
+        var arrived = 0;
+        void Meet()
+        {
+            if (Interlocked.Increment(ref arrived) == 2)
+            {
+                meeting.SetResult();
+            }
+        }
+
+        async Task<bool> Renew(byte[] newHash) =>
+            await Dispatch(new EditSessionCommand(first, s => s.Renew(first, Guid.CreateVersion7(), newHash, Now.AddHours(1), Policy), Meet, meeting.Task));
+
+        var outcomes = await Task.WhenAll(
+            Renew(Hash(6)).ContinueWith(t => t.Exception?.GetBaseException(), TaskScheduler.Default),
+            Renew(Hash(7)).ContinueWith(t => t.Exception?.GetBaseException(), TaskScheduler.Default));
+
+        Assert.Single(outcomes, e => e is null);
+        Assert.Single(outcomes, e => e is ConcurrencyConflictError);
+        Assert.Equal(2, await Count("session_refresh_tokens"));
+        Assert.Equal(1, await Scalar<int>("SELECT version FROM sessions"));
+    }
+
+    // --- UC-004 : compte Google ---
+
+    private static User RegisterGoogle(Guid id, string googleId = "google-sub-1", string email = "awa@gmail.com") =>
+        User.RegisterWithGoogle(id, new GoogleIdentity(googleId, email, true), "CM", UiLanguage.Fr, Consent.Give("2026-12-20", "2026-12-20", Now), "AWA123", Now);
+
+    [Fact]
+    public async Task A_google_account_is_inserted_without_a_number_with_its_email_its_google_id_and_one_event_in_the_outbox()
+    {
+        var id = Guid.CreateVersion7();
+
+        await Dispatch(new SaveUserCommand(RegisterGoogle(id)));
+
+        Assert.Null(await Dispatch(new FindUserCommand(Phone)));
+        Assert.Equal(id, await Dispatch(new FindGoogleUserCommand("google-sub-1")));
+        Assert.True(await Dispatch(new EmailIsTakenCommand("awa@gmail.com")));
+        Assert.Equal(DBNull.Value, await Scalar<object>("SELECT phone_number FROM users"));
+        Assert.Equal(1, await Count("user_emails"));
+        Assert.Equal(1, await Count("user_google_identities"));
+        Assert.Equal(1, await Count("outbox_messages"));
+        Assert.Equal("identity.user_registered", await Scalar<string>("SELECT type FROM outbox_messages"));
+    }
+
+    [Fact]
+    public async Task An_unknown_google_id_and_a_free_email_find_nothing()
+    {
+        Assert.Null(await Dispatch(new FindGoogleUserCommand("nobody")));
+        Assert.False(await Dispatch(new EmailIsTakenCommand("free@gmail.com")));
+    }
+
+    [Fact]
+    public async Task A_google_id_that_is_already_linked_is_a_conflict_and_leaves_no_second_account()
+    {
+        await Dispatch(new SaveUserCommand(RegisterGoogle(Guid.CreateVersion7())));
+
+        await Assert.ThrowsAsync<UniqueConstraintConflict>(() =>
+            Dispatch(new SaveUserCommand(RegisterGoogle(Guid.CreateVersion7(), email: "other@gmail.com"))));
+
+        Assert.Equal(1, await Count("users"));
+        Assert.Equal(1, await Count("outbox_messages"));
+    }
+
+    [Fact]
+    public async Task An_email_that_is_already_used_is_a_conflict_even_when_the_google_id_differs()
+    {
+        await Dispatch(new SaveUserCommand(RegisterGoogle(Guid.CreateVersion7())));
+
+        await Assert.ThrowsAsync<UniqueConstraintConflict>(() =>
+            Dispatch(new SaveUserCommand(RegisterGoogle(Guid.CreateVersion7(), googleId: "google-sub-2"))));
+
+        Assert.Equal(1, await Count("users"));
+    }
+
+    private static byte[] Hash(byte seed) => Enumerable.Repeat(seed, 32).ToArray();
+
+    private async Task<(Guid UserId, byte[] Hash)> OpenSession()
+    {
+        var userId = Guid.CreateVersion7();
+        await Dispatch(new SaveUserCommand(Register(userId, Phone)));
+        var hash = Hash(5);
+        await Dispatch(new SaveSessionCommand(Session.Open(Guid.CreateVersion7(), userId, Guid.CreateVersion7(), hash, Now, Policy)));
+        return (userId, hash);
+    }
+
+    private Task<bool> Edit(byte[] hash, Action<Session> edit) => Dispatch(new EditSessionCommand(hash, edit));
+
     // --- Mise en place ---
 
     private static User Register(Guid id, PhoneNumber phone) =>
@@ -152,6 +301,55 @@ public sealed class UserAndSessionRepositoryTests(PostgresFixture postgres) : IA
             await sessions.Save(command.Session, cancellationToken);
             return 0;
         }
+    }
+
+    private sealed record EditSessionCommand(byte[] Hash, Action<Session> Edit, Action? Loaded = null, Task? Meeting = null) : ICommand<bool>;
+
+    private sealed class EditSessionHandler(ISessionRepository sessions) : ICommandHandler<EditSessionCommand, bool>
+    {
+        public async Task<bool> Handle(EditSessionCommand command, CancellationToken cancellationToken)
+        {
+            var session = await sessions.FindByRefreshTokenHash(command.Hash, cancellationToken);
+            if (session is null)
+            {
+                return false;
+            }
+
+            command.Loaded?.Invoke();
+            if (command.Meeting is not null)
+            {
+                await command.Meeting;
+            }
+
+            try
+            {
+                command.Edit(session);
+            }
+            catch (DomainError refusal) when (refusal is IRecordedRefusal)
+            {
+                await sessions.Save(session, cancellationToken);
+                throw;
+            }
+
+            await sessions.Save(session, cancellationToken);
+            return true;
+        }
+    }
+
+    private sealed record FindGoogleUserCommand(string GoogleId) : ICommand<Guid?>;
+
+    private sealed class FindGoogleUserHandler(IUserRepository users) : ICommandHandler<FindGoogleUserCommand, Guid?>
+    {
+        public async Task<Guid?> Handle(FindGoogleUserCommand command, CancellationToken cancellationToken) =>
+            (await users.FindByGoogleId(command.GoogleId, cancellationToken))?.Id;
+    }
+
+    private sealed record EmailIsTakenCommand(string Email) : ICommand<bool>;
+
+    private sealed class EmailIsTakenHandler(IUserRepository users) : ICommandHandler<EmailIsTakenCommand, bool>
+    {
+        public Task<bool> Handle(EmailIsTakenCommand command, CancellationToken cancellationToken) =>
+            users.EmailIsTaken(command.Email, cancellationToken);
     }
 
     private sealed record FindUserCommand(PhoneNumber Phone) : ICommand<Guid?>;

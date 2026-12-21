@@ -1,4 +1,7 @@
+using CvIa.Application.Identity.Commands.LogOut;
+using CvIa.Application.Identity.Commands.RenewSession;
 using CvIa.Application.Identity.Commands.RequestOtpCode;
+using CvIa.Application.Identity.Commands.SignInWithGoogle;
 using CvIa.Application.Identity.Commands.SignInWithOtp;
 using CvIa.Application.Identity.Ports;
 using CvIa.Application.Identity.Queries.GetMe;
@@ -12,7 +15,10 @@ using CvIa.Infrastructure.Identity.Readers;
 using CvIa.Infrastructure.Identity.Tokens;
 
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Http.Resilience;
 using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Protocols;
+using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 
 namespace CvIa.Infrastructure.Identity;
 
@@ -56,6 +62,8 @@ internal static class IdentityServiceCollectionExtensions
             return new SessionPolicy(TimeSpan.FromDays(session.LifetimeDays), TimeSpan.FromSeconds(session.PreviousTokenGraceSeconds));
         });
 
+        AddGoogle(services);
+
         services.AddSingleton<IAccessTokenIssuer, JwtAccessTokenIssuer>();
         services.AddSingleton<IRefreshTokenGenerator, RandomRefreshTokenGenerator>();
         services.AddSingleton<IOtpSender, SmtpOtpSender>();
@@ -67,6 +75,9 @@ internal static class IdentityServiceCollectionExtensions
         services.AddScoped<IUserRepository, EfUserRepository>();
         services.AddScoped<ISessionRepository, EfSessionRepository>();
         services.AddScoped<ICommandHandler<SignInWithOtpCommand, SignInWithOtpResponse>, SignInWithOtpHandler>();
+        services.AddScoped<ICommandHandler<SignInWithGoogleCommand, SignInWithGoogleResponse>, SignInWithGoogleHandler>();
+        services.AddScoped<ICommandHandler<RenewSessionCommand, RenewSessionResponse>, RenewSessionHandler>();
+        services.AddScoped<ICommandHandler<LogOutCommand, LogOutResponse>, LogOutHandler>();
         services.AddScoped<ICommandHandler<RequestOtpCodeCommand, RequestOtpCodeResponse>, RequestOtpCodeHandler>();
 
         services.AddScoped<IMeReader, EfMeReader>();
@@ -76,5 +87,31 @@ internal static class IdentityServiceCollectionExtensions
         services.AddScoped<IQueryHandler<ListActiveCountriesQuery, IReadOnlyList<CountryReadModel>>, ListActiveCountriesHandler>();
 
         return services;
+    }
+
+    private static void AddGoogle(IServiceCollection services)
+    {
+        services.AddOptions<GoogleOptions>().BindConfiguration(GoogleOptions.SectionName).ValidateDataAnnotations().ValidateOnStart();
+        services.AddSingleton<IValidateOptions<GoogleOptions>, GoogleOptionsValidator>();
+
+        // Un code d'autorisation Google ne sert qu'une fois : aucun nouvel essai sur le POST d'échange.
+        services.AddHttpClient<GoogleOAuthIdentityProvider>()
+            .AddStandardResilienceHandler(resilience =>
+            {
+                resilience.Retry.DisableForUnsafeHttpMethods();
+                resilience.AttemptTimeout.Timeout = TimeSpan.FromSeconds(8);
+                resilience.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(10);
+                resilience.CircuitBreaker.SamplingDuration = TimeSpan.FromSeconds(30);
+            });
+        services.AddHttpClient("google-keys");
+        services.AddSingleton<IConfigurationManager<OpenIdConnectConfiguration>>(provider =>
+            new ConfigurationManager<OpenIdConnectConfiguration>(
+                GoogleOAuthIdentityProvider.DiscoveryEndpoint,
+                new OpenIdConnectConfigurationRetriever(),
+                new HttpDocumentRetriever(provider.GetRequiredService<IHttpClientFactory>().CreateClient("google-keys")) { RequireHttps = true }));
+        services.AddScoped<IGoogleIdentityProvider>(provider =>
+            provider.GetRequiredService<IOptions<GoogleOptions>>().Value.HasCredentials
+                ? provider.GetRequiredService<GoogleOAuthIdentityProvider>()
+                : ActivatorUtilities.CreateInstance<FakeGoogleIdentityProvider>(provider));
     }
 }

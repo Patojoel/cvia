@@ -109,6 +109,10 @@ export const authFrLang = {
     "Connexion Google annulée. Vous pouvez recommencer ou utiliser votre numéro.",
   "auth.errors.TOO_MANY_REQUESTS":
     "Trop de tentatives depuis ce réseau. Réessayez dans quelques minutes.",
+  "auth.errors.SIGN_IN_CONFLICT":
+    "Deux connexions sont arrivées en même temps. Recommencez.",
+  "auth.errors.INVALID_REQUEST":
+    "La connexion n'a pas pu démarrer. Rechargez la page, puis recommencez.",
 
   // Barre du haut
   "auth.back": "Retour",

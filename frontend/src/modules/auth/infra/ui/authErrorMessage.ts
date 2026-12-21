@@ -21,6 +21,8 @@ const KNOWN_CODES = new Set([
   "GOOGLE_UNAVAILABLE",
   "GOOGLE_CANCELLED",
   "TOO_MANY_REQUESTS",
+  "SIGN_IN_CONFLICT",
+  "INVALID_REQUEST",
 ]);
 
 export const isKnownAuthCode = (

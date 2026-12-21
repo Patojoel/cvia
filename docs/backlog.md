@@ -8,11 +8,11 @@ Authentification UC-001 à UC-006. Partie métier validée le 2026-12-20 ; parti
 
 | Lot | Contenu | Statut |
 |---|---|---|
-| 1 | Socle : outbox et relais, `processed_events`, erreurs 401/503, refus enregistrés, `23505` → `ConflictError`, CSRF, limiteurs ; pays + seed + `GET /countries` ; `IOtpSender` SMTP (Mailpit) | à faire |
-| 2 | UC-002 Demander un code | à faire |
-| 3 | UC-003 Se connecter par code (+ ouverture de session, cookies, `GET /me`) | à faire |
-| 4 | UC-005 Rester connecté + UC-006 Se déconnecter | à faire |
-| 5 | UC-004 Se connecter avec Google (réel ou fake) | à faire |
+| 1 | Socle : outbox et relais, `processed_events`, erreurs 401/503, refus enregistrés, `23505` → `ConflictError`, CSRF, limiteurs ; pays + seed + `GET /countries` ; `IOtpSender` SMTP (Mailpit) | fait |
+| 2 | UC-002 Demander un code | fait |
+| 3 | UC-003 Se connecter par code (+ ouverture de session, cookies, `GET /me`) | fait |
+| 4 | UC-005 Rester connecté + UC-006 Se déconnecter | fait (aucune migration) |
+| 5 | UC-004 Se connecter avec Google (réel ou fake) | fait (aucune migration) |
 
 ## À faire
 

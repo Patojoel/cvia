@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 
 using CvIa.Api.Identity;
 using CvIa.Api.Identity.Cookies;
+using CvIa.Api.Identity.Google;
 using CvIa.Api.Shared;
 using CvIa.Api.Shared.Authentication;
 using CvIa.Api.Shared.Csrf;
@@ -44,6 +45,7 @@ builder.Services.AddJwtAuthentication();
 builder.Services.AddRateLimiting();
 builder.Services.AddTrustedProxies();
 builder.Services.AddIdentityCookies();
+builder.Services.AddGoogleSignIn(builder.Environment);
 builder.Services.AddCorsAllowList(builder.Configuration, builder.Environment.IsProduction());
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();

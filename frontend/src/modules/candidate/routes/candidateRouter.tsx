@@ -53,6 +53,23 @@ export const candidateRoutes = (store: AppStore): RouteObject[] => [
         },
       },
       {
+        path: CANDIDATE_ROUTES.payPack,
+        lazy: {
+          Component: async () =>
+            (await import("../credits/infra/ui/pay-pack-page/PayPackPageView"))
+              .PayPackPageView,
+        },
+      },
+      {
+        path: CANDIDATE_ROUTES.payment,
+        lazy: {
+          Component: async () =>
+            (
+              await import("../credits/infra/ui/payment-status-page/PaymentStatusPageView")
+            ).PaymentStatusPageView,
+        },
+      },
+      {
         path: CANDIDATE_ROUTES.profile,
         lazy: {
           Component: async () =>

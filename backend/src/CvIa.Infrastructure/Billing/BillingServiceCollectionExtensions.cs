@@ -1,14 +1,23 @@
 using CvIa.Application.Billing.Commands.GrantWelcomeBonus;
+using CvIa.Application.Billing.Commands.PurchaseCredits;
+using CvIa.Application.Billing.Commands.SettlePayment;
+using CvIa.Application.Billing.Commands.StartPayment;
+using CvIa.Application.Billing.Ports;
 using CvIa.Application.Billing.Queries.GetMyCreditPacks;
 using CvIa.Application.Billing.Queries.GetMyCredits;
+using CvIa.Application.Billing.Queries.GetMyPayment;
+using CvIa.Application.Billing.Queries.GetMyPaymentMethods;
 using CvIa.Application.Billing.Subscribers;
 using CvIa.Application.Shared;
 using CvIa.Domain.Billing;
+using CvIa.Domain.Billing.Payments;
 using CvIa.Domain.Identity;
+using CvIa.Infrastructure.Billing.Payments;
 using CvIa.Infrastructure.Billing.Persistence;
 using CvIa.Infrastructure.Billing.Readers;
 
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
 namespace CvIa.Infrastructure.Billing;
 
@@ -27,6 +36,37 @@ internal static class BillingServiceCollectionExtensions
 
         services.AddScoped<ICreditPacksReader, EfCreditPacksReader>();
         services.AddScoped<IQueryHandler<GetMyCreditPacksQuery, CreditPacksReadModel>, GetMyCreditPacksHandler>();
+
+        AddPayments(services);
         return services;
+    }
+
+    private static void AddPayments(IServiceCollection services)
+    {
+        services.AddOptions<PaymentOptions>().BindConfiguration(PaymentOptions.SectionName).ValidateDataAnnotations().ValidateOnStart();
+        services.AddSingleton<IValidateOptions<PaymentOptions>, PaymentOptionsValidator>();
+
+        // Le simulateur n'est branché que sur demande (Development, Test) ; ailleurs, aucun fournisseur tant que l'agrégateur réel manque.
+        services.AddSingleton<SimulatedPaymentProvider>();
+        services.AddSingleton<IEnumerable<IPaymentProvider>>(provider =>
+            provider.GetRequiredService<IOptions<PaymentOptions>>().Value.EnableSimulator
+                ? [provider.GetRequiredService<SimulatedPaymentProvider>()]
+                : []);
+        services.AddSingleton<IPaymentProviders, PaymentProviders>();
+
+        services.AddScoped<IPaymentCatalog, EfPaymentCatalog>();
+        services.AddScoped<IPaymentRepository, EfPaymentRepository>();
+        services.AddScoped<ICommandHandler<StartPaymentCommand, StartPaymentResponse>, StartPaymentHandler>();
+        services.AddScoped<ICommandHandler<SettlePaymentCommand, SettlePaymentResponse>, SettlePaymentHandler>();
+        services.AddScoped<ICommandHandler<PurchaseCreditsCommand, PurchaseCreditsResponse>, PurchaseCreditsHandler>();
+        services.AddScoped<IIntegrationEventConsumer<PaymentConfirmed>, WhenPaymentConfirmed>();
+
+        services.AddScoped<IPaymentMethodsReader, EfPaymentMethodsReader>();
+        services.AddScoped<IQueryHandler<GetMyPaymentMethodsQuery, PaymentMethodsReadModel>, GetMyPaymentMethodsHandler>();
+        services.AddScoped<IMyPaymentReader, SqlMyPaymentReader>();
+        services.AddScoped<IQueryHandler<GetMyPaymentQuery, PaymentReadModel>, GetMyPaymentHandler>();
+
+        services.AddSingleton<PaymentReconciler>();
+        services.AddHostedService<PaymentReconciliationService>();
     }
 }

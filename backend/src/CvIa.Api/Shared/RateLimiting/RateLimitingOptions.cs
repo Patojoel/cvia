@@ -26,4 +26,12 @@ public sealed class RateLimitingOptions
     /// <summary>Ajouts d'e-mail (envoi du lien de confirmation) par compte et par heure (UC-008 A6). Compte les requêtes, par instance.</summary>
     [Range(1, 1_000)]
     public int EmailConfirmationsPerUserPerHour { get; set; } = 3;
+
+    /// <summary>Paiements lancés par compte et par heure (UC-023). Un rejeu de clé compte aussi.</summary>
+    [Range(1, 1_000)]
+    public int PaymentsPerUserPerHour { get; set; } = 10;
+
+    /// <summary>Webhooks de paiement par IP et par minute : filet devant la vérification de signature.</summary>
+    [Range(1, 100_000)]
+    public int PaymentWebhooksPerIpPerMinute { get; set; } = 120;
 }

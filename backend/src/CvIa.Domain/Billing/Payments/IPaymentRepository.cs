@@ -1,0 +1,19 @@
+namespace CvIa.Domain.Billing.Payments;
+
+public interface IPaymentRepository
+{
+    /// <summary>Le paiement de ce compte créé avec cette clé d'idempotence, ou <c>null</c> (R7).</summary>
+    Task<Payment?> FindByIdempotencyKey(Guid userId, string idempotencyKey, CancellationToken cancellationToken);
+
+    /// <summary>Vrai si ce compte a un paiement sans fin demandé après <paramref name="since"/> (R6).</summary>
+    Task<bool> HasPendingSince(Guid userId, DateTimeOffset since, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Un paiement par son id, sans compte : seulement pour la réponse d'un fournisseur (webhook signé, état redemandé), jamais
+    /// pour une requête d'utilisateur.
+    /// </summary>
+    Task<Payment?> FindForSettlement(Guid paymentId, CancellationToken cancellationToken);
+
+    /// <summary>Insère un paiement neuf, ou sa fin, avec la <c>version</c> lue (verrou optimiste).</summary>
+    Task Save(Payment payment, CancellationToken cancellationToken);
+}

@@ -3,11 +3,15 @@ import { HttpProvider } from "@/infrastructure/http/HttpProvider";
 import type { CreditsReadGateway } from "../../../gateway/read/CreditsReadGateway";
 import type { GetMyCreditPacksResponse } from "../../../usecases/get-my-credit-packs/GetMyCreditPacksResponse";
 import type { GetMyCreditsResponse } from "../../../usecases/get-my-credits/GetMyCreditsResponse";
+import type { GetMyPaymentResponse } from "../../../usecases/get-my-payment/GetMyPaymentResponse";
+import type { GetMyPaymentMethodsResponse } from "../../../usecases/get-my-payment-methods/GetMyPaymentMethodsResponse";
 import { creditsApiRoutes } from "../api-routes/credits-api-routes";
 import {
   CreditsFactory,
   type CreditPacksApiDto,
   type MyCreditsApiDto,
+  type PaymentApiDto,
+  type PaymentMethodsApiDto,
 } from "../factory/CreditsFactory";
 
 export class HttpCreditsReadGateway
@@ -30,5 +34,26 @@ export class HttpCreditsReadGateway
       signal,
     });
     return CreditsFactory.packsFromApi(body);
+  }
+
+  async listMyPaymentMethods(
+    signal?: AbortSignal,
+  ): Promise<GetMyPaymentMethodsResponse> {
+    const body = await this.getWithResult<PaymentMethodsApiDto>({
+      url: creditsApiRoutes.myPaymentMethods,
+      signal,
+    });
+    return CreditsFactory.paymentMethodsFromApi(body);
+  }
+
+  async getMyPayment(
+    paymentId: string,
+    signal?: AbortSignal,
+  ): Promise<GetMyPaymentResponse> {
+    const body = await this.getWithResult<PaymentApiDto>({
+      url: creditsApiRoutes.myPayment(paymentId),
+      signal,
+    });
+    return CreditsFactory.paymentFromApi(body);
   }
 }

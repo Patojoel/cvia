@@ -6,10 +6,12 @@ namespace CvIa.Infrastructure.Billing.Persistence;
 internal static class BillingCodes
 {
     public const string WelcomeBonus = "welcome_bonus";
+    public const string Purchase = "purchase";
 
     public static string Kind(CreditEntryKind kind) => kind switch
     {
         CreditEntryKind.WelcomeBonus => WelcomeBonus,
+        CreditEntryKind.Purchase => Purchase,
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
     };
 }

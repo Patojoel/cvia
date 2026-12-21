@@ -57,3 +57,8 @@ Un terme = un mot. Tout nouveau terme entre ici **avant** d'être codé. Le code
 | Jeton d'accès | `IAccessTokenIssuer` | JWT de 15 minutes dans le cookie `cvia_at` (`sub`, `iat`, `exp`, `iss`, `aud`, `typ=at+jwt`) |
 | Jeton de renouvellement | `IRefreshTokenGenerator` | 32 octets aléatoires en base64url dans le cookie `cvia_rt` ; seul son SHA-256 est en base |
 | Vérification d'un code | `CodeVerification` | une saisie du code : intention `verified` (`one_time_code_states`) et issue `confirmed` ou `rejected` (`one_time_code_completed_steps`) |
+| Recharge, paiement | `Payment` | l'achat d'un pack par Mobile Money (UC-023) : prix et crédits figés à la création, statut déduit `pending` (10 min), `expired`, `confirmed` ou `failed`. Tables `payments`, `payment_states` (intention `paid`), `payment_collections` (fournisseur, moyen, référence, clé d'idempotence), `payment_completed_steps` (`confirmed` ou `rejected`) |
+| Moyen de paiement | `PaymentMethod` | opérateur Mobile Money ouvert dans un pays : `mtn_momo`, `orange_money` (table `payment_methods`, avec le fournisseur qui l'encaisse) |
+| Fournisseur de paiement | `IPaymentProvider` | l'agrégateur qui encaisse ; en Development et Test, le simulateur `simulator` |
+| Numéro payeur | `PayerPhoneNumber` | le numéro qui valide le paiement ; prérempli avec celui du compte, modifiable, jamais stocké |
+| Paiement confirmé (fait annoncé) | `PaymentConfirmed` | le fournisseur a encaissé le prix figé ; déclenche l'ajout des crédits achetés (nature `purchase`, sans échéance) |

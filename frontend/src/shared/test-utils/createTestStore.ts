@@ -12,6 +12,7 @@ import {
 } from "@/modules/auth/tests/unit/FakeAuthGateways";
 import type { CandidateDependencies } from "@/modules/candidate/config/CandidateDependencies";
 import { FakeCreditsReadGateway } from "@/modules/candidate/credits/tests/unit/FakeCreditsReadGateway";
+import { FakeCreditsWriteGateway } from "@/modules/candidate/credits/tests/unit/FakeCreditsWriteGateway";
 import type { SystemDependencies } from "@/modules/system/config/SystemDependencies";
 import { FakeStatusReadGateway } from "@/modules/system/status/tests/unit/FakeStatusReadGateway";
 
@@ -39,6 +40,7 @@ export function createTestStore(overrides: TestDependencies = {}) {
     candidate: {
       credits: {
         creditsReadGateway: new FakeCreditsReadGateway(),
+        creditsWriteGateway: new FakeCreditsWriteGateway(),
         ...overrides.candidate?.credits,
       },
     },

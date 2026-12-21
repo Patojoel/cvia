@@ -32,7 +32,7 @@ public static class DependencyInjection
         services.AddScoped<IQueryDispatcher, QueryDispatcher>();
 
         services.AddOptions<OutboxOptions>().BindConfiguration(OutboxOptions.SectionName).ValidateDataAnnotations().ValidateOnStart();
-        services.AddSingleton(IdentityIntegrationEvents.Register(new IntegrationEventTypes()));
+        services.AddSingleton(BillingIntegrationEvents.Register(IdentityIntegrationEvents.Register(new IntegrationEventTypes())));
         services.AddScoped<OutboxWriter>();
         services.AddSingleton<OutboxProcessor>();
         services.AddHostedService<OutboxRelay>();

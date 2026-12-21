@@ -2,6 +2,8 @@ import { api, gatewayQuery } from "@/app/store/api";
 
 import type { GetMyCreditPacksResponse } from "../../usecases/get-my-credit-packs/GetMyCreditPacksResponse";
 import type { GetMyCreditsResponse } from "../../usecases/get-my-credits/GetMyCreditsResponse";
+import type { GetMyPaymentResponse } from "../../usecases/get-my-payment/GetMyPaymentResponse";
+import type { GetMyPaymentMethodsResponse } from "../../usecases/get-my-payment-methods/GetMyPaymentMethodsResponse";
 
 export const creditsApi = api.injectEndpoints({
   endpoints: (build) => ({
@@ -19,7 +21,28 @@ export const creditsApi = api.injectEndpoints({
       // Donnée de référence du pays : elle change rarement.
       keepUnusedDataFor: 3600,
     }),
+    getMyPaymentMethods: build.query<GetMyPaymentMethodsResponse, void>({
+      queryFn: gatewayQuery(({ candidate }, _arg, signal) =>
+        candidate.credits.creditsReadGateway.listMyPaymentMethods(signal),
+      ),
+      providesTags: [{ type: "PaymentMethods", id: "MINE" }],
+      // Donnée de référence du pays : elle change rarement.
+      keepUnusedDataFor: 3600,
+    }),
+    getMyPayment: build.query<GetMyPaymentResponse, string>({
+      queryFn: gatewayQuery(({ candidate }, paymentId, signal) =>
+        candidate.credits.creditsReadGateway.getMyPayment(paymentId, signal),
+      ),
+      providesTags: (_result, _error, paymentId) => [
+        { type: "Payments", id: paymentId },
+      ],
+    }),
   }),
 });
 
-export const { useGetMyCreditsQuery, useGetMyCreditPacksQuery } = creditsApi;
+export const {
+  useGetMyCreditsQuery,
+  useGetMyCreditPacksQuery,
+  useGetMyPaymentMethodsQuery,
+  useGetMyPaymentQuery,
+} = creditsApi;

@@ -32,5 +32,7 @@ internal sealed class CsrfHeaderMiddleware(RequestDelegate next, IProblemDetails
     private static bool MustCarryHeader(HttpRequest request) =>
         (HttpMethods.IsPost(request.Method) || HttpMethods.IsPut(request.Method)
             || HttpMethods.IsPatch(request.Method) || HttpMethods.IsDelete(request.Method))
-        && request.Path.StartsWithSegments("/api");
+        && request.Path.StartsWithSegments("/api")
+        // Un fournisseur de paiement n'a ni cookie ni en-tête CSRF : sa signature fait foi (UC-023 R8).
+        && !request.Path.StartsWithSegments("/api/v1/webhooks");
 }

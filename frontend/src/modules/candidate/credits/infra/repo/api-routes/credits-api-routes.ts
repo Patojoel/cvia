@@ -2,4 +2,8 @@
 export const creditsApiRoutes = {
   myCredits: "me/credits",
   myCreditPacks: "me/credit-packs",
+  myPaymentMethods: "me/payment-methods",
+  myPayments: "me/payments",
+  myPayment: (paymentId: string) =>
+    `me/payments/${encodeURIComponent(paymentId)}`,
 } as const;

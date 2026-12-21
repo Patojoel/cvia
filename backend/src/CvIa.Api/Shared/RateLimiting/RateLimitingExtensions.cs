@@ -34,6 +34,9 @@ internal static class RateLimitingExtensions
             limiter.AddPolicy(RateLimitPolicies.AuthPerIp, context =>
                 SlidingPerIp(context, settings.Value.AuthRequestsPerIpPerMinute, TimeSpan.FromMinutes(1)));
             limiter.AddPolicy(RateLimitPolicies.EmailPerUser, context => PerUser(context, settings.Value.EmailConfirmationsPerUserPerHour, TimeSpan.FromHours(1)));
+            limiter.AddPolicy(RateLimitPolicies.PaymentsPerUser, context => PerUser(context, settings.Value.PaymentsPerUserPerHour, TimeSpan.FromHours(1)));
+            limiter.AddPolicy(RateLimitPolicies.WebhooksPerIp, context =>
+                SlidingPerIp(context, settings.Value.PaymentWebhooksPerIpPerMinute, TimeSpan.FromMinutes(1)));
             limiter.AddPolicy(RateLimitPolicies.Session, context => PerRefreshToken(context, settings.Value.SessionRequestsPerTokenPerMinute));
             // Le filet par IP de la politique « session » : un cookie qui change à chaque appel ne contourne pas le compteur par jeton.
             limiter.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
@@ -101,7 +104,7 @@ internal static class RateLimitingExtensions
 
     // Une fenêtre glissante ne donne pas son délai : on annonce la fenêtre entière, la borne haute sûre.
     private static TimeSpan WindowOf(HttpContext context) =>
-        context.GetEndpoint()?.Metadata.GetMetadata<EnableRateLimitingAttribute>()?.PolicyName is RateLimitPolicies.OtpPerIp or RateLimitPolicies.EmailPerUser
+        context.GetEndpoint()?.Metadata.GetMetadata<EnableRateLimitingAttribute>()?.PolicyName is RateLimitPolicies.OtpPerIp or RateLimitPolicies.EmailPerUser or RateLimitPolicies.PaymentsPerUser
             ? TimeSpan.FromHours(1)
             : TimeSpan.FromMinutes(1);
 

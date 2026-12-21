@@ -5,6 +5,7 @@ import { useSidebar } from "@/components/ui/sidebar";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { cn } from "@/shared/lib/utils";
 
+import { navBadgeClassName } from "./navBadge";
 import { getMobileTabs } from "./navigation";
 import type { AppShellConfig, AppShellLink } from "./types";
 import { useActiveEntry } from "./useActiveEntry";
@@ -39,7 +40,19 @@ function Tab({ link, isActive }: { link: AppShellLink; isActive: boolean }) {
       onPointerDown={() => void link.preload?.()}
       className={cn(tabClassName, isActive && "text-primary")}
     >
-      <link.icon className="size-6" aria-hidden="true" />
+      <span className="relative">
+        <link.icon className="size-6" aria-hidden="true" />
+        {link.badge ? (
+          <span
+            className={cn(
+              navBadgeClassName,
+              "absolute -top-2 left-3.5 ring-2 ring-background",
+            )}
+          >
+            {link.badge}
+          </span>
+        ) : null}
+      </span>
       <span className="max-w-full truncate px-1">{title}</span>
     </NavLink>
   );

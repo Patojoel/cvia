@@ -57,7 +57,7 @@ describe("Crédits (UC-020, UC-021)", () => {
           },
           {
             id: "b",
-            kind: "purchase",
+            kind: "refund",
             amount: 20,
             createdAt: "2026-12-22T10:00:00Z",
             expiresAt: null,

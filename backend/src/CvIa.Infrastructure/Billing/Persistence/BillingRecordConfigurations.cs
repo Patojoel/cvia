@@ -13,7 +13,7 @@ internal sealed class CreditEntryRecordConfiguration : IEntityTypeConfiguration<
     {
         builder.ToTable("credit_entries", table =>
         {
-            table.HasCheckConstraint("ck_credit_entries_kind", $"kind IN ('{BillingCodes.WelcomeBonus}')");
+            table.HasCheckConstraint("ck_credit_entries_kind", $"kind IN ('{BillingCodes.WelcomeBonus}', '{BillingCodes.Purchase}')");
             table.HasCheckConstraint("ck_credit_entries_amount", "amount <> 0");
         });
         builder.HasKey(e => e.Id);
@@ -26,6 +26,8 @@ internal sealed class CreditEntryRecordConfiguration : IEntityTypeConfiguration<
         builder.Property(e => e.CreatedAt).HasColumnType("timestamptz");
 
         builder.HasIndex(e => new { e.UserId, e.CreatedAt }).IsDescending(false, true).HasDatabaseName("ix_credit_entries_user_created");
+        // UC-023 R10 : un paiement ne crédite qu'une fois, même si l'annonce est livrée deux fois.
+        builder.HasIndex(e => e.SourceId).IsUnique().HasFilter($"kind = '{BillingCodes.Purchase}'").HasDatabaseName("ux_credit_entries_purchase_source");
         builder.HasOne<UserRecord>().WithMany().HasForeignKey(e => e.UserId).OnDelete(DeleteBehavior.Cascade);
     }
 }

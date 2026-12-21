@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 import { Busy } from "@/components/feedback/Busy";
 import { Badge } from "@/components/ui/badge";
 import { QueryError } from "@/components/ui/query-error";
@@ -5,6 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { cn } from "@/shared/lib/utils";
 
+import { candidatePaths } from "../../../../../routes/candidateRoutes";
 import type { CreditPack } from "../../../../models/CreditPack";
 import { useCreditPacks } from "./useCreditPacks";
 
@@ -53,7 +56,7 @@ export function CreditPacksSection() {
   );
 }
 
-/** R2, R3 : nom, crédits et prix ; le pack mis en avant porte « Le plus choisi ». */
+/** R2, R3 : nom, crédits et prix ; le pack mis en avant porte « Le plus choisi ». Toucher la carte mène au paiement (UC-023). */
 function PackCard({
   pack,
   price,
@@ -66,31 +69,36 @@ function PackCard({
   const { formatMessage, formatNumber } = useI18n();
 
   return (
-    <li
-      className={cn(
-        "flex min-h-24 flex-col gap-1 rounded-2xl border bg-card p-4",
-        pack.isFeatured && "border-primary ring-1 ring-primary",
-      )}
-    >
-      <div className="flex min-h-6 items-center justify-between gap-2">
-        <span className="text-sm font-medium text-muted-foreground">
-          {pack.code === "other"
-            ? null
-            : formatMessage({ id: `pages.credits.packs.names.${pack.code}` })}
-        </span>
-        {pack.isFeatured && (
-          <Badge>{formatMessage({ id: "pages.credits.packs.featured" })}</Badge>
+    <li>
+      <Link
+        to={candidatePaths.payPack(pack.id)}
+        className={cn(
+          "flex min-h-24 flex-col gap-1 rounded-2xl border bg-card p-4 transition-colors hover:bg-muted/50 focus-visible:outline-2 focus-visible:outline-ring",
+          pack.isFeatured && "border-primary ring-1 ring-primary",
         )}
-      </div>
-      <p className="text-xl font-semibold">
-        {formatMessage({
-          id: "pages.credits.packs.credits",
-          values: { count: pack.credits },
-        })}
-      </p>
-      <p className="text-sm tabular-nums">
-        {formatNumber(price, { style: "currency", currency })}
-      </p>
+      >
+        <div className="flex min-h-6 items-center justify-between gap-2">
+          <span className="text-sm font-medium text-muted-foreground">
+            {pack.code === "other"
+              ? null
+              : formatMessage({ id: `pages.credits.packs.names.${pack.code}` })}
+          </span>
+          {pack.isFeatured && (
+            <Badge>
+              {formatMessage({ id: "pages.credits.packs.featured" })}
+            </Badge>
+          )}
+        </div>
+        <p className="text-xl font-semibold">
+          {formatMessage({
+            id: "pages.credits.packs.credits",
+            values: { count: pack.credits },
+          })}
+        </p>
+        <p className="text-sm tabular-nums">
+          {formatNumber(price, { style: "currency", currency })}
+        </p>
+      </Link>
     </li>
   );
 }

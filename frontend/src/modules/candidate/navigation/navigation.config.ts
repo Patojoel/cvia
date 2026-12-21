@@ -75,3 +75,22 @@ export const candidateNavigation: AppShellConfig = {
     },
   ],
 };
+
+const CREDITS_HREF = at(CANDIDATE_ROUTES.credits);
+
+/**
+ * Le solde de crédits en pastille sur le lien « Crédits » de la barre
+ * latérale ; sans solde connu (chargement, erreur), pas de pastille.
+ */
+export const withCreditsBadge = (
+  config: AppShellConfig,
+  badge: string | undefined,
+): AppShellConfig => ({
+  ...config,
+  navigation: config.navigation.map((group) => ({
+    ...group,
+    links: group.links.map((link) =>
+      link.href === CREDITS_HREF ? { ...link, badge } : link,
+    ),
+  })),
+});

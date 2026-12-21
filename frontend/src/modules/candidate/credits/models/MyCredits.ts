@@ -1,5 +1,5 @@
 /** La nature d'un mouvement ; `other` pour une nature que ce front ne connaît pas encore. */
-export type CreditEntryKind = "welcome_bonus" | "other";
+export type CreditEntryKind = "welcome_bonus" | "purchase" | "other";
 
 /** Un mouvement du grand livre (UC-021 R9). */
 export interface CreditEntry {

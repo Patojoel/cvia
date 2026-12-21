@@ -1,4 +1,5 @@
 import { authEnLang } from "./auth/auth-en";
+import { creditsEnLang } from "./credits/credits-en";
 import { commonsEnLang } from "./commons/commons-en";
 import { errorsEnLang } from "./errors/errors-en";
 import type { LocalMessage } from "./fr";
@@ -13,4 +14,5 @@ export const EN_LOCALE_MESSAGE: Record<LocalMessage, string> = {
   ...errorsEnLang,
   ...statusEnLang,
   ...authEnLang,
+  ...creditsEnLang,
 };

@@ -87,6 +87,40 @@ export const pagesEnLang: Record<keyof typeof pagesFrLang, string> = {
   "pages.credits.faq.topUp.a":
     "With Mobile Money or by card, with packs priced for your country.",
   "pages.credits.cta": "Top up my credits",
+  "pages.credits.kinds.purchase": "Credit purchase",
+  "pages.credits.payment.title": "Your top-up",
+  "pages.credits.payment.method": "Operator",
+  "pages.credits.payment.methods.mtn_momo": "MTN MoMo",
+  "pages.credits.payment.methods.orange_money": "Orange Money",
+  "pages.credits.payment.methods.other": "Mobile Money",
+  "pages.credits.payment.payer": "Paying number",
+  "pages.credits.payment.payerHint":
+    "This phone receives the approval request. It can be different from yours.",
+  "pages.credits.payment.payerInvalid": "Enter a {length}-digit number.",
+  "pages.credits.payment.submit": "Pay {price}",
+  "pages.credits.payment.sending": "Sending the request…",
+  "pages.credits.payment.packNotFound":
+    "This pack is no longer offered in your country. Choose another one.",
+  "pages.credits.payment.noMethod":
+    "Mobile Money payment is not open in your country yet.",
+  "pages.credits.payment.phoneRequired":
+    "To top up, first add your phone number and verify it.",
+  "pages.credits.payment.addPhone": "Add my number",
+  "pages.credits.payment.backToPacks": "See the packs",
+  "pages.credits.payment.pending.title": "Approve the payment on your phone",
+  "pages.credits.payment.pending.body":
+    "A {price} request is on its way to your {method} account. Approve it with your PIN. This page updates by itself.",
+  "pages.credits.payment.confirmed.title": "Payment received",
+  "pages.credits.payment.confirmed.body":
+    "{count, plural, one {# credit reaches} other {# credits reach}} your balance in a few seconds.",
+  "pages.credits.payment.failed.title": "Payment declined",
+  "pages.credits.payment.failed.body":
+    "Nothing was added. Check your Mobile Money balance, then try again.",
+  "pages.credits.payment.expired.title": "No answer from the operator",
+  "pages.credits.payment.expired.body":
+    "The request was not approved in time. If you paid anyway, your credits arrive as soon as the operator answers.",
+  "pages.credits.payment.seeCredits": "See my credits",
+  "pages.credits.payment.retry": "Try again",
 
   "pages.profile.preferences": "Preferences",
   "pages.profile.language": "Language",

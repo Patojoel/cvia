@@ -37,6 +37,7 @@ internal sealed class EfCreditAccountRepository(CvIaDbContext db) : ICreditAccou
             UserId = entry.UserId,
             Kind = BillingCodes.Kind(entry.Kind),
             Amount = entry.Amount,
+            SourceId = entry.SourceId,
             ExpiresAt = entry.ExpiresAt,
             CreatedAt = entry.CreatedAt,
         }));

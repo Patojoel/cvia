@@ -48,6 +48,28 @@ public sealed class CreditAccountTests
     }
 
     [Fact]
+    public void UC023_S1_R12_purchased_credits_are_added_without_expiry_and_point_to_their_payment()
+    {
+        var paymentId = Guid.Parse("0193d5a0-0000-7000-8000-0000000000b1");
+        var account = CreditAccount.Restore(UserId, available: 5, version: 1);
+
+        account.Purchase(EntryId, 30, paymentId, Now);
+
+        Assert.Equal(35, account.Available);
+        Assert.Equal(
+            new CreditEntry(EntryId, UserId, CreditEntryKind.Purchase, 30, Now, ExpiresAt: null, SourceId: paymentId),
+            Assert.Single(account.NewEntries));
+    }
+
+    [Fact]
+    public void UC023_a_purchase_is_always_a_positive_amount()
+    {
+        var account = CreditAccount.Open(UserId);
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => account.Purchase(EntryId, 0, Guid.CreateVersion7(), Now));
+    }
+
+    [Fact]
     public void R8_a_balance_is_never_restored_below_zero()
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => CreditAccount.Restore(UserId, available: -1, version: 0));

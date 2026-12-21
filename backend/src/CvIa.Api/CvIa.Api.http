@@ -130,3 +130,24 @@ Cookie: cvia_at=COLLER_LE_COOKIE
 ### UC-022 : les packs de crédits du pays du compte (Cameroun : 10, 30 et 70 crédits, prix en XAF)
 GET {{baseUrl}}/api/v1/me/credit-packs
 Cookie: cvia_at=COLLER_LE_COOKIE
+
+### UC-023 : les moyens de paiement du pays du compte (Cameroun : mtn_momo, orange_money)
+GET {{baseUrl}}/api/v1/me/payment-methods
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### UC-023 : payer le pack Standard (30 crédits, 2 500 XAF) ; 201. Simulateur : fin 0000 refusé, 9999 sans réponse, 1111 indisponible
+POST {{baseUrl}}/api/v1/me/payments
+Content-Type: application/json
+X-CvIa-Request: 1
+Idempotency-Key: demo-paiement-1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+{
+  "packId": "0193f2c0-0000-7000-8000-000000000002",
+  "method": "mtn_momo",
+  "payerNationalNumber": "699887766"
+}
+
+### UC-023 : le statut du paiement (pending, puis confirmed quelques secondes plus tard en local)
+GET {{baseUrl}}/api/v1/me/payments/COLLER_L_ID
+Cookie: cvia_at=COLLER_LE_COOKIE

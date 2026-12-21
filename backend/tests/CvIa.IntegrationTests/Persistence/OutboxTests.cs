@@ -10,6 +10,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Hosting.Internal;
 using Microsoft.Extensions.Time.Testing;
 
 namespace CvIa.IntegrationTests.Persistence;
@@ -275,6 +276,8 @@ public sealed class OutboxTests(PostgresFixture postgres) : IAsyncLifetime
         var services = new ServiceCollection();
         services.AddLogging();
         services.AddSingleton<IConfiguration>(configuration);
+        // L'hôte web le fournit toujours ; ici il sert aux validateurs d'options des tâches de fond (paiements).
+        services.AddSingleton<IHostEnvironment>(new HostingEnvironment { EnvironmentName = "Test" });
         services.AddInfrastructure(configuration);
         if (useFakeTime)
         {

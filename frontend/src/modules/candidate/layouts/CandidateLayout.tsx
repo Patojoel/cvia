@@ -1,13 +1,14 @@
 import { AppShell } from "@/components/app-shell";
 import { useAccountLanguage } from "@/modules/auth/infra/ui/useAccountLanguage";
 
-import { candidateNavigation } from "../navigation/navigation.config";
+import { useCandidateNavigation } from "../navigation/useCandidateNavigation";
 
 /**
- * Espace candidat. L'interface suit la langue du compte (UC-007a). Le solde de
- * crédits (`headerActions`) se branchera avec le module Billing.
+ * Espace candidat. L'interface suit la langue du compte (UC-007a) ; le lien
+ * « Crédits » de la barre latérale porte le solde (UC-021).
  */
 export function CandidateLayout() {
   useAccountLanguage();
-  return <AppShell config={candidateNavigation} />;
+  const navigation = useCandidateNavigation();
+  return <AppShell config={navigation} />;
 }

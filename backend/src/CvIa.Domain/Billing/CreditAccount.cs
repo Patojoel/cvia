@@ -42,4 +42,13 @@ public sealed class CreditAccount : AggregateRoot
         _newEntries.Add(new CreditEntry(entryId, Id, CreditEntryKind.WelcomeBonus, credits, now, now + WelcomeBonusValidity));
         Available += credits;
     }
+
+    /// <summary>UC-023 : ajoute les crédits d'un pack payé, sans échéance (R12), rattachés à leur paiement.</summary>
+    public void Purchase(Guid entryId, int credits, Guid paymentId, DateTimeOffset now)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(credits);
+        ArgumentOutOfRangeException.ThrowIfEqual(paymentId, Guid.Empty);
+        _newEntries.Add(new CreditEntry(entryId, Id, CreditEntryKind.Purchase, credits, now, ExpiresAt: null, SourceId: paymentId));
+        Available += credits;
+    }
 }

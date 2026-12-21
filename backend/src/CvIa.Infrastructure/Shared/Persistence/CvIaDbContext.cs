@@ -48,6 +48,16 @@ public sealed class CvIaDbContext(DbContextOptions<CvIaDbContext> options) : DbC
 
     internal DbSet<CreditPackRecord> CreditPacks => Set<CreditPackRecord>();
 
+    internal DbSet<PaymentMethodRecord> PaymentMethods => Set<PaymentMethodRecord>();
+
+    internal DbSet<PaymentRecord> Payments => Set<PaymentRecord>();
+
+    internal DbSet<PaymentStateRecord> PaymentStates => Set<PaymentStateRecord>();
+
+    internal DbSet<PaymentCollectionRecord> PaymentCollections => Set<PaymentCollectionRecord>();
+
+    internal DbSet<PaymentCompletedStepRecord> PaymentCompletedSteps => Set<PaymentCompletedStepRecord>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
         => modelBuilder.ApplyConfigurationsFromAssembly(typeof(CvIaDbContext).Assembly);
 }

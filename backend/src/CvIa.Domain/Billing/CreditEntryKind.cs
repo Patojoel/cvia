@@ -4,4 +4,5 @@ namespace CvIa.Domain.Billing;
 public enum CreditEntryKind
 {
     WelcomeBonus,
+    Purchase,
 }

@@ -86,6 +86,42 @@ export const pagesFrLang = {
   "pages.credits.faq.topUp.a":
     "Par Mobile Money ou par carte, avec des packs au prix de votre pays.",
   "pages.credits.cta": "Recharger mes crédits",
+  "pages.credits.kinds.purchase": "Achat de crédits",
+  "pages.credits.payment.title": "Votre recharge",
+  "pages.credits.payment.method": "Opérateur",
+  "pages.credits.payment.methods.mtn_momo": "MTN MoMo",
+  "pages.credits.payment.methods.orange_money": "Orange Money",
+  "pages.credits.payment.methods.other": "Mobile Money",
+  "pages.credits.payment.payer": "Numéro qui paie",
+  "pages.credits.payment.payerHint":
+    "Ce téléphone recevra la demande de validation. Il peut être différent du vôtre.",
+  "pages.credits.payment.payerInvalid":
+    "Saisissez un numéro de {length} chiffres.",
+  "pages.credits.payment.submit": "Payer {price}",
+  "pages.credits.payment.sending": "Envoi de la demande…",
+  "pages.credits.payment.packNotFound":
+    "Ce pack n'est plus proposé dans votre pays. Choisissez-en un autre.",
+  "pages.credits.payment.noMethod":
+    "Le paiement par Mobile Money n'est pas encore ouvert dans votre pays.",
+  "pages.credits.payment.phoneRequired":
+    "Pour recharger, ajoutez d'abord votre numéro de téléphone et vérifiez-le.",
+  "pages.credits.payment.addPhone": "Ajouter mon numéro",
+  "pages.credits.payment.backToPacks": "Voir les packs",
+  "pages.credits.payment.pending.title":
+    "Validez le paiement sur votre téléphone",
+  "pages.credits.payment.pending.body":
+    "Une demande de {price} part vers votre compte {method}. Validez-la avec votre code secret. Cette page se met à jour toute seule.",
+  "pages.credits.payment.confirmed.title": "Paiement reçu",
+  "pages.credits.payment.confirmed.body":
+    "{count, plural, one {# crédit arrive} other {# crédits arrivent}} sur votre solde dans quelques secondes.",
+  "pages.credits.payment.failed.title": "Paiement refusé",
+  "pages.credits.payment.failed.body":
+    "Rien n'a été ajouté. Vérifiez le solde de votre compte Mobile Money, puis réessayez.",
+  "pages.credits.payment.expired.title": "Pas de réponse de l'opérateur",
+  "pages.credits.payment.expired.body":
+    "La demande n'a pas été validée à temps. Si vous avez quand même payé, vos crédits arriveront dès que l'opérateur répondra.",
+  "pages.credits.payment.seeCredits": "Voir mes crédits",
+  "pages.credits.payment.retry": "Réessayer",
 
   "pages.profile.preferences": "Préférences",
   "pages.profile.language": "Langue",

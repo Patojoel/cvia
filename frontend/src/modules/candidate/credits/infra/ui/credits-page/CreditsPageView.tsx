@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 import { AppShellActionBar } from "@/components/app-shell";
 import { Busy } from "@/components/feedback/Busy";
 import { TopUpIllustration } from "@/components/illustrations";
@@ -7,7 +9,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { ListGroup } from "@/components/ui/list-group";
 import { QueryError } from "@/components/ui/query-error";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -91,24 +93,19 @@ export function CreditsPageView() {
         </Accordion>
       </section>
 
-      <AppShellActionBar>
-        <div className="space-y-1 md:text-right">
-          <Button
-            size="lg"
-            className="w-full md:w-auto md:px-8"
-            disabled
-            aria-describedby="credits-cta-hint"
+      {page.topUpPath && (
+        <AppShellActionBar>
+          <Link
+            to={page.topUpPath}
+            className={buttonVariants({
+              size: "lg",
+              className: "w-full md:w-auto md:px-8",
+            })}
           >
             {formatMessage({ id: "pages.credits.cta" })}
-          </Button>
-          <p
-            id="credits-cta-hint"
-            className="text-center text-xs text-muted-foreground md:text-right"
-          >
-            {formatMessage({ id: "common.comingSoon" })}
-          </p>
-        </div>
-      </AppShellActionBar>
+          </Link>
+        </AppShellActionBar>
+      )}
     </section>
   );
 }

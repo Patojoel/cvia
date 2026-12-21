@@ -114,6 +114,11 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("pk_credit_entries");
 
+                    b.HasIndex("SourceId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_credit_entries_purchase_source")
+                        .HasFilter("kind = 'purchase'");
+
                     b.HasIndex("UserId", "CreatedAt")
                         .IsDescending(false, true)
                         .HasDatabaseName("ix_credit_entries_user_created");
@@ -122,7 +127,7 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         {
                             t.HasCheckConstraint("ck_credit_entries_amount", "amount <> 0");
 
-                            t.HasCheckConstraint("ck_credit_entries_kind", "kind IN ('welcome_bonus')");
+                            t.HasCheckConstraint("ck_credit_entries_kind", "kind IN ('welcome_bonus', 'purchase')");
                         });
                 });
 
@@ -213,6 +218,243 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                             IsFeatured = false,
                             Position = (short)3,
                             PriceMinor = 5000L
+                        });
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Billing.Persistence.PaymentCollectionRecord", b =>
+                {
+                    b.Property<Guid>("StateId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("state_id");
+
+                    b.Property<string>("IdempotencyKey")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("idempotency_key");
+
+                    b.Property<string>("Method")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("method");
+
+                    b.Property<string>("Provider")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("provider");
+
+                    b.Property<string>("ProviderRef")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("text")
+                        .HasColumnName("provider_ref");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("StateId")
+                        .HasName("pk_payment_collections");
+
+                    b.HasIndex("Provider", "ProviderRef")
+                        .IsUnique()
+                        .HasDatabaseName("ux_payment_collections_provider_ref");
+
+                    b.HasIndex("UserId", "IdempotencyKey")
+                        .IsUnique()
+                        .HasDatabaseName("ux_payment_collections_user_key");
+
+                    b.ToTable("payment_collections", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_payment_collections_idempotency_key", "idempotency_key ~ '^[A-Za-z0-9_-]{1,64}$'");
+
+                            t.HasCheckConstraint("ck_payment_collections_method", "method IN ('mtn_momo', 'orange_money')");
+                        });
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Billing.Persistence.PaymentCompletedStepRecord", b =>
+                {
+                    b.Property<Guid>("StateId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("state_id");
+
+                    b.Property<DateTimeOffset>("CompletedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("completed_at");
+
+                    b.Property<string>("CompletedBy")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("text")
+                        .HasColumnName("completed_by");
+
+                    b.Property<string>("Outcome")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("outcome");
+
+                    b.Property<Guid>("PaymentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("payment_id");
+
+                    b.Property<string>("Step")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("step");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("StateId")
+                        .HasName("pk_payment_completed_steps");
+
+                    b.ToTable("payment_completed_steps", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_payment_completed_steps_outcome", "outcome IN ('confirmed', 'rejected')");
+
+                            t.HasCheckConstraint("ck_payment_completed_steps_step", "step IN ('paid')");
+                        });
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Billing.Persistence.PaymentMethodRecord", b =>
+                {
+                    b.Property<string>("CountryCode")
+                        .HasColumnType("char(2)")
+                        .HasColumnName("country_code");
+
+                    b.Property<string>("Method")
+                        .HasColumnType("text")
+                        .HasColumnName("method");
+
+                    b.Property<short>("Position")
+                        .HasColumnType("smallint")
+                        .HasColumnName("position");
+
+                    b.Property<string>("Provider")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("provider");
+
+                    b.HasKey("CountryCode", "Method")
+                        .HasName("pk_payment_methods");
+
+                    b.HasIndex("CountryCode", "Position")
+                        .IsUnique()
+                        .HasDatabaseName("ux_payment_methods_country_position");
+
+                    b.ToTable("payment_methods", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_payment_methods_method", "method IN ('mtn_momo', 'orange_money')");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            CountryCode = "CM",
+                            Method = "mtn_momo",
+                            Position = (short)1,
+                            Provider = "simulator"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Method = "orange_money",
+                            Position = (short)2,
+                            Provider = "simulator"
+                        });
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Billing.Persistence.PaymentRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<long>("AmountMinor")
+                        .HasColumnType("bigint")
+                        .HasColumnName("amount_minor");
+
+                    b.Property<int>("Credits")
+                        .HasColumnType("integer")
+                        .HasColumnName("credits");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasColumnType("char(3)")
+                        .HasColumnName("currency");
+
+                    b.Property<Guid>("PackId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("pack_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_payments");
+
+                    b.HasIndex("PackId")
+                        .HasDatabaseName("ix_payments_pack_id");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_payments_user");
+
+                    b.ToTable("payments", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_payments_amount_minor", "amount_minor > 0");
+
+                            t.HasCheckConstraint("ck_payments_credits", "credits > 0");
+
+                            t.HasCheckConstraint("ck_payments_currency", "currency ~ '^[A-Z]{3}$'");
+                        });
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Billing.Persistence.PaymentStateRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("PaymentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("payment_id");
+
+                    b.Property<DateTimeOffset>("RequestedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("requested_at");
+
+                    b.Property<string>("Step")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("step");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_payment_states");
+
+                    b.HasIndex("RequestedAt")
+                        .HasDatabaseName("ix_payment_states_requested");
+
+                    b.HasIndex("PaymentId", "Step")
+                        .IsUnique()
+                        .HasDatabaseName("ux_payment_states_payment_step");
+
+                    b.HasIndex("UserId", "RequestedAt")
+                        .IsDescending(false, true)
+                        .HasDatabaseName("ix_payment_states_user_requested");
+
+                    b.ToTable("payment_states", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_payment_states_step", "step IN ('paid')");
                         });
                 });
 
@@ -878,6 +1120,63 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_credit_packs_billing_countries_country_code");
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Billing.Persistence.PaymentCollectionRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.Billing.Persistence.PaymentStateRecord", null)
+                        .WithOne()
+                        .HasForeignKey("CvIa.Infrastructure.Billing.Persistence.PaymentCollectionRecord", "StateId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_payment_collections_payment_states_state_id");
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Billing.Persistence.PaymentCompletedStepRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.Billing.Persistence.PaymentStateRecord", null)
+                        .WithOne()
+                        .HasForeignKey("CvIa.Infrastructure.Billing.Persistence.PaymentCompletedStepRecord", "StateId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_payment_completed_steps_payment_states_state_id");
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Billing.Persistence.PaymentMethodRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.Billing.Persistence.BillingCountryRecord", null)
+                        .WithMany()
+                        .HasForeignKey("CountryCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_payment_methods_billing_countries_country_code");
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Billing.Persistence.PaymentRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.Billing.Persistence.CreditPackRecord", null)
+                        .WithMany()
+                        .HasForeignKey("PackId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_payments_credit_packs_pack_id");
+
+                    b.HasOne("CvIa.Infrastructure.Identity.Persistence.UserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_payments_users_user_id");
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Billing.Persistence.PaymentStateRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.Billing.Persistence.PaymentRecord", null)
+                        .WithMany()
+                        .HasForeignKey("PaymentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_payment_states_payments_payment_id");
                 });
 
             modelBuilder.Entity("CvIa.Infrastructure.Identity.Persistence.OneTimeCodeCompletedStepRecord", b =>

@@ -140,6 +140,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/payment-methods": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lire les moyens de paiement ouverts dans le pays de l'utilisateur connecté */
+        get: operations["GetMyPaymentMethods"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Payer un pack de crédits par Mobile Money (en-tête Idempotency-Key obligatoire) */
+        post: operations["StartPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/payments/{paymentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lire un paiement de l'utilisateur connecté et son statut (pending, expired, confirmed, failed) */
+        get: operations["GetMyPayment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/otp/request": {
         parameters: {
             query?: never;
@@ -391,6 +442,45 @@ export interface components {
             /** @description Les 50 derniers mouvements. */
             entries: components["schemas"]["CreditEntryReadModel"][];
         };
+        /** @description Les moyens de paiement ouverts dans le pays du compte, dans l'ordre d'affichage. */
+        PaymentMethodsReadModel: {
+            /** @description Codes : mtn_momo, orange_money. Liste vide si rien n'est ouvert. */
+            methods: string[];
+        };
+        /** @description Un paiement du compte, avec son statut déduit (UC-023). */
+        PaymentReadModel: {
+            /**
+             * Format: uuid
+             * @description Identifiant du paiement.
+             */
+            id: string;
+            /** @description pending, expired, confirmed ou failed. */
+            status: string;
+            /** @description Moyen de paiement : mtn_momo ou orange_money. */
+            method: string;
+            /**
+             * Format: int32
+             * @description Crédits du pack payé.
+             */
+            credits: number;
+            /**
+             * Format: int64
+             * @description Prix figé, dans la plus petite unité de la devise.
+             */
+            amountMinor: number;
+            /** @description Devise ISO 4217. */
+            currency: string;
+            /**
+             * Format: date-time
+             * @description Heure de la demande.
+             */
+            requestedAt: string;
+            /**
+             * Format: date-time
+             * @description Fin de l'attente (10 min après la demande).
+             */
+            expiresAt: string;
+        };
         ProblemDetails: {
             type?: null | string;
             title?: null | string;
@@ -472,6 +562,50 @@ export interface components {
             code: string;
             /** @description Code de parrainage (lettres et chiffres, 32 au plus). Pris en compte à la création du compte seulement. */
             referralCode?: null | string;
+        };
+        /** @description Payer un pack de crédits par Mobile Money (UC-023). Le prix n'est jamais envoyé : il est relu en base. */
+        StartPaymentRequest: {
+            /**
+             * Format: uuid
+             * @description Le pack choisi, parmi ceux du pays du compte.
+             */
+            packId: string;
+            /** @description Moyen de paiement : mtn_momo ou orange_money. */
+            method: string;
+            /** @description Le numéro qui paie, sans indicatif (ex. 699887766). Prérempli avec celui du compte, modifiable. */
+            payerNationalNumber: string;
+        };
+        /** @description Le paiement lancé : le prix et les crédits figés (UC-023 R3). Le statut se lit par `GET /me/payments/{id}`. */
+        StartPaymentResponse: {
+            /**
+             * Format: uuid
+             * @description Identifiant du paiement, généré par le serveur.
+             */
+            paymentId: string;
+            /** @description Moyen de paiement : mtn_momo ou orange_money. */
+            method: string;
+            /**
+             * Format: int32
+             * @description Crédits du pack, ajoutés à la confirmation.
+             */
+            credits: number;
+            /**
+             * Format: int64
+             * @description Prix figé, dans la plus petite unité de la devise.
+             */
+            amountMinor: number;
+            /** @description Devise ISO 4217 (ex. XAF). */
+            currency: string;
+            /**
+             * Format: date-time
+             * @description Heure de la demande.
+             */
+            requestedAt: string;
+            /**
+             * Format: date-time
+             * @description Au-delà, sans réponse, le paiement est « expiré » pour le candidat (10 min).
+             */
+            expiresAt: string;
         };
     };
     responses: never;
@@ -918,6 +1052,164 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CreditPacksReadModel"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetMyPaymentMethods: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentMethodsReadModel"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    StartPayment: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StartPaymentRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StartPaymentResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetMyPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                paymentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentReadModel"];
                 };
             };
             /** @description Unauthorized */

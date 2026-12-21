@@ -6,4 +6,6 @@ public sealed record UserSnapshot(
     UiLanguage Language,
     PhoneNumber? PhoneNumber,
     UserRegistration? Registration,
-    int Version);
+    int Version,
+    UserEmail? Email = null,
+    GoogleLink? Google = null);

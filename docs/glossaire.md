@@ -36,7 +36,8 @@ Un terme = un mot. Tout nouveau terme entre ici **avant** d'être codé. Le code
 | Jeton d'accès | `AccessToken` | courte durée |
 | Jeton de renouvellement | `RefreshToken` | à usage unique, prolonge la session. Le précédent reste accepté 60 s (`SessionPolicy.PreviousTokenGrace`) ; rejoué plus tard, il fait **révoquer** la session (étape `revoked`, code `SESSION_REVOKED`) |
 | Révocation | `revoked` | fin de session décidée par le système après le rejeu d'un jeton de renouvellement ; faux ami : la déconnexion (`logged_out`) est voulue par l'utilisateur |
-| Connexion Google | `GoogleSignIn` | identifiant Google `GoogleId` |
+| Connexion Google | `GoogleSignIn` | identifiant Google `GoogleId` (le `sub`). Flux « authorization code » côté serveur avec PKCE ; l'état tient dans le cookie `cvia_google` (Data Protection, 10 min). Tables `user_emails` (e-mail en minuscules, vérifié) et `user_google_identities` (UNIQUE `google_id`). Un compte Google est créé sans numéro et n'émet jamais `PhoneNumberVerified` |
+| Fake Google | `FakeGoogleIdentityProvider` | en Development et Test sans `Google:ClientId` ni `Google:ClientSecret` : identité fixe `fake-google-demo` / `demo.google@cvia.local`, sans quitter l'application |
 | Crédits offerts à l'inscription | `SignupBonus` | 10 crédits, à la vérification d'un numéro jamais crédité (pas pour un compte Google sans numéro), expirent après 90 jours (AUTH-03, R10) ; écrits par `Billing` |
 | Consentement | `Consent` | acceptation des conditions et de la politique de données (PRD §7), avant le code OTP ou Google ; date et version des textes. Version en vigueur : option `Identity:Consent:TermsVersion` ; gardée avec le code dans `one_time_code_contexts.terms_version` |
 | Accès court | voir `AccessToken` | mot de l'utilisateur pour le jeton d'accès : 15 minutes |

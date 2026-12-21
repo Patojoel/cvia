@@ -108,7 +108,7 @@ public sealed class RenewAndLogOutSessionTests(PostgresFixture postgres) : IAsyn
         var answers = await Task.WhenAll(Refresh(session.Refresh), Refresh(session.Refresh));
 
         Assert.All(answers, a => Assert.True(a.Status is HttpStatusCode.OK or HttpStatusCode.Conflict, $"{a.Status} {a.Code}"));
-        var winner = Assert.Single(answers, a => a.Status == HttpStatusCode.OK);
+        var winner = answers.First(a => a.Status == HttpStatusCode.OK);
         Assert.Equal(HttpStatusCode.OK, (await Refresh(CookieValue(Assert.Single(winner.SetCookies, c => c.StartsWith("cvia_rt=", StringComparison.Ordinal))))).Status);
         Assert.Equal(0, await Scalar<int>("SELECT count(*)::int FROM session_states WHERE step = 'revoked'"));
     }

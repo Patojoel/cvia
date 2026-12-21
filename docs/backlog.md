@@ -12,7 +12,7 @@ Authentification UC-001 à UC-006. Partie métier validée le 2026-12-20 ; parti
 | 2 | UC-002 Demander un code | fait |
 | 3 | UC-003 Se connecter par code (+ ouverture de session, cookies, `GET /me`) | fait |
 | 4 | UC-005 Rester connecté + UC-006 Se déconnecter | fait (aucune migration) |
-| 5 | UC-004 Se connecter avec Google (réel ou fake) | à faire |
+| 5 | UC-004 Se connecter avec Google (réel ou fake) | fait (aucune migration) |
 
 ## À faire
 

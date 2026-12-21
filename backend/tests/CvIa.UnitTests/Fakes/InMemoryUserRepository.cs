@@ -18,6 +18,15 @@ internal sealed class InMemoryUserRepository : IUserRepository
         return Task.FromResult(found is null ? null : User.Restore(found.Id, found.CountryCode, found.Language, found.PhoneNumber, found.Version));
     }
 
+    public Task<User?> FindByGoogleId(string googleId, CancellationToken cancellationToken)
+    {
+        var found = _saved.FirstOrDefault(user => user.Google?.GoogleId == googleId);
+        return Task.FromResult(found is null ? null : User.Restore(found.Id, found.CountryCode, found.Language, found.PhoneNumber, found.Version));
+    }
+
+    public Task<bool> EmailIsTaken(string normalizedEmail, CancellationToken cancellationToken) =>
+        Task.FromResult(_saved.Any(user => user.Email?.Address == normalizedEmail));
+
     public Task Save(User user, CancellationToken cancellationToken)
     {
         if (user.IsNew)

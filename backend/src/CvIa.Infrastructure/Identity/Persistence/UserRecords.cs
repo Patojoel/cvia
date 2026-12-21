@@ -17,7 +17,6 @@ internal sealed class UserRegistrationRecord
     public string? ReferralCode { get; set; }
 }
 
-/// <summary>Écrite par UC-004 (Google) ; ce lot ne fait que la lire pour <c>GET /me</c>.</summary>
 internal sealed class UserEmailRecord
 {
     public Guid UserId { get; set; }
@@ -25,7 +24,6 @@ internal sealed class UserEmailRecord
     public DateTimeOffset? VerifiedAt { get; set; }
 }
 
-/// <summary>Écrite par UC-004 (Google) ; ce lot ne fait que la lire pour <c>GET /me</c>.</summary>
 internal sealed class UserGoogleIdentityRecord
 {
     public Guid UserId { get; set; }

@@ -1,4 +1,5 @@
 using CvIa.Domain.Identity;
+using CvIa.Domain.Identity.Errors;
 using CvIa.Domain.Shared;
 
 namespace CvIa.UnitTests.Identity;
@@ -59,5 +60,55 @@ public sealed class UserTests
         Assert.Empty(restored.PullEvents());
         Assert.False(restored.IsNew);
         Assert.Equal(UiLanguage.Fr, restored.Language);
+    }
+
+    // --- UC-004 : compte créé par Google ---
+
+    private static User RegisterGoogle(string email = "Awa@Gmail.com", bool verified = true, string? referralCode = null) =>
+        User.RegisterWithGoogle(
+            Id, new GoogleIdentity("google-sub-1", email, verified), "CM", UiLanguage.Fr, Consent.Give("2026-12-20", "2026-12-20", Now), referralCode, Now);
+
+    [Fact]
+    public void UC004_R7_a_google_account_has_no_number_and_a_verified_lowercase_email_linked_to_its_google_id()
+    {
+        var snapshot = RegisterGoogle().ToSnapshot();
+
+        Assert.Null(snapshot.PhoneNumber);
+        Assert.Equal(new UserEmail("awa@gmail.com", Now), snapshot.Email);
+        Assert.Equal(new GoogleLink("google-sub-1", Now), snapshot.Google);
+        Assert.Equal(("CM", UiLanguage.Fr), (snapshot.CountryCode, snapshot.Language));
+        Assert.Equal(new UserRegistration("2026-12-20", Now, null), snapshot.Registration);
+    }
+
+    [Fact]
+    public void UC004_R7_an_email_that_google_did_not_verify_refuses_the_account()
+    {
+        var refusal = Assert.Throws<GoogleEmailNotVerified>(() => RegisterGoogle(verified: false));
+
+        Assert.Equal("GOOGLE_EMAIL_NOT_VERIFIED", refusal.Code);
+    }
+
+    [Fact]
+    public void UC004_R8_the_referral_code_is_only_kept()
+    {
+        Assert.Equal("AWA123", RegisterGoogle(referralCode: "AWA123").ToSnapshot().Registration!.ReferralCode);
+    }
+
+    [Fact]
+    public void UC004_R9_a_google_account_records_UserRegistered_by_google_and_never_PhoneNumberVerified()
+    {
+        var events = RegisterGoogle(referralCode: "AWA123").PullEvents();
+
+        var registered = Assert.IsType<UserRegistered>(Assert.Single(events));
+        Assert.Equal(new UserRegistered(Id, "CM", "fr", "google", "AWA123", Now), registered);
+    }
+
+    [Fact]
+    public void UC004_R7_a_phone_account_has_no_email_and_no_google_link()
+    {
+        var snapshot = Register().ToSnapshot();
+
+        Assert.Null(snapshot.Email);
+        Assert.Null(snapshot.Google);
     }
 }

@@ -16,6 +16,8 @@ public sealed class CvIaApiFactory(
 {
     public const string AllowedOrigin = "http://localhost:5173";
     public const string TermsVersion = "2026-12-20";
+    public const string FrontendBaseUrl = "http://localhost:5173";
+    public const string GoogleRedirectUri = "http://localhost:5173/api/v1/auth/google/callback";
 
     private const string Issuer = "cvia-tests";
     private const string Audience = "cvia-tests-clients";
@@ -37,6 +39,8 @@ public sealed class CvIaApiFactory(
         builder.UseSetting("Smtp:Port", "1026");
         builder.UseSetting("Smtp:From", "CV IA <no-reply@cvia.local>");
         builder.UseSetting("Identity:Consent:TermsVersion", TermsVersion);
+        builder.UseSetting("Frontend:BaseUrl", FrontendBaseUrl);
+        builder.UseSetting("Google:RedirectUri", GoogleRedirectUri);
         // 32 octets en base64 : clé de test uniquement.
         builder.UseSetting("Identity:Secrets:HashingKey", "QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVowMTIzNDU=");
         foreach (var (key, value) in settings ?? new Dictionary<string, string>())

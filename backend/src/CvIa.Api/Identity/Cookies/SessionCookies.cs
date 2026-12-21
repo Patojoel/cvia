@@ -1,6 +1,7 @@
 using CvIa.Api.Identity.Responses;
 using CvIa.Api.Shared.Authentication;
 using CvIa.Application.Identity.Commands.RenewSession;
+using CvIa.Application.Identity.Commands.SignInWithGoogle;
 using CvIa.Application.Identity.Commands.SignInWithOtp;
 
 using Microsoft.Extensions.Options;
@@ -24,6 +25,11 @@ internal static class SessionCookies
         SetTokens(response, result.AccessToken, result.AccessTokenExpiresAt, result.RefreshToken, result.RefreshTokenExpiresAt, options, clock);
         return new SignInWithOtpBody(result.UserId, result.UiLanguage, result.AccessTokenExpiresAt);
     }
+
+    /// <summary>Pose <c>cvia_at</c> et <c>cvia_rt</c> après le retour de Google : la redirection ne porte aucun corps.</summary>
+    public static void SignedIn(
+        HttpResponse response, SignInWithGoogleResponse result, IOptions<IdentityCookiesOptions> options, TimeProvider clock) =>
+        SetTokens(response, result.AccessToken, result.AccessTokenExpiresAt, result.RefreshToken, result.RefreshTokenExpiresAt, options, clock);
 
     /// <summary>Repose <c>cvia_at</c> et <c>cvia_rt</c> (nouvelle valeur) après un renouvellement, et renvoie le corps public.</summary>
     public static RenewSessionBody Renewed(

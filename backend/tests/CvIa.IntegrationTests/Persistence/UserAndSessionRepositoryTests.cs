@@ -34,6 +34,8 @@ public sealed class UserAndSessionRepositoryTests(PostgresFixture postgres) : IA
             .AddScoped<ICommandHandler<SaveSessionCommand, int>, SaveSessionHandler>()
             .AddScoped<ICommandHandler<FindUserCommand, Guid?>, FindUserHandler>()
             .AddScoped<ICommandHandler<EditSessionCommand, bool>, EditSessionHandler>()
+            .AddScoped<ICommandHandler<FindGoogleUserCommand, Guid?>, FindGoogleUserHandler>()
+            .AddScoped<ICommandHandler<EmailIsTakenCommand, bool>, EmailIsTakenHandler>()
             .BuildServiceProvider();
     }
 
@@ -193,6 +195,58 @@ public sealed class UserAndSessionRepositoryTests(PostgresFixture postgres) : IA
         Assert.Equal(1, await Scalar<int>("SELECT version FROM sessions"));
     }
 
+    // --- UC-004 : compte Google ---
+
+    private static User RegisterGoogle(Guid id, string googleId = "google-sub-1", string email = "awa@gmail.com") =>
+        User.RegisterWithGoogle(id, new GoogleIdentity(googleId, email, true), "CM", UiLanguage.Fr, Consent.Give("2026-12-20", "2026-12-20", Now), "AWA123", Now);
+
+    [Fact]
+    public async Task A_google_account_is_inserted_without_a_number_with_its_email_its_google_id_and_one_event_in_the_outbox()
+    {
+        var id = Guid.CreateVersion7();
+
+        await Dispatch(new SaveUserCommand(RegisterGoogle(id)));
+
+        Assert.Null(await Dispatch(new FindUserCommand(Phone)));
+        Assert.Equal(id, await Dispatch(new FindGoogleUserCommand("google-sub-1")));
+        Assert.True(await Dispatch(new EmailIsTakenCommand("awa@gmail.com")));
+        Assert.Equal(DBNull.Value, await Scalar<object>("SELECT phone_number FROM users"));
+        Assert.Equal(1, await Count("user_emails"));
+        Assert.Equal(1, await Count("user_google_identities"));
+        Assert.Equal(1, await Count("outbox_messages"));
+        Assert.Equal("identity.user_registered", await Scalar<string>("SELECT type FROM outbox_messages"));
+    }
+
+    [Fact]
+    public async Task An_unknown_google_id_and_a_free_email_find_nothing()
+    {
+        Assert.Null(await Dispatch(new FindGoogleUserCommand("nobody")));
+        Assert.False(await Dispatch(new EmailIsTakenCommand("free@gmail.com")));
+    }
+
+    [Fact]
+    public async Task A_google_id_that_is_already_linked_is_a_conflict_and_leaves_no_second_account()
+    {
+        await Dispatch(new SaveUserCommand(RegisterGoogle(Guid.CreateVersion7())));
+
+        await Assert.ThrowsAsync<UniqueConstraintConflict>(() =>
+            Dispatch(new SaveUserCommand(RegisterGoogle(Guid.CreateVersion7(), email: "other@gmail.com"))));
+
+        Assert.Equal(1, await Count("users"));
+        Assert.Equal(1, await Count("outbox_messages"));
+    }
+
+    [Fact]
+    public async Task An_email_that_is_already_used_is_a_conflict_even_when_the_google_id_differs()
+    {
+        await Dispatch(new SaveUserCommand(RegisterGoogle(Guid.CreateVersion7())));
+
+        await Assert.ThrowsAsync<UniqueConstraintConflict>(() =>
+            Dispatch(new SaveUserCommand(RegisterGoogle(Guid.CreateVersion7(), googleId: "google-sub-2"))));
+
+        Assert.Equal(1, await Count("users"));
+    }
+
     private static byte[] Hash(byte seed) => Enumerable.Repeat(seed, 32).ToArray();
 
     private async Task<(Guid UserId, byte[] Hash)> OpenSession()
@@ -280,6 +334,22 @@ public sealed class UserAndSessionRepositoryTests(PostgresFixture postgres) : IA
             await sessions.Save(session, cancellationToken);
             return true;
         }
+    }
+
+    private sealed record FindGoogleUserCommand(string GoogleId) : ICommand<Guid?>;
+
+    private sealed class FindGoogleUserHandler(IUserRepository users) : ICommandHandler<FindGoogleUserCommand, Guid?>
+    {
+        public async Task<Guid?> Handle(FindGoogleUserCommand command, CancellationToken cancellationToken) =>
+            (await users.FindByGoogleId(command.GoogleId, cancellationToken))?.Id;
+    }
+
+    private sealed record EmailIsTakenCommand(string Email) : ICommand<bool>;
+
+    private sealed class EmailIsTakenHandler(IUserRepository users) : ICommandHandler<EmailIsTakenCommand, bool>
+    {
+        public Task<bool> Handle(EmailIsTakenCommand command, CancellationToken cancellationToken) =>
+            users.EmailIsTaken(command.Email, cancellationToken);
     }
 
     private sealed record FindUserCommand(PhoneNumber Phone) : ICommand<Guid?>;

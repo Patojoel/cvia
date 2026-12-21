@@ -6,17 +6,30 @@ import type { RequestOtpResponse } from "../../../usecases/request-otp/RequestOt
 import type { VerifyOtpCommand } from "../../../usecases/verify-otp/VerifyOtpCommand";
 import type { VerifyOtpResponse } from "../../../usecases/verify-otp/VerifyOtpResponse";
 import { authApiRoutes } from "../api-routes/auth-api-routes";
+import {
+  AuthFactory,
+  type RequestOtpApiDto,
+  type VerifyOtpApiDto,
+} from "../factory/AuthFactory";
 
 export class HttpAuthWriteGateway
   extends HttpProvider
   implements AuthWriteGateway
 {
-  requestOtp(command: RequestOtpCommand): Promise<RequestOtpResponse> {
-    return this.postWithResult({ url: authApiRoutes.requestOtp, command });
+  async requestOtp(command: RequestOtpCommand): Promise<RequestOtpResponse> {
+    const body = await this.postWithResult<RequestOtpApiDto>({
+      url: authApiRoutes.requestOtp,
+      command: AuthFactory.toRequestOtpApi(command),
+    });
+    return AuthFactory.fromRequestOtpApi(body, command.channel);
   }
 
-  verifyOtp(command: VerifyOtpCommand): Promise<VerifyOtpResponse> {
-    return this.postWithResult({ url: authApiRoutes.verifyOtp, command });
+  async verifyOtp(command: VerifyOtpCommand): Promise<VerifyOtpResponse> {
+    const body = await this.postWithResult<VerifyOtpApiDto>({
+      url: authApiRoutes.verifyOtp,
+      command: AuthFactory.toVerifyOtpApi(command),
+    });
+    return AuthFactory.fromVerifyOtpApi(body);
   }
 
   logOut(): Promise<void> {

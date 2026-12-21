@@ -1,9 +1,14 @@
+import type { components } from "@/shared/api/openapi";
+
 import type { Country } from "../../../models/Country";
 import type { OtpChannel } from "../../../models/OtpChannel";
 import { nationalDigits } from "../../../models/phoneNumber";
 import type { SessionUser } from "../../../models/SessionUser";
 import type { UiLanguage } from "../../../models/UiLanguage";
 import type { RequestOtpCommand } from "../../../usecases/request-otp/RequestOtpCommand";
+import type { RequestOtpResponse } from "../../../usecases/request-otp/RequestOtpResponse";
+import type { VerifyOtpCommand } from "../../../usecases/verify-otp/VerifyOtpCommand";
+import type { VerifyOtpResponse } from "../../../usecases/verify-otp/VerifyOtpResponse";
 
 /** Valeurs de l'écran du numéro (E02). */
 export interface PhoneFormValues {
@@ -12,23 +17,15 @@ export interface PhoneFormValues {
   channel: OtpChannel;
 }
 
-/** Formes JSON de l'API (remplacées par les types générés de `openapi.d.ts`). */
-export interface CountryApiDto {
-  code: string;
-  dialCode: string;
-  nationalNumberLength: number;
-  otpChannels: readonly string[];
-  defaultLanguage: string;
-}
+type Schemas = components["schemas"];
 
-export interface MeApiDto {
-  id: string;
-  countryCode: string;
-  uiLanguage: string;
-  phoneNumber?: string | null;
-  email?: string | null;
-  hasGoogleSignIn: boolean;
-}
+/** Formes JSON de l'API : alias des types générés (`npm run api:types`). */
+export type CountryApiDto = Schemas["CountryReadModel"];
+export type MeApiDto = Schemas["MeReadModel"];
+export type RequestOtpApiRequest = Schemas["RequestOtpCodeRequest"];
+export type RequestOtpApiDto = Schemas["RequestOtpCodeBody"];
+export type VerifyOtpApiRequest = Schemas["SignInWithOtpRequest"];
+export type VerifyOtpApiDto = Schemas["SignInWithOtpBody"];
 
 const isOtpChannel = (value: unknown): value is OtpChannel =>
   value === "sms" || value === "whatsapp";
@@ -52,6 +49,33 @@ export const AuthFactory = {
     };
   },
 
+  toRequestOtpApi(command: RequestOtpCommand): RequestOtpApiRequest {
+    return { ...command };
+  },
+
+  fromRequestOtpApi(
+    dto: RequestOtpApiDto,
+    requested: OtpChannel,
+  ): RequestOtpResponse {
+    return {
+      channel: isOtpChannel(dto.channel) ? dto.channel : requested,
+      expiresInSeconds: dto.expiresInSeconds,
+      resendAfterSeconds: dto.resendAfterSeconds,
+    };
+  },
+
+  toVerifyOtpApi(command: VerifyOtpCommand): VerifyOtpApiRequest {
+    return { ...command };
+  },
+
+  fromVerifyOtpApi(dto: VerifyOtpApiDto): VerifyOtpResponse {
+    return {
+      userId: dto.userId,
+      uiLanguage: asUiLanguage(dto.uiLanguage),
+      accessTokenExpiresAt: dto.accessTokenExpiresAt,
+    };
+  },
+
   fromCountryApi(dto: CountryApiDto): Country {
     return {
       code: dto.code,
@@ -67,8 +91,8 @@ export const AuthFactory = {
       id: dto.id,
       countryCode: dto.countryCode,
       uiLanguage: asUiLanguage(dto.uiLanguage),
-      phoneNumber: dto.phoneNumber ?? null,
-      email: dto.email ?? null,
+      phoneNumber: dto.phoneNumber,
+      email: dto.email,
       hasGoogleSignIn: dto.hasGoogleSignIn,
     };
   },

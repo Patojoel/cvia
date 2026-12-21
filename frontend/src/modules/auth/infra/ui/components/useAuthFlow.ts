@@ -40,9 +40,10 @@ export function useAuthFlow() {
   const countriesQuery = useListCountriesQuery();
   const countries = countriesQuery.data ?? [];
 
-  const firstStep: AuthStep = authLocalStorage.isWelcomeDone()
-    ? "phone"
-    : "welcome";
+  /** Refus revenu d'une redirection (connexion Google) : affiché sur l'écran du numéro. */
+  const redirectError = params.get("error");
+  const firstStep: AuthStep =
+    redirectError || authLocalStorage.isWelcomeDone() ? "phone" : "welcome";
   const raw = params.get("step");
   const step: AuthStep = STEPS.includes(raw as AuthStep)
     ? (raw as AuthStep)
@@ -54,9 +55,6 @@ export function useAuthFlow() {
     params.get("channel") === "whatsapp" ? "whatsapp" : "sms";
   const resendAfterSeconds =
     Number(params.get("resendAfter")) || DEFAULT_RESEND_SECONDS;
-  /** Refus revenu d'une redirection (connexion Google). */
-  const redirectError = params.get("error");
-
   const goTo = (next: AuthStep, extra: Record<string, string> = {}) => {
     const nextParams = new URLSearchParams(params);
     nextParams.delete("error");

@@ -11,7 +11,15 @@ public sealed class RateLimitingOptions
     [Range(1, 10_000)]
     public int OtpRequestsPerIpPerHour { get; set; } = 30;
 
-    /// <summary>Vérification, Google et renouvellement de session par IP et par minute.</summary>
+    /// <summary>Vérification du code et connexion Google, par IP et par minute.</summary>
     [Range(1, 10_000)]
     public int AuthRequestsPerIpPerMinute { get; set; } = 30;
+
+    /// <summary>Renouvellement et déconnexion, par jeton de renouvellement (empreinte du cookie) et par minute.</summary>
+    [Range(1, 10_000)]
+    public int SessionRequestsPerTokenPerMinute { get; set; } = 10;
+
+    /// <summary>Renouvellement et déconnexion, filet large par IP et par minute : il couvre les appels sans cookie ou à cookie changeant.</summary>
+    [Range(1, 100_000)]
+    public int SessionRequestsPerIpPerMinute { get; set; } = 300;
 }

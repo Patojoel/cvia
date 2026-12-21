@@ -1,7 +1,11 @@
 using System.Globalization;
 using System.Net;
 using System.Net.Sockets;
+using System.Security.Cryptography;
+using System.Text;
 using System.Threading.RateLimiting;
+
+using CvIa.Api.Identity.Cookies;
 
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -13,7 +17,7 @@ internal static class RateLimitingExtensions
 {
     private const int SegmentsPerWindow = 6;
 
-    /// <summary>Politiques <c>otp-ip</c> et <c>auth-ip</c> (fenêtre glissante par IP) ; un refus répond 429 en ProblemDetails.</summary>
+    /// <summary>Politiques <c>otp-ip</c>, <c>auth-ip</c> et <c>session</c> (fenêtre glissante par IP, ou par jeton de renouvellement) ; un refus répond 429 en ProblemDetails.</summary>
     public static IServiceCollection AddRateLimiting(this IServiceCollection services)
     {
         services.AddOptions<RateLimitingOptions>()
@@ -26,25 +30,46 @@ internal static class RateLimitingExtensions
         {
             limiter.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
             limiter.AddPolicy(RateLimitPolicies.OtpPerIp, context =>
-                PerIp(context, settings.Value.OtpRequestsPerIpPerHour, TimeSpan.FromHours(1)));
+                SlidingPerIp(context, settings.Value.OtpRequestsPerIpPerHour, TimeSpan.FromHours(1)));
             limiter.AddPolicy(RateLimitPolicies.AuthPerIp, context =>
-                PerIp(context, settings.Value.AuthRequestsPerIpPerMinute, TimeSpan.FromMinutes(1)));
+                SlidingPerIp(context, settings.Value.AuthRequestsPerIpPerMinute, TimeSpan.FromMinutes(1)));
+            limiter.AddPolicy(RateLimitPolicies.Session, context => PerRefreshToken(context, settings.Value.SessionRequestsPerTokenPerMinute));
+            // Le filet par IP de la politique « session » : un cookie qui change à chaque appel ne contourne pas le compteur par jeton.
+            limiter.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
+                IsSessionRoute(context)
+                    ? SlidingPerIp(context, settings.Value.SessionRequestsPerIpPerMinute, TimeSpan.FromMinutes(1))
+                    : RateLimitPartition.GetNoLimiter("none"));
             limiter.OnRejected = WriteRejection;
         });
 
         return services;
     }
 
-    private static RateLimitPartition<string> PerIp(HttpContext context, int permits, TimeSpan window) =>
-        RateLimitPartition.GetSlidingWindowLimiter(
-            ClientKey(context.Connection.RemoteIpAddress),
-            _ => new SlidingWindowRateLimiterOptions
-            {
-                PermitLimit = permits,
-                Window = window,
-                SegmentsPerWindow = SegmentsPerWindow,
-                QueueLimit = 0,
-            });
+    // Sans cookie, l'appel n'a pas de compteur propre : le filet par IP le borne, et auth-ip reste intact.
+    private static RateLimitPartition<string> PerRefreshToken(HttpContext context, int permits)
+    {
+        var token = SessionCookies.ReadRefreshToken(context.Request);
+        return token is null
+            ? RateLimitPartition.GetNoLimiter("no-token")
+            : RateLimitPartition.GetSlidingWindowLimiter(
+                "rt:" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token))),
+                _ => Window(permits, TimeSpan.FromMinutes(1)));
+    }
+
+    private static bool IsSessionRoute(HttpContext context) =>
+        context.GetEndpoint()?.Metadata.GetMetadata<EnableRateLimitingAttribute>()?.PolicyName == RateLimitPolicies.Session;
+
+    private static RateLimitPartition<string> SlidingPerIp(HttpContext context, int permits, TimeSpan window) =>
+        RateLimitPartition.GetSlidingWindowLimiter(ClientKey(context.Connection.RemoteIpAddress), _ => Window(permits, window));
+
+    private static SlidingWindowRateLimiterOptions Window(int permits, TimeSpan window) =>
+        new()
+        {
+            PermitLimit = permits,
+            Window = window,
+            SegmentsPerWindow = SegmentsPerWindow,
+            QueueLimit = 0,
+        };
 
     // Un foyer ou un opérateur reçoit un /64 entier en IPv6 : compter chaque adresse laisserait l'attaquant changer de compteur à volonté.
     private static string ClientKey(IPAddress? address)

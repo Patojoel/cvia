@@ -2,6 +2,7 @@ using System.Net;
 using System.Text.Json;
 
 using CvIa.Application.Identity.Ports;
+using CvIa.Domain.Identity;
 using CvIa.IntegrationTests.Infrastructure;
 
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -22,6 +23,7 @@ public sealed class RenewAndLogOutSessionTests(PostgresFixture postgres) : IAsyn
     private readonly FakeTimeProvider _time = new(Start);
     private string _connectionString = null!;
     private CvIaApiFactory _factory = null!;
+    private readonly ConcurrentWrite _concurrentWrite = new();
     private int _numbers;
 
     public async ValueTask InitializeAsync()
@@ -33,6 +35,11 @@ public sealed class RenewAndLogOutSessionTests(PostgresFixture postgres) : IAsyn
             services.AddSingleton<IOtpSender>(_sender);
             services.RemoveAll<TimeProvider>();
             services.AddSingleton<TimeProvider>(_time);
+            services.AddSingleton(_concurrentWrite);
+            var original = services.Single(d => d.ServiceType == typeof(ISessionRepository));
+            services.Remove(original);
+            services.AddScoped<ISessionRepository>(provider => new ConcurrentWriteSessions(
+                (ISessionRepository)ActivatorUtilities.CreateInstance(provider, original.ImplementationType!), _concurrentWrite));
         });
     }
 
@@ -288,7 +295,110 @@ public sealed class RenewAndLogOutSessionTests(PostgresFixture postgres) : IAsyn
         Assert.Equal(HttpStatusCode.OK, (await Refresh(session.Refresh)).Status);
     }
 
+    [Fact]
+    public async Task M1_logging_out_over_a_concurrent_write_on_the_session_still_ends_it_answers_204_and_clears_the_cookies()
+    {
+        var session = await SignIn();
+        _concurrentWrite.Run = () => Execute("UPDATE sessions SET version = version + 1");
+
+        var answer = await LogOut(session.Refresh);
+        var renewal = await Refresh(session.Refresh);
+
+        Assert.Equal(HttpStatusCode.NoContent, answer.Status);
+        AssertCleared(answer);
+        Assert.Equal((HttpStatusCode.Unauthorized, "SESSION_ENDED"), (renewal.Status, renewal.Code));
+        Assert.Equal(1, await Scalar<int>("SELECT count(*)::int FROM session_states WHERE step = 'logged_out'"));
+    }
+
+    [Fact]
+    public async Task M1_a_logout_racing_a_refresh_answers_204_with_cleared_cookies_and_no_refresh_works_afterwards()
+    {
+        for (var attempt = 0; attempt < 6; attempt++)
+        {
+            var session = await SignIn();
+            _time.Advance(TimeSpan.FromHours(1));
+
+            var racing = await Task.WhenAll(Refresh(session.Refresh), LogOut(session.Refresh));
+            var refreshed = racing[0];
+            var loggedOut = racing[1];
+
+            Assert.Equal(HttpStatusCode.NoContent, loggedOut.Status);
+            AssertCleared(loggedOut);
+            Assert.Equal((HttpStatusCode.Unauthorized, "SESSION_ENDED"), ((await Refresh(session.Refresh)).Status, (await Refresh(session.Refresh)).Code));
+            if (refreshed.Status == HttpStatusCode.OK)
+            {
+                var newest = CookieValue(Assert.Single(refreshed.SetCookies, c => c.StartsWith("cvia_rt=", StringComparison.Ordinal)));
+                Assert.Equal(HttpStatusCode.Unauthorized, (await Refresh(newest)).Status);
+            }
+        }
+    }
+
+    // --- I1 : refresh et logout ont leur politique, hors de auth-ip ---
+
+    [Fact]
+    public async Task I1_more_than_30_refreshes_without_cookie_from_one_address_block_neither_a_valid_refresh_nor_a_sign_in()
+    {
+        var session = await SignIn();
+
+        for (var call = 0; call < 35; call++)
+        {
+            Assert.Equal(HttpStatusCode.Unauthorized, (await Refresh(null)).Status);
+        }
+
+        var refreshed = await Refresh(session.Refresh);
+        var next = await SignIn();
+
+        Assert.Equal(HttpStatusCode.OK, refreshed.Status);
+        Assert.False(string.IsNullOrEmpty(next.Access));
+    }
+
+    [Fact]
+    public async Task I1_a_refresh_cookie_is_limited_to_10_calls_a_minute_and_the_11th_is_a_429()
+    {
+        var session = await SignIn();
+
+        var statuses = new List<HttpStatusCode>();
+        for (var call = 0; call < 11; call++)
+        {
+            statuses.Add((await Refresh(session.Refresh)).Status);
+        }
+
+        Assert.Equal(10, statuses.Count(s => s != HttpStatusCode.TooManyRequests));
+        Assert.Equal(HttpStatusCode.TooManyRequests, statuses[^1]);
+    }
+
     // --- Mise en place ---
+
+    private async Task Execute(string sql)
+    {
+        await using var connection = new NpgsqlConnection(_connectionString);
+        await connection.OpenAsync(TestContext.Current.CancellationToken);
+        await using var command = new NpgsqlCommand(sql, connection);
+        await command.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
+    }
+
+    /// <summary>Une écriture concurrente armée par le test : elle passe une seule fois, juste après la lecture de la session.</summary>
+    private sealed class ConcurrentWrite
+    {
+        public Func<Task>? Run { get; set; }
+    }
+
+    private sealed class ConcurrentWriteSessions(ISessionRepository inner, ConcurrentWrite concurrent) : ISessionRepository
+    {
+        public async Task<Session?> FindByRefreshTokenHash(byte[] tokenHash, CancellationToken cancellationToken)
+        {
+            var session = await inner.FindByRefreshTokenHash(tokenHash, cancellationToken);
+            if (concurrent.Run is { } run)
+            {
+                concurrent.Run = null;
+                await run();
+            }
+
+            return session;
+        }
+
+        public Task Save(Session session, CancellationToken cancellationToken) => inner.Save(session, cancellationToken);
+    }
 
     private async Task<string> RequestCode()
     {

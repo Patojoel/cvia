@@ -162,7 +162,7 @@ Jeton inconnu ou cookie absent : `SESSION_INVALID` (401).
 - `Response` 200 (`SessionRenewedResponse`) : `{ accessTokenExpiresAt }`. `Set-Cookie` : `cvia_at` (15 min) et `cvia_rt` (30 jours, nouvelle valeur).
 - Sur tout 401 de cette route : `Set-Cookie` qui efface `cvia_at` et `cvia_rt` (filtre de l'endpoint).
 - `Idempotency-Key` : non (R5 est traité par la grâce du jeton précédent).
-- Erreurs : 401 (`SESSION_INVALID`, `SESSION_EXPIRED`, `SESSION_ENDED`, `SESSION_REVOKED`), 403 `CSRF_HEADER_MISSING`, 409 `CONCURRENCY_CONFLICT`, 429.
+- Erreurs : 401 (`SESSION_INVALID`, `SESSION_EXPIRED`, `SESSION_ENDED`, `SESSION_REVOKED`), 403 `CSRF_HEADER_MISSING`, 409 `CONCURRENCY_CONFLICT`, 429 (limiteur `session` : 10 par minute et par jeton, 300 par minute et par IP, indépendant de `auth-ip`). Sans cookie `cvia_rt`, 401 `SESSION_INVALID` sans toucher la base (audit I1).
 
 ## Crédits
 

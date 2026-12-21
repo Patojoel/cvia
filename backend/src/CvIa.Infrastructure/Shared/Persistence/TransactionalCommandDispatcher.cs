@@ -29,7 +29,7 @@ internal sealed partial class TransactionalCommandDispatcher(
         var start = Stopwatch.GetTimestamp();
         try
         {
-            var response = await Execute(command, cancellationToken);
+            var response = await ExecuteRetrying(command, cancellationToken);
             var elapsedMs = ElapsedMs(start);
             LogSucceeded(logger, commandName, elapsedMs);
             return response;
@@ -46,6 +46,23 @@ internal sealed partial class TransactionalCommandDispatcher(
             var errorType = error.GetType().Name;
             LogFailed(logger, commandName, errorType, elapsedMs);
             throw;
+        }
+    }
+
+    private async Task<TResponse> ExecuteRetrying<TResponse>(ICommand<TResponse> command, CancellationToken cancellationToken)
+    {
+        if (command is not IRetriedOnConcurrencyConflict)
+        {
+            return await Execute(command, cancellationToken);
+        }
+
+        try
+        {
+            return await Execute(command, cancellationToken);
+        }
+        catch (ConcurrencyConflictError)
+        {
+            return await Execute(command, cancellationToken);
         }
     }
 

@@ -68,6 +68,22 @@ Les modules ci-dessous restent **à découper par `usecase-writer`**. Les identi
 | Avant le premier déploiement | `/health` : séparer liveness (publique, sans base) et readiness (interne) | une requête en base par appel anonyme |
 | Premier cas d'usage avec une contrainte d'unicité | traduction de `23505` en `ConflictError` dans la persistance | prévu par `backend/CLAUDE.md` §I.5 |
 
+## Audit sécurité UC-005 et UC-006
+
+Corrigés : **I1** (refresh et logout sortis de `auth-ip` : politique `session`, 10/min par jeton, filet 300/min par IP, 401 sans cookie avant toute commande) et **M1** (logout : cookies effacés quelle que soit l'issue, rejeu unique sur conflit de version).
+
+Points ouverts :
+
+| Réf. | Quoi |
+|---|---|
+| M2 | Consentement et parrain pris en query sur `google/start` : à traiter par l'acceptation des conditions au premier accès d'un compte Google, ou par un POST protégé contre le CSRF |
+| M3 | `EmailIsTaken` à revoir dans AUTH-02 |
+| D1 | `sid` dans le jeton d'accès et révocation côté Redis |
+| D2 | Durée absolue de session de 180 jours |
+| D3 | Terminer la session existante à la connexion |
+| D4 | Client `google-keys` : timeout de 5 s et `RequestRefresh` |
+| D5 | Data Protection persistée |
+
 ## Terminés
 
 - UC-000 : socle backend (2026-12-20). 78 tests verts, audit `backend-security` sans faille critique ; constats reportés ci-dessus.

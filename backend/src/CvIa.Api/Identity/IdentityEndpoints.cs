@@ -74,8 +74,9 @@ public static class IdentityEndpoints
                 SessionCookies.Renewed(
                     response, await commands.Send(RenewSessionMapper.ToCommand(SessionCookies.ReadRefreshToken(request)), ct), cookies, clock))
             .AddEndpointFilter<ClearSessionCookiesOnRefusalFilter>()
+            .AddEndpointFilter<RequireRefreshCookieFilter>()
             .AllowAnonymous()
-            .RequireRateLimiting(RateLimitPolicies.AuthPerIp)
+            .RequireRateLimiting(RateLimitPolicies.Session)
             .WithName("RenewSession")
             .WithSummary("Renouveler la session avec le cookie de renouvellement")
             .Produces<RenewSessionBody>()
@@ -84,16 +85,16 @@ public static class IdentityEndpoints
             .ProducesProblem(StatusCodes.Status409Conflict)
             .ProducesProblem(StatusCodes.Status429TooManyRequests);
 
-        // Anonyme : doit marcher avec un accès échu. Toujours 204, et les cookies de session sont effacés.
-        auth.MapDelete("/session", async (HttpRequest request, HttpResponse response, ICommandDispatcher commands,
-                IOptions<IdentityCookiesOptions> cookies, CancellationToken ct) =>
+        // Anonyme : doit marcher avec un accès échu. 204, et les cookies de session sont effacés quelle que soit l'issue
+        // (ClearSessionCookiesAlwaysFilter).
+        auth.MapDelete("/session", async (HttpRequest request, ICommandDispatcher commands, CancellationToken ct) =>
             {
                 await commands.Send(LogOutMapper.ToCommand(SessionCookies.ReadRefreshToken(request)), ct);
-                SessionCookies.Cleared(response, cookies);
                 return TypedResults.NoContent();
             })
+            .AddEndpointFilter<ClearSessionCookiesAlwaysFilter>()
             .AllowAnonymous()
-            .RequireRateLimiting(RateLimitPolicies.AuthPerIp)
+            .RequireRateLimiting(RateLimitPolicies.Session)
             .WithName("LogOut")
             .WithSummary("Se déconnecter : termine la session et efface les cookies")
             .Produces(StatusCodes.Status204NoContent)

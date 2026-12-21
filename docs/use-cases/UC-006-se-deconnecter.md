@@ -112,9 +112,9 @@ Sans objet. La langue choisie reste active sur l'écran de connexion.
 `DELETE /api/v1/auth/session` : `AllowAnonymous` (la déconnexion doit marcher avec un accès court échu, R4 ; la preuve est le cookie `cvia_rt`), en-tête `X-CvIa-Request: 1` requis.
 
 - `Request` : aucun corps ; jeton lu dans `cvia_rt`. Un jeton déjà remplacé de la même session termine aussi la session (la déconnexion est l'action la plus prudente).
-- `Response` : 204 dans tous les cas, avec `Set-Cookie` qui efface `cvia_at` et `cvia_rt` (`Max-Age=0`, mêmes `Path`). `cvia_device` est gardé (c'est l'appareil, pas le compte).
+- `Response` : 204 dans tous les cas (audit M1 : un conflit de version avec un renouvellement concurrent est rejoué une fois par le dispatcher, `IRetriedOnConcurrencyConflict`, et les cookies sont effacés par un filtre quelle que soit l'issue), avec `Set-Cookie` qui efface `cvia_at` et `cvia_rt` (`Max-Age=0`, mêmes `Path`). `cvia_device` est gardé (c'est l'appareil, pas le compte).
 - `Idempotency-Key` : non (R5 : la répétition ne produit aucune erreur).
-- Erreurs : 403 `CSRF_HEADER_MISSING`, 429. Aucune erreur métier.
+- Erreurs : 403 `CSRF_HEADER_MISSING`, 429 (limiteur `session`). Aucune erreur métier.
 - Le JWT d'accès déjà émis reste valable jusqu'à son échéance (15 min au plus) ; le cookie est effacé et la session n'est plus renouvelable (Q12).
 
 ## Crédits

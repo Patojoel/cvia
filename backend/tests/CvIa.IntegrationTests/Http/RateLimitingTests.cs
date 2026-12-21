@@ -57,6 +57,50 @@ public sealed class RateLimitingTests
     }
 
     [Fact]
+    public async Task The_session_policy_counts_each_refresh_cookie_apart_and_refuses_the_same_cookie_after_its_limit()
+    {
+        await using var app = await StartApp(("RateLimiting:SessionRequestsPerTokenPerMinute", "2"));
+
+        var first = await Get(app, "/session", Cookie("a"));
+        var second = await Get(app, "/session", Cookie("a"));
+        var third = await Get(app, "/session", Cookie("a"));
+        var otherToken = await Get(app, "/session", Cookie("b"));
+
+        Assert.Equal(HttpStatusCode.OK, first.Status);
+        Assert.Equal(HttpStatusCode.OK, second.Status);
+        Assert.Equal(HttpStatusCode.TooManyRequests, third.Status);
+        Assert.Equal(HttpStatusCode.OK, otherToken.Status);
+    }
+
+    [Fact]
+    public async Task Calls_without_a_refresh_cookie_never_use_the_auth_budget_of_the_address()
+    {
+        await using var app = await StartApp(("RateLimiting:AuthRequestsPerIpPerMinute", "1"));
+
+        for (var call = 0; call < 40; call++)
+        {
+            Assert.Equal(HttpStatusCode.OK, (await Get(app, "/session")).Status);
+        }
+
+        Assert.Equal(HttpStatusCode.OK, (await Get(app, "/auth")).Status);
+    }
+
+    [Fact]
+    public async Task The_session_policy_has_a_wide_per_address_net_against_cookies_that_change_each_call()
+    {
+        await using var app = await StartApp(("RateLimiting:SessionRequestsPerIpPerMinute", "3"));
+
+        var statuses = new List<HttpStatusCode>();
+        for (var call = 0; call < 4; call++)
+        {
+            statuses.Add((await Get(app, "/session", Cookie("t" + call))).Status);
+        }
+
+        Assert.Equal([HttpStatusCode.OK, HttpStatusCode.OK, HttpStatusCode.OK, HttpStatusCode.TooManyRequests], statuses);
+        Assert.Equal(HttpStatusCode.OK, (await Get(app, "/free")).Status);
+    }
+
+    [Fact]
     public async Task A_route_without_a_policy_is_not_limited()
     {
         await using var app = await StartApp(("RateLimiting:OtpRequestsPerIpPerHour", "1"), ("RateLimiting:AuthRequestsPerIpPerMinute", "1"));
@@ -79,14 +123,23 @@ public sealed class RateLimitingTests
         app.UseRateLimiter();
         app.MapGet("/otp", () => Results.Ok()).RequireRateLimiting(RateLimitPolicies.OtpPerIp);
         app.MapGet("/auth", () => Results.Ok()).RequireRateLimiting(RateLimitPolicies.AuthPerIp);
+        app.MapGet("/session", () => Results.Ok()).RequireRateLimiting(RateLimitPolicies.Session);
         app.MapGet("/free", () => Results.Ok());
         await app.StartAsync();
         return app;
     }
 
-    private static async Task<Answer> Get(WebApplication app, string path)
+    private static string Cookie(string seed) => "cvia_rt=" + seed.PadRight(43, 'x');
+
+    private static async Task<Answer> Get(WebApplication app, string path, string? cookie = null)
     {
-        using var response = await app.GetTestClient().GetAsync(new Uri(path, UriKind.Relative), TestContext.Current.CancellationToken);
+        using var request = new HttpRequestMessage(HttpMethod.Get, new Uri(path, UriKind.Relative));
+        if (cookie is not null)
+        {
+            request.Headers.Add("Cookie", cookie);
+        }
+
+        using var response = await app.GetTestClient().SendAsync(request, TestContext.Current.CancellationToken);
         var body = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
         string? code = null;
         if (response.Content.Headers.ContentType?.MediaType == "application/problem+json")

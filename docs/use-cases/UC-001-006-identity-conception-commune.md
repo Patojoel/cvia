@@ -166,8 +166,8 @@ Aucun préfixe `__Host-` : il impose `Path=/`, incompatible avec le `Path` restr
 | `POST /auth/otp/verify` | `AllowAnonymous` (visiteur), limiteur `auth-ip` | UC-003 | 200 + cookies |
 | `GET /auth/google/start` | `AllowAnonymous` (visiteur), limiteur `auth-ip` | UC-004 | 302 vers Google (ou vers le callback, avec le fake) |
 | `GET /auth/google/callback` | `AllowAnonymous` (retour de Google, protégé par `state` et PKCE), limiteur `auth-ip` | UC-004 | 302 vers `{Frontend:BaseUrl}/app` + cookies, ou `{Frontend:BaseUrl}/auth?error=<CODE>` |
-| `POST /auth/session/refresh` | `AllowAnonymous` (l'accès court est échu par définition ; la preuve est le cookie `cvia_rt`), limiteur `auth-ip` | UC-005 | 200 + cookies |
-| `DELETE /auth/session` | `AllowAnonymous` (doit marcher avec un accès échu, UC-006 R4) | UC-006 | 204 + cookies effacés |
+| `POST /auth/session/refresh` | `AllowAnonymous` (l'accès court est échu par définition ; la preuve est le cookie `cvia_rt`), limiteur `session`, 401 `SESSION_INVALID` sans cookie avant toute commande | UC-005 | 200 + cookies |
+| `DELETE /auth/session` | `AllowAnonymous` (doit marcher avec un accès échu, UC-006 R4), limiteur `session` | UC-006 | 204 + cookies effacés quelle que soit l'issue |
 | `GET /me` | authentifié | UC-001 R6, UC-003 R9 | 200 |
 
 Le détail (`Request`, `Response`, erreurs) est dans la partie 2 de chaque fiche.
@@ -242,7 +242,9 @@ Toutes sont validées au démarrage (`ValidateDataAnnotations().ValidateOnStart(
 | `Outbox:PollIntervalSeconds` / `BatchSize` / `MaxAttempts` / `LeaseSeconds` / `RetentionDays` | 2 / 20 / 10 / 60 / 7 | idem | relais |
 | `ReverseProxy:KnownProxies` / `ReverseProxy:KnownNetworks` | vides | vides | proxys dont `X-Forwarded-For` est cru (adresses, CIDR). Vides : l'en-tête est ignoré. Le limiteur compte le /64 en IPv6 |
 | `RateLimiting:OtpRequestsPerIpPerHour` | 30 | 30 | filet anti-SMS pumping |
-| `RateLimiting:AuthRequestsPerIpPerMinute` | 30 | 30 | vérification, Google, renouvellement |
+| `RateLimiting:AuthRequestsPerIpPerMinute` | 30 | 30 | vérification du code, Google (plus le renouvellement : audit I1) |
+| `RateLimiting:SessionRequestsPerTokenPerMinute` | 10 | 10 | renouvellement et déconnexion, par jeton `cvia_rt` (empreinte SHA-256) |
+| `RateLimiting:SessionRequestsPerIpPerMinute` | 300 | 300 | renouvellement et déconnexion, filet par IP (IPv6 en /64) ; couvre les appels sans cookie ou à cookie changeant |
 
 `CvIaApiFactory` (tests) fournit `Identity:Secrets:HashingKey`, `Identity:Otp:Sender=Smtp`, `Identity:Consent:TermsVersion` et `Frontend:BaseUrl`, et remplace `IOtpSender` et `IGoogleIdentityProvider` par leurs fakes.
 
@@ -257,7 +259,7 @@ Toutes sont validées au démarrage (`ValidateDataAnnotations().ValidateOnStart(
 5. Outbox (`Infrastructure/Shared/Outbox/`) : `OutboxMessageRecord` et `ProcessedEventRecord` (+ configurations), `OutboxWriter.Add(IEnumerable<IDomainEvent>)` (appelé par chaque `Save` de repository ; un `IDomainEvent` qui n'est pas d'intégration lève une erreur tant qu'aucun abonné synchrone n'existe), `IntegrationEventTypes` (registre explicite `Type` → type CLR), `OutboxRelay : BackgroundService`, `OutboxOptions`.
 6. `Application/Shared/IIntegrationEventConsumer<TEvent>` : `string Name` (stable, clé de `processed_events`) et `Task Handle(TEvent, CancellationToken)`, qui passe par `ICommandDispatcher`.
 7. Relais : (1) réservation, dans une transaction courte : `UPDATE outbox_messages SET attempts = attempts + 1, next_attempt_at = now + bail WHERE id IN (SELECT id … WHERE processed_at IS NULL AND attempts < max AND next_attempt_at <= now ORDER BY occurred_at LIMIT n FOR UPDATE SKIP LOCKED) RETURNING …` (SQL paramétré, non composé) ; (2) pour chaque consommateur absent de `processed_events` : transaction (stratégie d'exécution), `Handle` (la commande imbriquée rejoint la transaction), insertion dans `processed_events`, `SaveChanges`, `Commit` ; (3) tous livrés : `processed_at = now` ; sinon `next_attempt_at = now + min(2^attempts s, 5 min)` et journal d'erreur (type et id, jamais le contenu) ; (4) aucun consommateur : traité tout de suite ; (5) une fois par heure, suppression des messages traités depuis plus de `RetentionDays`.
-8. `Api/Shared/Csrf/CsrfHeaderMiddleware` (403 `CSRF_HEADER_MISSING`) et `Api/Shared/RateLimiting/RateLimitingExtensions` (politiques `otp-ip` et `auth-ip`, fenêtre glissante par `RemoteIpAddress`, rejet en ProblemDetails 429 `TOO_MANY_REQUESTS` + `Retry-After`). `UseRateLimiter()` après `UseAuthorization()`. Le point reporté « `UseForwardedHeaders` avant le déploiement » reste valable : sans lui, le limiteur voit l'IP du proxy.
+8. `Api/Shared/Csrf/CsrfHeaderMiddleware` (403 `CSRF_HEADER_MISSING`) et `Api/Shared/RateLimiting/RateLimitingExtensions` (politiques `otp-ip` et `auth-ip`, fenêtre glissante par `RemoteIpAddress` ; politique `session` : par empreinte SHA-256 du cookie `cvia_rt` quand il est présent, sans compteur propre sans cookie, plus un filet par IP en limiteur global limité aux routes `session`, rejet en ProblemDetails 429 `TOO_MANY_REQUESTS` + `Retry-After`). `UseRateLimiter()` après `UseAuthorization()`. Le point reporté « `UseForwardedHeaders` avant le déploiement » reste valable : sans lui, le limiteur voit l'IP du proxy.
 9. `AuthenticationExtensions` : `OnMessageReceived` lit `cvia_at`. CORS inchangé (liste blanche, sans `AllowCredentials`), puisque le front passe par la même origine.
 
 ---

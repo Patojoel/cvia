@@ -4,7 +4,11 @@ Un seul cas d'usage « En cours » à la fois (skill `backend-workflow`). L'ordr
 
 ## En cours
 
-Authentification UC-001 à UC-006. Partie métier validée le 2026-12-20 ; partie technique proposée le 2026-12-20 (`docs/use-cases/UC-001-006-identity-conception-commune.md`), en attente de l'accord du user. Construction en 5 lots ordonnés, un lot à la fois :
+Aucun. Le prochain est à choisir avec le user (onboarding CV global, puis cœur IA).
+
+## Terminé
+
+Authentification UC-001 à UC-006, terminée le 2026-12-21 et branchée au front (branche `feature/auth-identity`). Partie métier validée le 2026-12-20 ; partie technique validée le 2026-12-21 (`docs/use-cases/UC-001-006-identity-conception-commune.md`). Construite en 5 lots :
 
 | Lot | Contenu | Statut |
 |---|---|---|
@@ -22,12 +26,12 @@ Dans l'ordre des dépendances. Les fiches UC-001 à UC-006 sont dans `docs/use-c
 
 | N° | Cas d'usage | Exigences PRD | Écran | Fiche |
 |---|---|---|---|---|
-| UC-001 | Choisir la langue au premier lancement | AUTH-04 | E01 | partie métier validée |
-| UC-002 | Demander un code OTP (pays, numéro, canal) | AUTH-01, AUTH-04 | E02 | partie métier validée |
-| UC-003 | Se connecter avec le code OTP (crée le compte la première fois et annonce « numéro vérifié ») | AUTH-01, AUTH-03 | E03 | partie métier validée |
-| UC-004 | Se connecter avec Google (compte sans numéro possible) | AUTH-02 | E02 | partie métier validée |
-| UC-005 | Rester connecté (renouveler la session) | PRD §7, §10 | aucun | partie métier validée |
-| UC-006 | Se déconnecter | PRD §7 | E20 | partie métier validée |
+| UC-001 | Choisir la langue au premier lancement | AUTH-04 | E01 | terminé |
+| UC-002 | Demander un code OTP (pays, numéro, canal) | AUTH-01, AUTH-04 | E02 | terminé |
+| UC-003 | Se connecter avec le code OTP (crée le compte la première fois et annonce « numéro vérifié ») | AUTH-01, AUTH-03 | E03 | terminé |
+| UC-004 | Se connecter avec Google (compte sans numéro possible) | AUTH-02 | E02 | terminé |
+| UC-005 | Rester connecté (renouveler la session) | PRD §7, §10 | aucun | terminé |
+| UC-006 | Se déconnecter | PRD §7 | E20 | terminé |
 | UC-007 | Changer sa langue ou son pays depuis le profil | AUTH-04 | E20 | à écrire |
 | UC-008 | Ajouter un e-mail | AUTH-02 | E20 | à écrire |
 | UC-009 | Confirmer son e-mail par lien | AUTH-02 | aucun | à écrire |

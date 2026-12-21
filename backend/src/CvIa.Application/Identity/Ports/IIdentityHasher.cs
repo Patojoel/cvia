@@ -8,4 +8,7 @@ public interface IIdentityHasher
     PhoneNumberFingerprint Fingerprint(PhoneNumber phone);
 
     byte[] HashCode(PhoneNumberFingerprint phoneFingerprint, string code);
+
+    /// <summary>L'empreinte HMAC du jeton d'un lien de confirmation d'e-mail (UC-009).</summary>
+    byte[] HashEmailToken(string token);
 }

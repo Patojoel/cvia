@@ -36,6 +36,17 @@ public sealed class HmacIdentityHasherTests
     }
 
     [Fact]
+    public void The_email_token_hash_is_32_bytes_stable_and_depends_on_the_token_and_the_key()
+    {
+        var hasher = Hasher(KeyA);
+
+        Assert.Equal(32, hasher.HashEmailToken("token-1").Length);
+        Assert.Equal(hasher.HashEmailToken("token-1"), hasher.HashEmailToken("token-1"));
+        Assert.NotEqual(hasher.HashEmailToken("token-1"), hasher.HashEmailToken("token-2"));
+        Assert.NotEqual(hasher.HashEmailToken("token-1"), Hasher(KeyB).HashEmailToken("token-1"));
+    }
+
+    [Fact]
     public void The_code_hash_depends_on_the_number_and_on_the_code()
     {
         var hasher = Hasher(KeyA);

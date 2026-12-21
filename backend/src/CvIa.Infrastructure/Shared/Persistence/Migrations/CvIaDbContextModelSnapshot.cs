@@ -408,6 +408,35 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CvIa.Infrastructure.Identity.Persistence.UserEmailConfirmationRecord", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("expires_at");
+
+                    b.Property<DateTimeOffset>("SentAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("sent_at");
+
+                    b.Property<byte[]>("TokenHash")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("token_hash");
+
+                    b.HasKey("UserId")
+                        .HasName("pk_user_email_confirmations");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique()
+                        .HasDatabaseName("ux_user_email_confirmations_token_hash");
+
+                    b.ToTable("user_email_confirmations", (string)null);
+                });
+
             modelBuilder.Entity("CvIa.Infrastructure.Identity.Persistence.UserEmailRecord", b =>
                 {
                     b.Property<Guid>("UserId")
@@ -428,7 +457,8 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
 
                     b.HasIndex("Email")
                         .IsUnique()
-                        .HasDatabaseName("ux_user_emails_email");
+                        .HasDatabaseName("ux_user_emails_verified_email")
+                        .HasFilter("verified_at IS NOT NULL");
 
                     b.ToTable("user_emails", (string)null);
                 });
@@ -686,6 +716,16 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_session_states_sessions_user_id_session_id");
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Identity.Persistence.UserEmailConfirmationRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.Identity.Persistence.UserRecord", null)
+                        .WithOne()
+                        .HasForeignKey("CvIa.Infrastructure.Identity.Persistence.UserEmailConfirmationRecord", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_email_confirmations_users_user_id");
                 });
 
             modelBuilder.Entity("CvIa.Infrastructure.Identity.Persistence.UserEmailRecord", b =>

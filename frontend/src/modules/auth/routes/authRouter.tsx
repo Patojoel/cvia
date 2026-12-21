@@ -14,4 +14,12 @@ export const authRoutes = (store: AppStore): RouteObject[] => [
       Component: async () => (await import("../infra/ui/AuthView")).AuthView,
     },
   },
+  // UC-009 : sans garde de session, le lien s'ouvre sur n'importe quel appareil (C1).
+  {
+    path: AUTH_ROUTES.emailConfirm,
+    lazy: {
+      Component: async () =>
+        (await import("../infra/ui/EmailConfirmView")).EmailConfirmView,
+    },
+  },
 ];

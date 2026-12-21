@@ -13,7 +13,10 @@ public interface IUserRepository
 
     Task<User?> FindByGoogleId(string googleId, CancellationToken cancellationToken);
 
-    /// <summary>Un compte utilise déjà cet e-mail (déjà en minuscules). La contrainte UNIQUE de la base tranche les courses.</summary>
+    /// <summary>Le compte dont le lien de confirmation a cette empreinte ; <see cref="Errors.EmailLinkInvalid"/> s'il n'y en a aucun (UC-009 C2).</summary>
+    Task<User> GetByEmailConfirmation(byte[] tokenHash, CancellationToken cancellationToken);
+
+    /// <summary>Un compte a déjà vérifié cet e-mail (déjà en minuscules) ; une adresse en attente ne compte pas. L'index UNIQUE partiel tranche les courses.</summary>
     Task<bool> EmailIsTaken(string normalizedEmail, CancellationToken cancellationToken);
 
     Task Save(User user, CancellationToken cancellationToken);

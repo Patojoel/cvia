@@ -6,6 +6,8 @@ import { nationalDigits } from "../../../models/phoneNumber";
 import type { SessionUser } from "../../../models/SessionUser";
 import type { UiLanguage } from "../../../models/UiLanguage";
 import type { ChangeUiLanguageCommand } from "../../../usecases/change-ui-language/ChangeUiLanguageCommand";
+import type { ConfirmEmailCommand } from "../../../usecases/confirm-email/ConfirmEmailCommand";
+import type { RequestEmailConfirmationCommand } from "../../../usecases/request-email-confirmation/RequestEmailConfirmationCommand";
 import type { RequestOtpCommand } from "../../../usecases/request-otp/RequestOtpCommand";
 import type { RequestOtpResponse } from "../../../usecases/request-otp/RequestOtpResponse";
 import type { VerifyOtpCommand } from "../../../usecases/verify-otp/VerifyOtpCommand";
@@ -28,6 +30,9 @@ export type RequestOtpApiDto = Schemas["RequestOtpCodeBody"];
 export type VerifyOtpApiRequest = Schemas["SignInWithOtpRequest"];
 export type VerifyOtpApiDto = Schemas["SignInWithOtpBody"];
 export type ChangeUiLanguageApiRequest = Schemas["ChangeUiLanguageRequest"];
+export type RequestEmailConfirmationApiRequest =
+  Schemas["RequestEmailConfirmationRequest"];
+export type ConfirmEmailApiRequest = Schemas["ConfirmEmailRequest"];
 
 const isOtpChannel = (value: unknown): value is OtpChannel =>
   value === "sms" || value === "whatsapp";
@@ -55,6 +60,16 @@ export const AuthFactory = {
     command: ChangeUiLanguageCommand,
   ): ChangeUiLanguageApiRequest {
     return { uiLanguage: command.uiLanguage };
+  },
+
+  toRequestEmailConfirmationApi(
+    command: RequestEmailConfirmationCommand,
+  ): RequestEmailConfirmationApiRequest {
+    return { email: command.email };
+  },
+
+  toConfirmEmailApi(command: ConfirmEmailCommand): ConfirmEmailApiRequest {
+    return { token: command.token };
   },
 
   toRequestOtpApi(command: RequestOtpCommand): RequestOtpApiRequest {
@@ -101,6 +116,7 @@ export const AuthFactory = {
       uiLanguage: asUiLanguage(dto.uiLanguage),
       phoneNumber: dto.phoneNumber,
       email: dto.email,
+      emailVerified: dto.emailVerified,
       hasGoogleSignIn: dto.hasGoogleSignIn,
     };
   },

@@ -238,6 +238,20 @@ public sealed class SignInWithGoogleTests(PostgresFixture postgres) : IAsyncLife
     // --- Refus du domaine, par redirection ---
 
     [Fact]
+    public async Task UC008_A4_an_address_only_pending_on_a_phone_account_does_not_block_the_google_sign_in()
+    {
+        var other = Guid.CreateVersion7();
+        await Execute($"INSERT INTO users (id, country_code, ui_language, phone_number, version) VALUES ('{other}', 'CM', 'fr', '+237699999999', 0)");
+        await Execute($"INSERT INTO user_emails (user_id, email, verified_at) VALUES ('{other}', 'awa@gmail.com', NULL)");
+
+        var landing = await SignInWith(new GoogleIdentity("sub-1", "awa@gmail.com", true));
+
+        Assert.Equal("http://localhost:5173/app", landing.Location);
+        Assert.Equal(2, await Scalar<int>("SELECT count(*)::int FROM users"));
+        Assert.Equal(1, await Scalar<int>("SELECT count(*)::int FROM user_emails WHERE verified_at IS NOT NULL"));
+    }
+
+    [Fact]
     public async Task S6_an_email_already_used_by_another_google_account_redirects_with_EMAIL_ALREADY_USED_and_creates_nothing()
     {
         await SignInWith(new GoogleIdentity("sub-1", "awa@gmail.com", true));
@@ -382,6 +396,14 @@ public sealed class SignInWithGoogleTests(PostgresFixture postgres) : IAsyncLife
         var body = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
         var cookies = response.Headers.TryGetValues("Set-Cookie", out var values) ? values.ToList() : [];
         return new Answer(response.StatusCode, body, response.Headers.Location?.ToString(), cookies);
+    }
+
+    private async Task Execute(string sql)
+    {
+        await using var connection = new NpgsqlConnection(_connectionString);
+        await connection.OpenAsync(TestContext.Current.CancellationToken);
+        await using var command = new NpgsqlCommand(sql, connection);
+        await command.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
     }
 
     private async Task<T> Scalar<T>(string sql)

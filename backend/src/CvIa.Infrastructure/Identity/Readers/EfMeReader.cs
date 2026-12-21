@@ -16,6 +16,7 @@ internal sealed class EfMeReader(CvIaDbContext db) : IMeReader
                    u.ui_language AS ui_language,
                    u.phone_number AS phone_number,
                    e.email AS email,
+                   (e.verified_at IS NOT NULL) AS email_verified,
                    (g.user_id IS NOT NULL) AS has_google_sign_in
             FROM users u
             LEFT JOIN user_emails e ON e.user_id = u.id
@@ -23,7 +24,7 @@ internal sealed class EfMeReader(CvIaDbContext db) : IMeReader
             WHERE u.id = {userId}
             """).ToListAsync(cancellationToken);
 
-        return rows.Select(row => new MeReadModel(row.Id, row.CountryCode, row.UiLanguage, row.PhoneNumber, row.Email, row.HasGoogleSignIn))
+        return rows.Select(row => new MeReadModel(row.Id, row.CountryCode, row.UiLanguage, row.PhoneNumber, row.Email, row.EmailVerified, row.HasGoogleSignIn))
             .SingleOrDefault();
     }
 
@@ -34,6 +35,7 @@ internal sealed class EfMeReader(CvIaDbContext db) : IMeReader
         public string UiLanguage { get; set; } = "";
         public string? PhoneNumber { get; set; }
         public string? Email { get; set; }
+        public bool EmailVerified { get; set; }
         public bool HasGoogleSignIn { get; set; }
     }
 }

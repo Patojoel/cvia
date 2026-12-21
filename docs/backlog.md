@@ -4,7 +4,9 @@ Un seul cas d'usage « En cours » à la fois (skill `backend-workflow`). L'ordr
 
 ## En cours
 
-Aucun. Le prochain est à choisir avec le user. Ordre conseillé (2026-12-21) :
+Aucun. Le prochain est à choisir avec le user.
+
+Ordre conseillé (2026-12-21) :
 
 1. UC-012 (numéro sur un compte Google), puis Billing (crédits, packs, recharge Mobile Money) : ils débloquent les 10 crédits offerts. L'événement `identity.phone_number_verified` est publié mais n'a encore aucun abonné.
 2. Ou, pour avancer sur l'expérience : le parcours d'accueil et le CV global (module Cv).
@@ -23,6 +25,8 @@ Authentification UC-001 à UC-006, terminée le 2026-12-21 et branchée au front
 
 UC-007a Changer la langue de l'interface depuis le profil, terminé le 2026-12-21 en mode light (`docs/use-cases/UC-007a-changer-langue-profil.md`). UC-007 découpé : la langue maintenant, le pays (UC-007b) avec ou après Billing. `PUT /me/ui-language` (204), aucune migration, aucun événement ; ni `query-perf` (aucune lecture), ni `backend-security` (hors périmètre critique, décision du user). Front : choix sur E20 appliqué tout de suite, envoi différé hors ligne (dernière valeur), langue du compte appliquée dans l'espace connecté, y compris au retour de Google (oubli de UC-004 R6 corrigé). Le PRD n'était pas dans le dépôt : hypothèses de la fiche acceptées par le user, à reconfirmer.
 
+UC-008 Ajouter un e-mail + UC-009 Confirmer son e-mail par lien, terminés le 2026-12-21 en mode light (`docs/use-cases/UC-008-009-email.md`, règles `[DÉFAUT]` non validées par le user). `PUT /me/email` (limiteur `email-user`, 3 par heure et par compte), `POST /auth/email/confirm` (anonyme, en-tête CSRF, limiteur `auth-ip`), `GET /me` expose `emailVerified`. Migration `UserEmailConfirmations` (table `user_email_confirmations`, unicité de l'adresse limitée aux adresses vérifiées). Audit `backend-security` : 0 critique, 0 important ; m1 et m6 corrigés, m2 à m5 et m7 ouverts (section plus bas). Front : feuille « e-mail » sur E20, page `/email/confirm` (jeton retiré de l'URL, `no-referrer`). Au passage, `CvIaApiFactory.CreateToken` prend l'heure de la fausse horloge (`now:`) : les jetons créés avec l'heure réelle étaient refusés après 10 h UTC (bombe à retardement, cause de l'échec intermittent vu pendant UC-007a).
+
 ## À faire
 
 ### Identity (phase 1, socle)
@@ -39,8 +43,8 @@ Dans l'ordre des dépendances. Les fiches UC-001 à UC-006 sont dans `docs/use-c
 | UC-006 | Se déconnecter | PRD §7 | E20 | terminé |
 | UC-007a | Changer la langue de l'interface depuis le profil (découpage validé le 2026-12-21) | AUTH-04 | E20 | terminé |
 | UC-007b | Changer le pays du compte depuis le profil (devise, packs, moyens de paiement, conventions de CV : à écrire avec ou après Billing, avant l'ouverture d'un 2e pays ; d'ici là, pays en lecture seule) | AUTH-04 | E20 | à écrire |
-| UC-008 | Ajouter un e-mail (l'e-mail de confirmation part dans la langue du compte, `user.Language`, jamais celle de la requête : UC-007a R9) | AUTH-02 | E20 | à écrire |
-| UC-009 | Confirmer son e-mail par lien | AUTH-02 | aucun | à écrire |
+| UC-008 | Ajouter un e-mail | AUTH-02 | E20 | terminé |
+| UC-009 | Confirmer son e-mail par lien | AUTH-02 | aucun (page `/email/confirm`) | terminé |
 | UC-010 | Demander la suppression de son compte (confirmation par OTP ; le SMS part dans la langue du compte : UC-007a R9 ; trancher si un compte en cours de suppression peut encore se connecter : UC-007a Q5) | AUTH-05 | E20 | à écrire |
 | UC-011 | Purger les comptes supprimés depuis 30 jours (tâche du système) | AUTH-05 | aucun | à écrire |
 | UC-012 | Ajouter et vérifier un numéro sur un compte Google (à faire avec Billing, avant le premier crédit offert ou paiement) | AUTH-01, AUTH-03 | à définir | à écrire |
@@ -96,6 +100,20 @@ Points ouverts :
 | D3 | Terminer la session existante à la connexion |
 | D4 | Client `google-keys` : timeout de 5 s et `RequestRefresh` |
 | D5 | Data Protection persistée |
+
+## Audit sécurité UC-008 et UC-009 (2026-12-21)
+
+0 critique, 0 important. Corrigés : **m1** (caractères de contrôle et de direction refusés dans une adresse : un `\0` donnait un 500) et **m6** (page `/email/confirm` : jeton retiré de l'URL par `history.replaceState`, `referrer` désactivé, aucun script tiers).
+
+Points ouverts :
+
+| Réf. | Quand | Quoi |
+|---|---|---|
+| m2 | avec M7 (envois par l'outbox) | l'e-mail part avant la validation de la transaction : un conflit de version ou un rejeu de la stratégie Npgsql peut envoyer un lien mort ou un 2e lien (même schéma que l'OTP, sans fuite) |
+| m3 | avant le premier déploiement | le limiteur `email-user` (3/h/compte) est en mémoire, par instance : ajouter un plafond par IP et par adresse destinataire (ex. 3 par jour) et un budget global d'envoi (réputation de l'expéditeur) |
+| m4 | risque accepté (fiche A4, comme UC-004 R4) | `EMAIL_TAKEN` dit à un utilisateur connecté qu'une adresse est vérifiée sur un compte ; pour le fermer : 204 et un e-mail « adresse déjà utilisée » |
+| m5 | avant la bêta | accaparement par hameçonnage : la victime qui clique un lien demandé par un autre compte y vérifie son adresse. Ajouter « ce n'est pas moi » dans l'e-mail (annule), le numéro masqué du compte demandeur, et une procédure de support |
+| m7 | avec UC-010 et UC-011 | purger les liens échus et l'adresse en attente (peut-être celle d'un tiers) ; libérer l'e-mail à la suppression du compte (la cascade existe) |
 
 ## Terminés
 

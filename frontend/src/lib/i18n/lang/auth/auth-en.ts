@@ -110,6 +110,25 @@ export const authEnLang: Record<keyof typeof authFrLang, string> = {
     "Two sign-ins arrived at the same time. Start again.",
   "auth.errors.INVALID_REQUEST":
     "The sign-in could not start. Reload the page, then start again.",
+  "auth.errors.EMAIL_INVALID": "This email address is not valid. Please check it.",
+  "auth.errors.EMAIL_ALREADY_VERIFIED": "Your account already has a verified email.",
+  "auth.errors.EMAIL_TAKEN":
+    "This address is already verified on another account. Use another address.",
+  "auth.errors.EMAIL_LINK_INVALID":
+    "This link is no longer valid. Request a new link from your profile.",
+  "auth.errors.EMAIL_LINK_EXPIRED":
+    "This link has expired (24 hours). Request a new link from your profile.",
+  "auth.errors.EMAIL_DELIVERY_FAILED":
+    "The email could not be sent. Try again in a few minutes.",
+
+  "auth.emailConfirm.checking": "Confirming your email…",
+  "auth.emailConfirm.successTitle": "Email confirmed",
+  "auth.emailConfirm.successBody": "Your address is now verified on your account.",
+  "auth.emailConfirm.failedTitle": "Email not confirmed",
+  "auth.emailConfirm.missingToken":
+    "This link is incomplete. Open the link from your email again.",
+  "auth.emailConfirm.retry": "Try again",
+  "auth.emailConfirm.open": "Open CV IA",
 
   // Top bar
   "auth.back": "Back",

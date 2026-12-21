@@ -28,6 +28,14 @@ internal static class UserRecordMapper
         VerifiedAt = email.VerifiedAt,
     };
 
+    public static UserEmailConfirmationRecord ToRecord(Guid userId, EmailConfirmation confirmation) => new()
+    {
+        UserId = userId,
+        TokenHash = confirmation.TokenHash,
+        SentAt = confirmation.SentAt,
+        ExpiresAt = confirmation.ExpiresAt,
+    };
+
     public static UserGoogleIdentityRecord ToRecord(Guid userId, GoogleLink link) => new()
     {
         UserId = userId,

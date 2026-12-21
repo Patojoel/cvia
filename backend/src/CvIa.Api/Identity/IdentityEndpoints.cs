@@ -102,6 +102,23 @@ public static class IdentityEndpoints
             .ProducesProblem(StatusCodes.Status409Conflict)
             .ProducesProblem(StatusCodes.Status429TooManyRequests);
 
+        // Anonyme : le jeton du lien est la preuve (C1). 204 sans corps ; les erreurs disent pourquoi (lien inconnu, expiré, adresse prise).
+        auth.MapPost("/email/confirm", async (ConfirmEmailRequest body, ICommandDispatcher commands, CancellationToken ct) =>
+            {
+                await commands.Send(ConfirmEmailMapper.ToCommand(body), ct);
+                return TypedResults.NoContent();
+            })
+            .AllowAnonymous()
+            .RequireRateLimiting(RateLimitPolicies.AuthPerIp)
+            .WithName("ConfirmEmail")
+            .WithSummary("Confirmer son e-mail avec le lien reçu")
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesProblem(StatusCodes.Status422UnprocessableEntity)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests);
+
         // Exception validée : navigations du navigateur (302), pas des appels fetch ; les cookies de session sont posés au retour.
         var google = auth.MapGroup("/google");
         google.MapGet("/start", ([AsParameters] GoogleStartRequest query, HttpResponse response, GoogleSignInFlow flow) => flow.Start(query, response))
@@ -149,6 +166,28 @@ public static class IdentityEndpoints
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status409Conflict);
+
+        // 204 sans corps. Le compte est celui du jeton. 3 envois par compte et par heure (UC-008 A6).
+        api.MapPut("/me/email", async (RequestEmailConfirmationRequest body, ICurrentUser user, ICommandDispatcher commands,
+                CancellationToken ct) =>
+            {
+                await commands.Send(RequestEmailConfirmationMapper.ToCommand(body, user), ct);
+                return TypedResults.NoContent();
+            })
+            .RequireAuthorization()
+            .RequireRateLimiting(RateLimitPolicies.EmailPerUser)
+            .WithTags("Me")
+            .WithName("RequestEmailConfirmation")
+            .WithSummary("Ajouter un e-mail au compte connecté et lui envoyer le lien de confirmation")
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesProblem(StatusCodes.Status422UnprocessableEntity)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests)
+            .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
 
         return api;
     }

@@ -8,4 +8,6 @@ export const authApiRoutes = {
   refreshSession: "auth/session/refresh",
   googleStart: "auth/google/start",
   uiLanguage: "me/ui-language",
+  email: "me/email",
+  confirmEmail: "auth/email/confirm",
 } as const;

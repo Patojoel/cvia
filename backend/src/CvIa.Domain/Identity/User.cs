@@ -12,7 +12,8 @@ public sealed class User : AggregateRoot
     private readonly string _countryCode;
     private readonly PhoneNumber? _phoneNumber;
     private readonly UserRegistration? _registration;
-    private readonly UserEmail? _email;
+    private UserEmail? _email;
+    private EmailConfirmation? _emailConfirmation;
     private readonly GoogleLink? _google;
 
     private User(
@@ -33,12 +34,21 @@ public sealed class User : AggregateRoot
         _google = google;
     }
 
-    private User(Guid id, string countryCode, UiLanguage language, PhoneNumber? phoneNumber, int version)
+    private User(
+        Guid id,
+        string countryCode,
+        UiLanguage language,
+        PhoneNumber? phoneNumber,
+        int version,
+        UserEmail? email,
+        EmailConfirmation? emailConfirmation)
         : base(id, version)
     {
         _countryCode = countryCode;
         Language = language;
         _phoneNumber = phoneNumber;
+        _email = email;
+        _emailConfirmation = emailConfirmation;
     }
 
     public UiLanguage Language { get; private set; }
@@ -98,8 +108,51 @@ public sealed class User : AggregateRoot
         return true;
     }
 
-    public static User Restore(Guid id, string countryCode, UiLanguage language, PhoneNumber? phoneNumber, int version) =>
-        new(id, countryCode, language, phoneNumber, version);
+    /// <summary>UC-009 C2 : un lien vaut 24 h.</summary>
+    public static readonly TimeSpan EmailLinkLifetime = TimeSpan.FromHours(24);
 
-    public UserSnapshot ToSnapshot() => new(Id, _countryCode, Language, _phoneNumber, _registration, Version, _email, _google);
+    /// <summary>
+    /// UC-008 : garde l'adresse non vérifiée et son lien ; remplace l'adresse et le lien en attente (A5). Refuse si le compte a déjà
+    /// un e-mail vérifié (A3) ou si l'adresse est mal formée (A2). Que l'adresse soit prise ailleurs (A4) se contrôle par le dépôt.
+    /// </summary>
+    public void RequestEmailConfirmation(string address, byte[] tokenHash, DateTimeOffset now)
+    {
+        if (_email?.VerifiedAt is not null)
+        {
+            throw new EmailAlreadyVerified();
+        }
+
+        var normalized = EmailAddress.Normalize(address);
+        _email = new UserEmail(normalized, null);
+        _emailConfirmation = new EmailConfirmation(tokenHash, now, now + EmailLinkLifetime);
+    }
+
+    /// <summary>UC-009 : vérifie l'adresse en attente et épuise le lien (C2, C4). Échu dès 24 h.</summary>
+    public void ConfirmEmail(DateTimeOffset now)
+    {
+        if (_emailConfirmation is null || _email is null)
+        {
+            throw new EmailLinkInvalid();
+        }
+
+        if (now >= _emailConfirmation.ExpiresAt)
+        {
+            throw new EmailLinkExpired();
+        }
+
+        _email = _email with { VerifiedAt = now };
+        _emailConfirmation = null;
+    }
+
+    public static User Restore(
+        Guid id,
+        string countryCode,
+        UiLanguage language,
+        PhoneNumber? phoneNumber,
+        int version,
+        UserEmail? email = null,
+        EmailConfirmation? emailConfirmation = null) =>
+        new(id, countryCode, language, phoneNumber, version, email, emailConfirmation);
+
+    public UserSnapshot ToSnapshot() => new(Id, _countryCode, Language, _phoneNumber, _registration, Version, _email, _google, _emailConfirmation);
 }

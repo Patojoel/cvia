@@ -238,11 +238,11 @@ public sealed class UserAndSessionRepositoryTests(PostgresFixture postgres) : IA
     }
 
     [Fact]
-    public async Task An_email_that_is_already_used_is_a_conflict_even_when_the_google_id_differs()
+    public async Task A_verified_email_that_is_already_used_is_EMAIL_TAKEN_even_when_the_google_id_differs()
     {
         await Dispatch(new SaveUserCommand(RegisterGoogle(Guid.CreateVersion7())));
 
-        await Assert.ThrowsAsync<UniqueConstraintConflict>(() =>
+        await Assert.ThrowsAsync<EmailTaken>(() =>
             Dispatch(new SaveUserCommand(RegisterGoogle(Guid.CreateVersion7(), googleId: "google-sub-2"))));
 
         Assert.Equal(1, await Count("users"));

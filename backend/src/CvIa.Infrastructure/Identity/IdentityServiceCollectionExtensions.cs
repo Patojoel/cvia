@@ -1,6 +1,8 @@
 using CvIa.Application.Identity.Commands.ChangeUiLanguage;
+using CvIa.Application.Identity.Commands.ConfirmEmail;
 using CvIa.Application.Identity.Commands.LogOut;
 using CvIa.Application.Identity.Commands.RenewSession;
+using CvIa.Application.Identity.Commands.RequestEmailConfirmation;
 using CvIa.Application.Identity.Commands.RequestOtpCode;
 using CvIa.Application.Identity.Commands.SignInWithGoogle;
 using CvIa.Application.Identity.Commands.SignInWithOtp;
@@ -68,6 +70,8 @@ internal static class IdentityServiceCollectionExtensions
         services.AddSingleton<IAccessTokenIssuer, JwtAccessTokenIssuer>();
         services.AddSingleton<IRefreshTokenGenerator, RandomRefreshTokenGenerator>();
         services.AddSingleton<IOtpSender, SmtpOtpSender>();
+        services.AddSingleton<IEmailSender, SmtpEmailSender>();
+        services.AddSingleton<IEmailConfirmationTokenGenerator, RandomEmailConfirmationTokenGenerator>();
         services.AddSingleton<IOneTimeCodeGenerator, RandomOneTimeCodeGenerator>();
         services.AddSingleton<IIdentityHasher, HmacIdentityHasher>();
 
@@ -81,6 +85,8 @@ internal static class IdentityServiceCollectionExtensions
         services.AddScoped<ICommandHandler<LogOutCommand, LogOutResponse>, LogOutHandler>();
         services.AddScoped<ICommandHandler<ChangeUiLanguageCommand, ChangeUiLanguageResponse>, ChangeUiLanguageHandler>();
         services.AddScoped<ICommandHandler<RequestOtpCodeCommand, RequestOtpCodeResponse>, RequestOtpCodeHandler>();
+        services.AddScoped<ICommandHandler<RequestEmailConfirmationCommand, RequestEmailConfirmationResponse>, RequestEmailConfirmationHandler>();
+        services.AddScoped<ICommandHandler<ConfirmEmailCommand, ConfirmEmailResponse>, ConfirmEmailHandler>();
 
         services.AddScoped<IMeReader, EfMeReader>();
         services.AddScoped<IQueryHandler<GetMeQuery, MeReadModel>, GetMeHandler>();

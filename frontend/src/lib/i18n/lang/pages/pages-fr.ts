@@ -67,6 +67,18 @@ export const pagesFrLang = {
   "pages.profile.email": "E-mail",
   "pages.profile.phone": "Numéro de téléphone",
   "pages.profile.notSet": "Non renseigné",
+  "pages.profile.emailAdd": "Ajouter un e-mail",
+  "pages.profile.emailPending": "En attente de confirmation",
+  "pages.profile.emailSheet.title": "Votre e-mail",
+  "pages.profile.emailSheet.description":
+    "Nous envoyons un lien à cette adresse. Ouvrez-le dans les 24 heures pour la confirmer.",
+  "pages.profile.emailSheet.label": "Adresse e-mail",
+  "pages.profile.emailSheet.invalid": "Saisissez une adresse e-mail valide.",
+  "pages.profile.emailSheet.submit": "Envoyer le lien",
+  "pages.profile.emailSheet.sent":
+    "Lien envoyé à {email}. Ouvrez-le dans les 24 heures. Rien reçu ? Regardez dans les courriers indésirables.",
+  "pages.profile.emailSheet.tooMany":
+    "Vous avez demandé trop de liens. Réessayez dans une heure.",
   "pages.profile.logOut": "Se déconnecter",
   "pages.profile.logOutHint": "Sur ce téléphone seulement",
   "pages.profile.data": "Mes données",

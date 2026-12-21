@@ -105,7 +105,7 @@ public sealed class ChangeUiLanguageTests(PostgresFixture postgres) : IAsyncLife
     public async Task R1_an_expired_token_is_a_401()
     {
         await SignIn();
-        var expired = CvIaApiFactory.CreateToken(Guid.CreateVersion7(), TimeSpan.FromMinutes(-10));
+        var expired = CvIaApiFactory.CreateToken(Guid.CreateVersion7(), TimeSpan.FromMinutes(-10), now: _time.GetUtcNow());
 
         Assert.Equal(HttpStatusCode.Unauthorized, (await Put(expired, """{"uiLanguage":"en"}""")).Status);
     }
@@ -124,7 +124,7 @@ public sealed class ChangeUiLanguageTests(PostgresFixture postgres) : IAsyncLife
     [Fact]
     public async Task R1_the_token_of_an_account_that_no_longer_exists_is_a_404_USER_NOT_FOUND()
     {
-        var token = CvIaApiFactory.CreateToken(Guid.CreateVersion7(), TimeSpan.FromHours(5));
+        var token = CvIaApiFactory.CreateToken(Guid.CreateVersion7(), TimeSpan.FromHours(5), now: _time.GetUtcNow());
 
         var answer = await Put(token, """{"uiLanguage":"en"}""");
 
@@ -330,6 +330,8 @@ public sealed class ChangeUiLanguageTests(PostgresFixture postgres) : IAsyncLife
 
             return user;
         }
+
+        public Task<User> GetByEmailConfirmation(byte[] tokenHash, CancellationToken cancellationToken) => inner.GetByEmailConfirmation(tokenHash, cancellationToken);
 
         public Task<User?> FindByPhone(PhoneNumber phoneNumber, CancellationToken cancellationToken) => inner.FindByPhone(phoneNumber, cancellationToken);
 

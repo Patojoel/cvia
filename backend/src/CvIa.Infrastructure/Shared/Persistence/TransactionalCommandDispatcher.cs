@@ -109,9 +109,9 @@ internal sealed partial class TransactionalCommandDispatcher(
         {
             throw new ConcurrencyConflictError();
         }
-        catch (DbUpdateException error) when (error.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+        catch (DbUpdateException error) when (error.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation } violation)
         {
-            throw new UniqueConstraintConflict();
+            throw UniqueViolations.ErrorFor(violation.ConstraintName);
         }
 
         await transaction.CommitAsync(cancellationToken);

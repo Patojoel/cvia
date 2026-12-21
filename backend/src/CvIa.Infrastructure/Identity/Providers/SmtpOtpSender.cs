@@ -6,10 +6,6 @@ using CvIa.Domain.Identity;
 using CvIa.Domain.Identity.Errors;
 using CvIa.Infrastructure.Identity.Options;
 
-using MailKit;
-using MailKit.Net.Smtp;
-using MailKit.Security;
-
 using Microsoft.Extensions.Options;
 
 using MimeKit;
@@ -22,33 +18,16 @@ namespace CvIa.Infrastructure.Identity.Providers;
 /// </summary>
 internal sealed class SmtpOtpSender(IOptions<SmtpOptions> options) : IOtpSender
 {
-    private static readonly TimeSpan SendTimeout = TimeSpan.FromSeconds(5);
     private static readonly ResourceManager Texts = new("CvIa.Infrastructure.Identity.Resources.OtpMessages", typeof(SmtpOtpSender).Assembly);
 
     public async Task Send(OtpMessage message, CancellationToken cancellationToken)
     {
         var smtp = options.Value;
-        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        timeout.CancelAfter(SendTimeout);
-
         try
         {
-            using var client = new SmtpClient { Timeout = (int)SendTimeout.TotalMilliseconds };
-            await client.ConnectAsync(smtp.Host, smtp.Port, smtp.UseTls ? SecureSocketOptions.StartTls : SecureSocketOptions.None, timeout.Token);
-            if (!string.IsNullOrEmpty(smtp.Username))
-            {
-                await client.AuthenticateAsync(smtp.Username, smtp.Password ?? "", timeout.Token);
-            }
-
-            await client.SendAsync(Build(message, smtp), timeout.Token);
-            await client.DisconnectAsync(quit: true, timeout.Token);
+            await SmtpMailer.Send(Build(message, smtp), smtp, cancellationToken);
         }
-        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
-        {
-            throw new OtpDeliveryFailed();
-        }
-        catch (Exception error) when (error is IOException or System.Net.Sockets.SocketException or TimeoutException or ProtocolException
-            or SmtpCommandException or AuthenticationException or ServiceNotConnectedException or ServiceNotAuthenticatedException)
+        catch (SmtpMailer.DeliveryFailure)
         {
             throw new OtpDeliveryFailed();
         }

@@ -30,3 +30,11 @@ internal sealed class UserGoogleIdentityRecord
     public string GoogleId { get; set; } = "";
     public DateTimeOffset LinkedAt { get; set; }
 }
+
+internal sealed class UserEmailConfirmationRecord
+{
+    public Guid UserId { get; set; }
+    public byte[] TokenHash { get; set; } = [];
+    public DateTimeOffset SentAt { get; set; }
+    public DateTimeOffset ExpiresAt { get; set; }
+}

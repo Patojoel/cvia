@@ -55,17 +55,19 @@ public sealed class CvIaApiFactory(
     }
 
     /// <summary>Un jeton valide pour cet utilisateur ; les paramètres servent à fabriquer un mauvais jeton.</summary>
-    public static string CreateToken(Guid userId, TimeSpan? lifetime = null, string? signingKey = null, string tokenType = "at+jwt")
+    public static string CreateToken(
+        Guid userId, TimeSpan? lifetime = null, string? signingKey = null, string tokenType = "at+jwt", DateTimeOffset? now = null)
     {
-        var now = DateTime.UtcNow;
-        var expires = now + (lifetime ?? TimeSpan.FromMinutes(5));
+        // Les tests à horloge factice passent son heure : l'API valide la durée du jeton avec cette horloge.
+        var issuedAt = (now ?? DateTimeOffset.UtcNow).UtcDateTime;
+        var expires = issuedAt + (lifetime ?? TimeSpan.FromMinutes(5));
         var descriptor = new SecurityTokenDescriptor
         {
             TokenType = tokenType,
             Issuer = Issuer,
             Audience = Audience,
             Claims = new Dictionary<string, object> { ["sub"] = userId.ToString() },
-            NotBefore = expires < now ? expires.AddHours(-1) : now,
+            NotBefore = expires < issuedAt ? expires.AddHours(-1) : issuedAt,
             Expires = expires,
             SigningCredentials = new SigningCredentials(
                 new SymmetricSecurityKey(Convert.FromBase64String(signingKey ?? SigningKey)),

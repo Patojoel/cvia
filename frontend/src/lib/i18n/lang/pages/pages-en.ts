@@ -69,6 +69,18 @@ export const pagesEnLang: Record<keyof typeof pagesFrLang, string> = {
   "pages.profile.email": "Email",
   "pages.profile.phone": "Phone number",
   "pages.profile.notSet": "Not set",
+  "pages.profile.emailAdd": "Add an email",
+  "pages.profile.emailPending": "Waiting for confirmation",
+  "pages.profile.emailSheet.title": "Your email",
+  "pages.profile.emailSheet.description":
+    "We send a link to this address. Open it within 24 hours to confirm it.",
+  "pages.profile.emailSheet.label": "Email address",
+  "pages.profile.emailSheet.invalid": "Enter a valid email address.",
+  "pages.profile.emailSheet.submit": "Send the link",
+  "pages.profile.emailSheet.sent":
+    "Link sent to {email}. Open it within 24 hours. Nothing received? Check your spam folder.",
+  "pages.profile.emailSheet.tooMany":
+    "You have requested too many links. Try again in an hour.",
   "pages.profile.logOut": "Sign out",
   "pages.profile.logOutHint": "On this phone only",
   "pages.profile.data": "My data",

@@ -5,4 +5,5 @@ internal static class RateLimitPolicies
     public const string OtpPerIp = "otp-ip";
     public const string AuthPerIp = "auth-ip";
     public const string Session = "session";
+    public const string EmailPerUser = "email-user";
 }

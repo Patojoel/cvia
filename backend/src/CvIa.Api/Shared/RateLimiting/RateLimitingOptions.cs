@@ -22,4 +22,8 @@ public sealed class RateLimitingOptions
     /// <summary>Renouvellement et déconnexion, filet large par IP et par minute : il couvre les appels sans cookie ou à cookie changeant.</summary>
     [Range(1, 100_000)]
     public int SessionRequestsPerIpPerMinute { get; set; } = 300;
+
+    /// <summary>Ajouts d'e-mail (envoi du lien de confirmation) par compte et par heure (UC-008 A6). Compte les requêtes, par instance.</summary>
+    [Range(1, 1_000)]
+    public int EmailConfirmationsPerUserPerHour { get; set; } = 3;
 }

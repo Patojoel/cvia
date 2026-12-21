@@ -15,6 +15,8 @@ public sealed class FrontendOptions
 
     public string AppUrl => Combine("/app");
 
+    public string EmailConfirmationUrl(string token) => $"{Combine("/email/confirm")}?token={Uri.EscapeDataString(token)}";
+
     public string AuthErrorUrl(string code) => $"{Combine("/auth")}?error={Uri.EscapeDataString(code)}";
 
     private string Combine(string path) => BaseUrl.TrimEnd('/') + path;

@@ -8,4 +8,5 @@ public sealed record UserSnapshot(
     UserRegistration? Registration,
     int Version,
     UserEmail? Email = null,
-    GoogleLink? Google = null);
+    GoogleLink? Google = null,
+    EmailConfirmation? EmailConfirmation = null);

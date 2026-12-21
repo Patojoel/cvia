@@ -8,20 +8,24 @@ using Microsoft.EntityFrameworkCore;
 namespace CvIa.Infrastructure.Identity.Persistence;
 
 /// <summary>
-/// Un compte s'écrit par INSERT (numéro, e-mail et identifiant Google sont uniques, tranchés par la base). Un compte existant ne change
-/// que par sa langue (UC-007a), avec la <c>version</c> lue comme valeur d'origine ; la même langue n'écrit rien.
+/// Un compte s'écrit par INSERT (numéro, e-mail vérifié et identifiant Google sont uniques, tranchés par la base). Un compte existant
+/// change par sa langue (UC-007a) et par son e-mail et son lien en attente (UC-008, UC-009), avec la <c>version</c> lue comme valeur
+/// d'origine ; ce qui ne change pas n'écrit rien.
 /// </summary>
 internal sealed class EfUserRepository(CvIaDbContext db, OutboxWriter outbox) : IUserRepository
 {
     public async Task<User> Get(Guid userId, CancellationToken cancellationToken)
     {
         var record = await db.Users.SingleOrDefaultAsync(user => user.Id == userId, cancellationToken) ?? throw new UserNotFound();
-        return User.Restore(
-            record.Id,
-            record.CountryCode,
-            IdentityCodes.ParseLanguage(record.UiLanguage),
-            record.PhoneNumber is null ? null : PhoneNumber.FromE164(record.PhoneNumber),
-            record.Version);
+        return await Restore(record, cancellationToken);
+    }
+
+    public async Task<User> GetByEmailConfirmation(byte[] tokenHash, CancellationToken cancellationToken)
+    {
+        var confirmation = await db.UserEmailConfirmations.SingleOrDefaultAsync(c => c.TokenHash == tokenHash, cancellationToken)
+            ?? throw new EmailLinkInvalid();
+        var record = await db.Users.SingleAsync(user => user.Id == confirmation.UserId, cancellationToken);
+        return await Restore(record, cancellationToken);
     }
 
     public async Task<User?> FindByPhone(PhoneNumber phoneNumber, CancellationToken cancellationToken)
@@ -56,17 +60,24 @@ internal sealed class EfUserRepository(CvIaDbContext db, OutboxWriter outbox) : 
     }
 
     public Task<bool> EmailIsTaken(string normalizedEmail, CancellationToken cancellationToken) =>
-        db.UserEmails.AsNoTracking().AnyAsync(email => email.Email == normalizedEmail, cancellationToken);
+        db.UserEmails.AsNoTracking().AnyAsync(email => email.Email == normalizedEmail && email.VerifiedAt != null, cancellationToken);
 
     public Task Save(User user, CancellationToken cancellationToken)
     {
         if (!user.IsNew)
         {
+            var snapshot = user.ToSnapshot();
             var record = db.Users.Local.Single(r => r.Id == user.Id);
             var language = user.Language.Code();
+            var changed = SyncEmail(user.Id, snapshot);
             if (record.UiLanguage != language)
             {
                 record.UiLanguage = language;
+                changed = true;
+            }
+
+            if (changed)
+            {
                 db.Entry(record).Property(r => r.Version).OriginalValue = user.Version;
                 record.Version = user.Version + 1;
             }
@@ -75,24 +86,83 @@ internal sealed class EfUserRepository(CvIaDbContext db, OutboxWriter outbox) : 
             return Task.CompletedTask;
         }
 
-        var snapshot = user.ToSnapshot();
-        db.Users.Add(UserRecordMapper.ToRecord(snapshot));
-        if (snapshot.Registration is not null)
+        var created = user.ToSnapshot();
+        db.Users.Add(UserRecordMapper.ToRecord(created));
+        if (created.Registration is not null)
         {
-            db.UserRegistrations.Add(UserRecordMapper.ToRecord(snapshot.Id, snapshot.Registration));
+            db.UserRegistrations.Add(UserRecordMapper.ToRecord(created.Id, created.Registration));
         }
 
-        if (snapshot.Email is not null)
+        if (created.Email is not null)
         {
-            db.UserEmails.Add(UserRecordMapper.ToRecord(snapshot.Id, snapshot.Email));
+            db.UserEmails.Add(UserRecordMapper.ToRecord(created.Id, created.Email));
         }
 
-        if (snapshot.Google is not null)
+        if (created.Google is not null)
         {
-            db.UserGoogleIdentities.Add(UserRecordMapper.ToRecord(snapshot.Id, snapshot.Google));
+            db.UserGoogleIdentities.Add(UserRecordMapper.ToRecord(created.Id, created.Google));
         }
 
         outbox.Add(user.PullEvents());
         return Task.CompletedTask;
+    }
+
+    private async Task<User> Restore(UserRecord record, CancellationToken cancellationToken)
+    {
+        var email = await db.UserEmails.SingleOrDefaultAsync(e => e.UserId == record.Id, cancellationToken);
+        var confirmation = await db.UserEmailConfirmations.SingleOrDefaultAsync(c => c.UserId == record.Id, cancellationToken);
+        return User.Restore(
+            record.Id,
+            record.CountryCode,
+            IdentityCodes.ParseLanguage(record.UiLanguage),
+            record.PhoneNumber is null ? null : PhoneNumber.FromE164(record.PhoneNumber),
+            record.Version,
+            email is null ? null : new UserEmail(email.Email, email.VerifiedAt),
+            confirmation is null ? null : new EmailConfirmation(confirmation.TokenHash, confirmation.SentAt, confirmation.ExpiresAt));
+    }
+
+    /// <summary>Aligne l'adresse et le lien en attente suivis sur l'agrégat ; renvoie <c>true</c> si l'un des deux a changé.</summary>
+    private bool SyncEmail(Guid userId, UserSnapshot snapshot)
+    {
+        var changed = false;
+        var email = db.UserEmails.Local.SingleOrDefault(e => e.UserId == userId);
+        if (snapshot.Email is { } current)
+        {
+            if (email is null)
+            {
+                db.UserEmails.Add(UserRecordMapper.ToRecord(userId, current));
+                changed = true;
+            }
+            else if (email.Email != current.Address || email.VerifiedAt != current.VerifiedAt)
+            {
+                email.Email = current.Address;
+                email.VerifiedAt = current.VerifiedAt;
+                changed = true;
+            }
+        }
+
+        var confirmation = db.UserEmailConfirmations.Local.SingleOrDefault(c => c.UserId == userId);
+        if (snapshot.EmailConfirmation is not { } pending)
+        {
+            if (confirmation is not null)
+            {
+                db.UserEmailConfirmations.Remove(confirmation);
+                changed = true;
+            }
+        }
+        else if (confirmation is null)
+        {
+            db.UserEmailConfirmations.Add(UserRecordMapper.ToRecord(userId, pending));
+            changed = true;
+        }
+        else if (!confirmation.TokenHash.AsSpan().SequenceEqual(pending.TokenHash) || confirmation.ExpiresAt != pending.ExpiresAt)
+        {
+            confirmation.TokenHash = pending.TokenHash;
+            confirmation.SentAt = pending.SentAt;
+            confirmation.ExpiresAt = pending.ExpiresAt;
+            changed = true;
+        }
+
+        return changed;
     }
 }

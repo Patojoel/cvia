@@ -27,6 +27,8 @@ public sealed class CvIaDbContext(DbContextOptions<CvIaDbContext> options) : DbC
 
     internal DbSet<UserGoogleIdentityRecord> UserGoogleIdentities => Set<UserGoogleIdentityRecord>();
 
+    internal DbSet<UserEmailConfirmationRecord> UserEmailConfirmations => Set<UserEmailConfirmationRecord>();
+
     internal DbSet<SessionRecord> Sessions => Set<SessionRecord>();
 
     internal DbSet<SessionStateRecord> SessionStates => Set<SessionStateRecord>();

@@ -39,6 +39,8 @@ import { changeUiLanguageAsync } from "@/modules/auth/usecases/change-ui-languag
 import { logOutAsync } from "@/modules/auth/usecases/log-out/LogOutAsync";
 import { toUiLanguage } from "@/modules/auth/models/UiLanguage";
 
+import { EmailSheet } from "./EmailSheet";
+
 const chevron = (
   <ChevronRightIcon
     className="size-5 shrink-0 text-muted-foreground"
@@ -80,7 +82,8 @@ function ChoiceRow({
 /**
  * Profil (PRD E20), en listes groupées comme les réglages d'un téléphone.
  * La langue suit le compte (UC-007a) ; le pays reste en lecture seule jusqu'à
- * UC-007b. L'e-mail et les données viendront avec UC-008 à UC-011.
+ * UC-007b. L'e-mail s'ajoute et se confirme par lien (UC-008, UC-009) ; les
+ * données viendront avec UC-010 et UC-011.
  */
 export function ProfilePageView() {
   const { formatMessage, language, setLanguage } = useI18n();
@@ -91,6 +94,7 @@ export function ProfilePageView() {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const [loggingOut, setLoggingOut] = useState(false);
+  const [emailOpen, setEmailOpen] = useState(false);
   const countryName = useMemo(() => {
     const names = new Intl.DisplayNames([toUiLanguage(language)], {
       type: "region",
@@ -178,11 +182,21 @@ export function ProfilePageView() {
           value={me?.phoneNumber ?? notSet}
           disabled
         />
+        {/* UC-008 : ajouter un e-mail, ou renvoyer le lien tant qu'il n'est pas confirmé. */}
         <ListRow
           icon={MailIcon}
           title={formatMessage({ id: "pages.profile.email" })}
-          value={me?.email ?? notSet}
-          disabled
+          description={
+            me?.email && !me.emailVerified
+              ? formatMessage({ id: "pages.profile.emailPending" })
+              : undefined
+          }
+          value={
+            me?.email ?? formatMessage({ id: "pages.profile.emailAdd" })
+          }
+          trailing={me && !me.emailVerified ? chevron : undefined}
+          onClick={() => setEmailOpen(true)}
+          disabled={!me || me.emailVerified}
         />
       </ListGroup>
 
@@ -212,6 +226,14 @@ export function ProfilePageView() {
           disabled={loggingOut}
         />
       </ListGroup>
+
+      {/* Remonté à chaque ouverture : le formulaire repart de l'adresse en attente. */}
+      <EmailSheet
+        key={emailOpen ? "open" : "closed"}
+        open={emailOpen}
+        onOpenChange={setEmailOpen}
+        pendingEmail={me?.emailVerified ? null : (me?.email ?? null)}
+      />
     </section>
   );
 }

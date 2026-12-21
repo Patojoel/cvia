@@ -14,4 +14,6 @@ internal sealed class FakeIdentityHasher : IIdentityHasher
 
     public byte[] HashCode(PhoneNumberFingerprint phoneFingerprint, string code) =>
         SHA256.HashData([.. phoneFingerprint.ToBytes(), .. Encoding.UTF8.GetBytes("|otp|" + code)]);
+
+    public byte[] HashEmailToken(string token) => SHA256.HashData(Encoding.UTF8.GetBytes("email|" + token));
 }

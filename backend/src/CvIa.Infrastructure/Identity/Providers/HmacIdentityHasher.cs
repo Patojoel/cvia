@@ -10,7 +10,7 @@ using Microsoft.Extensions.Options;
 namespace CvIa.Infrastructure.Identity.Providers;
 
 /// <summary>
-/// HMAC-SHA256 à clé secrète. Les entrées sont préfixées (<c>phone|</c>, <c>otp|</c>) pour qu'une empreinte de numéro
+/// HMAC-SHA256 à clé secrète. Les entrées sont préfixées (<c>phone|</c>, <c>otp|</c>, <c>email|</c>) pour qu'une empreinte de numéro
 /// ne puisse jamais valoir un haché de code.
 /// </summary>
 internal sealed class HmacIdentityHasher(IOptions<IdentitySecretsOptions> options) : IIdentityHasher
@@ -26,4 +26,6 @@ internal sealed class HmacIdentityHasher(IOptions<IdentitySecretsOptions> option
         byte[] input = [.. Encoding.UTF8.GetBytes("otp|"), .. phoneFingerprint.ToBytes(), .. Encoding.UTF8.GetBytes("|" + code)];
         return HMACSHA256.HashData(_key, input);
     }
+
+    public byte[] HashEmailToken(string token) => HMACSHA256.HashData(_key, Encoding.UTF8.GetBytes("email|" + token));
 }

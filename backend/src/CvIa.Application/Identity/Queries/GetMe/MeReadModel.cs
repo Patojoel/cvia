@@ -6,5 +6,6 @@ namespace CvIa.Application.Identity.Queries.GetMe;
 /// <param name="UiLanguage">Langue de l'interface : fr ou en.</param>
 /// <param name="PhoneNumber">Numéro au format E.164, ou null.</param>
 /// <param name="Email">E-mail (en minuscules), ou null.</param>
+/// <param name="EmailVerified">Vrai si l'e-mail est vérifié ; faux s'il est seulement en attente de confirmation (ou absent).</param>
 /// <param name="HasGoogleSignIn">Vrai si un compte Google est lié.</param>
-public sealed record MeReadModel(Guid Id, string CountryCode, string UiLanguage, string? PhoneNumber, string? Email, bool HasGoogleSignIn);
+public sealed record MeReadModel(Guid Id, string CountryCode, string UiLanguage, string? PhoneNumber, string? Email, bool EmailVerified, bool HasGoogleSignIn);

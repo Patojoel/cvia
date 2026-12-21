@@ -1,3 +1,4 @@
+using CvIa.Domain.Identity.Errors;
 using CvIa.Domain.Shared.Errors;
 
 using Microsoft.Extensions.Options;
@@ -22,15 +23,18 @@ internal sealed class RedirectOnDomainErrorFilter(IOptions<FrontendOptions> fron
 
     public const string Conflict = "SIGN_IN_CONFLICT";
 
+    // Ici, EmailTaken ne vient que de l'index unique des e-mails vérifiés violé par une connexion simultanée (le contrôle du handler lève EmailAlreadyUsed).
+    private static bool IsRace(DomainError error) => error is ConflictError or EmailTaken;
+
     public async ValueTask<object?> InvokeAsync(EndpointFilterInvocationContext context, EndpointFilterDelegate next)
     {
         try
         {
             return await next(context);
         }
-        catch (DomainError error) when (error is ConflictError || KnownCodes.Contains(error.Code))
+        catch (DomainError error) when (IsRace(error) || KnownCodes.Contains(error.Code))
         {
-            return TypedResults.Redirect(frontend.Value.AuthErrorUrl(error is ConflictError ? Conflict : error.Code));
+            return TypedResults.Redirect(frontend.Value.AuthErrorUrl(IsRace(error) ? Conflict : error.Code));
         }
     }
 }

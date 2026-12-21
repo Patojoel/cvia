@@ -33,6 +33,7 @@ internal static class RateLimitingExtensions
                 SlidingPerIp(context, settings.Value.OtpRequestsPerIpPerHour, TimeSpan.FromHours(1)));
             limiter.AddPolicy(RateLimitPolicies.AuthPerIp, context =>
                 SlidingPerIp(context, settings.Value.AuthRequestsPerIpPerMinute, TimeSpan.FromMinutes(1)));
+            limiter.AddPolicy(RateLimitPolicies.EmailPerUser, context => PerUser(context, settings.Value.EmailConfirmationsPerUserPerHour, TimeSpan.FromHours(1)));
             limiter.AddPolicy(RateLimitPolicies.Session, context => PerRefreshToken(context, settings.Value.SessionRequestsPerTokenPerMinute));
             // Le filet par IP de la politique « session » : un cookie qui change à chaque appel ne contourne pas le compteur par jeton.
             limiter.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
@@ -54,6 +55,15 @@ internal static class RateLimitingExtensions
             : RateLimitPartition.GetSlidingWindowLimiter(
                 "rt:" + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(token))),
                 _ => Window(permits, TimeSpan.FromMinutes(1)));
+    }
+
+    // Un compte, une fenêtre : la route est authentifiée, donc `sub` existe ; sans lui, le 401 répond avant tout envoi.
+    private static RateLimitPartition<string> PerUser(HttpContext context, int permits, TimeSpan window)
+    {
+        var sub = context.User.FindFirst("sub")?.Value;
+        return sub is null
+            ? RateLimitPartition.GetNoLimiter("anonymous")
+            : RateLimitPartition.GetSlidingWindowLimiter("user:" + sub, _ => Window(permits, window));
     }
 
     private static bool IsSessionRoute(HttpContext context) =>
@@ -91,7 +101,7 @@ internal static class RateLimitingExtensions
 
     // Une fenêtre glissante ne donne pas son délai : on annonce la fenêtre entière, la borne haute sûre.
     private static TimeSpan WindowOf(HttpContext context) =>
-        context.GetEndpoint()?.Metadata.GetMetadata<EnableRateLimitingAttribute>()?.PolicyName == RateLimitPolicies.OtpPerIp
+        context.GetEndpoint()?.Metadata.GetMetadata<EnableRateLimitingAttribute>()?.PolicyName is RateLimitPolicies.OtpPerIp or RateLimitPolicies.EmailPerUser
             ? TimeSpan.FromHours(1)
             : TimeSpan.FromMinutes(1);
 

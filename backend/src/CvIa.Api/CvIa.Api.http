@@ -53,6 +53,26 @@ X-CvIa-Request: 1
 }
 
 
+### Ajouter un e-mail au compte connecté : 204, envoie le lien de confirmation (3 par heure et par compte). Corps : { "email": "..." }
+PUT {{baseUrl}}/api/v1/me/email
+Content-Type: application/json
+X-CvIa-Request: 1
+
+{
+  "email": "awa@mail.cm"
+}
+
+
+### Confirmer son e-mail avec le jeton du lien (anonyme) : 204. Le jeton est dans le paramètre token du lien reçu (Mailpit : http://localhost:8025)
+POST {{baseUrl}}/api/v1/auth/email/confirm
+Content-Type: application/json
+X-CvIa-Request: 1
+
+{
+  "token": "COLLER_LE_JETON_DU_LIEN"
+}
+
+
 ### Renouveler la session (le cookie cvia_rt est envoyé par le navigateur ; avec ce client, collez-le dans Cookie).
 ### Réponse : { accessTokenExpiresAt } + nouveaux cookies cvia_at et cvia_rt. Aucun corps n'est envoyé.
 POST {{baseUrl}}/api/v1/auth/session/refresh

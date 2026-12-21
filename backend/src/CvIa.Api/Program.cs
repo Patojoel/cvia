@@ -10,6 +10,7 @@ using CvIa.Api.Shared.Logging;
 using CvIa.Api.Shared.Middleware;
 using CvIa.Api.Shared.Network;
 using CvIa.Api.Shared.RateLimiting;
+using CvIa.Application.Identity.Ports;
 using CvIa.Application.Shared;
 using CvIa.Infrastructure;
 using CvIa.Infrastructure.Shared.Persistence;
@@ -49,6 +50,7 @@ builder.Services.AddGoogleSignIn(builder.Environment);
 builder.Services.AddCorsAllowList(builder.Configuration, builder.Environment.IsProduction());
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
+builder.Services.AddSingleton<IEmailConfirmationLinks, EmailConfirmationLinks>();
 
 var app = builder.Build();
 

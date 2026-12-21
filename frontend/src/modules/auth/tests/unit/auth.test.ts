@@ -13,6 +13,7 @@ import { authApi } from "../../infra/api/authApi";
 import { googleStartUrl } from "../../infra/repo/api-routes/google-start-url";
 import { AuthFactory } from "../../infra/repo/factory/AuthFactory";
 import { authLocalStorage } from "../../infra/storage/authLocalStorage";
+import { isValidEmail } from "../../models/email";
 import { isValidNationalNumber, toE164 } from "../../models/phoneNumber";
 import {
   logOutAsync,
@@ -23,6 +24,8 @@ import {
   changeUiLanguageAsync,
   sendPendingUiLanguage,
 } from "../../usecases/change-ui-language/ChangeUiLanguageAsync";
+import { confirmEmailAsync } from "../../usecases/confirm-email/ConfirmEmailAsync";
+import { requestEmailConfirmationAsync } from "../../usecases/request-email-confirmation/RequestEmailConfirmationAsync";
 import { verifyOtpAsync } from "../../usecases/verify-otp/VerifyOtpAsync";
 import {
   CAMEROON,
@@ -169,6 +172,7 @@ describe("Demande et vérification du code (UC-002, UC-003)", () => {
       uiLanguage: "fr",
       phoneNumber: "+237612345678",
       email: null,
+      emailVerified: false,
       hasGoogleSignIn: false,
     });
     await store.dispatch(authApi.endpoints.getMe.initiate());
@@ -272,6 +276,7 @@ describe("Langue du compte (UC-007a)", () => {
       uiLanguage: "fr",
       phoneNumber: "+237612345678",
       email: null,
+      emailVerified: false,
       hasGoogleSignIn: false,
     });
     await store.dispatch(authApi.endpoints.getMe.initiate());
@@ -380,5 +385,77 @@ describe("Langue du compte (UC-007a)", () => {
     await dispatch(logOutAsync());
 
     expect(authLocalStorage.getPendingUiLanguage()).toBeNull();
+  });
+});
+
+describe("E-mail du compte (UC-008, UC-009)", () => {
+  it("accepte une adresse bien formée de 254 caractères au plus (A2)", () => {
+    expect(isValidEmail("awa@mail.cm")).toBe(true);
+    expect(isValidEmail("awa@")).toBe(false);
+    expect(isValidEmail(`${"a".repeat(247)}@mail.cm`)).toBe(false);
+  });
+
+  it("envoie l'adresse en minuscules, sans espaces autour (A2)", async () => {
+    const { dispatch, write } = setup();
+
+    await dispatch(requestEmailConfirmationAsync({ email: "  Awa@Mail.CM " }));
+
+    expect(write.emails).toEqual(["awa@mail.cm"]);
+  });
+
+  it("rend le refus de l'API avec son code (A4)", async () => {
+    const { dispatch, write } = setup();
+    write.emailAnswer = () =>
+      Promise.reject(
+        new HttpException({ status: 422, message: "", code: "EMAIL_TAKEN" }),
+      );
+
+    const result = await dispatch(
+      requestEmailConfirmationAsync({ email: "awa@mail.cm" }),
+    );
+
+    expect(result.payload).toMatchObject({
+      kind: "business",
+      code: "EMAIL_TAKEN",
+    });
+  });
+
+  it("confirme l'adresse avec le jeton du lien (C1)", async () => {
+    const { dispatch, write } = setup();
+
+    const result = await dispatch(confirmEmailAsync({ token: "abc" }));
+
+    expect(confirmEmailAsync.fulfilled.match(result)).toBe(true);
+    expect(write.confirmedTokens).toEqual(["abc"]);
+  });
+
+  it("rend le refus d'un lien échu (C2)", async () => {
+    const { dispatch, write } = setup();
+    write.confirmAnswer = () =>
+      Promise.reject(
+        new HttpException({
+          status: 422,
+          message: "",
+          code: "EMAIL_LINK_EXPIRED",
+        }),
+      );
+
+    const result = await dispatch(confirmEmailAsync({ token: "abc" }));
+
+    expect(result.payload).toMatchObject({ code: "EMAIL_LINK_EXPIRED" });
+  });
+
+  it("lit si l'e-mail du compte est vérifié (C4)", () => {
+    const me = AuthFactory.fromMeApi({
+      id: "u1",
+      countryCode: "CM",
+      uiLanguage: "fr",
+      phoneNumber: null,
+      email: "awa@mail.cm",
+      emailVerified: true,
+      hasGoogleSignIn: false,
+    });
+
+    expect(me.emailVerified).toBe(true);
   });
 });

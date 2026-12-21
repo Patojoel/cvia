@@ -4,6 +4,8 @@ import type { Country } from "../../models/Country";
 import type { SessionUser } from "../../models/SessionUser";
 import type { UiLanguage } from "../../models/UiLanguage";
 import type { ChangeUiLanguageCommand } from "../../usecases/change-ui-language/ChangeUiLanguageCommand";
+import type { ConfirmEmailCommand } from "../../usecases/confirm-email/ConfirmEmailCommand";
+import type { RequestEmailConfirmationCommand } from "../../usecases/request-email-confirmation/RequestEmailConfirmationCommand";
 import type { RequestOtpCommand } from "../../usecases/request-otp/RequestOtpCommand";
 import type { RequestOtpResponse } from "../../usecases/request-otp/RequestOtpResponse";
 import type { VerifyOtpCommand } from "../../usecases/verify-otp/VerifyOtpCommand";
@@ -52,6 +54,24 @@ export class FakeAuthWriteGateway implements AuthWriteGateway {
   /** Langues reçues par l'API, dans l'ordre d'envoi (UC-007a). */
   readonly uiLanguages: UiLanguage[] = [];
   uiLanguageAnswer: () => Promise<void> = async () => undefined;
+
+  /** Adresses et jetons reçus par l'API (UC-008, UC-009). */
+  readonly emails: string[] = [];
+  readonly confirmedTokens: string[] = [];
+  emailAnswer: () => Promise<void> = async () => undefined;
+  confirmAnswer: () => Promise<void> = async () => undefined;
+
+  async requestEmailConfirmation(
+    command: RequestEmailConfirmationCommand,
+  ): Promise<void> {
+    this.emails.push(command.email);
+    return this.emailAnswer();
+  }
+
+  async confirmEmail(command: ConfirmEmailCommand): Promise<void> {
+    this.confirmedTokens.push(command.token);
+    return this.confirmAnswer();
+  }
 
   async changeUiLanguage(command: ChangeUiLanguageCommand): Promise<void> {
     this.uiLanguages.push(command.uiLanguage);

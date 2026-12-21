@@ -35,8 +35,11 @@ internal sealed class UserRegistrationRecordConfiguration : IEntityTypeConfigura
     }
 }
 
+/// <summary>Seule une adresse vérifiée est unique : une adresse en attente ne bloque personne (UC-008 A4).</summary>
 internal sealed class UserEmailRecordConfiguration : IEntityTypeConfiguration<UserEmailRecord>
 {
+    public const string VerifiedEmailIndex = "ux_user_emails_verified_email";
+
     public void Configure(EntityTypeBuilder<UserEmailRecord> builder)
     {
         builder.ToTable("user_emails");
@@ -45,7 +48,7 @@ internal sealed class UserEmailRecordConfiguration : IEntityTypeConfiguration<Us
         builder.Property(e => e.Email).HasColumnType("text").IsRequired();
         builder.Property(e => e.VerifiedAt).HasColumnType("timestamptz");
 
-        builder.HasIndex(e => e.Email).IsUnique().HasDatabaseName("ux_user_emails_email");
+        builder.HasIndex(e => e.Email).IsUnique().HasFilter("verified_at IS NOT NULL").HasDatabaseName(VerifiedEmailIndex);
         builder.HasOne<UserRecord>().WithOne().HasForeignKey<UserEmailRecord>(e => e.UserId);
     }
 }
@@ -62,5 +65,21 @@ internal sealed class UserGoogleIdentityRecordConfiguration : IEntityTypeConfigu
 
         builder.HasIndex(g => g.GoogleId).IsUnique().HasDatabaseName("ux_user_google_identities_google_id");
         builder.HasOne<UserRecord>().WithOne().HasForeignKey<UserGoogleIdentityRecord>(g => g.UserId);
+    }
+}
+
+internal sealed class UserEmailConfirmationRecordConfiguration : IEntityTypeConfiguration<UserEmailConfirmationRecord>
+{
+    public void Configure(EntityTypeBuilder<UserEmailConfirmationRecord> builder)
+    {
+        builder.ToTable("user_email_confirmations");
+        builder.HasKey(c => c.UserId);
+        builder.Property(c => c.UserId).HasColumnType("uuid").ValueGeneratedNever();
+        builder.Property(c => c.TokenHash).HasColumnType("bytea").IsRequired();
+        builder.Property(c => c.SentAt).HasColumnType("timestamptz");
+        builder.Property(c => c.ExpiresAt).HasColumnType("timestamptz");
+
+        builder.HasIndex(c => c.TokenHash).IsUnique().HasDatabaseName("ux_user_email_confirmations_token_hash");
+        builder.HasOne<UserRecord>().WithOne().HasForeignKey<UserEmailConfirmationRecord>(c => c.UserId);
     }
 }

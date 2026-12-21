@@ -19,23 +19,31 @@ internal sealed class InMemoryUserRepository : IUserRepository
     public Task<User> Get(Guid userId, CancellationToken cancellationToken)
     {
         var found = _saved.FirstOrDefault(user => user.Id == userId) ?? throw new UserNotFound();
-        return Task.FromResult(User.Restore(found.Id, found.CountryCode, found.Language, found.PhoneNumber, found.Version));
+        return Task.FromResult(Restore(found));
+    }
+
+    public Task<User> GetByEmailConfirmation(byte[] tokenHash, CancellationToken cancellationToken)
+    {
+        var found = _saved.FirstOrDefault(user => user.EmailConfirmation is { } c && c.TokenHash.SequenceEqual(tokenHash))
+            ?? throw new EmailLinkInvalid();
+        return Task.FromResult(Restore(found));
     }
 
     public Task<User?> FindByPhone(PhoneNumber phoneNumber, CancellationToken cancellationToken)
     {
         var found = _saved.FirstOrDefault(user => user.PhoneNumber == phoneNumber);
-        return Task.FromResult(found is null ? null : User.Restore(found.Id, found.CountryCode, found.Language, found.PhoneNumber, found.Version));
+        return Task.FromResult(found is null ? null : Restore(found));
     }
 
     public Task<User?> FindByGoogleId(string googleId, CancellationToken cancellationToken)
     {
         var found = _saved.FirstOrDefault(user => user.Google?.GoogleId == googleId);
-        return Task.FromResult(found is null ? null : User.Restore(found.Id, found.CountryCode, found.Language, found.PhoneNumber, found.Version));
+        return Task.FromResult(found is null ? null : Restore(found));
     }
 
+    /// <summary>Seule une adresse vérifiée est prise (comme l'index unique partiel).</summary>
     public Task<bool> EmailIsTaken(string normalizedEmail, CancellationToken cancellationToken) =>
-        Task.FromResult(_saved.Any(user => user.Email?.Address == normalizedEmail));
+        Task.FromResult(_saved.Any(user => user.Email?.Address == normalizedEmail && user.Email.VerifiedAt is not null));
 
     public Task Save(User user, CancellationToken cancellationToken)
     {
@@ -46,9 +54,20 @@ internal sealed class InMemoryUserRepository : IUserRepository
         else
         {
             var index = _saved.FindIndex(saved => saved.Id == user.Id);
-            if (_saved[index].Language != user.Language)
+            var current = user.ToSnapshot();
+            var before = _saved[index];
+            var changed = before.Language != current.Language
+                || before.Email != current.Email
+                || !Same(before.EmailConfirmation, current.EmailConfirmation);
+            if (changed)
             {
-                _saved[index] = _saved[index] with { Language = user.Language, Version = _saved[index].Version + 1 };
+                _saved[index] = before with
+                {
+                    Language = current.Language,
+                    Email = current.Email,
+                    EmailConfirmation = current.EmailConfirmation,
+                    Version = before.Version + 1,
+                };
                 WriteCount++;
             }
         }
@@ -56,4 +75,12 @@ internal sealed class InMemoryUserRepository : IUserRepository
         Events.AddRange(user.PullEvents());
         return Task.CompletedTask;
     }
+
+    private static User Restore(UserSnapshot found) =>
+        User.Restore(found.Id, found.CountryCode, found.Language, found.PhoneNumber, found.Version, found.Email, found.EmailConfirmation);
+
+    private static bool Same(EmailConfirmation? a, EmailConfirmation? b) =>
+        a is null || b is null
+            ? a is null && b is null
+            : a.TokenHash.SequenceEqual(b.TokenHash) && a.SentAt == b.SentAt && a.ExpiresAt == b.ExpiresAt;
 }

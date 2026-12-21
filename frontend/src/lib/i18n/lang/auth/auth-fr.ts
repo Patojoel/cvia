@@ -113,6 +113,26 @@ export const authFrLang = {
     "Deux connexions sont arrivées en même temps. Recommencez.",
   "auth.errors.INVALID_REQUEST":
     "La connexion n'a pas pu démarrer. Rechargez la page, puis recommencez.",
+  "auth.errors.EMAIL_INVALID": "Cette adresse e-mail n'est pas valide. Vérifiez-la.",
+  "auth.errors.EMAIL_ALREADY_VERIFIED": "Votre compte a déjà un e-mail vérifié.",
+  "auth.errors.EMAIL_TAKEN":
+    "Cette adresse est déjà vérifiée sur un autre compte. Utilisez une autre adresse.",
+  "auth.errors.EMAIL_LINK_INVALID":
+    "Ce lien n'est plus valable. Demandez un nouveau lien depuis votre profil.",
+  "auth.errors.EMAIL_LINK_EXPIRED":
+    "Ce lien a expiré (24 heures). Demandez un nouveau lien depuis votre profil.",
+  "auth.errors.EMAIL_DELIVERY_FAILED":
+    "L'e-mail n'a pas pu partir. Réessayez dans quelques minutes.",
+
+  // Confirmation de l'e-mail par lien (UC-009)
+  "auth.emailConfirm.checking": "Confirmation de votre e-mail…",
+  "auth.emailConfirm.successTitle": "E-mail confirmé",
+  "auth.emailConfirm.successBody": "Votre adresse est maintenant vérifiée sur votre compte.",
+  "auth.emailConfirm.failedTitle": "E-mail non confirmé",
+  "auth.emailConfirm.missingToken":
+    "Ce lien est incomplet. Ouvrez de nouveau le lien reçu par e-mail.",
+  "auth.emailConfirm.retry": "Réessayer",
+  "auth.emailConfirm.open": "Ouvrir CV IA",
 
   // Barre du haut
   "auth.back": "Retour",

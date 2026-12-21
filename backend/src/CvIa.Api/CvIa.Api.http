@@ -122,3 +122,7 @@ Cookie: cvia_at=COLLER_LE_COOKIE; cvia_device=COLLER_LE_COOKIE
   "phoneNumber": "+237612345678",
   "code": "123456"
 }
+
+### UC-020 et UC-021 : le solde et les 50 derniers mouvements (5 crédits de bienvenue quelques secondes après la vérification du numéro)
+GET {{baseUrl}}/api/v1/me/credits
+Cookie: cvia_at=COLLER_LE_COOKIE

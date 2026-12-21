@@ -8,6 +8,14 @@ export const pagesFrLang = {
   "pages.home.phoneReminder.body":
     "Il sera nécessaire pour recevoir vos crédits offerts et pour payer.",
   "pages.home.phoneReminder.action": "Ajouter mon numéro",
+  "pages.home.balance.label": "Mes crédits",
+  "pages.home.balance.value":
+    "{count, plural, one {# crédit} other {# crédits}}",
+  "pages.home.balance.loading": "Lecture du solde…",
+  "pages.home.welcomeBonus.title":
+    "{count, plural, one {# crédit offert pour commencer} other {# crédits offerts pour commencer}}",
+  "pages.home.welcomeBonus.body":
+    "Ils sont valables jusqu'au {date}. Utilisez-les pour votre premier CV adapté.",
   "pages.home.heroDescription":
     "Vous créez votre CV une seule fois. Pour chaque offre, CV IA en tire une version qui met en avant ce que le recruteur cherche.",
   "pages.home.stepsTitle": "Comment ça marche",
@@ -45,9 +53,15 @@ export const pagesFrLang = {
   "pages.offer.text.body": "Jusqu'à 15 000 caractères.",
   "pages.offer.cta": "Analyser l'offre",
 
-  "pages.credits.emptyTitle": "Votre solde apparaîtra ici",
-  "pages.credits.emptyBody":
-    "Après connexion, vous verrez vos crédits, les packs de votre pays et l'historique de vos achats.",
+  "pages.credits.balanceLabel": "Solde disponible",
+  "pages.credits.balanceValue":
+    "{count, plural, one {# crédit} other {# crédits}}",
+  "pages.credits.historyTitle": "Historique",
+  "pages.credits.historyEmpty":
+    "Aucun mouvement pour l'instant. Vos crédits offerts arrivent dès que votre numéro est vérifié.",
+  "pages.credits.kinds.welcome_bonus": "Crédits de bienvenue",
+  "pages.credits.kinds.other": "Mouvement de crédits",
+  "pages.credits.expiresOn": "Expirent le {date}",
   "pages.credits.faqTitle": "Questions fréquentes",
   "pages.credits.faq.what.q": "À quoi servent les crédits ?",
   "pages.credits.faq.what.a":

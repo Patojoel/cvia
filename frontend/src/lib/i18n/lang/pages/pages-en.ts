@@ -10,6 +10,14 @@ export const pagesEnLang: Record<keyof typeof pagesFrLang, string> = {
   "pages.home.phoneReminder.body":
     "You will need it to receive your free credits and to pay.",
   "pages.home.phoneReminder.action": "Add my number",
+  "pages.home.balance.label": "My credits",
+  "pages.home.balance.value":
+    "{count, plural, one {# credit} other {# credits}}",
+  "pages.home.balance.loading": "Reading your balance…",
+  "pages.home.welcomeBonus.title":
+    "{count, plural, one {# free credit to get started} other {# free credits to get started}}",
+  "pages.home.welcomeBonus.body":
+    "They are valid until {date}. Use them for your first tailored CV.",
   "pages.home.heroDescription":
     "You create your CV once. For each offer, CV IA builds a version that highlights what the recruiter is looking for.",
   "pages.home.stepsTitle": "How it works",
@@ -47,9 +55,15 @@ export const pagesEnLang: Record<keyof typeof pagesFrLang, string> = {
   "pages.offer.text.body": "Up to 15,000 characters.",
   "pages.offer.cta": "Analyse the offer",
 
-  "pages.credits.emptyTitle": "Your balance will appear here",
-  "pages.credits.emptyBody":
-    "After sign-in, you will see your credits, the packs for your country and your purchase history.",
+  "pages.credits.balanceLabel": "Available balance",
+  "pages.credits.balanceValue":
+    "{count, plural, one {# credit} other {# credits}}",
+  "pages.credits.historyTitle": "History",
+  "pages.credits.historyEmpty":
+    "No activity yet. Your free credits arrive as soon as your number is verified.",
+  "pages.credits.kinds.welcome_bonus": "Welcome credits",
+  "pages.credits.kinds.other": "Credit activity",
+  "pages.credits.expiresOn": "Expire on {date}",
   "pages.credits.faqTitle": "Frequently asked questions",
   "pages.credits.faq.what.q": "What are credits for?",
   "pages.credits.faq.what.a":

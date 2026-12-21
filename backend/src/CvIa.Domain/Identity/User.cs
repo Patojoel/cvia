@@ -65,7 +65,7 @@ public sealed class User : AggregateRoot
     {
         var user = new User(id, countryCode, language, phoneNumber, new UserRegistration(consent.TermsVersion, consent.AcceptedAt, referralCode));
         user.Record(new UserRegistered(id, countryCode, language.Code(), "phone", referralCode, now));
-        user.Record(new PhoneNumberVerified(id, Convert.ToBase64String(fingerprint.ToBytes()), now));
+        user.Record(new PhoneNumberVerified(id, Convert.ToBase64String(fingerprint.ToBytes()), countryCode, now));
         return user;
     }
 
@@ -166,7 +166,7 @@ public sealed class User : AggregateRoot
 
         EnsureCanAddPhoneNumber();
         _phoneNumber = phoneNumber;
-        Record(new PhoneNumberVerified(Id, Convert.ToBase64String(fingerprint.ToBytes()), now));
+        Record(new PhoneNumberVerified(Id, Convert.ToBase64String(fingerprint.ToBytes()), _countryCode, now));
         return true;
     }
 

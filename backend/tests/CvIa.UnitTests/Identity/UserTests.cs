@@ -40,7 +40,7 @@ public sealed class UserTests
         var registered = Assert.Single(events.OfType<UserRegistered>());
         Assert.Equal(new UserRegistered(Id, "CM", "en", "phone", "AWA123", Now), registered);
         var verified = Assert.Single(events.OfType<PhoneNumberVerified>());
-        Assert.Equal(new PhoneNumberVerified(Id, Convert.ToBase64String(new byte[32]), Now), verified);
+        Assert.Equal(new PhoneNumberVerified(Id, Convert.ToBase64String(new byte[32]), "CM", Now), verified);
         Assert.Equal(2, events.Count);
     }
 
@@ -168,7 +168,7 @@ public sealed class UserTests
         Assert.Equal(Phone, user.ToSnapshot().PhoneNumber);
         Assert.Equal("CM", user.ToSnapshot().CountryCode);
         var verified = Assert.Single(user.PullEvents());
-        Assert.Equal(new PhoneNumberVerified(Id, Convert.ToBase64String(new byte[32]), Now), verified);
+        Assert.Equal(new PhoneNumberVerified(Id, Convert.ToBase64String(new byte[32]), "CM", Now), verified);
     }
 
     [Fact]

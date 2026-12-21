@@ -18,7 +18,9 @@ Un terme = un mot. Tout nouveau terme entre ici **avant** d'être codé. Le code
 | Recharge | `TopUp` | achat d'un pack |
 | Paiement | `Payment` | confirmé par le fournisseur uniquement |
 | Réservation de crédits | `CreditReservation` | puis débit ou remboursement (R8) |
-| Grand livre des crédits | `CreditLedger` / `CreditEntry` | immuable |
+| Grand livre des crédits | `CreditEntry` (table `credit_entries`) | immuable : insertion seule, une correction est une nouvelle ligne ; montant signé, nature (`welcome_bonus`…), échéance facultative |
+| Compte de crédits | `CreditAccount` | agrégat de `Billing`, clé `UserId` : le solde disponible (`credit_balances.available`, jamais négatif, écrit avec chaque mouvement) et les mouvements nouveaux |
+| Solde | `Balance` | les crédits disponibles d'un compte ; 0 sans aucun mouvement (UC-021) |
 | Parrainage | `Referral` | parrain `Referrer`, filleul `Referee` |
 | Code parrain | `ReferralCode` | unique par compte (PAY-04). À l'inscription : retenu sur le téléphone (lien ou saisie facultative en E02), rattaché au compte sans vérification ; vérifié plus tard par `Referral` |
 | Tâche IA | `AiJob` | génération en tâche de fond |
@@ -41,7 +43,7 @@ Un terme = un mot. Tout nouveau terme entre ici **avant** d'être codé. Le code
 | Révocation | `revoked` | fin de session décidée par le système après le rejeu d'un jeton de renouvellement ; faux ami : la déconnexion (`logged_out`) est voulue par l'utilisateur |
 | Connexion Google | `GoogleSignIn` | identifiant Google `GoogleId` (le `sub`). Flux « authorization code » côté serveur avec PKCE ; l'état tient dans le cookie `cvia_google` (Data Protection, 10 min). Tables `user_emails` (e-mail en minuscules, vérifié) et `user_google_identities` (UNIQUE `google_id`). Un compte Google est créé sans numéro et n'émet jamais `PhoneNumberVerified` |
 | Fake Google | `FakeGoogleIdentityProvider` | en Development et Test sans `Google:ClientId` ni `Google:ClientSecret` : identité fixe `fake-google-demo` / `demo.google@cvia.local`, sans quitter l'application |
-| Crédits offerts à l'inscription | `SignupBonus` | 10 crédits, à la vérification d'un numéro jamais crédité (pas pour un compte Google sans numéro), expirent après 90 jours (AUTH-03, R10) ; écrits par `Billing` |
+| Crédits de bienvenue | `WelcomeBonus` (ancien nom de la fiche : `SignupBonus`) | 5 crédits au Cameroun (réglage par pays, `billing_countries.welcome_bonus_credits`, décision du user 2026-12-21), à la vérification d'un numéro jamais crédité (pas pour un compte Google sans numéro), une fois par numéro pour toujours (`welcome_bonus_grants`), expirent après 90 jours (AUTH-03, R10). Écrits par `Billing` (UC-020), nature `welcome_bonus` dans le grand livre |
 | Consentement | `Consent` | acceptation des conditions et de la politique de données (PRD §7), avant le code OTP ou Google ; date et version des textes. Version en vigueur : option `Identity:Consent:TermsVersion` ; gardée avec le code dans `one_time_code_contexts.terms_version` |
 | Accès court | voir `AccessToken` | mot de l'utilisateur pour le jeton d'accès : 15 minutes |
 | Compte créé (fait annoncé) | `UserRegistered` | à la création d'un compte, par OTP ou Google ; porte le pays, la langue et le code parrain éventuel |

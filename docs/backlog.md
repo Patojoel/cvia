@@ -4,9 +4,7 @@ Un seul cas d'usage « En cours » à la fois (skill `backend-workflow`). L'ordr
 
 ## En cours
 
-Aucun. Le prochain est à choisir avec le user.
-
-Conseillé : Billing (crédits, packs, recharge Mobile Money), qui débloque les 10 crédits offerts. L'événement `identity.phone_number_verified` est publié mais n'a encore aucun abonné.
+Aucun. Prochains proposés : UC-022 Voir les packs de crédits de son pays, ou UC-010 Demander la suppression de son compte (Identity).
 
 ## Terminé
 
@@ -25,6 +23,8 @@ UC-007a Changer la langue de l'interface depuis le profil, terminé le 2026-12-2
 UC-008 Ajouter un e-mail + UC-009 Confirmer son e-mail par lien, terminés le 2026-12-21 en mode light (`docs/use-cases/UC-008-009-email.md`, règles `[DÉFAUT]` non validées par le user). `PUT /me/email` (limiteur `email-user`, 3 par heure et par compte), `POST /auth/email/confirm` (anonyme, en-tête CSRF, limiteur `auth-ip`), `GET /me` expose `emailVerified`. Migration `UserEmailConfirmations` (table `user_email_confirmations`, unicité de l'adresse limitée aux adresses vérifiées). Audit `backend-security` : 0 critique, 0 important ; m1 et m6 corrigés, m2 à m5 et m7 ouverts (section plus bas). Front : feuille « e-mail » sur E20, page `/email/confirm` (jeton retiré de l'URL, `no-referrer`). Au passage, `CvIaApiFactory.CreateToken` prend l'heure de la fausse horloge (`now:`) : les jetons créés avec l'heure réelle étaient refusés après 10 h UTC (bombe à retardement, cause de l'échec intermittent vu pendant UC-007a).
 
 UC-012 Ajouter et vérifier un numéro sur un compte Google, terminé le 2026-12-21 en mode light, sans agents (`docs/use-cases/UC-012-ajouter-numero-compte-google.md`). `POST /me/phone-number/code` (code d'ajout lié au compte qui le demande, message dans la langue du compte) et `PUT /me/phone-number` (204 ; `PHONE_NUMBER_TAKEN` après le bon code, sans fusion). Un code d'ajout ne connecte personne et un code de connexion n'ajoute rien. Limites et blocage communs au numéro. `PhoneNumberVerified` annoncé, en attente de `Billing`. Migration `OneTimeCodeRequester` (une colonne nullable). Audit de sécurité par la session principale (décision du user) : 0 critique, 0 important, m1 à m3 notés dans la fiche. Front : feuille « numéro » sur le profil et rappel sur l'accueil (non refermable).
+
+UC-020 Offrir les crédits de bienvenue + UC-021 Voir son solde, terminés le 2026-12-21 en mode light, sans agents (`docs/use-cases/UC-020-021-credits-bienvenue-solde.md`). Premier cas d'usage du module `Billing`. `PhoneNumberVerified` porte désormais le pays du compte ; le consommateur `billing.grant_welcome_bonus` offre **5 crédits** (réglage par pays, `billing_countries`), une fois par empreinte de numéro, avec une échéance à 90 jours. `GET /me/credits` : solde et 50 derniers mouvements. Migration `BillingCredits` (4 tables). Audit de sécurité par la session principale : 0 critique, 0 important ; m1 (une SIM = 5 crédits), m2 (rotation de la clé HMAC), m3 (pays du compte Google), m4 (immuabilité par le code) notés dans la fiche. Front : solde sur l'accueil (relu 3 s après une vérification récente), message « 5 crédits offerts pour commencer » une fois par navigateur, solde et historique sur l'onglet Crédits.
 
 ## À faire
 
@@ -49,13 +49,26 @@ Dans l'ordre des dépendances. Les fiches UC-001 à UC-006 sont dans `docs/use-c
 | UC-012 | Ajouter et vérifier un numéro sur un compte Google | AUTH-01, AUTH-03 | E20, rappel E04 | terminé |
 | UC-013 | Lier Google à un compte existant depuis le profil | AUTH-02 | E20 | à écrire |
 
+### Billing (phase 1, socle)
+
+Découpé le 2026-12-21 par la session principale (sans agents). Dans l'ordre des dépendances.
+
+| N° | Cas d'usage | Exigences PRD | Écran | Fiche |
+|---|---|---|---|---|
+| UC-020 | Offrir les crédits de bienvenue à la vérification d'un numéro (5 crédits, une fois par numéro) | AUTH-03 | aucun | terminé |
+| UC-021 | Voir son solde et l'historique de ses crédits (avec UC-020) | PAY-01 | E04, E17 | terminé |
+| UC-022 | Voir les packs de crédits de son pays | PAY-01 | E17 | à écrire |
+| UC-023 | Recharger par Mobile Money (paiement, webhook signé) ; numéro vérifié exigé | PAY-02 | E17 | à écrire |
+| UC-024 | Expirer les crédits offerts après 90 jours (tâche du système ; d'ici là, des crédits offerts échus comptent encore dans le solde : UC-020 T3) | AUTH-03 | aucun | à écrire |
+| UC-025 | Réserver, débiter et rembourser les crédits d'une tâche IA | PAY-03 | aucun | à écrire avec le premier cas d'usage IA |
+
 ### Autres modules
 
 Les modules ci-dessous restent **à découper par `usecase-writer`**. Les identifiants viennent du PRD §4.
 
 | Phase PRD | Module | Exigences |
 |---|---|---|
-| 1. Socle | Billing (crédits, packs, recharge Mobile Money Cameroun) | AUTH-03 (10 crédits offerts en réponse à « numéro vérifié », une fois par numéro, empreinte du numéro gardée), PAY-01 à PAY-03 ; numéro vérifié exigé avant tout paiement (UC-012) |
+| 1. Socle | Billing | découpé plus haut (UC-020 à UC-025) ; 5 crédits offerts (décision du user 2026-12-21) |
 | 1. Socle | Cv (CV global) | CVG-01 à CVG-06. Demande du user (2026-12-20) : un **parcours d'accueil après l'inscription** qui mène à la création du CV global (écrans E05 choix de la méthode, E06 question guidée avec barre de progression, E07 vérification d'import), plus d'autres aides de prise en main à préciser. Réutiliser les briques des écrans de connexion (carrousel, progression, barre du haut). |
 | 2. Cœur IA | JobOffers | OFF-01 à OFF-05 |
 | 2. Cœur IA | Cv (CV adaptés, lettres) | CVA-01 à CVA-05 |

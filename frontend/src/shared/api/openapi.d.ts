@@ -106,6 +106,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/credits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lire le solde et les derniers mouvements de crédits de l'utilisateur connecté */
+        get: operations["GetMyCredits"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/otp/request": {
         parameters: {
             query?: never;
@@ -262,6 +279,31 @@ export interface components {
             /** @description Langue proposée par défaut : fr ou en. */
             defaultLanguage: string;
         };
+        /** @description Un mouvement de crédits. */
+        CreditEntryReadModel: {
+            /**
+             * Format: uuid
+             * @description Identifiant du mouvement.
+             */
+            id: string;
+            /** @description Sa nature : `welcome_bonus`. */
+            kind: string;
+            /**
+             * Format: int32
+             * @description Le nombre de crédits, signé.
+             */
+            amount: number;
+            /**
+             * Format: date-time
+             * @description La date du mouvement.
+             */
+            createdAt: string;
+            /**
+             * Format: date-time
+             * @description L'échéance des crédits offerts, ou null s'ils n'expirent pas.
+             */
+            expiresAt: null | string;
+        };
         HttpValidationProblemDetails: {
             type?: null | string;
             title?: null | string;
@@ -292,6 +334,16 @@ export interface components {
             emailVerified: boolean;
             /** @description Vrai si un compte Google est lié. */
             hasGoogleSignIn: boolean;
+        };
+        /** @description Le solde et les derniers mouvements, du plus récent au plus ancien (UC-021 R9). */
+        MyCreditsReadModel: {
+            /**
+             * Format: int32
+             * @description Les crédits disponibles ; 0 pour un compte sans mouvement.
+             */
+            balance: number;
+            /** @description Les 50 derniers mouvements. */
+            entries: components["schemas"]["CreditEntryReadModel"][];
         };
         ProblemDetails: {
             type?: null | string;
@@ -766,6 +818,35 @@ export interface operations {
             };
             /** @description Too Many Requests */
             429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetMyCredits: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyCreditsReadModel"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };

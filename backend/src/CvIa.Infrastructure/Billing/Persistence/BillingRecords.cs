@@ -1,0 +1,35 @@
+namespace CvIa.Infrastructure.Billing.Persistence;
+
+/// <summary>Une ligne du grand livre : insérée, jamais modifiée (UC-020 R6).</summary>
+internal sealed class CreditEntryRecord
+{
+    public Guid Id { get; set; }
+    public Guid UserId { get; set; }
+    public string Kind { get; set; } = "";
+    public int Amount { get; set; }
+    public Guid? SourceId { get; set; }
+    public DateTimeOffset? ExpiresAt { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
+}
+
+/// <summary>Le solde en cache, écrit dans la transaction de chaque mouvement ; jamais négatif (UC-021 R8).</summary>
+internal sealed class CreditBalanceRecord
+{
+    public Guid UserId { get; set; }
+    public int Available { get; set; }
+    public int Version { get; set; }
+}
+
+/// <summary>Une empreinte de numéro déjà créditée (UC-020 R1). Sans <c>user_id</c> : elle survit à la suppression du compte.</summary>
+internal sealed class WelcomeBonusGrantRecord
+{
+    public byte[] PhoneNumberFingerprint { get; set; } = [];
+    public DateTimeOffset GrantedAt { get; set; }
+}
+
+/// <summary>Les réglages de <c>Billing</c> par pays (UC-020 R3).</summary>
+internal sealed class BillingCountryRecord
+{
+    public string CountryCode { get; set; } = "";
+    public int WelcomeBonusCredits { get; set; }
+}

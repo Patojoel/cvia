@@ -2,6 +2,7 @@ import type { RouteObject } from "react-router-dom";
 
 import type { AppStore } from "@/app/store/create-store";
 import { createRequireSessionLoader } from "@/modules/auth/infra/loaders/sessionLoaders";
+import { createGetMyCreditsLoader } from "../credits/infra/loaders/GetMyCreditsLoader";
 import { createGetApiStatusLoader } from "@/modules/system/status/infra/loaders/GetApiStatusLoader";
 
 import { CandidateLayout } from "../layouts/CandidateLayout";
@@ -43,6 +44,7 @@ export const candidateRoutes = (store: AppStore): RouteObject[] => [
       },
       {
         path: CANDIDATE_ROUTES.credits,
+        loader: createGetMyCreditsLoader(store),
         lazy: {
           Component: async () =>
             (await import("../credits/infra/ui/CreditsPageView"))

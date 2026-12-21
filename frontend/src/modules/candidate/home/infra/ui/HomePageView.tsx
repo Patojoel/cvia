@@ -17,6 +17,7 @@ import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { ServiceStatusNotice } from "@/modules/system/status/infra/ui/ServiceStatusNotice";
 
 import { CANDIDATE_ROUTES } from "../../../routes/candidateRoutes";
+import { HomeCredits } from "./HomeCredits";
 import { PhoneReminder } from "./PhoneReminder";
 
 const STEPS = [
@@ -48,6 +49,7 @@ export function HomePageView() {
     <section className="flex flex-1 flex-col gap-6">
       <ServiceStatusNotice />
       <PhoneReminder />
+      <HomeCredits />
 
       <div className="flex items-center gap-3 rounded-2xl bg-primary/10 p-4">
         <TailorCvIllustration className="h-16 sm:h-24" />

@@ -6,7 +6,7 @@
 | Cv | CV global, CV adaptés, versions, lettres | aucune | aucune | à faire |
 | JobOffers | lecture et extraction des offres, cache | aucune | aucune | à faire |
 | Ai | port IA, prompts versionnés, tâches IA, coûts | aucune | aucune | à faire |
-| Billing | crédits, packs, paiements, webhooks | aucune | aucune | à faire |
+| Billing | crédits, packs, paiements, webhooks | existantes : `GrantWelcomeBonus` (UC-020 : envoyée par le consommateur `WhenPhoneNumberVerified` (`billing.grant_welcome_bonus`) de `identity.phone_number_verified`, aucune route ; une fois par empreinte de numéro, montant réglé par pays dans `billing_countries`, échéance 90 jours ; migration `BillingCredits`) | existantes : `GetMyCredits` (UC-021 : `GET /me/credits`, solde et 50 derniers mouvements, deux lectures LINQ d'une table) | UC-020 et UC-021 terminés (2026-12-21) ; agrégat `CreditAccount` (solde en cache `credit_balances`, grand livre `credit_entries` en insertion seule), registre `welcome_bonus_grants`, réglages `billing_countries` |
 | Documents | modèles, PDF | aucune | aucune | à faire |
 | Referral | parrainage | aucune | aucune | à faire |
 | Admin | pays, packs, moyens de paiement, prompts, tableau des coûts | aucune | aucune | à faire |
@@ -30,4 +30,5 @@ Chaque exception est acceptée par le user, datée, et ajoutée à la liste blan
 | endpoints de connexion (`Api/Identity`) | un endpoint = une expression | ils posent ou effacent des cookies (`SessionCookies`) et, pour Google, redirigent sur erreur (`RedirectOnDomainErrorFilter`) | les jetons ne sortent jamais dans le corps |
 | `SaveAndCommit` du dispatcher (`UniqueViolations`) | une violation d'unicité `23505` donne `UniqueConstraintConflict` (409) | l'index `ux_user_emails_verified_email` donne `EmailTaken` (422, UC-009 C3) | l'adresse vérifiée ailleurs en course est un refus métier, pas un conflit technique ; la connexion Google la traite comme `SIGN_IN_CONFLICT` |
 | `user_emails` | UNIQUE sur `email` | UNIQUE **partiel** `WHERE verified_at IS NOT NULL` | seule une adresse vérifiée est unique : une adresse en attente ne bloque personne (UC-008 A4, audit M3) |
+| `Infrastructure/Billing/Persistence` (configurations EF) | un module n'utilise jamais les types d'`Infrastructure` d'un autre module | `HasOne<UserRecord>()` et `HasOne<CountryRecord>()` d'`Identity` | seul moyen de déclarer en base les clés étrangères `credit_entries.user_id`, `credit_balances.user_id` (cascade à la suppression du compte) et `billing_countries.country_code` ; aucun autre type d'`Identity` n'est utilisé (UC-020, 2026-12-21) |
 | `PUT /me/email` | limiteur par IP | limiteur **par compte** en mémoire (`email-user`) | borne les envois d'e-mail par compte ; à passer sur Redis avec plusieurs instances |

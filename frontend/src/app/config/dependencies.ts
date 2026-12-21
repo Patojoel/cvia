@@ -1,4 +1,5 @@
 import type { AuthDependencies } from "@/modules/auth/config/AuthDependencies";
+import type { CandidateDependencies } from "@/modules/candidate/config/CandidateDependencies";
 import type { SystemDependencies } from "@/modules/system/config/SystemDependencies";
 
 /**
@@ -7,5 +8,6 @@ import type { SystemDependencies } from "@/modules/system/config/SystemDependenc
  */
 export interface AppDependencies {
   auth: AuthDependencies;
+  candidate: CandidateDependencies;
   system: SystemDependencies;
 }

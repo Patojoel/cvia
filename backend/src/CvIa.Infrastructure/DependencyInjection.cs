@@ -1,4 +1,5 @@
 using CvIa.Application.Shared;
+using CvIa.Infrastructure.Billing;
 using CvIa.Infrastructure.Identity;
 using CvIa.Infrastructure.Shared;
 using CvIa.Infrastructure.Shared.Outbox;
@@ -37,6 +38,7 @@ public static class DependencyInjection
         services.AddHostedService<OutboxRelay>();
 
         services.AddIdentityInfrastructure();
+        services.AddBillingInfrastructure();
 
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<IIdGenerator, GuidV7IdGenerator>();

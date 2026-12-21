@@ -6,6 +6,7 @@ import { api } from "@/app/store/api";
 import { rootReducer } from "@/app/store/root-reducer";
 import { InternetErrorException } from "@/shared/exceptions/InternetErrorException";
 
+import { FakeCreditsReadGateway } from "@/modules/candidate/credits/tests/unit/FakeCreditsReadGateway";
 import {
   FakeAuthReadGateway,
   FakeAuthWriteGateway,
@@ -34,6 +35,9 @@ function setup(gateway: StatusReadGateway) {
     auth: {
       authReadGateway: new FakeAuthReadGateway(),
       authWriteGateway: new FakeAuthWriteGateway(),
+    },
+    candidate: {
+      credits: { creditsReadGateway: new FakeCreditsReadGateway() },
     },
     system: { status: { statusReadGateway: gateway } },
   };

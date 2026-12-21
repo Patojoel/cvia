@@ -1,3 +1,4 @@
+using CvIa.Infrastructure.Billing.Persistence;
 using CvIa.Infrastructure.Identity.Persistence;
 using CvIa.Infrastructure.Shared.Outbox;
 
@@ -36,6 +37,14 @@ public sealed class CvIaDbContext(DbContextOptions<CvIaDbContext> options) : DbC
     internal DbSet<SessionCompletedStepRecord> SessionCompletedSteps => Set<SessionCompletedStepRecord>();
 
     internal DbSet<SessionRefreshTokenRecord> SessionRefreshTokens => Set<SessionRefreshTokenRecord>();
+
+    internal DbSet<CreditEntryRecord> CreditEntries => Set<CreditEntryRecord>();
+
+    internal DbSet<CreditBalanceRecord> CreditBalances => Set<CreditBalanceRecord>();
+
+    internal DbSet<WelcomeBonusGrantRecord> WelcomeBonusGrants => Set<WelcomeBonusGrantRecord>();
+
+    internal DbSet<BillingCountryRecord> BillingCountries => Set<BillingCountryRecord>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
         => modelBuilder.ApplyConfigurationsFromAssembly(typeof(CvIaDbContext).Assembly);

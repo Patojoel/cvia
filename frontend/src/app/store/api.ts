@@ -15,7 +15,7 @@ import { getErrorState, type ErrorState } from "@/shared/errors/getErrorState";
 export const api = createApi({
   reducerPath: "api",
   baseQuery: fakeBaseQuery<ErrorState>(),
-  tagTypes: ["ApiStatus", "Countries", "Session"],
+  tagTypes: ["ApiStatus", "Countries", "Credits", "Session"],
   endpoints: () => ({}),
 });
 

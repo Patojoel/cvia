@@ -8,6 +8,7 @@ import { rootReducer } from "@/app/store/root-reducer";
 import { InternetErrorException } from "@/shared/exceptions/InternetErrorException";
 import HttpException from "@/shared/exceptions/HttpException";
 import { isAuthRoute } from "@/infrastructure/http/sessionRefresh";
+import { FakeCreditsReadGateway } from "@/modules/candidate/credits/tests/unit/FakeCreditsReadGateway";
 
 import { authApi } from "../../infra/api/authApi";
 import { googleStartUrl } from "../../infra/repo/api-routes/google-start-url";
@@ -49,6 +50,9 @@ function setup() {
   const write = new FakeAuthWriteGateway();
   const extraArgument = {
     auth: { authReadGateway: read, authWriteGateway: write },
+    candidate: {
+      credits: { creditsReadGateway: new FakeCreditsReadGateway() },
+    },
     system: {
       status: {
         statusReadGateway: { getStatus: () => Promise.reject(new Error()) },

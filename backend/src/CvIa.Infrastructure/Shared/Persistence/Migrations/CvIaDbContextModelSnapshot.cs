@@ -22,6 +22,118 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("CvIa.Infrastructure.Billing.Persistence.BillingCountryRecord", b =>
+                {
+                    b.Property<string>("CountryCode")
+                        .HasColumnType("char(2)")
+                        .HasColumnName("country_code");
+
+                    b.Property<int>("WelcomeBonusCredits")
+                        .HasColumnType("integer")
+                        .HasColumnName("welcome_bonus_credits");
+
+                    b.HasKey("CountryCode")
+                        .HasName("pk_billing_countries");
+
+                    b.ToTable("billing_countries", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_billing_countries_welcome_bonus_credits", "welcome_bonus_credits >= 0");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            CountryCode = "CM",
+                            WelcomeBonusCredits = 5
+                        });
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Billing.Persistence.CreditBalanceRecord", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<int>("Available")
+                        .HasColumnType("integer")
+                        .HasColumnName("available");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("UserId")
+                        .HasName("pk_credit_balances");
+
+                    b.ToTable("credit_balances", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_credit_balances_available", "available >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Billing.Persistence.CreditEntryRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("Amount")
+                        .HasColumnType("integer")
+                        .HasColumnName("amount");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset?>("ExpiresAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("expires_at");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("kind");
+
+                    b.Property<Guid?>("SourceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("source_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_credit_entries");
+
+                    b.HasIndex("UserId", "CreatedAt")
+                        .IsDescending(false, true)
+                        .HasDatabaseName("ix_credit_entries_user_created");
+
+                    b.ToTable("credit_entries", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_credit_entries_amount", "amount <> 0");
+
+                            t.HasCheckConstraint("ck_credit_entries_kind", "kind IN ('welcome_bonus')");
+                        });
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Billing.Persistence.WelcomeBonusGrantRecord", b =>
+                {
+                    b.Property<byte[]>("PhoneNumberFingerprint")
+                        .HasColumnType("bytea")
+                        .HasColumnName("phone_number_fingerprint");
+
+                    b.Property<DateTimeOffset>("GrantedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("granted_at");
+
+                    b.HasKey("PhoneNumberFingerprint")
+                        .HasName("pk_welcome_bonus_grants");
+
+                    b.ToTable("welcome_bonus_grants", (string)null);
+                });
+
             modelBuilder.Entity("CvIa.Infrastructure.Identity.Persistence.CountryRecord", b =>
                 {
                     b.Property<string>("Code")
@@ -628,6 +740,36 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         .HasName("pk_processed_events");
 
                     b.ToTable("processed_events", (string)null);
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Billing.Persistence.BillingCountryRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.Identity.Persistence.CountryRecord", null)
+                        .WithOne()
+                        .HasForeignKey("CvIa.Infrastructure.Billing.Persistence.BillingCountryRecord", "CountryCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_billing_countries_countries_country_code");
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Billing.Persistence.CreditBalanceRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.Identity.Persistence.UserRecord", null)
+                        .WithOne()
+                        .HasForeignKey("CvIa.Infrastructure.Billing.Persistence.CreditBalanceRecord", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_credit_balances_users_user_id");
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Billing.Persistence.CreditEntryRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.Identity.Persistence.UserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_credit_entries_users_user_id");
                 });
 
             modelBuilder.Entity("CvIa.Infrastructure.Identity.Persistence.OneTimeCodeCompletedStepRecord", b =>

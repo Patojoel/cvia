@@ -1,0 +1,14 @@
+namespace CvIa.Application.Billing.Queries.GetMyCredits;
+
+/// <summary>Le solde et les derniers mouvements, du plus récent au plus ancien (UC-021 R9).</summary>
+/// <param name="Balance">Les crédits disponibles ; 0 pour un compte sans mouvement.</param>
+/// <param name="Entries">Les 50 derniers mouvements.</param>
+public sealed record MyCreditsReadModel(int Balance, IReadOnlyList<CreditEntryReadModel> Entries);
+
+/// <summary>Un mouvement de crédits.</summary>
+/// <param name="Id">Identifiant du mouvement.</param>
+/// <param name="Kind">Sa nature : <c>welcome_bonus</c>.</param>
+/// <param name="Amount">Le nombre de crédits, signé.</param>
+/// <param name="CreatedAt">La date du mouvement.</param>
+/// <param name="ExpiresAt">L'échéance des crédits offerts, ou null s'ils n'expirent pas.</param>
+public sealed record CreditEntryReadModel(Guid Id, string Kind, int Amount, DateTimeOffset CreatedAt, DateTimeOffset? ExpiresAt);

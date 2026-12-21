@@ -1,4 +1,3 @@
-import { api } from "@/app/store/api";
 import {
   apiMiddleware,
   createAppAsyncThunk,
@@ -14,12 +13,9 @@ import type { VerifyOtpResponse } from "./VerifyOtpResponse";
 export const verifyOtpAsync = createAppAsyncThunk<
   VerifyOtpResponse,
   VerifyOtpCommand
->("auth/verifyOtp", (command, { dispatch, extra, rejectWithValue }) =>
+>("auth/verifyOtp", (command, { extra, rejectWithValue }) =>
   apiMiddleware({
     apiCall: extra.auth.authWriteGateway.verifyOtp(command),
     rejectWithValue,
-    onSuccess: () => {
-      dispatch(api.util.invalidateTags([{ type: "Session", id: "ME" }]));
-    },
   }),
 );

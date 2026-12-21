@@ -1,13 +1,6 @@
-import { configureStore } from "@reduxjs/toolkit";
 import { describe, expect, it } from "vitest";
 
-import type { AppDependencies } from "@/app/config/dependencies";
-import { api } from "@/app/store/api";
-import { rootReducer } from "@/app/store/root-reducer";
-import {
-  FakeAuthReadGateway,
-  FakeAuthWriteGateway,
-} from "@/modules/auth/tests/unit/FakeAuthGateways";
+import { createTestStore } from "@/shared/test-utils/createTestStore";
 
 import { creditsApi } from "../../infra/api/creditsApi";
 import { CreditsFactory } from "../../infra/repo/factory/CreditsFactory";
@@ -33,23 +26,8 @@ const WELCOME: MyCredits = {
 const EMPTY: MyCredits = { balance: 0, entries: [] };
 
 function setup(gateway: FakeCreditsReadGateway) {
-  const extraArgument = {
-    auth: {
-      authReadGateway: new FakeAuthReadGateway(),
-      authWriteGateway: new FakeAuthWriteGateway(),
-    },
+  const { store } = createTestStore({
     candidate: { credits: { creditsReadGateway: gateway } },
-    system: {
-      status: {
-        statusReadGateway: { getStatus: () => Promise.reject(new Error()) },
-      },
-    },
-  } satisfies AppDependencies;
-
-  const store = configureStore({
-    reducer: rootReducer,
-    middleware: (getDefault) =>
-      getDefault({ thunk: { extraArgument } }).concat(api.middleware),
   });
 
   return {

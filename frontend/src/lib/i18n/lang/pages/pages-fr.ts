@@ -12,6 +12,7 @@ export const pagesFrLang = {
   "pages.home.balance.value":
     "{count, plural, one {# crédit} other {# crédits}}",
   "pages.home.balance.loading": "Lecture du solde…",
+  "pages.home.balance.unavailable": "Indisponible, touchez pour réessayer",
   "pages.home.welcomeBonus.title":
     "{count, plural, one {# crédit offert pour commencer} other {# crédits offerts pour commencer}}",
   "pages.home.welcomeBonus.body":

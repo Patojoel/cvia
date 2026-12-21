@@ -1,4 +1,3 @@
-import { api } from "@/app/store/api";
 import {
   apiMiddleware,
   createAppAsyncThunk,
@@ -13,12 +12,9 @@ import type { AddPhoneNumberCommand } from "./AddPhoneNumberCommand";
 export const addPhoneNumberAsync = createAppAsyncThunk<
   void,
   AddPhoneNumberCommand
->("auth/addPhoneNumber", (command, { dispatch, extra, rejectWithValue }) =>
+>("auth/addPhoneNumber", (command, { extra, rejectWithValue }) =>
   apiMiddleware({
     apiCall: extra.auth.authWriteGateway.addPhoneNumber(command),
     rejectWithValue,
-    onSuccess: () => {
-      dispatch(api.util.invalidateTags([{ type: "Session", id: "ME" }]));
-    },
   }),
 );

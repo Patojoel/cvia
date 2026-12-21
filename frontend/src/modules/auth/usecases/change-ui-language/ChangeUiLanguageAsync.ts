@@ -1,4 +1,3 @@
-import { api } from "@/app/store/api";
 import { createAppAsyncThunk } from "@/app/store/create-app-thunk";
 import { getErrorState, type ErrorKind } from "@/shared/errors/getErrorState";
 
@@ -18,50 +17,52 @@ const RETRYABLE: readonly ErrorKind[] = [
 /**
  * Envoie le changement en attente, un seul envoi à la fois. Un choix fait
  * pendant l'envoi repart juste après : le dernier choix est toujours le
- * dernier reçu par l'API (R8).
+ * dernier reçu par l'API (R8). Rend `true` si un choix est parti.
  */
 async function flushPendingUiLanguage(
   gateway: AuthWriteGateway,
-  onSent: () => void,
-): Promise<void> {
+): Promise<boolean> {
   for (;;) {
     const uiLanguage = authLocalStorage.getPendingUiLanguage();
-    if (!uiLanguage) return;
+    if (!uiLanguage) return false;
 
     // Plus de session sur ce téléphone : le choix reste local (Q1, Q3).
     if (!authLocalStorage.mayBeSignedIn()) {
       authLocalStorage.setPendingUiLanguage(null);
-      return;
+      return false;
     }
 
     try {
       await gateway.changeUiLanguage({ uiLanguage });
     } catch (error: unknown) {
-      if (RETRYABLE.includes(getErrorState(error).kind)) return;
+      if (RETRYABLE.includes(getErrorState(error).kind)) return false;
       // 400, 401 (session terminée, Q1), 404 : inutile d'insister.
     }
 
     if (authLocalStorage.getPendingUiLanguage() === uiLanguage) {
       authLocalStorage.setPendingUiLanguage(null);
-      onSent();
-      return;
+      return true;
     }
     // Un autre choix est arrivé pendant l'envoi : il part à son tour.
   }
 }
 
-let sending: Promise<void> | null = null;
+let sending: Promise<boolean> | null = null;
 
-/** Envoie le changement de langue en attente (au lancement, au retour du réseau). */
-export const sendPendingUiLanguage = createAppAsyncThunk<void, void>(
+/**
+ * Envoie le changement de langue en attente (au lancement, au retour du
+ * réseau). Rend `true` si un choix est parti : le compte se relit alors
+ * (`authCacheInvalidations`).
+ */
+export const sendPendingUiLanguage = createAppAsyncThunk<boolean, void>(
   "auth/sendPendingUiLanguage",
-  async (_arg, { dispatch, extra }) => {
-    sending ??= flushPendingUiLanguage(extra.auth.authWriteGateway, () =>
-      dispatch(api.util.invalidateTags([{ type: "Session", id: "ME" }])),
-    ).finally(() => {
-      sending = null;
-    });
-    await sending;
+  (_arg, { extra }) => {
+    sending ??= flushPendingUiLanguage(extra.auth.authWriteGateway).finally(
+      () => {
+        sending = null;
+      },
+    );
+    return sending;
   },
 );
 

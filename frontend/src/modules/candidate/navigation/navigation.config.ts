@@ -27,7 +27,7 @@ export const candidateNavigation: AppShellConfig = {
           href: CANDIDATE_ROUTES.base,
           icon: HouseIcon,
           tab: true,
-          preload: () => import("../home/infra/ui/HomePageView"),
+          preload: () => import("../home/infra/ui/home-page/HomePageView"),
         },
       ],
     },
@@ -39,7 +39,7 @@ export const candidateNavigation: AppShellConfig = {
           href: at(CANDIDATE_ROUTES.cvs),
           icon: FileTextIcon,
           tab: true,
-          preload: () => import("../cvs/infra/ui/CvsPageView"),
+          preload: () => import("../cvs/infra/ui/cvs-page/CvsPageView"),
         },
         {
           titleId: "nav.newOffer",
@@ -47,7 +47,8 @@ export const candidateNavigation: AppShellConfig = {
           icon: PlusIcon,
           tab: true,
           featured: true,
-          preload: () => import("../offers/infra/ui/NewOfferPageView"),
+          preload: () =>
+            import("../offers/infra/ui/new-offer-page/NewOfferPageView"),
         },
       ],
     },
@@ -59,14 +60,16 @@ export const candidateNavigation: AppShellConfig = {
           href: at(CANDIDATE_ROUTES.credits),
           icon: CoinsIcon,
           tab: true,
-          preload: () => import("../credits/infra/ui/CreditsPageView"),
+          preload: () =>
+            import("../credits/infra/ui/credits-page/CreditsPageView"),
         },
         {
           titleId: "nav.profile",
           href: at(CANDIDATE_ROUTES.profile),
           icon: UserIcon,
           tab: true,
-          preload: () => import("../profile/infra/ui/ProfilePageView"),
+          preload: () =>
+            import("../profile/infra/ui/profile-page/ProfilePageView"),
         },
       ],
     },

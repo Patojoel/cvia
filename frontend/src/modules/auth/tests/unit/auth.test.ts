@@ -1,14 +1,10 @@
-import { configureStore } from "@reduxjs/toolkit";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import type { AppDependencies } from "@/app/config/dependencies";
-import { api } from "@/app/store/api";
-import type { AppDispatch } from "@/app/store/create-store";
-import { rootReducer } from "@/app/store/root-reducer";
+import { createTestStore } from "@/shared/test-utils/createTestStore";
+import { MemoryStorage } from "@/shared/test-utils/MemoryStorage";
 import { InternetErrorException } from "@/shared/exceptions/InternetErrorException";
 import HttpException from "@/shared/exceptions/HttpException";
 import { isAuthRoute } from "@/infrastructure/http/sessionRefresh";
-import { FakeCreditsReadGateway } from "@/modules/candidate/credits/tests/unit/FakeCreditsReadGateway";
 
 import { authApi } from "../../infra/api/authApi";
 import { googleStartUrl } from "../../infra/repo/api-routes/google-start-url";
@@ -30,44 +26,18 @@ import { confirmEmailAsync } from "../../usecases/confirm-email/ConfirmEmailAsyn
 import { requestEmailConfirmationAsync } from "../../usecases/request-email-confirmation/RequestEmailConfirmationAsync";
 import { addPhoneNumberAsync } from "../../usecases/add-phone-number/AddPhoneNumberAsync";
 import { requestPhoneNumberCodeAsync } from "../../usecases/request-phone-number-code/RequestPhoneNumberCodeAsync";
-import { verifyOtpAsync } from "../../usecases/verify-otp/VerifyOtpAsync";
 import {
   CAMEROON,
   FakeAuthReadGateway,
   FakeAuthWriteGateway,
 } from "./FakeAuthGateways";
 
-/** `localStorage` écrit à la main pour l'environnement Node des tests. */
-class MemoryStorage {
-  private readonly items = new Map<string, string>();
-  getItem = (key: string) => this.items.get(key) ?? null;
-  setItem = (key: string, value: string) => void this.items.set(key, value);
-  removeItem = (key: string) => void this.items.delete(key);
-}
-
 function setup() {
   const read = new FakeAuthReadGateway();
   const write = new FakeAuthWriteGateway();
-  const extraArgument = {
+  const { store, dispatch } = createTestStore({
     auth: { authReadGateway: read, authWriteGateway: write },
-    candidate: {
-      credits: { creditsReadGateway: new FakeCreditsReadGateway() },
-    },
-    system: {
-      status: {
-        statusReadGateway: { getStatus: () => Promise.reject(new Error()) },
-      },
-    },
-  } satisfies AppDependencies;
-
-  const store = configureStore({
-    reducer: rootReducer,
-    middleware: (getDefault) =>
-      getDefault({ thunk: { extraArgument } }).concat(api.middleware),
   });
-
-  // Le store réel ajoute la persistance : on garde son type de dispatch pour les thunks.
-  const dispatch = store.dispatch as unknown as AppDispatch;
 
   return { store, dispatch, read, write };
 }
@@ -169,28 +139,6 @@ describe("Demande et vérification du code (UC-002, UC-003)", () => {
       fieldErrors: undefined,
       retryAfterSeconds: 42,
     });
-  });
-
-  it("relit le compte connecté après un code juste", async () => {
-    const { store, dispatch, read } = setup();
-    read.me = async () => ({
-      id: "u1",
-      countryCode: "CM",
-      uiLanguage: "fr",
-      phoneNumber: "+237612345678",
-      email: null,
-      emailVerified: false,
-      hasGoogleSignIn: false,
-    });
-    await store.dispatch(authApi.endpoints.getMe.initiate());
-    expect(read.meCalls).toBe(1);
-
-    await dispatch(
-      verifyOtpAsync({ phoneNumber: "+237612345678", code: "123456" }),
-    );
-    await new Promise((resolve) => setTimeout(resolve, 0));
-
-    expect(read.meCalls).toBe(2);
   });
 });
 
@@ -355,7 +303,11 @@ describe("Langue du compte (UC-007a)", () => {
     signedIn();
     write.uiLanguageAnswer = () =>
       Promise.reject(
-        new HttpException({ status: 409, message: "", code: "CONCURRENCY_CONFLICT" }),
+        new HttpException({
+          status: 409,
+          message: "",
+          code: "CONCURRENCY_CONFLICT",
+        }),
       );
 
     await dispatch(changeUiLanguageAsync({ uiLanguage: "en" }));

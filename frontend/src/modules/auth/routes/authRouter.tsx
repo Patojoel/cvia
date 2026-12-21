@@ -11,7 +11,8 @@ export const authRoutes = (store: AppStore): RouteObject[] => [
     path: AUTH_ROUTES.base,
     loader: createAuthPageLoader(store),
     lazy: {
-      Component: async () => (await import("../infra/ui/AuthView")).AuthView,
+      Component: async () =>
+        (await import("../infra/ui/auth/AuthView")).AuthView,
     },
   },
   // UC-009 : sans garde de session, le lien s'ouvre sur n'importe quel appareil (C1).
@@ -19,7 +20,8 @@ export const authRoutes = (store: AppStore): RouteObject[] => [
     path: AUTH_ROUTES.emailConfirm,
     lazy: {
       Component: async () =>
-        (await import("../infra/ui/EmailConfirmView")).EmailConfirmView,
+        (await import("../infra/ui/email-confirm/EmailConfirmView"))
+          .EmailConfirmView,
     },
   },
 ];

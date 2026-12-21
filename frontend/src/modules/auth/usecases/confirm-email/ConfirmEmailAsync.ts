@@ -1,4 +1,3 @@
-import { api } from "@/app/store/api";
 import {
   apiMiddleware,
   createAppAsyncThunk,
@@ -9,12 +8,9 @@ import type { ConfirmEmailCommand } from "./ConfirmEmailCommand";
 /** UC-009 : confirme l'adresse, avec ou sans session sur cet appareil (C1). */
 export const confirmEmailAsync = createAppAsyncThunk<void, ConfirmEmailCommand>(
   "auth/confirmEmail",
-  (command, { dispatch, extra, rejectWithValue }) =>
+  (command, { extra, rejectWithValue }) =>
     apiMiddleware({
       apiCall: extra.auth.authWriteGateway.confirmEmail(command),
       rejectWithValue,
-      onSuccess: () => {
-        dispatch(api.util.invalidateTags([{ type: "Session", id: "ME" }]));
-      },
     }),
 );

@@ -1,4 +1,3 @@
-import { api } from "@/app/store/api";
 import {
   apiMiddleware,
   createAppAsyncThunk,
@@ -14,14 +13,11 @@ import type { RequestEmailConfirmationCommand } from "./RequestEmailConfirmation
 export const requestEmailConfirmationAsync = createAppAsyncThunk<
   void,
   RequestEmailConfirmationCommand
->("auth/requestEmailConfirmation", (command, { dispatch, extra, rejectWithValue }) =>
+>("auth/requestEmailConfirmation", (command, { extra, rejectWithValue }) =>
   apiMiddleware({
     apiCall: extra.auth.authWriteGateway.requestEmailConfirmation({
       email: normalizeEmail(command.email),
     }),
     rejectWithValue,
-    onSuccess: () => {
-      dispatch(api.util.invalidateTags([{ type: "Session", id: "ME" }]));
-    },
   }),
 );

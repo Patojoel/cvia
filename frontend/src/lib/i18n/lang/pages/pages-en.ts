@@ -14,6 +14,7 @@ export const pagesEnLang: Record<keyof typeof pagesFrLang, string> = {
   "pages.home.balance.value":
     "{count, plural, one {# credit} other {# credits}}",
   "pages.home.balance.loading": "Reading your balance…",
+  "pages.home.balance.unavailable": "Unavailable, tap to retry",
   "pages.home.welcomeBonus.title":
     "{count, plural, one {# free credit to get started} other {# free credits to get started}}",
   "pages.home.welcomeBonus.body":

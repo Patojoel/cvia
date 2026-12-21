@@ -14,7 +14,8 @@ import {
 import { extraArgument } from "@/app/config/extra-argument";
 
 import { api } from "./api";
-import { listenerMiddleware } from "./listener";
+import { registerCacheInvalidations } from "./cache-invalidations";
+import { listenerMiddleware, startAppListening } from "./listener";
 import { rootReducer } from "./root-reducer";
 
 const storage = localForage.createInstance({
@@ -31,6 +32,9 @@ const persistConfig = {
   // incrémenter `version` et ajouter une migration (`createMigrate`).
   whitelist: [] as string[],
 };
+
+// Ce que chaque écriture change dans le cache (infra/api/<module>CacheInvalidations.ts).
+registerCacheInvalidations(startAppListening);
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);
 

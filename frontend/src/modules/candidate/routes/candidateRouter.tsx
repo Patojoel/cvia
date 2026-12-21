@@ -24,21 +24,22 @@ export const candidateRoutes = (store: AppStore): RouteObject[] => [
         loader: createGetApiStatusLoader(store),
         lazy: {
           Component: async () =>
-            (await import("../home/infra/ui/HomePageView")).HomePageView,
+            (await import("../home/infra/ui/home-page/HomePageView"))
+              .HomePageView,
         },
       },
       {
         path: CANDIDATE_ROUTES.cvs,
         lazy: {
           Component: async () =>
-            (await import("../cvs/infra/ui/CvsPageView")).CvsPageView,
+            (await import("../cvs/infra/ui/cvs-page/CvsPageView")).CvsPageView,
         },
       },
       {
         path: CANDIDATE_ROUTES.newOffer,
         lazy: {
           Component: async () =>
-            (await import("../offers/infra/ui/NewOfferPageView"))
+            (await import("../offers/infra/ui/new-offer-page/NewOfferPageView"))
               .NewOfferPageView,
         },
       },
@@ -47,7 +48,7 @@ export const candidateRoutes = (store: AppStore): RouteObject[] => [
         loader: createGetMyCreditsLoader(store),
         lazy: {
           Component: async () =>
-            (await import("../credits/infra/ui/CreditsPageView"))
+            (await import("../credits/infra/ui/credits-page/CreditsPageView"))
               .CreditsPageView,
         },
       },
@@ -55,7 +56,7 @@ export const candidateRoutes = (store: AppStore): RouteObject[] => [
         path: CANDIDATE_ROUTES.profile,
         lazy: {
           Component: async () =>
-            (await import("../profile/infra/ui/ProfilePageView"))
+            (await import("../profile/infra/ui/profile-page/ProfilePageView"))
               .ProfilePageView,
         },
       },
@@ -63,8 +64,9 @@ export const candidateRoutes = (store: AppStore): RouteObject[] => [
         path: "*",
         lazy: {
           Component: async () =>
-            (await import("../not-found/infra/ui/NotFoundPageView"))
-              .NotFoundPageView,
+            (
+              await import("../not-found/infra/ui/not-found-page/NotFoundPageView")
+            ).NotFoundPageView,
         },
       },
     ],

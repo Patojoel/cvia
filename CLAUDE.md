@@ -35,7 +35,7 @@ Ce fichier contient les règles communes du projet pour Claude Code : orchestrat
 
   **En cas de conflit, les règles du projet priment** sur les conseils génériques d'un skill officiel. Conflits connus : `test-authoring` propose des mocks, alors que le projet impose des fakes écrits à la main ; `dotnet-webapi` propose une « couche service par entité », alors que le projet impose un handler par cas d'usage.
 
-- **Skills du projet** (règles à charger avant d'écrire du code) : `backend-workflow` (le processus), `ddd`, `hexagonal`, `aspnet-stack`, `table-design`, `ef-query`, `tdd`, `security`, `clean-code`, `refactoring`.
+- **Skills du projet** (règles à charger avant d'écrire du code) : `backend-workflow` (le processus), `ddd`, `hexagonal`, `aspnet-stack`, `table-design`, `ef-query`, `tdd`, `security`, `clean-code`, `refactoring` ; côté front : `frontend-stack` (les règles du code front), `frontend-feature-hooks`, `frontend-components`, et les génériques `solid-principles`, `design-patterns`, `refactoring-guru` (adaptés de vossou ; `frontend-stack` prime sur leurs exemples).
 - **Agents**, dans l'ordre où ils interviennent :
 
   | Agent | Rôle | Écrit du code | Modèle |
@@ -46,8 +46,10 @@ Ce fichier contient les règles communes du projet pour Claude Code : orchestrat
   | `query-perf` | écrit les lectures et vérifie les index et l'`EXPLAIN` | oui | sonnet |
   | `backend-reviewer` | cherche les bugs et les écarts aux règles | non | opus |
   | `backend-security` | cherche les failles exploitables | non | opus |
+  | `frontend-architecture` | conçoit la partie front d'un cas d'usage (écrans, hooks, lectures, écritures, i18n, tests) ou audite un module | non, la section Front de la fiche ou un plan | opus |
+  | `frontend-builder` | écrit le front en TDD, ou applique un pas de refactoring planifié | oui | sonnet |
 
-- **Frontend** : pas encore d'agent ni de skill dédié. La session principale écrit le front en suivant la section « Frontend » plus bas (même architecture que social-commerce).
+- **Frontend** : `frontend-architecture` puis `frontend-builder`, adaptés des agents `frontend-architect` et `front-builder` de vossou, sur l'architecture de la section « Frontend » plus bas (celle de social-commerce, complétée des hooks de fonctionnalité et des invalidations déclarées). Ils passent quand le contrat d'API est figé.
 - **Hooks** : aucun n'est installé. Rien ne bloque donc automatiquement un secret commité ou une migration modifiée : ces règles reposent sur la relecture.
 
 ---
@@ -204,10 +206,12 @@ app/
 infrastructure/http/   HttpProvider (base des gateways, Idempotency-Key), interceptHttpException (ProblemDetails)
 lib/i18n/              config, hooks (useI18n), lang/<module>/<module>-fr.ts et -en.ts
 lib/theme/
-shared/                errors/ (ErrorState), exceptions/, utils/generateUuid.ts, lib/utils.ts (cn), api/openapi.d.ts (généré)
+shared/                errors/ (ErrorState), exceptions/, utils/generateUuid.ts, lib/utils.ts (cn), test-utils/ (createTestStore),
+                       api/openapi.d.ts (généré)
 components/ui/         shadcn/ui (Base UI) : formulaires (input, input-group, field, select, native-select,
                        input-otp, textarea, checkbox, radio-group, switch), alert, progress,
                        QueryError, accordion, tabs, list-group
+components/feedback/   Busy (relecture) et états partagés
 components/illustrations/  illustrations SVG, une par action (créer un CV, importer, coller un lien…)
 components/app-shell/  AppShell : layout de base de tout espace « tableau de bord » (un bloc par fichier)
 modules/<espace>/                         candidate (layout mobile, onglets du bas, routes), system
@@ -217,23 +221,27 @@ modules/<espace>/<module>/
   usecases/<cas>/                         <Cas>Command.ts + <Cas>Response.ts ; + <Cas>Async.ts (thunk) pour une écriture
   slices/                                 état client seulement (critères, sélection, brouillons)
   infra/
-    api/                                  <module>Api.ts : lectures RTK Query (api.injectEndpoints + gatewayQuery)
+    api/                                  <module>Api.ts : lectures RTK Query (api.injectEndpoints + gatewayQuery) ;
+                                          <module>CacheInvalidations.ts : invalidateWhen(thunk, tags)
     loaders/                              préchargement de route (util.prefetch)
     repo/read/  repo/write/               Http<Module>ReadGateway.ts, Http<Module>WriteGateway.ts
     repo/api-routes/  repo/factory/       URL de l'API ; <Module>Factory.ts : toutes les conversions du module
-    validators/  ui/                      <Module>FormSchema.ts (Zod) ; écrans
+    storage/                              petites préférences en localStorage (jamais de jeton)
+    validators/                           <Module>FormSchema.ts (Zod)
+    ui/<feature>/                         <Feature>View.tsx + use<Feature>.ts (+ components/)
   tests/unit/
 modules/<espace>/config/                  <Espace>Dependencies.ts, <Espace>ExtraArguments.ts
 ```
 
 - **Lectures : RTK Query uniquement**, jamais un thunk ni un slice qui recopie des données serveur. `queryFn: gatewayQuery((deps, arg, signal) => …)` appelle le gateway injecté. Le loader de route précharge, l'écran lit avec le hook. Modèle : `modules/system/status`.
-- **Écritures** : thunks `createAppAsyncThunk` + `apiMiddleware`, qui invalident ensuite les tags (`api.util.invalidateTags`). Tout nouveau tag se déclare dans `tagTypes` (`app/store/api.ts`). Modèle d'écriture avec affichage immédiat : `CreateProductAsync` de social-commerce.
+- **Écritures** : thunks `createAppAsyncThunk` + `apiMiddleware`. Ce qu'une commande change s'invalide dans `infra/api/<module>CacheInvalidations.ts` (`invalidateWhen(thunk, tags)`, enregistré dans `app/store/cache-invalidations.ts`), jamais par un `refetch()` dans l'écran. Tout nouveau tag se déclare dans `tagTypes` (`app/store/api.ts`). Modèle d'écriture avec affichage immédiat : `CreateProductAsync` de social-commerce.
 - **`<Module>Factory` est le seul endroit des conversions** : `toFormValues(entity?)` (sans entité : nouvel id), `toCreateCommand(values)`, `fromCreateCommand(command)` (entité provisoire mise dans le cache RTK Query), `fromApi(dto)`.
 - **Jamais d'import d'un `Http*Gateway`** hors de `modules/**/config/*ExtraArgument*.ts` : la règle ESLint `no-restricted-imports` le bloque.
 - **Erreurs** : l'API renvoie des ProblemDetails ; `getErrorState` les range en `ErrorState { kind, status, code, fieldErrors }`. L'écran affiche `errors.<kind>` (ou une traduction du `code` métier), jamais le message brut de l'API.
 - **Layout des espaces** : `<AppShell config={…} />` (`components/app-shell`). Mobile : en-tête + contenu + onglets du bas (`tab: true`, 5 au plus ; le reste va dans l'onglet « Menu », qui ouvre la barre latérale en tiroir). Ordinateur : barre latérale réductible + en-tête. L'action principale d'un écran va dans `<AppShellActionBar>`. Un nouvel espace (admin) = une nouvelle config, pas un nouveau layout.
 - **Formulaires** : toujours les composants de `components/ui` (`Field` + `FieldLabel` + `FieldError`, `Input`, `InputGroup` pour un préfixe comme l'indicatif, `Select` pour une liste stylée, `NativeSelect` pour une longue liste simple, `InputOTP` pour un code). Champs de 48 px, texte à 16 px (pas de zoom sur iPhone), jamais de `<input>` stylé à la main dans un écran.
-- **Tests** : fakes écrits à la main injectés dans un store de test (`configureStore` + `extraArgument`), comme `get-api-status.test.ts`.
+- **Écrans** : chaque écran ou bloc interactif = une vue sans logique (`<Feature>View.tsx`) + un hook `use<Feature>.ts` qui exporte `type <Feature>Behavior = ReturnType<typeof use<Feature>>` (skill `frontend-feature-hooks`). Toute règle métier est une fonction pure de `models/`, testée. Quatre états toujours traités : 1er chargement `Skeleton`, relecture `Busy`, erreur `QueryError` (avec « Réessayer »), vide `Empty` (avec l'action suivante).
+- **Tests** : fakes écrits à la main injectés par `createTestStore` (`shared/test-utils`), jamais de `vi.mock` ; on teste un comportement (lecture, thunk, règle pure, hook).
 
 ---
 

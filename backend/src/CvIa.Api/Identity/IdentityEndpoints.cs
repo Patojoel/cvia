@@ -189,6 +189,53 @@ public static class IdentityEndpoints
             .ProducesProblem(StatusCodes.Status429TooManyRequests)
             .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
 
+        // UC-012. Même exception que /auth/otp/request : il pose le cookie de l'appareil, qui ne sort jamais dans le corps.
+        api.MapPost("/me/phone-number/code", async (RequestPhoneNumberCodeRequest body, ICurrentUser user, HttpRequest request,
+                HttpResponse response, ICommandDispatcher commands, DeviceCookie device, CancellationToken ct) =>
+            {
+                var result = await commands.Send(RequestPhoneNumberCodeMapper.ToCommand(body, user, device.Read(request)), ct);
+                if (result.DeviceIsNew)
+                {
+                    device.Write(response, result.DeviceId);
+                }
+
+                return new RequestOtpCodeBody(result.Channel, result.ExpiresInSeconds, result.ResendAfterSeconds);
+            })
+            .RequireAuthorization()
+            .RequireRateLimiting(RateLimitPolicies.OtpPerIp)
+            .WithTags("Me")
+            .WithName("RequestPhoneNumberCode")
+            .WithSummary("Envoyer le code qui prouve le numéro à ajouter au compte connecté")
+            .Produces<RequestOtpCodeBody>()
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status422UnprocessableEntity)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests)
+            .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+
+        // 204 sans corps, y compris pour un rejeu (UC-012 R12). Le compte est celui du jeton, l'appareil celui du cookie.
+        api.MapPut("/me/phone-number", async (AddPhoneNumberRequest body, ICurrentUser user, HttpRequest request,
+                ICommandDispatcher commands, DeviceCookie device, CancellationToken ct) =>
+            {
+                await commands.Send(AddPhoneNumberMapper.ToCommand(body, user, device.Read(request)), ct);
+                return TypedResults.NoContent();
+            })
+            .RequireAuthorization()
+            .RequireRateLimiting(RateLimitPolicies.AuthPerIp)
+            .WithTags("Me")
+            .WithName("AddPhoneNumber")
+            .WithSummary("Vérifier le code reçu et ajouter le numéro au compte connecté")
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesProblem(StatusCodes.Status422UnprocessableEntity)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests);
+
         return api;
     }
 }

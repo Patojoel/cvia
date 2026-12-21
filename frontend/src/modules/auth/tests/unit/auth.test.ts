@@ -13,6 +13,7 @@ import { authApi } from "../../infra/api/authApi";
 import { googleStartUrl } from "../../infra/repo/api-routes/google-start-url";
 import { AuthFactory } from "../../infra/repo/factory/AuthFactory";
 import { authLocalStorage } from "../../infra/storage/authLocalStorage";
+import { isKnownAuthCode } from "../../infra/ui/authErrorMessage";
 import { isValidEmail } from "../../models/email";
 import { isValidNationalNumber, toE164 } from "../../models/phoneNumber";
 import {
@@ -26,6 +27,8 @@ import {
 } from "../../usecases/change-ui-language/ChangeUiLanguageAsync";
 import { confirmEmailAsync } from "../../usecases/confirm-email/ConfirmEmailAsync";
 import { requestEmailConfirmationAsync } from "../../usecases/request-email-confirmation/RequestEmailConfirmationAsync";
+import { addPhoneNumberAsync } from "../../usecases/add-phone-number/AddPhoneNumberAsync";
+import { requestPhoneNumberCodeAsync } from "../../usecases/request-phone-number-code/RequestPhoneNumberCodeAsync";
 import { verifyOtpAsync } from "../../usecases/verify-otp/VerifyOtpAsync";
 import {
   CAMEROON,
@@ -457,5 +460,63 @@ describe("E-mail du compte (UC-008, UC-009)", () => {
     });
 
     expect(me.emailVerified).toBe(true);
+  });
+});
+
+describe("Numéro d'un compte Google (UC-012)", () => {
+  it("demande le code d'ajout avec le numéro en chiffres seuls (R2)", async () => {
+    const { dispatch, write } = setup();
+
+    const result = await dispatch(
+      requestPhoneNumberCodeAsync({
+        countryCode: "CM",
+        nationalNumber: "6 12 34 56 78",
+        channel: "sms",
+      }),
+    );
+
+    expect(write.phoneCodeRequests).toEqual([
+      { countryCode: "CM", nationalNumber: "612345678", channel: "sms" },
+    ]);
+    expect(result.payload).toMatchObject({ resendAfterSeconds: 60 });
+  });
+
+  it("ajoute le numéro au format E.164 avec le code saisi (R4)", async () => {
+    const { dispatch, write } = setup();
+
+    const result = await dispatch(
+      addPhoneNumberAsync({ phoneNumber: "+237612345678", code: "123456" }),
+    );
+
+    expect(addPhoneNumberAsync.fulfilled.match(result)).toBe(true);
+    expect(write.addedPhones).toEqual([
+      { phoneNumber: "+237612345678", code: "123456" },
+    ]);
+  });
+
+  it("rend le refus d'un numéro déjà utilisé avec son code (R7)", async () => {
+    const { dispatch, write } = setup();
+    write.addPhoneAnswer = () =>
+      Promise.reject(
+        new HttpException({
+          status: 422,
+          message: "",
+          code: "PHONE_NUMBER_TAKEN",
+        }),
+      );
+
+    const result = await dispatch(
+      addPhoneNumberAsync({ phoneNumber: "+237612345678", code: "123456" }),
+    );
+
+    expect(result.payload).toMatchObject({
+      kind: "business",
+      code: "PHONE_NUMBER_TAKEN",
+    });
+  });
+
+  it("sait traduire les refus propres à l'ajout (R1, R7)", () => {
+    expect(isKnownAuthCode("PHONE_NUMBER_TAKEN")).toBe(true);
+    expect(isKnownAuthCode("PHONE_NUMBER_ALREADY_SET")).toBe(true);
   });
 });

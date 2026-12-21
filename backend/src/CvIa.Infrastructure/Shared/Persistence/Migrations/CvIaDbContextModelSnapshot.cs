@@ -161,6 +161,10 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         .HasColumnType("char(2)")
                         .HasColumnName("country_code");
 
+                    b.Property<Guid?>("RequestedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("requested_by_user_id");
+
                     b.Property<string>("TermsVersion")
                         .IsRequired()
                         .HasMaxLength(32)
@@ -177,6 +181,9 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
 
                     b.HasIndex("CountryCode")
                         .HasDatabaseName("ix_one_time_code_contexts_country_code");
+
+                    b.HasIndex("RequestedByUserId")
+                        .HasDatabaseName("ix_one_time_code_contexts_requested_by");
 
                     b.ToTable("one_time_code_contexts", null, t =>
                         {
@@ -655,6 +662,12 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_one_time_code_contexts_one_time_codes_one_time_code_id");
+
+                    b.HasOne("CvIa.Infrastructure.Identity.Persistence.UserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("RequestedByUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasConstraintName("fk_one_time_code_contexts_users_requested_by_user_id");
                 });
 
             modelBuilder.Entity("CvIa.Infrastructure.Identity.Persistence.OneTimeCodeStateRecord", b =>

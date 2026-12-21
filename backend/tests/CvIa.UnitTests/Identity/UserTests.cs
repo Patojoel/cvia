@@ -138,4 +138,57 @@ public sealed class UserTests
         Assert.Equal(UiLanguage.Fr, user.Language);
         Assert.Empty(user.PullEvents());
     }
+
+    // --- UC-012 : ajouter un numéro à un compte Google ---
+
+    private static User AGoogleAccount() => User.Restore(Id, "CM", UiLanguage.Fr, phoneNumber: null, version: 3);
+
+    [Fact]
+    public void UC012_R1_an_account_that_has_a_number_cannot_ask_to_add_one()
+    {
+        var user = User.Restore(Id, "CM", UiLanguage.Fr, Phone, version: 0);
+
+        Assert.Throws<PhoneNumberAlreadySet>(user.EnsureCanAddPhoneNumber);
+    }
+
+    [Fact]
+    public void UC012_R1_an_account_without_a_number_may_ask_to_add_one()
+    {
+        AGoogleAccount().EnsureCanAddPhoneNumber();
+    }
+
+    [Fact]
+    public void UC012_R8_adding_a_number_keeps_it_and_records_PhoneNumberVerified_with_the_fingerprint_only()
+    {
+        var user = AGoogleAccount();
+
+        var isAdded = user.AddVerifiedPhoneNumber(Phone, Fingerprint, Now);
+
+        Assert.True(isAdded);
+        Assert.Equal(Phone, user.ToSnapshot().PhoneNumber);
+        Assert.Equal("CM", user.ToSnapshot().CountryCode);
+        var verified = Assert.Single(user.PullEvents());
+        Assert.Equal(new PhoneNumberVerified(Id, Convert.ToBase64String(new byte[32]), Now), verified);
+    }
+
+    [Fact]
+    public void UC012_R12_adding_the_same_number_again_changes_nothing_and_records_nothing()
+    {
+        var user = User.Restore(Id, "CM", UiLanguage.Fr, Phone, version: 4);
+
+        var isAdded = user.AddVerifiedPhoneNumber(Phone, Fingerprint, Now);
+
+        Assert.False(isAdded);
+        Assert.Empty(user.PullEvents());
+    }
+
+    [Fact]
+    public void UC012_R1_adding_another_number_to_an_account_that_has_one_is_refused()
+    {
+        var user = User.Restore(Id, "CM", UiLanguage.Fr, Phone, version: 4);
+
+        Assert.Throws<PhoneNumberAlreadySet>(() =>
+            user.AddVerifiedPhoneNumber(PhoneNumber.FromE164("+237699999999"), Fingerprint, Now));
+        Assert.Empty(user.PullEvents());
+    }
 }

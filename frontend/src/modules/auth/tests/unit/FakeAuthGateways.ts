@@ -3,11 +3,13 @@ import type { AuthWriteGateway } from "../../gateway/write/AuthWriteGateway";
 import type { Country } from "../../models/Country";
 import type { SessionUser } from "../../models/SessionUser";
 import type { UiLanguage } from "../../models/UiLanguage";
+import type { AddPhoneNumberCommand } from "../../usecases/add-phone-number/AddPhoneNumberCommand";
 import type { ChangeUiLanguageCommand } from "../../usecases/change-ui-language/ChangeUiLanguageCommand";
 import type { ConfirmEmailCommand } from "../../usecases/confirm-email/ConfirmEmailCommand";
 import type { RequestEmailConfirmationCommand } from "../../usecases/request-email-confirmation/RequestEmailConfirmationCommand";
 import type { RequestOtpCommand } from "../../usecases/request-otp/RequestOtpCommand";
 import type { RequestOtpResponse } from "../../usecases/request-otp/RequestOtpResponse";
+import type { RequestPhoneNumberCodeCommand } from "../../usecases/request-phone-number-code/RequestPhoneNumberCodeCommand";
 import type { VerifyOtpCommand } from "../../usecases/verify-otp/VerifyOtpCommand";
 import type { VerifyOtpResponse } from "../../usecases/verify-otp/VerifyOtpResponse";
 
@@ -66,6 +68,23 @@ export class FakeAuthWriteGateway implements AuthWriteGateway {
   ): Promise<void> {
     this.emails.push(command.email);
     return this.emailAnswer();
+  }
+
+  /** Numéros demandés et ajoutés (UC-012). */
+  readonly phoneCodeRequests: RequestPhoneNumberCodeCommand[] = [];
+  readonly addedPhones: AddPhoneNumberCommand[] = [];
+  addPhoneAnswer: () => Promise<void> = async () => undefined;
+
+  async requestPhoneNumberCode(
+    command: RequestPhoneNumberCodeCommand,
+  ): Promise<RequestOtpResponse> {
+    this.phoneCodeRequests.push(command);
+    return this.requestAnswer();
+  }
+
+  async addPhoneNumber(command: AddPhoneNumberCommand): Promise<void> {
+    this.addedPhones.push(command);
+    return this.addPhoneAnswer();
   }
 
   async confirmEmail(command: ConfirmEmailCommand): Promise<void> {

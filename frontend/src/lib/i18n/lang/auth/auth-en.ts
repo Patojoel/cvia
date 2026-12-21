@@ -120,6 +120,9 @@ export const authEnLang: Record<keyof typeof authFrLang, string> = {
     "This link has expired (24 hours). Request a new link from your profile.",
   "auth.errors.EMAIL_DELIVERY_FAILED":
     "The email could not be sent. Try again in a few minutes.",
+  "auth.errors.PHONE_NUMBER_ALREADY_SET": "Your account already has a phone number.",
+  "auth.errors.PHONE_NUMBER_TAKEN":
+    "This number is already used by another account. Sign out, then sign in with this number.",
 
   "auth.emailConfirm.checking": "Confirming your email…",
   "auth.emailConfirm.successTitle": "Email confirmed",

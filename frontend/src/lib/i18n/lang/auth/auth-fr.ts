@@ -123,6 +123,9 @@ export const authFrLang = {
     "Ce lien a expiré (24 heures). Demandez un nouveau lien depuis votre profil.",
   "auth.errors.EMAIL_DELIVERY_FAILED":
     "L'e-mail n'a pas pu partir. Réessayez dans quelques minutes.",
+  "auth.errors.PHONE_NUMBER_ALREADY_SET": "Votre compte a déjà un numéro de téléphone.",
+  "auth.errors.PHONE_NUMBER_TAKEN":
+    "Ce numéro est déjà utilisé par un autre compte. Déconnectez-vous, puis connectez-vous avec ce numéro.",
 
   // Confirmation de l'e-mail par lien (UC-009)
   "auth.emailConfirm.checking": "Confirmation de votre e-mail…",

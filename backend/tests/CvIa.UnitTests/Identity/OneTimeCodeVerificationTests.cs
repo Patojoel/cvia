@@ -184,4 +184,52 @@ public sealed class OneTimeCodeVerificationTests
             code.Verify(AnExistingOneTimeCode.WrongHash, Device, Guid.CreateVersion7(), usedAt.AddSeconds(500), Policy));
         Assert.Empty(code.ToSnapshot().NewVerifications);
     }
+
+    // --- UC-012 : un code d'ajout ne sert qu'au compte qui l'a demandé ---
+
+    private static readonly Guid Account = Guid.Parse("0193d5a0-0000-7000-8000-0000000000a1");
+    private static readonly Guid OtherAccount = Guid.Parse("0193d5a0-0000-7000-8000-0000000000a2");
+
+    [Fact]
+    public void UC012_R6_an_add_code_confirms_for_the_account_that_requested_it()
+    {
+        var code = AnExistingOneTimeCode.Sent().RequestedBy(Account).Build();
+
+        code.Verify(AnExistingOneTimeCode.RightHash, Device, Guid.CreateVersion7(), Sent.AddSeconds(10), Policy, requestedBy: Account);
+
+        Assert.Equal(VerificationOutcome.Confirmed, Assert.Single(code.ToSnapshot().NewVerifications).Outcome);
+    }
+
+    [Fact]
+    public void UC012_R6_a_sign_in_code_cannot_add_a_number_and_records_nothing()
+    {
+        var code = AnExistingOneTimeCode.Sent().Build();
+
+        Assert.Throws<OtpExpired>(() =>
+            code.Verify(AnExistingOneTimeCode.RightHash, Device, Guid.CreateVersion7(), Sent.AddSeconds(10), Policy, requestedBy: Account));
+
+        Assert.Empty(code.ToSnapshot().NewVerifications);
+    }
+
+    [Fact]
+    public void UC012_R6_an_add_code_is_refused_to_another_account_and_records_nothing()
+    {
+        var code = AnExistingOneTimeCode.Sent().RequestedBy(Account).Build();
+
+        Assert.Throws<OtpExpired>(() =>
+            code.Verify(AnExistingOneTimeCode.WrongHash, Device, Guid.CreateVersion7(), Sent.AddSeconds(10), Policy, requestedBy: OtherAccount));
+
+        Assert.Empty(code.ToSnapshot().NewVerifications);
+    }
+
+    [Fact]
+    public void UC012_R6_an_add_code_never_signs_in()
+    {
+        var code = AnExistingOneTimeCode.Sent().RequestedBy(Account).Build();
+
+        Assert.Throws<OtpExpired>(() =>
+            code.Verify(AnExistingOneTimeCode.RightHash, Device, Guid.CreateVersion7(), Sent.AddSeconds(10), Policy));
+
+        Assert.Empty(code.ToSnapshot().NewVerifications);
+    }
 }

@@ -57,6 +57,7 @@ internal sealed class InMemoryUserRepository : IUserRepository
             var current = user.ToSnapshot();
             var before = _saved[index];
             var changed = before.Language != current.Language
+                || before.PhoneNumber != current.PhoneNumber
                 || before.Email != current.Email
                 || !Same(before.EmailConfirmation, current.EmailConfirmation);
             if (changed)
@@ -64,6 +65,7 @@ internal sealed class InMemoryUserRepository : IUserRepository
                 _saved[index] = before with
                 {
                     Language = current.Language,
+                    PhoneNumber = current.PhoneNumber,
                     Email = current.Email,
                     EmailConfirmation = current.EmailConfirmation,
                     Version = before.Version + 1,

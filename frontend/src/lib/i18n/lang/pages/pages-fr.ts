@@ -4,6 +4,10 @@ export const pagesFrLang = {
   "common.comingSoon": "Bientôt disponible",
 
   "pages.home.heroTitle": "Un CV adapté à chaque offre",
+  "pages.home.phoneReminder.title": "Ajoutez votre numéro",
+  "pages.home.phoneReminder.body":
+    "Il sera nécessaire pour recevoir vos crédits offerts et pour payer.",
+  "pages.home.phoneReminder.action": "Ajouter mon numéro",
   "pages.home.heroDescription":
     "Vous créez votre CV une seule fois. Pour chaque offre, CV IA en tire une version qui met en avant ce que le recruteur cherche.",
   "pages.home.stepsTitle": "Comment ça marche",
@@ -68,6 +72,12 @@ export const pagesFrLang = {
   "pages.profile.phone": "Numéro de téléphone",
   "pages.profile.notSet": "Non renseigné",
   "pages.profile.emailAdd": "Ajouter un e-mail",
+  "pages.profile.phoneAdd": "Ajouter un numéro",
+  "pages.profile.phoneSheet.title": "Votre numéro de téléphone",
+  "pages.profile.phoneSheet.description":
+    "Nous envoyons un code à ce numéro pour vérifier qu'il est à vous.",
+  "pages.profile.phoneSheet.submit": "Recevoir le code",
+  "pages.profile.phoneSheet.sending": "Envoi…",
   "pages.profile.emailPending": "En attente de confirmation",
   "pages.profile.emailSheet.title": "Votre e-mail",
   "pages.profile.emailSheet.description":

@@ -43,14 +43,22 @@ public sealed class OneTimeCode : AggregateRoot
         new(snapshot, verifications);
 
     /// <summary>
-    /// Vérifie le code saisi (UC-003), dans l'ordre : appareil d'origine, numéro bloqué, code déjà utilisé, expiré, faux, bon.
+    /// Vérifie le code saisi (UC-003), dans l'ordre : appareil d'origine, compte demandeur (UC-012, <c>null</c> pour une connexion), numéro bloqué, code déjà utilisé, expiré, faux, bon.
     /// Un faux code est enregistré avant le refus ; le troisième bloque le numéro.
     /// </summary>
-    public CodeConfirmation Verify(byte[] candidateHash, DeviceId device, Guid stateId, DateTimeOffset now, OtpPolicy policy)
+    public CodeConfirmation Verify(
+        byte[] candidateHash, DeviceId device, Guid stateId, DateTimeOffset now, OtpPolicy policy, Guid? requestedBy = null)
     {
         // Seul l'appareil qui a demandé le code peut le vérifier : un autre ne peut ni le deviner, ni compter de faux
         // (donc bloquer le numéro), ni savoir qu'un code existe.
         if (device != _data.Device)
+        {
+            throw new OtpExpired();
+        }
+
+        // UC-012 R6 : un code d'ajout ne sert qu'au compte qui l'a demandé, et un code de connexion n'ajoute rien.
+        // Même réponse qu'« aucun code », et rien n'est compté.
+        if (requestedBy != _data.Context.RequestedBy)
         {
             throw new OtpExpired();
         }

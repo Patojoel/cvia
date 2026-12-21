@@ -1,8 +1,10 @@
+import type { AddPhoneNumberCommand } from "../../usecases/add-phone-number/AddPhoneNumberCommand";
 import type { ChangeUiLanguageCommand } from "../../usecases/change-ui-language/ChangeUiLanguageCommand";
 import type { ConfirmEmailCommand } from "../../usecases/confirm-email/ConfirmEmailCommand";
 import type { RequestEmailConfirmationCommand } from "../../usecases/request-email-confirmation/RequestEmailConfirmationCommand";
 import type { RequestOtpCommand } from "../../usecases/request-otp/RequestOtpCommand";
 import type { RequestOtpResponse } from "../../usecases/request-otp/RequestOtpResponse";
+import type { RequestPhoneNumberCodeCommand } from "../../usecases/request-phone-number-code/RequestPhoneNumberCodeCommand";
 import type { VerifyOtpCommand } from "../../usecases/verify-otp/VerifyOtpCommand";
 import type { VerifyOtpResponse } from "../../usecases/verify-otp/VerifyOtpResponse";
 
@@ -16,4 +18,8 @@ export interface AuthWriteGateway {
     command: RequestEmailConfirmationCommand,
   ): Promise<void>;
   confirmEmail(command: ConfirmEmailCommand): Promise<void>;
+  requestPhoneNumberCode(
+    command: RequestPhoneNumberCodeCommand,
+  ): Promise<RequestOtpResponse>;
+  addPhoneNumber(command: AddPhoneNumberCommand): Promise<void>;
 }

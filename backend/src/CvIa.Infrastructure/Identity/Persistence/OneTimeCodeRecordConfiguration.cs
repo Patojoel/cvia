@@ -39,8 +39,12 @@ internal sealed class OneTimeCodeContextRecordConfiguration : IEntityTypeConfigu
         builder.Property(c => c.Channel).HasColumnType("text").IsRequired();
         builder.Property(c => c.UiLanguage).HasColumnType("text").IsRequired();
         builder.Property(c => c.TermsVersion).HasColumnType("text").HasMaxLength(32).IsRequired();
+        builder.Property(c => c.RequestedByUserId).HasColumnType("uuid");
 
         builder.HasOne<CountryRecord>().WithMany().HasForeignKey(c => c.CountryCode).OnDelete(DeleteBehavior.Restrict);
+        // UC-012 : le code d'ajout part avec le compte qui l'a demandé (suppression du compte, UC-011).
+        builder.HasOne<UserRecord>().WithMany().HasForeignKey(c => c.RequestedByUserId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasIndex(c => c.RequestedByUserId).HasDatabaseName("ix_one_time_code_contexts_requested_by");
     }
 }
 

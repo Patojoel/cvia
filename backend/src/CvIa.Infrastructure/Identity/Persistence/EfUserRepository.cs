@@ -76,6 +76,14 @@ internal sealed class EfUserRepository(CvIaDbContext db, OutboxWriter outbox) : 
                 changed = true;
             }
 
+            // UC-012 : un compte sans numéro reçoit le numéro prouvé (l'unicité reste celle de ux_users_phone_number).
+            var phoneNumber = snapshot.PhoneNumber?.Value;
+            if (record.PhoneNumber != phoneNumber)
+            {
+                record.PhoneNumber = phoneNumber;
+                changed = true;
+            }
+
             if (changed)
             {
                 db.Entry(record).Property(r => r.Version).OriginalValue = user.Version;

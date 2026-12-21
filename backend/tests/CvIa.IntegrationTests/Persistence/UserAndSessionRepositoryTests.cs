@@ -37,6 +37,7 @@ public sealed class UserAndSessionRepositoryTests(PostgresFixture postgres) : IA
             .AddScoped<ICommandHandler<FindGoogleUserCommand, Guid?>, FindGoogleUserHandler>()
             .AddScoped<ICommandHandler<EmailIsTakenCommand, bool>, EmailIsTakenHandler>()
             .AddScoped<ICommandHandler<ChangeLanguageCommand, bool>, ChangeLanguageHandler>()
+            .AddScoped<ICommandHandler<AddPhoneCommand, bool>, AddPhoneHandler>()
             .BuildServiceProvider();
     }
 
@@ -248,6 +249,37 @@ public sealed class UserAndSessionRepositoryTests(PostgresFixture postgres) : IA
         Assert.Equal(1, await Count("users"));
     }
 
+    // --- UC-012 : ajouter un numéro à un compte Google ---
+
+    [Fact]
+    public async Task Adding_a_number_writes_it_raises_the_version_by_one_and_puts_PhoneNumberVerified_in_the_outbox()
+    {
+        var id = Guid.CreateVersion7();
+        await Dispatch(new SaveUserCommand(RegisterGoogle(id)));
+
+        Assert.True(await Dispatch(new AddPhoneCommand(id, Phone)));
+
+        Assert.Equal(Phone.Value, await Scalar<string>("SELECT phone_number FROM users"));
+        Assert.Equal(1, await Scalar<int>("SELECT version FROM users"));
+        Assert.Equal("CM", await Scalar<string>("SELECT country_code FROM users"));
+        Assert.Equal(id, await Dispatch(new FindUserCommand(Phone)));
+        Assert.Equal(1, await Scalar<long>("SELECT count(*) FROM outbox_messages WHERE type = 'identity.phone_number_verified'"));
+    }
+
+    [Fact]
+    public async Task A_number_already_held_by_another_account_is_a_generic_conflict_and_leaves_no_event_behind()
+    {
+        await Dispatch(new SaveUserCommand(Register(Guid.CreateVersion7(), Phone)));
+        var id = Guid.CreateVersion7();
+        await Dispatch(new SaveUserCommand(RegisterGoogle(id)));
+        var outbox = await Count("outbox_messages");
+
+        await Assert.ThrowsAsync<UniqueConstraintConflict>(() => Dispatch(new AddPhoneCommand(id, Phone)));
+
+        Assert.Equal(DBNull.Value, await Scalar<object>($"SELECT phone_number FROM users WHERE id = '{id}'"));
+        Assert.Equal(outbox, await Count("outbox_messages"));
+    }
+
     // --- UC-007a : changer la langue d'un compte existant ---
 
     [Fact]
@@ -413,6 +445,19 @@ public sealed class UserAndSessionRepositoryTests(PostgresFixture postgres) : IA
             var isChanged = user.ChangeUiLanguage(command.Language);
             await users.Save(user, cancellationToken);
             return isChanged;
+        }
+    }
+
+    private sealed record AddPhoneCommand(Guid UserId, PhoneNumber Phone) : ICommand<bool>;
+
+    private sealed class AddPhoneHandler(IUserRepository users) : ICommandHandler<AddPhoneCommand, bool>
+    {
+        public async Task<bool> Handle(AddPhoneCommand command, CancellationToken cancellationToken)
+        {
+            var user = await users.Get(command.UserId, cancellationToken);
+            var isAdded = user.AddVerifiedPhoneNumber(command.Phone, Fingerprint, Now);
+            await users.Save(user, cancellationToken);
+            return isAdded;
         }
     }
 

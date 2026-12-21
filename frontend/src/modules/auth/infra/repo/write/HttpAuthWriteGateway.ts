@@ -1,11 +1,13 @@
 import { HttpProvider } from "@/infrastructure/http/HttpProvider";
 
 import type { AuthWriteGateway } from "../../../gateway/write/AuthWriteGateway";
+import type { AddPhoneNumberCommand } from "../../../usecases/add-phone-number/AddPhoneNumberCommand";
 import type { ChangeUiLanguageCommand } from "../../../usecases/change-ui-language/ChangeUiLanguageCommand";
 import type { ConfirmEmailCommand } from "../../../usecases/confirm-email/ConfirmEmailCommand";
 import type { RequestEmailConfirmationCommand } from "../../../usecases/request-email-confirmation/RequestEmailConfirmationCommand";
 import type { RequestOtpCommand } from "../../../usecases/request-otp/RequestOtpCommand";
 import type { RequestOtpResponse } from "../../../usecases/request-otp/RequestOtpResponse";
+import type { RequestPhoneNumberCodeCommand } from "../../../usecases/request-phone-number-code/RequestPhoneNumberCodeCommand";
 import type { VerifyOtpCommand } from "../../../usecases/verify-otp/VerifyOtpCommand";
 import type { VerifyOtpResponse } from "../../../usecases/verify-otp/VerifyOtpResponse";
 import { authApiRoutes } from "../api-routes/auth-api-routes";
@@ -46,6 +48,25 @@ export class HttpAuthWriteGateway
     return this.putWithResult<void>({
       url: authApiRoutes.email,
       command: AuthFactory.toRequestEmailConfirmationApi(command),
+    });
+  }
+
+  /** UC-012 : même réponse que la demande de code de connexion ; le cookie d'appareil est posé par l'API. */
+  async requestPhoneNumberCode(
+    command: RequestPhoneNumberCodeCommand,
+  ): Promise<RequestOtpResponse> {
+    const body = await this.postWithResult<RequestOtpApiDto>({
+      url: authApiRoutes.phoneNumberCode,
+      command: AuthFactory.toRequestPhoneNumberCodeApi(command),
+    });
+    return AuthFactory.fromRequestOtpApi(body, command.channel);
+  }
+
+  /** UC-012 : 204, y compris pour un rejeu. */
+  addPhoneNumber(command: AddPhoneNumberCommand): Promise<void> {
+    return this.putWithResult<void>({
+      url: authApiRoutes.phoneNumber,
+      command: AuthFactory.toAddPhoneNumberApi(command),
     });
   }
 

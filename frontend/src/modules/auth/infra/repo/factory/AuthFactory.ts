@@ -5,11 +5,13 @@ import type { OtpChannel } from "../../../models/OtpChannel";
 import { nationalDigits } from "../../../models/phoneNumber";
 import type { SessionUser } from "../../../models/SessionUser";
 import type { UiLanguage } from "../../../models/UiLanguage";
+import type { AddPhoneNumberCommand } from "../../../usecases/add-phone-number/AddPhoneNumberCommand";
 import type { ChangeUiLanguageCommand } from "../../../usecases/change-ui-language/ChangeUiLanguageCommand";
 import type { ConfirmEmailCommand } from "../../../usecases/confirm-email/ConfirmEmailCommand";
 import type { RequestEmailConfirmationCommand } from "../../../usecases/request-email-confirmation/RequestEmailConfirmationCommand";
 import type { RequestOtpCommand } from "../../../usecases/request-otp/RequestOtpCommand";
 import type { RequestOtpResponse } from "../../../usecases/request-otp/RequestOtpResponse";
+import type { RequestPhoneNumberCodeCommand } from "../../../usecases/request-phone-number-code/RequestPhoneNumberCodeCommand";
 import type { VerifyOtpCommand } from "../../../usecases/verify-otp/VerifyOtpCommand";
 import type { VerifyOtpResponse } from "../../../usecases/verify-otp/VerifyOtpResponse";
 
@@ -33,6 +35,9 @@ export type ChangeUiLanguageApiRequest = Schemas["ChangeUiLanguageRequest"];
 export type RequestEmailConfirmationApiRequest =
   Schemas["RequestEmailConfirmationRequest"];
 export type ConfirmEmailApiRequest = Schemas["ConfirmEmailRequest"];
+export type RequestPhoneNumberCodeApiRequest =
+  Schemas["RequestPhoneNumberCodeRequest"];
+export type AddPhoneNumberApiRequest = Schemas["AddPhoneNumberRequest"];
 
 const isOtpChannel = (value: unknown): value is OtpChannel =>
   value === "sms" || value === "whatsapp";
@@ -70,6 +75,16 @@ export const AuthFactory = {
 
   toConfirmEmailApi(command: ConfirmEmailCommand): ConfirmEmailApiRequest {
     return { token: command.token };
+  },
+
+  toRequestPhoneNumberCodeApi(
+    command: RequestPhoneNumberCodeCommand,
+  ): RequestPhoneNumberCodeApiRequest {
+    return { ...command };
+  },
+
+  toAddPhoneNumberApi(command: AddPhoneNumberCommand): AddPhoneNumberApiRequest {
+    return { ...command };
   },
 
   toRequestOtpApi(command: RequestOtpCommand): RequestOtpApiRequest {

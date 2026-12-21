@@ -10,7 +10,7 @@ namespace CvIa.Domain.Identity;
 public sealed class User : AggregateRoot
 {
     private readonly string _countryCode;
-    private readonly PhoneNumber? _phoneNumber;
+    private PhoneNumber? _phoneNumber;
     private readonly UserRegistration? _registration;
     private UserEmail? _email;
     private EmailConfirmation? _emailConfirmation;
@@ -142,6 +142,32 @@ public sealed class User : AggregateRoot
 
         _email = _email with { VerifiedAt = now };
         _emailConfirmation = null;
+    }
+
+    /// <summary>UC-012 R1 : seul un compte sans numéro peut en ajouter un.</summary>
+    public void EnsureCanAddPhoneNumber()
+    {
+        if (_phoneNumber is not null)
+        {
+            throw new PhoneNumberAlreadySet();
+        }
+    }
+
+    /// <summary>
+    /// UC-012 : le numéro prouvé par le code devient celui du compte et annonce <see cref="PhoneNumberVerified"/> (R8).
+    /// Le même numéro, rejoué, ne change rien et renvoie <c>false</c> (R12) ; un autre numéro est refusé (R1). Le pays ne change pas.
+    /// </summary>
+    public bool AddVerifiedPhoneNumber(PhoneNumber phoneNumber, PhoneNumberFingerprint fingerprint, DateTimeOffset now)
+    {
+        if (_phoneNumber == phoneNumber)
+        {
+            return false;
+        }
+
+        EnsureCanAddPhoneNumber();
+        _phoneNumber = phoneNumber;
+        Record(new PhoneNumberVerified(Id, Convert.ToBase64String(fingerprint.ToBytes()), now));
+        return true;
     }
 
     public static User Restore(

@@ -40,6 +40,7 @@ import { logOutAsync } from "@/modules/auth/usecases/log-out/LogOutAsync";
 import { toUiLanguage } from "@/modules/auth/models/UiLanguage";
 
 import { EmailSheet } from "./EmailSheet";
+import { PhoneNumberSheet } from "./PhoneNumberSheet";
 
 const chevron = (
   <ChevronRightIcon
@@ -95,6 +96,7 @@ export function ProfilePageView() {
   const navigate = useNavigate();
   const [loggingOut, setLoggingOut] = useState(false);
   const [emailOpen, setEmailOpen] = useState(false);
+  const [phoneOpen, setPhoneOpen] = useState(false);
   const countryName = useMemo(() => {
     const names = new Intl.DisplayNames([toUiLanguage(language)], {
       type: "region",
@@ -176,11 +178,17 @@ export function ProfilePageView() {
           value={countryName}
           disabled
         />
+        {/* UC-012 : un compte sans numéro (Google) l'ajoute ici ; changer de numéro est un autre cas d'usage. */}
         <ListRow
           icon={PhoneIcon}
           title={formatMessage({ id: "pages.profile.phone" })}
-          value={me?.phoneNumber ?? notSet}
-          disabled
+          value={
+            me?.phoneNumber ??
+            (me ? formatMessage({ id: "pages.profile.phoneAdd" }) : notSet)
+          }
+          trailing={me && !me.phoneNumber ? chevron : undefined}
+          onClick={() => setPhoneOpen(true)}
+          disabled={!me || !!me.phoneNumber}
         />
         {/* UC-008 : ajouter un e-mail, ou renvoyer le lien tant qu'il n'est pas confirmé. */}
         <ListRow
@@ -233,6 +241,11 @@ export function ProfilePageView() {
         open={emailOpen}
         onOpenChange={setEmailOpen}
         pendingEmail={me?.emailVerified ? null : (me?.email ?? null)}
+      />
+      <PhoneNumberSheet
+        key={phoneOpen ? "phone-open" : "phone-closed"}
+        open={phoneOpen}
+        onOpenChange={setPhoneOpen}
       />
     </section>
   );

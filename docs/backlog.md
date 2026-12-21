@@ -6,10 +6,7 @@ Un seul cas d'usage « En cours » à la fois (skill `backend-workflow`). L'ordr
 
 Aucun. Le prochain est à choisir avec le user.
 
-Ordre conseillé (2026-12-21) :
-
-1. UC-012 (numéro sur un compte Google), puis Billing (crédits, packs, recharge Mobile Money) : ils débloquent les 10 crédits offerts. L'événement `identity.phone_number_verified` est publié mais n'a encore aucun abonné.
-2. Ou, pour avancer sur l'expérience : le parcours d'accueil et le CV global (module Cv).
+Conseillé : Billing (crédits, packs, recharge Mobile Money), qui débloque les 10 crédits offerts. L'événement `identity.phone_number_verified` est publié mais n'a encore aucun abonné.
 
 ## Terminé
 
@@ -26,6 +23,8 @@ Authentification UC-001 à UC-006, terminée le 2026-12-21 et branchée au front
 UC-007a Changer la langue de l'interface depuis le profil, terminé le 2026-12-21 en mode light (`docs/use-cases/UC-007a-changer-langue-profil.md`). UC-007 découpé : la langue maintenant, le pays (UC-007b) avec ou après Billing. `PUT /me/ui-language` (204), aucune migration, aucun événement ; ni `query-perf` (aucune lecture), ni `backend-security` (hors périmètre critique, décision du user). Front : choix sur E20 appliqué tout de suite, envoi différé hors ligne (dernière valeur), langue du compte appliquée dans l'espace connecté, y compris au retour de Google (oubli de UC-004 R6 corrigé). Le PRD n'était pas dans le dépôt : hypothèses de la fiche acceptées par le user, à reconfirmer.
 
 UC-008 Ajouter un e-mail + UC-009 Confirmer son e-mail par lien, terminés le 2026-12-21 en mode light (`docs/use-cases/UC-008-009-email.md`, règles `[DÉFAUT]` non validées par le user). `PUT /me/email` (limiteur `email-user`, 3 par heure et par compte), `POST /auth/email/confirm` (anonyme, en-tête CSRF, limiteur `auth-ip`), `GET /me` expose `emailVerified`. Migration `UserEmailConfirmations` (table `user_email_confirmations`, unicité de l'adresse limitée aux adresses vérifiées). Audit `backend-security` : 0 critique, 0 important ; m1 et m6 corrigés, m2 à m5 et m7 ouverts (section plus bas). Front : feuille « e-mail » sur E20, page `/email/confirm` (jeton retiré de l'URL, `no-referrer`). Au passage, `CvIaApiFactory.CreateToken` prend l'heure de la fausse horloge (`now:`) : les jetons créés avec l'heure réelle étaient refusés après 10 h UTC (bombe à retardement, cause de l'échec intermittent vu pendant UC-007a).
+
+UC-012 Ajouter et vérifier un numéro sur un compte Google, terminé le 2026-12-21 en mode light, sans agents (`docs/use-cases/UC-012-ajouter-numero-compte-google.md`). `POST /me/phone-number/code` (code d'ajout lié au compte qui le demande, message dans la langue du compte) et `PUT /me/phone-number` (204 ; `PHONE_NUMBER_TAKEN` après le bon code, sans fusion). Un code d'ajout ne connecte personne et un code de connexion n'ajoute rien. Limites et blocage communs au numéro. `PhoneNumberVerified` annoncé, en attente de `Billing`. Migration `OneTimeCodeRequester` (une colonne nullable). Audit de sécurité par la session principale (décision du user) : 0 critique, 0 important, m1 à m3 notés dans la fiche. Front : feuille « numéro » sur le profil et rappel sur l'accueil (non refermable).
 
 ## À faire
 
@@ -47,7 +46,7 @@ Dans l'ordre des dépendances. Les fiches UC-001 à UC-006 sont dans `docs/use-c
 | UC-009 | Confirmer son e-mail par lien | AUTH-02 | aucun (page `/email/confirm`) | terminé |
 | UC-010 | Demander la suppression de son compte (confirmation par OTP ; le SMS part dans la langue du compte : UC-007a R9 ; trancher si un compte en cours de suppression peut encore se connecter : UC-007a Q5) | AUTH-05 | E20 | à écrire |
 | UC-011 | Purger les comptes supprimés depuis 30 jours (tâche du système) | AUTH-05 | aucun | à écrire |
-| UC-012 | Ajouter et vérifier un numéro sur un compte Google (à faire avec Billing, avant le premier crédit offert ou paiement) | AUTH-01, AUTH-03 | à définir | à écrire |
+| UC-012 | Ajouter et vérifier un numéro sur un compte Google | AUTH-01, AUTH-03 | E20, rappel E04 | terminé |
 | UC-013 | Lier Google à un compte existant depuis le profil | AUTH-02 | E20 | à écrire |
 
 ### Autres modules

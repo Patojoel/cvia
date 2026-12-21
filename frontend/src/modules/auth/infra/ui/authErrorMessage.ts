@@ -29,6 +29,8 @@ const KNOWN_CODES = new Set([
   "EMAIL_LINK_INVALID",
   "EMAIL_LINK_EXPIRED",
   "EMAIL_DELIVERY_FAILED",
+  "PHONE_NUMBER_ALREADY_SET",
+  "PHONE_NUMBER_TAKEN",
 ]);
 
 export const isKnownAuthCode = (

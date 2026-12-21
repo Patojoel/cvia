@@ -26,7 +26,7 @@ Un terme = un mot. Tout nouveau terme entre ici **avant** d'être codé. Le code
 | Moyen de paiement | `PaymentMethod` | opérateur (MTN MoMo, Orange Money…) |
 | Fournisseur de paiement | `PaymentProvider` | agrégateur (Campay, CinetPay…) |
 | Pays | `Country` | ISO 3166, devise ISO 4217 |
-| Code OTP | `OneTimeCode` | 6 chiffres, 5 min, à usage unique. Tables : `one_time_codes` (le code envoyé : empreintes, appareil, dates), `one_time_code_contexts` (pays, canal, langue, version des conditions), `one_time_code_states` et `one_time_code_completed_steps` (les vérifications, UC-003). Le code en clair n'est jamais stocké |
+| Code OTP | `OneTimeCode` | 6 chiffres, 5 min, à usage unique. Tables : `one_time_codes` (le code envoyé : empreintes, appareil, dates), `one_time_code_contexts` (pays, canal, langue, version des conditions ; `requested_by_user_id` : compte qui a demandé un code d'ajout de numéro, UC-012, `null` pour un code de connexion), `one_time_code_states` et `one_time_code_completed_steps` (les vérifications, UC-003). Le code en clair n'est jamais stocké |
 | Compte | `User` | un par numéro de téléphone ou par compte Google (PRD §9 `Users`) ; un compte Google peut n'avoir aucun numéro, exigé avant tout paiement ou crédit offert (UC-012) |
 | Numéro de téléphone | `PhoneNumber` | format international E.164 |
 | Canal d'envoi du code | `OtpChannel` | SMS ou WhatsApp, actifs par pays |

@@ -6,6 +6,10 @@ export const pagesEnLang: Record<keyof typeof pagesFrLang, string> = {
   "common.comingSoon": "Coming soon",
 
   "pages.home.heroTitle": "A CV tailored to every offer",
+  "pages.home.phoneReminder.title": "Add your phone number",
+  "pages.home.phoneReminder.body":
+    "You will need it to receive your free credits and to pay.",
+  "pages.home.phoneReminder.action": "Add my number",
   "pages.home.heroDescription":
     "You create your CV once. For each offer, CV IA builds a version that highlights what the recruiter is looking for.",
   "pages.home.stepsTitle": "How it works",
@@ -70,6 +74,12 @@ export const pagesEnLang: Record<keyof typeof pagesFrLang, string> = {
   "pages.profile.phone": "Phone number",
   "pages.profile.notSet": "Not set",
   "pages.profile.emailAdd": "Add an email",
+  "pages.profile.phoneAdd": "Add a number",
+  "pages.profile.phoneSheet.title": "Your phone number",
+  "pages.profile.phoneSheet.description":
+    "We send a code to this number to check that it is yours.",
+  "pages.profile.phoneSheet.submit": "Get the code",
+  "pages.profile.phoneSheet.sending": "Sending…",
   "pages.profile.emailPending": "Waiting for confirmation",
   "pages.profile.emailSheet.title": "Your email",
   "pages.profile.emailSheet.description":

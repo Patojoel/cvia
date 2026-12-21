@@ -96,3 +96,29 @@ GET {{baseUrl}}/api/v1/auth/google/start?country=CM&language=fr&termsVersion=202
 ### 302 vers {Frontend:BaseUrl}/app avec les cookies cvia_at et cvia_rt, ou vers /auth?error=CODE
 GET {{baseUrl}}/api/v1/auth/google/callback?code=fake&state=COLLER_LE_STATE
 Cookie: cvia_google=COLLER_LE_COOKIE
+
+
+### UC-012 : demander le code d'ajout d'un numéro (compte connecté sans numéro ; message dans la langue du compte)
+### Réponse : { channel, expiresInSeconds, resendAfterSeconds } ; cookie cvia_device posé s'il manquait.
+POST {{baseUrl}}/api/v1/me/phone-number/code
+Content-Type: application/json
+X-CvIa-Request: 1
+Cookie: cvia_at=COLLER_LE_COOKIE; cvia_device=COLLER_LE_COOKIE
+
+{
+  "countryCode": "CM",
+  "nationalNumber": "612345678",
+  "channel": "sms"
+}
+
+
+### UC-012 : saisir le code ; 204, le numéro devient celui du compte (même appareil que la demande)
+PUT {{baseUrl}}/api/v1/me/phone-number
+Content-Type: application/json
+X-CvIa-Request: 1
+Cookie: cvia_at=COLLER_LE_COOKIE; cvia_device=COLLER_LE_COOKIE
+
+{
+  "phoneNumber": "+237612345678",
+  "code": "123456"
+}

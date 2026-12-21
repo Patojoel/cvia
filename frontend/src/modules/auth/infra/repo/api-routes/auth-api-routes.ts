@@ -10,4 +10,6 @@ export const authApiRoutes = {
   uiLanguage: "me/ui-language",
   email: "me/email",
   confirmEmail: "auth/email/confirm",
+  phoneNumberCode: "me/phone-number/code",
+  phoneNumber: "me/phone-number",
 } as const;

@@ -34,6 +34,7 @@ public sealed class OneTimeCodeRepositoryTests(PostgresFixture postgres) : IAsyn
             .AddInfrastructure(configuration)
             .AddScoped<ICommandHandler<SaveCodeCommand, int>, SaveCodeHandler>()
             .AddScoped<ICommandHandler<LoadHistoryCommand, OneTimeCodeHistory>, LoadHistoryHandler>()
+            .AddScoped<ICommandHandler<LoadLatestCommand, OneTimeCodeContext?>, LoadLatestHandler>()
             .BuildServiceProvider();
     }
 
@@ -54,6 +55,29 @@ public sealed class OneTimeCodeRepositoryTests(PostgresFixture postgres) : IAsyn
             """);
         Assert.Equal([true, true, DeviceA.Value.ToString(), T10.UtcDateTime, T10.AddSeconds(300).UtcDateTime, 0, "CM", "sms", "fr", "2026-12-20"],
             row.Select(v => v is DateTime d ? d.ToUniversalTime() : v));
+    }
+
+    [Fact]
+    public async Task UC012_an_add_code_keeps_the_account_that_asked_for_it_and_a_sign_in_code_keeps_none()
+    {
+        var account = Guid.CreateVersion7();
+        await Execute($"INSERT INTO users (id, country_code, ui_language, phone_number, version) VALUES ('{account}', 'CM', 'fr', NULL, 0)");
+        var addCode = Guid.CreateVersion7();
+        var signInCode = Guid.CreateVersion7();
+
+        await Save(Code(addCode, Phone, DeviceA, T10, requestedBy: account));
+        await Save(Code(signInCode, OtherPhone, DeviceA, T10));
+
+        Assert.Equal(account, (await Dispatch(new LoadLatestCommand(Phone)))!.RequestedBy);
+        Assert.Null((await Dispatch(new LoadLatestCommand(OtherPhone)))!.RequestedBy);
+        await using var connection = await Open();
+        Assert.Equal([account.ToString()], await ReadOne(connection, $"SELECT requested_by_user_id::text FROM one_time_code_contexts WHERE one_time_code_id = '{addCode}'"));
+    }
+
+    [Fact]
+    public async Task UC012_an_add_code_for_an_unknown_account_is_refused_by_the_foreign_key()
+    {
+        await Assert.ThrowsAnyAsync<Exception>(() => Save(Code(Guid.CreateVersion7(), Phone, DeviceA, T10, requestedBy: Guid.CreateVersion7())));
     }
 
     [Fact]
@@ -184,9 +208,10 @@ public sealed class OneTimeCodeRepositoryTests(PostgresFixture postgres) : IAsyn
 
     // --- Mise en place ---
 
-    private static OneTimeCode Code(Guid id, PhoneNumberFingerprint phone, DeviceId device, DateTimeOffset sentAt, byte[]? hash = null) =>
+    private static OneTimeCode Code(
+        Guid id, PhoneNumberFingerprint phone, DeviceId device, DateTimeOffset sentAt, byte[]? hash = null, Guid? requestedBy = null) =>
         OneTimeCodeIssuance.Issue(OneTimeCodeHistory.Empty, Policy, sentAt, new NewOneTimeCode(
-            id, phone, device, hash ?? [9, 9], new OneTimeCodeContext("CM", OtpChannel.Sms, UiLanguage.Fr, "2026-12-20")));
+            id, phone, device, hash ?? [9, 9], new OneTimeCodeContext("CM", OtpChannel.Sms, UiLanguage.Fr, "2026-12-20", requestedBy)));
 
     private static readonly OtpPolicy Policy = new(
         TimeSpan.FromSeconds(300), TimeSpan.FromSeconds(60), TimeSpan.FromMinutes(60), 10, 5, 10, 3, TimeSpan.FromMinutes(15), TimeSpan.FromSeconds(60));
@@ -258,6 +283,14 @@ public sealed class OneTimeCodeRepositoryTests(PostgresFixture postgres) : IAsyn
 
             return history;
         }
+    }
+
+    private sealed record LoadLatestCommand(PhoneNumberFingerprint Phone) : ICommand<OneTimeCodeContext?>;
+
+    private sealed class LoadLatestHandler(IOneTimeCodeRepository codes) : ICommandHandler<LoadLatestCommand, OneTimeCodeContext?>
+    {
+        public async Task<OneTimeCodeContext?> Handle(LoadLatestCommand command, CancellationToken cancellationToken) =>
+            (await codes.LockAndLoadLatest(command.Phone, cancellationToken))?.ToSnapshot().Context;
     }
 
     private sealed record SaveCodeCommand(OneTimeCode Code) : ICommand<int>;

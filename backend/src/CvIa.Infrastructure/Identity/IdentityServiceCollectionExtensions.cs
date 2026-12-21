@@ -1,9 +1,11 @@
+using CvIa.Application.Identity.Commands.AddPhoneNumber;
 using CvIa.Application.Identity.Commands.ChangeUiLanguage;
 using CvIa.Application.Identity.Commands.ConfirmEmail;
 using CvIa.Application.Identity.Commands.LogOut;
 using CvIa.Application.Identity.Commands.RenewSession;
 using CvIa.Application.Identity.Commands.RequestEmailConfirmation;
 using CvIa.Application.Identity.Commands.RequestOtpCode;
+using CvIa.Application.Identity.Commands.RequestPhoneNumberCode;
 using CvIa.Application.Identity.Commands.SignInWithGoogle;
 using CvIa.Application.Identity.Commands.SignInWithOtp;
 using CvIa.Application.Identity.Ports;
@@ -87,6 +89,8 @@ internal static class IdentityServiceCollectionExtensions
         services.AddScoped<ICommandHandler<RequestOtpCodeCommand, RequestOtpCodeResponse>, RequestOtpCodeHandler>();
         services.AddScoped<ICommandHandler<RequestEmailConfirmationCommand, RequestEmailConfirmationResponse>, RequestEmailConfirmationHandler>();
         services.AddScoped<ICommandHandler<ConfirmEmailCommand, ConfirmEmailResponse>, ConfirmEmailHandler>();
+        services.AddScoped<ICommandHandler<RequestPhoneNumberCodeCommand, RequestPhoneNumberCodeResponse>, RequestPhoneNumberCodeHandler>();
+        services.AddScoped<ICommandHandler<AddPhoneNumberCommand, AddPhoneNumberResponse>, AddPhoneNumberHandler>();
 
         services.AddScoped<IMeReader, EfMeReader>();
         services.AddScoped<IQueryHandler<GetMeQuery, MeReadModel>, GetMeHandler>();

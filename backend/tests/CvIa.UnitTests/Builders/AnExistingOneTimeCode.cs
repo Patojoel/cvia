@@ -29,6 +29,15 @@ internal sealed class AnExistingOneTimeCode
         return this;
     }
 
+    private Guid? _requestedBy;
+
+    /// <summary>Un code d'ajout de numéro (UC-012), demandé par ce compte.</summary>
+    public AnExistingOneTimeCode RequestedBy(Guid userId)
+    {
+        _requestedBy = userId;
+        return this;
+    }
+
     public OneTimeCode Build() => OneTimeCode.Restore(
         new OneTimeCodeSnapshot(
             Guid.Parse("0193d5a0-0000-7000-8000-0000000000c1"),
@@ -37,7 +46,7 @@ internal sealed class AnExistingOneTimeCode
             RightHash,
             SentAt,
             SentAt.AddSeconds(300),
-            new OneTimeCodeContext("CM", OtpChannel.Sms, UiLanguage.Fr, "2026-12-20"),
+            new OneTimeCodeContext("CM", OtpChannel.Sms, UiLanguage.Fr, "2026-12-20", _requestedBy),
             Version: 0,
             NewVerifications: []),
         _verifications);

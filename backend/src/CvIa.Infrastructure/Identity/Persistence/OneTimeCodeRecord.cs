@@ -19,6 +19,9 @@ internal sealed class OneTimeCodeContextRecord
     public string Channel { get; set; } = "";
     public string UiLanguage { get; set; } = "";
     public string TermsVersion { get; set; } = "";
+
+    /// <summary>UC-012 : le compte qui a demandé un code d'ajout de numéro ; <c>null</c> pour un code de connexion.</summary>
+    public Guid? RequestedByUserId { get; set; }
 }
 
 internal sealed class OneTimeCodeStateRecord

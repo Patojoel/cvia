@@ -1,5 +1,6 @@
 using CvIa.Application.Shared;
 using CvIa.Domain.Identity;
+using CvIa.Domain.Identity.Errors;
 using CvIa.Domain.Shared.Errors;
 using CvIa.Infrastructure;
 using CvIa.IntegrationTests.Infrastructure;
@@ -32,6 +33,7 @@ public sealed class UserAndSessionRepositoryTests(PostgresFixture postgres) : IA
             .AddScoped<ICommandHandler<SaveUserCommand, int>, SaveUserHandler>()
             .AddScoped<ICommandHandler<SaveSessionCommand, int>, SaveSessionHandler>()
             .AddScoped<ICommandHandler<FindUserCommand, Guid?>, FindUserHandler>()
+            .AddScoped<ICommandHandler<EditSessionCommand, bool>, EditSessionHandler>()
             .BuildServiceProvider();
     }
 
@@ -111,6 +113,99 @@ public sealed class UserAndSessionRepositoryTests(PostgresFixture postgres) : IA
             Dispatch(new SaveSessionCommand(Session.Open(Guid.CreateVersion7(), Guid.CreateVersion7(), Guid.CreateVersion7(), [1], Now, Policy))));
     }
 
+    // --- UC-005 / UC-006 : relire et réécrire une session ---
+
+    [Fact]
+    public async Task A_session_is_found_by_any_of_its_token_hashes_and_never_by_an_unknown_one()
+    {
+        var (userId, first) = await OpenSession();
+        await Edit(first, s => s.Renew(first, Guid.CreateVersion7(), Hash(6), Now.AddHours(1), Policy));
+
+        Assert.True(await Edit(first, _ => { }));
+        Assert.True(await Edit(Hash(6), _ => { }));
+        Assert.False(await Edit(Hash(99), _ => { }));
+        Assert.Equal(userId, await Scalar<Guid>("SELECT user_id FROM sessions"));
+    }
+
+    [Fact]
+    public async Task A_renewal_inserts_a_step_its_end_and_a_token_and_raises_the_version_by_one()
+    {
+        var (_, first) = await OpenSession();
+
+        await Edit(first, s => s.Renew(first, Guid.CreateVersion7(), Hash(6), Now.AddHours(1), Policy));
+
+        Assert.Equal(2, await Count("session_states"));
+        Assert.Equal(2, await Count("session_completed_steps"));
+        Assert.Equal(2, await Count("session_refresh_tokens"));
+        Assert.Equal(1, await Scalar<int>("SELECT version FROM sessions"));
+        Assert.Equal("renewed", await Scalar<string>("SELECT step FROM session_states ORDER BY requested_at DESC LIMIT 1"));
+    }
+
+    [Fact]
+    public async Task A_renewed_session_remembers_only_what_the_database_says_the_old_token_is_the_previous_one()
+    {
+        var (_, first) = await OpenSession();
+        await Edit(first, s => s.Renew(first, Guid.CreateVersion7(), Hash(6), Now.AddHours(1), Policy));
+
+        // Rechargée depuis la base : le jeton d'origine est « précédent », donc accepté dans la grâce et refusé après.
+        Assert.True(await Edit(first, s => s.Renew(first, Guid.CreateVersion7(), Hash(7), Now.AddHours(1).AddSeconds(59), Policy)));
+        await Assert.ThrowsAsync<RefreshTokenReused>(() =>
+            Edit(first, s => s.Renew(first, Guid.CreateVersion7(), Hash(8), Now.AddHours(1).AddSeconds(59 + 61), Policy)));
+        Assert.Equal("revoked", await Scalar<string>("SELECT step FROM session_states ORDER BY requested_at DESC, id DESC LIMIT 1"));
+    }
+
+    [Fact]
+    public async Task A_logged_out_session_is_ended_once_and_stays_ended_when_reloaded()
+    {
+        var (_, first) = await OpenSession();
+
+        Assert.True(await Edit(first, s => Assert.True(s.LogOut(Guid.CreateVersion7(), Now.AddMinutes(1)))));
+        await Assert.ThrowsAsync<SessionEnded>(() =>
+            Edit(first, s => s.Renew(first, Guid.CreateVersion7(), Hash(6), Now.AddMinutes(2), Policy)));
+
+        Assert.Equal(2, await Count("session_states"));
+    }
+
+    [Fact]
+    public async Task Two_renewals_started_from_the_same_version_cannot_both_win_the_second_is_a_concurrency_conflict()
+    {
+        var (_, first) = await OpenSession();
+        var meeting = new TaskCompletionSource();
+        var arrived = 0;
+        void Meet()
+        {
+            if (Interlocked.Increment(ref arrived) == 2)
+            {
+                meeting.SetResult();
+            }
+        }
+
+        async Task<bool> Renew(byte[] newHash) =>
+            await Dispatch(new EditSessionCommand(first, s => s.Renew(first, Guid.CreateVersion7(), newHash, Now.AddHours(1), Policy), Meet, meeting.Task));
+
+        var outcomes = await Task.WhenAll(
+            Renew(Hash(6)).ContinueWith(t => t.Exception?.GetBaseException(), TaskScheduler.Default),
+            Renew(Hash(7)).ContinueWith(t => t.Exception?.GetBaseException(), TaskScheduler.Default));
+
+        Assert.Single(outcomes, e => e is null);
+        Assert.Single(outcomes, e => e is ConcurrencyConflictError);
+        Assert.Equal(2, await Count("session_refresh_tokens"));
+        Assert.Equal(1, await Scalar<int>("SELECT version FROM sessions"));
+    }
+
+    private static byte[] Hash(byte seed) => Enumerable.Repeat(seed, 32).ToArray();
+
+    private async Task<(Guid UserId, byte[] Hash)> OpenSession()
+    {
+        var userId = Guid.CreateVersion7();
+        await Dispatch(new SaveUserCommand(Register(userId, Phone)));
+        var hash = Hash(5);
+        await Dispatch(new SaveSessionCommand(Session.Open(Guid.CreateVersion7(), userId, Guid.CreateVersion7(), hash, Now, Policy)));
+        return (userId, hash);
+    }
+
+    private Task<bool> Edit(byte[] hash, Action<Session> edit) => Dispatch(new EditSessionCommand(hash, edit));
+
     // --- Mise en place ---
 
     private static User Register(Guid id, PhoneNumber phone) =>
@@ -151,6 +246,39 @@ public sealed class UserAndSessionRepositoryTests(PostgresFixture postgres) : IA
         {
             await sessions.Save(command.Session, cancellationToken);
             return 0;
+        }
+    }
+
+    private sealed record EditSessionCommand(byte[] Hash, Action<Session> Edit, Action? Loaded = null, Task? Meeting = null) : ICommand<bool>;
+
+    private sealed class EditSessionHandler(ISessionRepository sessions) : ICommandHandler<EditSessionCommand, bool>
+    {
+        public async Task<bool> Handle(EditSessionCommand command, CancellationToken cancellationToken)
+        {
+            var session = await sessions.FindByRefreshTokenHash(command.Hash, cancellationToken);
+            if (session is null)
+            {
+                return false;
+            }
+
+            command.Loaded?.Invoke();
+            if (command.Meeting is not null)
+            {
+                await command.Meeting;
+            }
+
+            try
+            {
+                command.Edit(session);
+            }
+            catch (DomainError refusal) when (refusal is IRecordedRefusal)
+            {
+                await sessions.Save(session, cancellationToken);
+                throw;
+            }
+
+            await sessions.Save(session, cancellationToken);
+            return true;
         }
     }
 

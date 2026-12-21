@@ -1,3 +1,5 @@
+using CvIa.Application.Identity.Commands.LogOut;
+using CvIa.Application.Identity.Commands.RenewSession;
 using CvIa.Application.Identity.Commands.RequestOtpCode;
 using CvIa.Application.Identity.Commands.SignInWithOtp;
 using CvIa.Application.Identity.Ports;
@@ -66,6 +68,8 @@ internal static class IdentityServiceCollectionExtensions
         services.AddScoped<IUserRepository, EfUserRepository>();
         services.AddScoped<ISessionRepository, EfSessionRepository>();
         services.AddScoped<ICommandHandler<SignInWithOtpCommand, SignInWithOtpResponse>, SignInWithOtpHandler>();
+        services.AddScoped<ICommandHandler<RenewSessionCommand, RenewSessionResponse>, RenewSessionHandler>();
+        services.AddScoped<ICommandHandler<LogOutCommand, LogOutResponse>, LogOutHandler>();
         services.AddScoped<ICommandHandler<RequestOtpCodeCommand, RequestOtpCodeResponse>, RequestOtpCodeHandler>();
 
         services.AddScoped<IMeReader, EfMeReader>();

@@ -66,6 +66,40 @@ public static class IdentityEndpoints
             .ProducesProblem(StatusCodes.Status422UnprocessableEntity)
             .ProducesProblem(StatusCodes.Status429TooManyRequests);
 
+        // Exception validée : le jeton vient du cookie cvia_rt seulement, les nouveaux jetons repartent en cookies.
+        // Anonyme : l'accès court est échu par définition, la preuve est le cookie de renouvellement.
+        auth.MapPost("/session/refresh", async (HttpRequest request, HttpResponse response, ICommandDispatcher commands,
+                IOptions<IdentityCookiesOptions> cookies, TimeProvider clock, CancellationToken ct) =>
+                SessionCookies.Renewed(
+                    response, await commands.Send(RenewSessionMapper.ToCommand(SessionCookies.ReadRefreshToken(request)), ct), cookies, clock))
+            .AddEndpointFilter<ClearSessionCookiesOnRefusalFilter>()
+            .AllowAnonymous()
+            .RequireRateLimiting(RateLimitPolicies.AuthPerIp)
+            .WithName("RenewSession")
+            .WithSummary("Renouveler la session avec le cookie de renouvellement")
+            .Produces<RenewSessionBody>()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests);
+
+        // Anonyme : doit marcher avec un accès échu. Toujours 204, et les cookies de session sont effacés.
+        auth.MapDelete("/session", async (HttpRequest request, HttpResponse response, ICommandDispatcher commands,
+                IOptions<IdentityCookiesOptions> cookies, CancellationToken ct) =>
+            {
+                await commands.Send(LogOutMapper.ToCommand(SessionCookies.ReadRefreshToken(request)), ct);
+                SessionCookies.Cleared(response, cookies);
+                return TypedResults.NoContent();
+            })
+            .AllowAnonymous()
+            .RequireRateLimiting(RateLimitPolicies.AuthPerIp)
+            .WithName("LogOut")
+            .WithSummary("Se déconnecter : termine la session et efface les cookies")
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests);
+
         api.MapGet("/me", (ICurrentUser user, IQueryDispatcher queries, CancellationToken ct) =>
                 queries.Send(new GetMeQuery(user.UserId), ct))
             .RequireAuthorization()

@@ -2,14 +2,14 @@
 
 | Module | Rôle | Commandes | Queries | Statut |
 |---|---|---|---|---|
-| Identity | comptes, OTP, JWT, Google, profil | — | — | à faire |
-| Cv | CV global, CV adaptés, versions, lettres | — | — | à faire |
-| JobOffers | lecture et extraction des offres, cache | — | — | à faire |
-| Ai | port IA, prompts versionnés, tâches IA, coûts | — | — | à faire |
-| Billing | crédits, packs, paiements, webhooks | — | — | à faire |
-| Documents | modèles, PDF | — | — | à faire |
-| Referral | parrainage | — | — | à faire |
-| Admin | pays, packs, moyens de paiement, prompts, tableau des coûts | — | — | à faire |
+| Identity | comptes, OTP, JWT, Google, profil | existantes : `RequestOtpCode` (UC-002, lot 2), `SignInWithOtp` (UC-003, lot 3) ; conçues : `SignInWithGoogle` (UC-004), `RenewSession` (UC-005), `LogOut` (UC-006) | existantes : `ListActiveCountries` (lot 1), `GetMe` (UC-003, lot 3) | conçu (2026-12-20), validé par le user (2026-12-21) ; lots 1 à 3 écrits (outbox, relais, CSRF, limiteurs, `countries`, `IOtpSender`, `RequestOtpCode`, `SignInWithOtp`, `GetMe`, `User`, `Session.Open`, cookies `cvia_at`/`cvia_rt`, cookie `cvia_device` signé) ; voir `docs/use-cases/UC-001-006-identity-conception-commune.md` |
+| Cv | CV global, CV adaptés, versions, lettres | aucune | aucune | à faire |
+| JobOffers | lecture et extraction des offres, cache | aucune | aucune | à faire |
+| Ai | port IA, prompts versionnés, tâches IA, coûts | aucune | aucune | à faire |
+| Billing | crédits, packs, paiements, webhooks | aucune | aucune | à faire |
+| Documents | modèles, PDF | aucune | aucune | à faire |
+| Referral | parrainage | aucune | aucune | à faire |
+| Admin | pays, packs, moyens de paiement, prompts, tableau des coûts | aucune | aucune | à faire |
 
 Le **module modèle** est le premier module complet ; il sera nommé ici.
 
@@ -19,3 +19,12 @@ Chaque exception est acceptée par le user, datée, et ajoutée à la liste blan
 
 | Table | Règle | Raison | Accord |
 |---|---|---|---|
+| `outbox_messages` | `jsonb` hors des trois usages permis (`payload`) | l'événement sérialisé ; prévu par le skill `aspnet-stack` | validée par le user (2026-12-21) |
+
+## Autres exceptions (validées par le user le 2026-12-21)
+
+| Où | Règle | Exception | Raison |
+|---|---|---|---|
+| `SignInWithOtp`, `SignInWithGoogle` | une transaction = un agrégat | `OneTimeCode` + `User` + `Session` (OTP), `User` + `Session` (Google) | utiliser le code, créer le compte et ouvrir la session réussissent ou échouent ensemble (UC-003 R8, R11) |
+| `IUserRepository`, `ISessionRepository`, `IOneTimeCodeRepository` | toute méthode prend le `userId` | recherche par numéro, identifiant Google, e-mail, empreinte de refresh token ou de numéro | ces recherches précèdent l'authentification |
+| endpoints de connexion (`Api/Identity`) | un endpoint = une expression | ils posent ou effacent des cookies (`SessionCookies`) et, pour Google, redirigent sur erreur (`RedirectOnDomainErrorFilter`) | les jetons ne sortent jamais dans le corps |

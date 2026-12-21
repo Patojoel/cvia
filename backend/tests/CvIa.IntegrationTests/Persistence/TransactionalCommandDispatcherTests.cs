@@ -91,6 +91,51 @@ public sealed class TransactionalCommandDispatcherTests(PostgresFixture postgres
         Assert.Contains("PROBE_REFUSED", log.Message, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task An_id_already_taken_is_a_conflict_that_does_not_name_the_database_constraint()
+    {
+        var id = Guid.CreateVersion7();
+        await Send(new AddProbe(id));
+
+        var conflict = await Assert.ThrowsAsync<UniqueConstraintConflict>(() => Send(new AddProbe(id)));
+
+        Assert.Equal("ALREADY_EXISTS", conflict.Code);
+        Assert.DoesNotContain("probes", conflict.Message, StringComparison.Ordinal);
+        Assert.Equal(1, await CountProbes(id));
+    }
+
+    [Fact]
+    public async Task A_row_changed_by_someone_else_in_the_meantime_is_a_concurrency_conflict()
+    {
+        var id = Guid.CreateVersion7();
+        await Send(new AddProbe(id));
+
+        var conflict = await Assert.ThrowsAsync<ConcurrencyConflictError>(() => Send(new ChangeProbeBehindItsOwnBack(id)));
+
+        Assert.Equal("CONCURRENCY_CONFLICT", conflict.Code);
+    }
+
+    [Fact]
+    public async Task A_recorded_refusal_keeps_what_the_handler_wrote_and_still_reaches_the_caller()
+    {
+        var id = Guid.CreateVersion7();
+
+        await Assert.ThrowsAsync<ProbeRefusedAndRecorded>(() => Send(new AddProbeThenRefuseAndRecord(id)));
+
+        Assert.Equal(1, await CountProbes(id));
+    }
+
+    [Fact]
+    public async Task A_recorded_refusal_from_a_nested_command_is_kept_with_the_outer_command()
+    {
+        var outerId = Guid.CreateVersion7();
+        var innerId = Guid.CreateVersion7();
+
+        await Assert.ThrowsAsync<ProbeRefusedAndRecorded>(() => Send(new AddProbeThenNestRecordedRefusal(outerId, innerId)));
+
+        Assert.Equal(2, await CountProbes(outerId, innerId));
+    }
+
     public async ValueTask InitializeAsync()
     {
         var services = new ServiceCollection();
@@ -106,12 +151,15 @@ public sealed class TransactionalCommandDispatcherTests(PostgresFixture postgres
         services.AddScoped<ICommandHandler<AddProbe, AddProbeResponse>, AddProbeHandler>();
         services.AddScoped<ICommandHandler<AddProbeThenFail, AddProbeResponse>, AddProbeThenFailHandler>();
         services.AddScoped<ICommandHandler<AddTwoProbes, AddProbeResponse>, AddTwoProbesHandler>();
+        services.AddScoped<ICommandHandler<ChangeProbeBehindItsOwnBack, AddProbeResponse>, ChangeProbeBehindItsOwnBackHandler>();
+        services.AddScoped<ICommandHandler<AddProbeThenRefuseAndRecord, AddProbeResponse>, AddProbeThenRefuseAndRecordHandler>();
+        services.AddScoped<ICommandHandler<AddProbeThenNestRecordedRefusal, AddProbeResponse>, AddProbeThenNestRecordedRefusalHandler>();
         _services = services.BuildServiceProvider();
 
         await using var scope = _services.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<ProbeDbContext>();
         await db.Database.ExecuteSqlAsync(
-            $"CREATE TABLE IF NOT EXISTS probes (id uuid PRIMARY KEY)", TestContext.Current.CancellationToken);
+            $"CREATE TABLE IF NOT EXISTS probes (id uuid PRIMARY KEY, version integer NOT NULL DEFAULT 0)", TestContext.Current.CancellationToken);
     }
 
     public ValueTask DisposeAsync() => _services.DisposeAsync();
@@ -142,11 +190,15 @@ public sealed class TransactionalCommandDispatcherTests(PostgresFixture postgres
     private sealed class Probe
     {
         public Guid Id { get; set; }
+        public int Version { get; set; }
     }
 
     private sealed class ProbeDbContext(DbContextOptions<ProbeDbContext> options) : DbContext(options)
     {
         public DbSet<Probe> Probes => Set<Probe>();
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder) =>
+            modelBuilder.Entity<Probe>().Property(probe => probe.Version).IsConcurrencyToken();
     }
 
     private sealed record AddProbe(Guid Id) : ICommand<AddProbeResponse>;
@@ -155,9 +207,49 @@ public sealed class TransactionalCommandDispatcherTests(PostgresFixture postgres
 
     private sealed record AddTwoProbes(Guid OuterId, Guid InnerId, bool FailAtTheEnd) : ICommand<AddProbeResponse>;
 
+    private sealed record AddProbeThenRefuseAndRecord(Guid Id) : ICommand<AddProbeResponse>;
+
+    private sealed record AddProbeThenNestRecordedRefusal(Guid OuterId, Guid InnerId) : ICommand<AddProbeResponse>;
+
+    private sealed record ChangeProbeBehindItsOwnBack(Guid Id) : ICommand<AddProbeResponse>;
+
     private sealed record AddProbeResponse(Guid Id);
 
     private sealed class ProbeRefused() : BusinessRuleViolation("PROBE_REFUSED", "La sonde refuse l'action.");
+
+    private sealed class ProbeRefusedAndRecorded()
+        : BusinessRuleViolation("PROBE_REFUSED_AND_RECORDED", "La sonde refuse et garde une trace."), IRecordedRefusal;
+
+    private sealed class AddProbeThenRefuseAndRecordHandler(ProbeDbContext db)
+        : ICommandHandler<AddProbeThenRefuseAndRecord, AddProbeResponse>
+    {
+        public Task<AddProbeResponse> Handle(AddProbeThenRefuseAndRecord command, CancellationToken cancellationToken)
+        {
+            db.Probes.Add(new Probe { Id = command.Id });
+            throw new ProbeRefusedAndRecorded();
+        }
+    }
+
+    private sealed class AddProbeThenNestRecordedRefusalHandler(ProbeDbContext db, ICommandDispatcher commands)
+        : ICommandHandler<AddProbeThenNestRecordedRefusal, AddProbeResponse>
+    {
+        public async Task<AddProbeResponse> Handle(AddProbeThenNestRecordedRefusal command, CancellationToken cancellationToken)
+        {
+            db.Probes.Add(new Probe { Id = command.OuterId });
+            return await commands.Send(new AddProbeThenRefuseAndRecord(command.InnerId), cancellationToken);
+        }
+    }
+
+    private sealed class ChangeProbeBehindItsOwnBackHandler(ProbeDbContext db) : ICommandHandler<ChangeProbeBehindItsOwnBack, AddProbeResponse>
+    {
+        public async Task<AddProbeResponse> Handle(ChangeProbeBehindItsOwnBack command, CancellationToken cancellationToken)
+        {
+            var probe = await db.Probes.SingleAsync(p => p.Id == command.Id, cancellationToken);
+            await db.Database.ExecuteSqlAsync($"UPDATE probes SET version = version + 1 WHERE id = {command.Id}", cancellationToken);
+            probe.Version = 99;
+            return new AddProbeResponse(command.Id);
+        }
+    }
 
     private sealed class AddProbeHandler(ProbeDbContext db) : ICommandHandler<AddProbe, AddProbeResponse>
     {

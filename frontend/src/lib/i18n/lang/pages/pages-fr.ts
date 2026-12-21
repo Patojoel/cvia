@@ -1,0 +1,81 @@
+export const pagesFrLang = {
+  "common.soon": "Bientôt disponible",
+  "common.free": "Gratuit",
+  "common.afterSignIn": "Disponible après connexion",
+
+  "pages.home.heroTitle": "Un CV adapté à chaque offre",
+  "pages.home.heroDescription":
+    "Vous créez votre CV une seule fois. Pour chaque offre, CV IA en tire une version qui met en avant ce que le recruteur cherche.",
+  "pages.home.stepsTitle": "Comment ça marche",
+  "pages.home.step1.title": "Créez votre CV global",
+  "pages.home.step1.body":
+    "Répondez à des questions simples, une par écran, ou importez un ancien CV. Votre progression est gardée à chaque étape.",
+  "pages.home.step2.title": "Ajoutez une offre",
+  "pages.home.step2.body":
+    "Collez le lien, envoyez une capture ou collez le texte de l'offre. Vous voyez votre score de correspondance avant de payer.",
+  "pages.home.step3.title": "Recevez votre CV adapté",
+  "pages.home.step3.body":
+    "CV IA choisit et reformule vos expériences selon l'offre. Votre CV global ne change pas.",
+  "pages.home.cta": "Adapter mon CV à une offre",
+
+  "pages.cvs.title": "Créez votre CV global",
+  "pages.cvs.description":
+    "C'est la base de tous vos CV adaptés. Choisissez la façon de commencer.",
+  "pages.cvs.guided.title": "Répondre à des questions",
+  "pages.cvs.guided.body": "Une question par écran, à l'écrit ou à la voix.",
+  "pages.cvs.import.title": "Importer un ancien CV",
+  "pages.cvs.import.body": "Fichier PDF ou Word, jusqu'à 10 Mo.",
+  "pages.cvs.photo.title": "Photographier un CV papier",
+  "pages.cvs.photo.body": "Vous vérifiez ensuite ce qui a été lu.",
+
+  "pages.offer.intro": "Comment voulez-vous ajouter l'offre ?",
+  "pages.offer.link.tab": "Lien",
+  "pages.offer.link.title": "Collez le lien de l'offre",
+  "pages.offer.link.body":
+    "L'offre est lue en quelques secondes. Si la page ne peut pas être lue, vous pourrez envoyer une capture ou le texte.",
+  "pages.offer.capture.tab": "Capture",
+  "pages.offer.capture.title": "Envoyez une capture ou une photo",
+  "pages.offer.capture.body": "Image JPG, PNG ou WEBP, jusqu'à 10 Mo.",
+  "pages.offer.text.tab": "Texte",
+  "pages.offer.text.title": "Collez le texte de l'offre",
+  "pages.offer.text.body": "Jusqu'à 15 000 caractères.",
+  "pages.offer.cta": "Analyser l'offre",
+
+  "pages.credits.emptyTitle": "Votre solde apparaîtra ici",
+  "pages.credits.emptyBody":
+    "Après connexion, vous verrez vos crédits, les packs de votre pays et l'historique de vos achats.",
+  "pages.credits.faqTitle": "Questions fréquentes",
+  "pages.credits.faq.what.q": "À quoi servent les crédits ?",
+  "pages.credits.faq.what.a":
+    "Ils paient les actions faites par l'IA, comme la création d'un CV adapté. Le prix est écrit sur chaque bouton, avant de valider.",
+  "pages.credits.faq.free.q": "Qu'est-ce qui est gratuit ?",
+  "pages.credits.faq.free.a":
+    "Le score de votre CV global, le score de correspondance avec une offre, les modifications à la main et le PDF d'un CV déjà payé.",
+  "pages.credits.faq.fail.q": "Et si la génération échoue ?",
+  "pages.credits.faq.fail.a":
+    "Les crédits sont réservés au lancement et débités seulement si tout se passe bien. Sinon, ils vous sont rendus automatiquement.",
+  "pages.credits.faq.topUp.q": "Comment recharger ?",
+  "pages.credits.faq.topUp.a":
+    "Par Mobile Money ou par carte, avec des packs au prix de votre pays.",
+  "pages.credits.cta": "Recharger mes crédits",
+
+  "pages.profile.preferences": "Préférences",
+  "pages.profile.language": "Langue",
+  "pages.profile.theme": "Thème",
+  "pages.profile.account": "Compte",
+  "pages.profile.country": "Pays",
+  "pages.profile.email": "E-mail",
+  "pages.profile.phone": "Numéro de téléphone",
+  "pages.profile.notSet": "Non renseigné",
+  "pages.profile.logOut": "Se déconnecter",
+  "pages.profile.logOutHint": "Sur ce téléphone seulement",
+  "pages.profile.data": "Mes données",
+  "pages.profile.export": "Télécharger mes données",
+  "pages.profile.delete": "Supprimer mon compte",
+  "pages.profile.deleteHint":
+    "Vos données personnelles sont supprimées sous 30 jours, après confirmation par code.",
+
+  "pages.notFound.title": "Page introuvable",
+  "pages.notFound.description": "Ce lien ne mène à aucune page.",
+  "pages.notFound.cta": "Retour à l'accueil",
+} as const;

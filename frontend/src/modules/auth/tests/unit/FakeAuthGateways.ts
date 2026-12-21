@@ -1,0 +1,65 @@
+import type { AuthReadGateway } from "../../gateway/read/AuthReadGateway";
+import type { AuthWriteGateway } from "../../gateway/write/AuthWriteGateway";
+import type { Country } from "../../models/Country";
+import type { SessionUser } from "../../models/SessionUser";
+import type { RequestOtpCommand } from "../../usecases/request-otp/RequestOtpCommand";
+import type { RequestOtpResponse } from "../../usecases/request-otp/RequestOtpResponse";
+import type { VerifyOtpCommand } from "../../usecases/verify-otp/VerifyOtpCommand";
+import type { VerifyOtpResponse } from "../../usecases/verify-otp/VerifyOtpResponse";
+
+export const CAMEROON: Country = {
+  code: "CM",
+  dialCode: "+237",
+  nationalNumberLength: 9,
+  otpChannels: ["sms"],
+  defaultLanguage: "fr",
+};
+
+/** Fakes écrits à la main (pas de mock de module, CLAUDE.md). */
+export class FakeAuthReadGateway implements AuthReadGateway {
+  meCalls = 0;
+  countries: Country[] = [CAMEROON];
+  me: () => Promise<SessionUser> = () =>
+    Promise.reject(new Error("pas de session"));
+
+  async listCountries(): Promise<Country[]> {
+    return this.countries;
+  }
+
+  async getMe(): Promise<SessionUser> {
+    this.meCalls += 1;
+    return this.me();
+  }
+}
+
+export class FakeAuthWriteGateway implements AuthWriteGateway {
+  readonly requested: RequestOtpCommand[] = [];
+  readonly verified: VerifyOtpCommand[] = [];
+  logOutCalls = 0;
+  requestAnswer: () => Promise<RequestOtpResponse> = async () => ({
+    channel: "sms",
+    expiresInSeconds: 300,
+    resendAfterSeconds: 60,
+  });
+  verifyAnswer: () => Promise<VerifyOtpResponse> = async () => ({
+    userId: "0193f0a0-0000-7000-8000-000000000001",
+    uiLanguage: "fr",
+    accessTokenExpiresAt: "2026-12-21T10:15:00Z",
+  });
+  logOutAnswer: () => Promise<void> = async () => undefined;
+
+  async requestOtp(command: RequestOtpCommand): Promise<RequestOtpResponse> {
+    this.requested.push(command);
+    return this.requestAnswer();
+  }
+
+  async verifyOtp(command: VerifyOtpCommand): Promise<VerifyOtpResponse> {
+    this.verified.push(command);
+    return this.verifyAnswer();
+  }
+
+  async logOut(): Promise<void> {
+    this.logOutCalls += 1;
+    return this.logOutAnswer();
+  }
+}

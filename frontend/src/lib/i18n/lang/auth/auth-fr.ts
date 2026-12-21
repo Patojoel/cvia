@@ -1,0 +1,115 @@
+export const authFrLang = {
+  // Diapositives des fonctionnalités (E01)
+  "auth.slide1.title": "Votre CV global, écrit une fois",
+  "auth.slide1.body":
+    "Répondez à des questions simples ou importez un ancien CV. Il sert de base à toutes vos candidatures.",
+  "auth.slide2.title": "Un CV adapté à chaque offre",
+  "auth.slide2.body":
+    "Collez le lien, une capture ou le texte d'une offre : votre CV met en avant ce que le recruteur cherche.",
+  "auth.slide3.title": "Payez à l'usage, en Mobile Money",
+  "auth.slide3.body":
+    "Pas d'abonnement. 10 crédits offerts à l'inscription, puis rechargez par Mobile Money ou par carte.",
+  "auth.carousel.label": "Ce que fait CV IA",
+  "auth.carousel.goTo": "Afficher la diapositive {index}",
+  "auth.carousel.previous": "Diapositive précédente",
+  "auth.carousel.next": "Diapositive suivante",
+
+  // Accueil et choix de la langue (E01)
+  "auth.welcome.title": "Bienvenue sur CV IA",
+  "auth.welcome.language": "Langue de l'application",
+  "auth.welcome.start": "Commencer",
+  "auth.welcome.skip": "Passer",
+  "auth.welcome.next": "Suivant",
+  "auth.welcome.gift": "10 crédits offerts à l'inscription",
+
+  // Étapes
+  "auth.steps.label": "Étapes de connexion",
+  "auth.steps.phone": "Votre numéro",
+  "auth.steps.phoneHint": "Pour vous connecter ou créer votre compte",
+  "auth.steps.code": "Le code reçu",
+  "auth.steps.codeHint": "6 chiffres, par SMS ou WhatsApp",
+  "auth.steps.space": "Votre espace",
+  "auth.steps.spaceHint": "Créez votre CV et adaptez-le aux offres",
+  "auth.steps.progress": "Étape {current} sur {total}",
+
+  // Numéro (E02)
+  "auth.phone.title": "Entrez votre numéro",
+  "auth.phone.subtitle":
+    "Nous vous envoyons un code pour vous connecter. Si vous n'avez pas encore de compte, il est créé.",
+  "auth.phone.country": "Pays",
+  "auth.phone.number": "Numéro de téléphone",
+  "auth.phone.placeholder": "6 12 34 56 78",
+  "auth.phone.channel": "Recevoir le code par",
+  "auth.phone.channelSms": "SMS",
+  "auth.phone.channelWhatsapp": "WhatsApp",
+  "auth.phone.submit": "Recevoir le code",
+  "auth.phone.invalid":
+    "Ce numéro ne correspond pas au format du pays choisi. Vérifiez le numéro ou le pays.",
+  "auth.phone.or": "ou",
+  "auth.phone.google": "Continuer avec Google",
+  "auth.phone.consent":
+    "En continuant, vous acceptez les conditions d'utilisation et la politique de confidentialité.",
+
+  // Code OTP (E03)
+  "auth.otp.title": "Entrez le code reçu",
+  "auth.otp.subtitle": "Code à 6 chiffres envoyé par {channel} au {phone}.",
+  "auth.otp.digit": "Chiffre {index} sur 6",
+  "auth.otp.changeNumber": "Modifier le numéro",
+  "auth.otp.resendIn": "Renvoyer le code dans {seconds} s",
+  "auth.otp.resend": "Renvoyer le code",
+  "auth.otp.submit": "Valider",
+  "auth.otp.validity": "Le code est valable 5 minutes.",
+
+  "auth.phone.consentLabel":
+    "J'accepte les conditions d'utilisation et la politique de confidentialité.",
+  "auth.phone.consentRequired":
+    "Cochez la case pour accepter les conditions avant de continuer.",
+  "auth.phone.referralToggle": "J'ai un code parrain",
+  "auth.phone.referralLabel": "Code parrain (facultatif)",
+  "auth.phone.referralInvalid":
+    "Le code parrain contient seulement des lettres et des chiffres (32 au plus).",
+  "auth.phone.sending": "Envoi du code…",
+  "auth.phone.countriesError":
+    "La liste des pays n'a pas pu être chargée. Vérifiez votre connexion, puis réessayez.",
+  "auth.phone.retry": "Réessayer",
+  "auth.otp.verifying": "Vérification…",
+  "auth.otp.resent": "Un nouveau code vient d'être envoyé.",
+
+  // Refus de l'API (code métier), avec ce qu'il faut faire ensuite
+  "auth.errors.COUNTRY_NOT_AVAILABLE":
+    "CV IA n'est pas encore ouvert dans ce pays. Choisissez un autre pays.",
+  "auth.errors.PHONE_NUMBER_INVALID":
+    "Ce numéro ne correspond pas au format du pays choisi. Vérifiez le numéro ou le pays.",
+  "auth.errors.OTP_CHANNEL_UNAVAILABLE":
+    "Ce moyen d'envoi n'est pas disponible dans ce pays. Choisissez le SMS.",
+  "auth.errors.TERMS_NOT_ACCEPTED":
+    "Les conditions ont changé. Cochez la case pour accepter la nouvelle version.",
+  "auth.errors.OTP_RESEND_TOO_EARLY":
+    "Un code vient d'être envoyé. Attendez {seconds} s avant d'en demander un autre.",
+  "auth.errors.OTP_TOO_MANY_REQUESTS":
+    "Trop de codes demandés pour ce numéro. Réessayez dans {minutes} min.",
+  "auth.errors.PHONE_NUMBER_LOCKED":
+    "Trop de codes faux. Ce numéro est bloqué pendant {minutes} min, puis vous pourrez demander un nouveau code.",
+  "auth.errors.OTP_DELIVERY_FAILED":
+    "Le code n'a pas pu être envoyé. Vérifiez le numéro, puis réessayez dans un instant.",
+  "auth.errors.OTP_INVALID":
+    "{remaining, plural, one {Code incorrect. Il vous reste # essai.} other {Code incorrect. Il vous reste # essais.}}",
+  "auth.errors.OTP_EXPIRED": "Ce code a expiré. Demandez un nouveau code.",
+  "auth.errors.OTP_NO_LONGER_VALID":
+    "Ce code n'est plus valable. Demandez un nouveau code.",
+  "auth.errors.EMAIL_ALREADY_USED":
+    "Un compte utilise déjà cet e-mail. Connectez-vous avec votre numéro de téléphone.",
+  "auth.errors.GOOGLE_EMAIL_NOT_VERIFIED":
+    "Votre adresse Google n'est pas vérifiée. Vérifiez-la chez Google ou connectez-vous avec votre numéro.",
+  "auth.errors.GOOGLE_STATE_INVALID":
+    "La connexion Google a été interrompue. Recommencez.",
+  "auth.errors.GOOGLE_UNAVAILABLE":
+    "Google ne répond pas pour le moment. Réessayez ou connectez-vous avec votre numéro.",
+  "auth.errors.GOOGLE_CANCELLED":
+    "Connexion Google annulée. Vous pouvez recommencer ou utiliser votre numéro.",
+  "auth.errors.TOO_MANY_REQUESTS":
+    "Trop de tentatives depuis ce réseau. Réessayez dans quelques minutes.",
+
+  // Barre du haut
+  "auth.back": "Retour",
+} as const;

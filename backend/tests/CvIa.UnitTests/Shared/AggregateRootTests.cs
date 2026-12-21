@@ -68,7 +68,10 @@ public sealed class AggregateRootTests
         Assert.Throws<ArgumentOutOfRangeException>(() => new SampleAggregate(SomeId, version: -1));
     }
 
-    private sealed record SomethingHappened(int Order) : IDomainEvent;
+    private sealed record SomethingHappened(int Order) : IDomainEvent
+    {
+        public DateTimeOffset OccurredAt { get; } = DateTimeOffset.UnixEpoch;
+    }
 
     private sealed class SampleAggregate : AggregateRoot
     {

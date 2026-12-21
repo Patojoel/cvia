@@ -1,0 +1,10 @@
+/** Routes de l'API d'authentification (relatives à `VITE_API_BASE_URL`). */
+export const authApiRoutes = {
+  countries: "countries",
+  me: "me",
+  requestOtp: "auth/otp/request",
+  verifyOtp: "auth/otp/verify",
+  session: "auth/session",
+  refreshSession: "auth/session/refresh",
+  googleStart: "auth/google/start",
+} as const;

@@ -1,6 +1,6 @@
 ---
 name: backend-architecture
-description: "Conçoit UN cas d'usage backend .NET avant tout code : agrégat et règles, tables (7 colonnes maximum, intentions et étapes terminées), endpoints Minimal API, contrat, événements, tâches de fond, questions ouvertes. Remplit seulement la partie 2 de la fiche docs/use-cases/UC-xxx.md, après la partie métier de usecase-writer. À déléguer à l'étape 2 du processus backend-workflow. N'écrit pas de code (→ backend-builder)."
+description: "Conçoit UN cas d'usage backend .NET avant tout code : agrégat et règles, tables (7 colonnes maximum, intentions et étapes terminées), endpoints Minimal API, contrat, événements, tâches de fond, questions ouvertes. Remplit seulement la partie 2 de la fiche docs/use-cases/UC-xxx.md, après la partie métier de usecase-writer. À déléguer à l'étape 2 du processus backend-workflow. N'écrit pas de code (voir backend-builder)."
 tools: Read, Write, Edit, Grep, Glob, Bash, Skill
 model: opus
 skills:

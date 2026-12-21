@@ -1,4 +1,4 @@
-# Glossaire : métier → code
+# Glossaire : du métier au code
 
 Un terme = un mot. Tout nouveau terme entre ici **avant** d'être codé. Le code est en anglais.
 
@@ -20,9 +20,31 @@ Un terme = un mot. Tout nouveau terme entre ici **avant** d'être codé. Le code
 | Réservation de crédits | `CreditReservation` | puis débit ou remboursement (R8) |
 | Grand livre des crédits | `CreditLedger` / `CreditEntry` | immuable |
 | Parrainage | `Referral` | parrain `Referrer`, filleul `Referee` |
+| Code parrain | `ReferralCode` | unique par compte (PAY-04). À l'inscription : retenu sur le téléphone (lien ou saisie facultative en E02), rattaché au compte sans vérification ; vérifié plus tard par `Referral` |
 | Tâche IA | `AiJob` | génération en tâche de fond |
 | Instruction de modification | `AiEditInstruction` | 1 crédit (EDIT-02) |
 | Moyen de paiement | `PaymentMethod` | opérateur (MTN MoMo, Orange Money…) |
 | Fournisseur de paiement | `PaymentProvider` | agrégateur (Campay, CinetPay…) |
 | Pays | `Country` | ISO 3166, devise ISO 4217 |
-| Code OTP | `OneTimeCode` | 6 chiffres, 5 min |
+| Code OTP | `OneTimeCode` | 6 chiffres, 5 min, à usage unique. Tables : `one_time_codes` (le code envoyé : empreintes, appareil, dates), `one_time_code_contexts` (pays, canal, langue, version des conditions), `one_time_code_states` et `one_time_code_completed_steps` (les vérifications, UC-003). Le code en clair n'est jamais stocké |
+| Compte | `User` | un par numéro de téléphone ou par compte Google (PRD §9 `Users`) ; un compte Google peut n'avoir aucun numéro, exigé avant tout paiement ou crédit offert (UC-012) |
+| Numéro de téléphone | `PhoneNumber` | format international E.164 |
+| Canal d'envoi du code | `OtpChannel` | SMS ou WhatsApp, actifs par pays |
+| Blocage du numéro | `OtpLockout` | 15 min après 3 codes faux (AUTH-01) |
+| Langue de l'interface | `UiLanguage` | FR ou EN ; faux ami : la langue d'un CV |
+| Session | `Session` | une par téléphone connecté ; ouverte, renouvelée, expirée, terminée ; 30 jours glissants |
+| Jeton d'accès | `AccessToken` | courte durée |
+| Jeton de renouvellement | `RefreshToken` | à usage unique, prolonge la session |
+| Connexion Google | `GoogleSignIn` | identifiant Google `GoogleId` |
+| Crédits offerts à l'inscription | `SignupBonus` | 10 crédits, à la vérification d'un numéro jamais crédité (pas pour un compte Google sans numéro), expirent après 90 jours (AUTH-03, R10) ; écrits par `Billing` |
+| Consentement | `Consent` | acceptation des conditions et de la politique de données (PRD §7), avant le code OTP ou Google ; date et version des textes. Version en vigueur : option `Identity:Consent:TermsVersion` ; gardée avec le code dans `one_time_code_contexts.terms_version` |
+| Accès court | voir `AccessToken` | mot de l'utilisateur pour le jeton d'accès : 15 minutes |
+| Compte créé (fait annoncé) | `UserRegistered` | à la création d'un compte, par OTP ou Google ; porte le pays, la langue et le code parrain éventuel |
+| Numéro vérifié (fait annoncé) | `PhoneNumberVerified` | quand un numéro est prouvé par code OTP pour un compte ; déclenche les crédits offerts dans `Billing` |
+| Appareil | `DeviceId` | téléphone ou navigateur qui demande un code ; limite de 10 codes par heure (UC-002). UUID v7 généré par le backend, gardé dans le cookie HttpOnly `cvia_device` (400 jours) ; colonne `device_id` de `one_time_codes` |
+| Empreinte du numéro | `PhoneNumberFingerprint` | HMAC-SHA256 du numéro E.164 (32 octets, clé `Identity:Secrets:HashingKey`). Retrouve les codes d'un numéro sans le stocker ; sert aussi à `Billing` (« une fois par numéro »). Colonne `phone_fingerprint` |
+| Compte | `User` | une personne qui a prouvé son numéro (ou, UC-004, son compte Google). Tables `users` (pays, langue, numéro), `user_registrations` (version des conditions, date d'acceptation, code de parrainage), `user_emails`, `user_google_identities` |
+| Session | `Session` | la famille des jetons de renouvellement d'un appareil connecté. Tables `sessions`, `session_states` (étapes `opened`, `renewed`, `logged_out`, `revoked`), `session_completed_steps`, `session_refresh_tokens` (SHA-256 du jeton, jamais le jeton) |
+| Jeton d'accès | `IAccessTokenIssuer` | JWT de 15 minutes dans le cookie `cvia_at` (`sub`, `iat`, `exp`, `iss`, `aud`, `typ=at+jwt`) |
+| Jeton de renouvellement | `IRefreshTokenGenerator` | 32 octets aléatoires en base64url dans le cookie `cvia_rt` ; seul son SHA-256 est en base |
+| Vérification d'un code | `CodeVerification` | une saisie du code : intention `verified` (`one_time_code_states`) et issue `confirmed` ou `rejected` (`one_time_code_completed_steps`) |

@@ -36,7 +36,7 @@ client ◄──────────────── TypedResults ◄─�
 
 ## Sens des dépendances
 
-`Api → Infrastructure → Application → Domain`. Jamais l'inverse. Les **références de projet** l'imposent à la compilation, et `CvIa.ArchitectureTests` vérifie le reste :
+`Api` dépend d'`Infrastructure`, qui dépend d'`Application`, qui dépend de `Domain`. Jamais l'inverse. Les **références de projet** l'imposent à la compilation, et `CvIa.ArchitectureTests` vérifie le reste :
 
 | Règle | Depuis | Interdit |
 |---|---|---|
@@ -49,7 +49,7 @@ client ◄──────────────── TypedResults ◄─�
 ## Qui fait quoi
 
 1. **Endpoint** : une expression, `commands.Send(XMapper.ToCommand(id, body, user), ct)`, plus `TypedResults` si le code n'est pas 200. Il ne fait ni `new XCommand`, ni `new XResponse`, ni logique.
-2. **Mapper HTTP** : méthode statique pure, requête → `Command` ou `Query`. Le `UserId` vient d'`ICurrentUser`.
+2. **Mapper HTTP** : méthode statique pure qui convertit la requête en `Command` ou `Query`. Le `UserId` vient d'`ICurrentUser`.
 3. **Handler** : charge, appelle l'agrégat ou le service, sauve, puis **construit et retourne la `Response`**. Aucune règle métier.
 4. **Agrégat** : toutes les règles, et l'enregistrement des événements.
 5. **Adapter** : traduit, ne décide rien. Aucun type de SDK ne sort de `Infrastructure`, et les erreurs du fournisseur deviennent nos erreurs (`PaymentProviderUnavailable`).

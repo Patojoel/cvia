@@ -29,6 +29,19 @@ services:
       timeout: 3s
       retries: 10
 
+  # Boîte de réception locale : les codes OTP (SMS et WhatsApp simulés) et les e-mails
+  # de développement arrivent ici. Interface : http://localhost:8026
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "127.0.0.1:1026:1025" # SMTP (1025 est déjà pris sur le poste)
+      - "127.0.0.1:8026:8025" # interface web
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
 volumes:
   postgres-data:
   redis-data:

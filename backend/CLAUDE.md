@@ -15,27 +15,27 @@ backend/
     CvIa.Domain/                       # aucune dépendance NuGet ni projet
       Shared/                          # AggregateRoot, IDomainEvent, IIntegrationEvent, erreurs de base, VO transverses (≥ 3 modules)
       <Module>/                        # agrégats, VO, événements, erreurs, ports d'écriture (I<X>Repository)
-    CvIa.Application/                  # → Domain
+    CvIa.Application/                  # dépend de Domain
       Shared/                          # ICommand<TResponse>, ICommandHandler, ICommandDispatcher, IQuery<T>, IQueryHandler, IIdGenerator, ICurrentUser
       <Module>/
         Commands/<UseCase>/            # <UseCase>Command.cs, <UseCase>Response.cs, <UseCase>Handler.cs
         Queries/<UseCase>/             # <UseCase>Query.cs, <UseCase>ReadModel.cs, I<UseCase>Reader.cs (port), <UseCase>Handler.cs
         Subscribers/                   # When<Fait>.cs : délègue à un handler
         Ports/                         # ports vers l'extérieur : IAiProvider, IPaymentProvider, IJobOfferFetcher, IFileStorage…
-    CvIa.Infrastructure/               # → Application, Domain ; EF Core, Npgsql, SDK externes
+    CvIa.Infrastructure/               # dépend d'Application et de Domain ; EF Core, Npgsql, SDK externes
       Shared/Persistence/              # CvIaDbContext, Migrations/, TransactionalCommandDispatcher, Outbox/
       <Module>/
         Persistence/                   # <X>Record.cs, <X>RecordConfiguration.cs, <X>RecordMapper.cs, Ef<X>Repository.cs
         Readers/                       # Ef<UseCase>Reader.cs (une table) ou Sql<UseCase>Reader.cs (deux tables ou plus)
         Providers/                     # adapters : CampayPaymentProvider, OpenAiChatProvider, AngleSharpJobOfferFetcher…
       DependencyInjection.cs           # AddInfrastructure(...) : le seul endroit qui lie un port à son adapter
-    CvIa.Api/                          # → Application, Infrastructure (composition root)
+    CvIa.Api/                          # dépend d'Application et d'Infrastructure (composition root)
       Program.cs
       Shared/                          # Middleware/DomainExceptionHandler.cs, CurrentUser, conventions d'endpoints
       <Module>/
         <Module>Endpoints.cs           # static Map<Module>(this IEndpointRouteBuilder)
         Requests/                      # <UseCase>Request.cs (sealed record, annotations de validation)
-        Mappers/                       # <UseCase>Mapper.cs : requête HTTP + utilisateur → Command / Query
+        Mappers/                       # <UseCase>Mapper.cs : convertit requête HTTP et utilisateur en Command ou Query
       CvIa.Api.http                    # un appel par endpoint (skill dotnet-webapi)
     CvIa.Worker/                       # créé au premier besoin : tâches IA, lecture des liens, PDF, relais d'outbox
   tests/
@@ -64,7 +64,7 @@ Un cas d'usage d'écriture tient dans **un dossier de trois fichiers**, plus un 
 | `<UseCase>Command` | `Application/<Module>/Commands/<UseCase>/` | données d'entrée, `sealed record` |
 | `<UseCase>Response` | même dossier | résultat, `sealed record`, **construit par le handler** |
 | `<UseCase>Handler` | même dossier | orchestre : charger, appeler l'agrégat, sauver, retourner la `Response` |
-| `<UseCase>Mapper` | `Api/<Module>/Mappers/` | requête HTTP + `ICurrentUser` → `Command` |
+| `<UseCase>Mapper` | `Api/<Module>/Mappers/` | convertit la requête HTTP et `ICurrentUser` en `Command` |
 
 ```
 HTTP ─► Endpoint ─► Mapper.ToCommand() ─► ICommandDispatcher (transaction) ─► Handler ─► Agrégat
@@ -203,9 +203,9 @@ Le message d'une `DomainError` part au client (`Detail`) et dans les logs : c'es
 
 | Emplacement | Contenu |
 |---|---|
-| `Domain/Shared` | `AggregateRoot` (`Record(event)`, `PullEvents()`, `IsNew`, `Version`), `IDomainEvent`, `IIntegrationEvent`, `DomainError` → `NotFoundError`, `ConflictError`, `ConcurrencyConflictError`, `BusinessRuleViolation` ; `Money` (unités mineures + ISO 4217) s'il sert à au moins trois modules |
+| `Domain/Shared` | `AggregateRoot` (`Record(event)`, `PullEvents()`, `IsNew`, `Version`), `IDomainEvent`, `IIntegrationEvent`, `DomainError` et ses sous-classes `NotFoundError`, `ConflictError`, `ConcurrencyConflictError`, `BusinessRuleViolation` ; `Money` (unités mineures + ISO 4217) s'il sert à au moins trois modules |
 | `Application/Shared` | `ICommand<T>`, `ICommandHandler<,>`, `ICommandDispatcher`, `IQuery<T>`, `IQueryHandler<,>`, `IQueryDispatcher`, `IIdGenerator`, `ICurrentUser` |
-| `Infrastructure/Shared` | `CvIaDbContext`, `TransactionalCommandDispatcher`, outbox et relais, `GuidV7IdGenerator` (`Guid.CreateVersion7()`), traduction `23505` → `ConflictError` |
+| `Infrastructure/Shared` | `CvIaDbContext`, `TransactionalCommandDispatcher`, outbox et relais, `GuidV7IdGenerator` (`Guid.CreateVersion7()`), traduction de `23505` en `ConflictError` |
 | `Api/Shared` | `DomainExceptionHandler`, `HttpCurrentUser`, en-têtes de sécurité, limiteurs de débit, CORS en liste blanche |
 
 - **Horloge** : `TimeProvider`, injecté (`TimeProvider.System` en prod, `FakeTimeProvider` en test). Jamais `DateTime.Now`, `DateTime.UtcNow` ni `DateTimeOffset.UtcNow` dans le domaine ou un handler.

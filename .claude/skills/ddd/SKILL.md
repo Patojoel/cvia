@@ -10,7 +10,7 @@ description: "Conventions DDD du backend C# : agrégats, value objects, ports, e
 ## 1. Langue et langage ubiquitaire
 
 - Le **code est en anglais** (types, méthodes, propriétés, événements, dossiers) ; les commentaires, rares, sont en français.
-- Le vocabulaire vient du PRD et se traduit **toujours de la même façon** : `docs/glossaire.md` tient le tableau `Métier → Code`, et tout nouveau terme y entre avant d'être codé. Exemples : CV global → `MasterCv`, CV adapté → `TailoredCv`, offre → `JobOffer`, crédit → `Credit`, pack → `CreditPack`, recharge → `TopUp`, parrainage → `Referral`.
+- Le vocabulaire vient du PRD et se traduit **toujours de la même façon** : `docs/glossaire.md` tient le tableau des termes métier et de leur nom dans le code, et tout nouveau terme y entre avant d'être codé. Exemples : CV global `MasterCv`, CV adapté `TailoredCv`, offre `JobOffer`, crédit `Credit`, pack `CreditPack`, recharge `TopUp`, parrainage `Referral`.
 - Signale les faux amis dans le glossaire : « version » (version d'un CV ou version de concurrence), « score » (qualité ou correspondance), « modèle » (modèle de mise en page ou modèle d'IA).
 
 ## 2. Modules

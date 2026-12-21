@@ -46,7 +46,7 @@ En C#, « rouge sur une assertion » demande parfois de créer d'abord la signat
 - Instancie **directement** le handler : `new GenerateTailoredCvHandler(new InMemoryCreditAccounts(), recordingAi, fakeTime, ids)`. Pas de conteneur DI.
 - **Aucun framework de mock** (Moq, NSubstitute, FakeItEasy) : un **fake** écrit à la main dans `Fakes/`.
 - **Le fake reproduit ce que l'intégration prouve** : filtre par `UserId`, unicité, version, suppression logique.
-- Les données viennent de **builders** (`Builders/ATailoredCv.cs` → `ATailoredCv.OwnedBy(userId).Build()`).
+- Les données viennent de **builders** (`Builders/ATailoredCv.cs`, utilisé ainsi : `ATailoredCv.OwnedBy(userId).Build()`).
 - Erreur métier : `await Assert.ThrowsAsync<InsufficientCredits>(() => handler.Handle(cmd, ct))`, ou une assertion sur le `Code`.
 - Le `CancellationToken` vient de `TestContext.Current.CancellationToken` (xUnit v3).
 

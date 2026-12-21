@@ -1,0 +1,70 @@
+import type { RouteObject } from "react-router-dom";
+
+import type { AppStore } from "@/app/store/create-store";
+import { createRequireSessionLoader } from "@/modules/auth/infra/loaders/sessionLoaders";
+import { createGetApiStatusLoader } from "@/modules/system/status/infra/loaders/GetApiStatusLoader";
+
+import { CandidateLayout } from "../layouts/CandidateLayout";
+import { CANDIDATE_ROUTES } from "./candidateRoutes";
+
+/**
+ * Routes de l'espace candidat, toutes paresseuses (un fichier JS par écran).
+ * Chaque module branchera son loader de préchargement, comme l'accueil.
+ */
+export const candidateRoutes = (store: AppStore): RouteObject[] => [
+  {
+    path: CANDIDATE_ROUTES.base,
+    element: <CandidateLayout />,
+    // Toute page de l'espace exige une session (cookies HttpOnly, UC-005).
+    loader: createRequireSessionLoader(store),
+    children: [
+      {
+        index: true,
+        loader: createGetApiStatusLoader(store),
+        lazy: {
+          Component: async () =>
+            (await import("../home/infra/ui/HomePageView")).HomePageView,
+        },
+      },
+      {
+        path: CANDIDATE_ROUTES.cvs,
+        lazy: {
+          Component: async () =>
+            (await import("../cvs/infra/ui/CvsPageView")).CvsPageView,
+        },
+      },
+      {
+        path: CANDIDATE_ROUTES.newOffer,
+        lazy: {
+          Component: async () =>
+            (await import("../offers/infra/ui/NewOfferPageView"))
+              .NewOfferPageView,
+        },
+      },
+      {
+        path: CANDIDATE_ROUTES.credits,
+        lazy: {
+          Component: async () =>
+            (await import("../credits/infra/ui/CreditsPageView"))
+              .CreditsPageView,
+        },
+      },
+      {
+        path: CANDIDATE_ROUTES.profile,
+        lazy: {
+          Component: async () =>
+            (await import("../profile/infra/ui/ProfilePageView"))
+              .ProfilePageView,
+        },
+      },
+      {
+        path: "*",
+        lazy: {
+          Component: async () =>
+            (await import("../not-found/infra/ui/NotFoundPageView"))
+              .NotFoundPageView,
+        },
+      },
+    ],
+  },
+];

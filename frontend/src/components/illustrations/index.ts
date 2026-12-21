@@ -1,0 +1,9 @@
+export { GuidedQuestionsIllustration } from "./GuidedQuestionsIllustration";
+export { ImportFileIllustration } from "./ImportFileIllustration";
+export { NotFoundIllustration } from "./NotFoundIllustration";
+export { OfferCaptureIllustration } from "./OfferCaptureIllustration";
+export { OfferLinkIllustration } from "./OfferLinkIllustration";
+export { OfferTextIllustration } from "./OfferTextIllustration";
+export { PaperCvPhotoIllustration } from "./PaperCvPhotoIllustration";
+export { TailorCvIllustration } from "./TailorCvIllustration";
+export { TopUpIllustration } from "./TopUpIllustration";

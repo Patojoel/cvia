@@ -11,7 +11,7 @@
 - [x] `Directory.Packages.props` (CPM), sans aucune version dans les `.csproj`
 - [x] `.editorconfig` (conventions C#, sévérités des analyseurs)
 - [x] Projets : `src/CvIa.Domain`, `src/CvIa.Application`, `src/CvIa.Infrastructure`, `src/CvIa.Api`, `tests/CvIa.UnitTests`, `tests/CvIa.IntegrationTests`, `tests/CvIa.ArchitectureTests`
-- [x] Références de projet dans le sens Api → Infrastructure → Application → Domain ; aucune référence de `Domain`
+- [x] Références de projet dans un seul sens : Api, puis Infrastructure, Application, Domain ; aucune référence de `Domain`
 - [x] Le gabarit `weatherforecast` est supprimé
 - [x] `backend/dotnet-tools.json` avec `dotnet-ef`
 
@@ -35,7 +35,7 @@
 
 - [x] xUnit v3 dans les trois projets de test ; `Microsoft.Extensions.TimeProvider.Testing`
 - [x] `CvIa.ArchitectureTests` : `DomainIsPure`, `ApplicationHasNoInfrastructure`, `DatabaseModelRules` (7 colonnes, pas de `Status`, clés non générées). `NoForeignModuleInfrastructure` : **reporté** au deuxième module (aucun module aujourd'hui, la règle ne prouverait rien)
-- [x] `CvIa.IntegrationTests` : fixture PostgreSQL Testcontainers, `CvIaApiFactory : WebApplicationFactory<Program>`, test `Migrations_cover_the_model` (`HasPendingModelChanges()` faux), test E2E `GET /health` → 200, route inconnue sans jeton → 401, erreur → ProblemDetails
+- [x] `CvIa.IntegrationTests` : fixture PostgreSQL Testcontainers, `CvIaApiFactory : WebApplicationFactory<Program>`, test `Migrations_cover_the_model` (`HasPendingModelChanges()` faux), test E2E `GET /health` répond 200, une route inconnue sans jeton répond 401, une erreur rend des ProblemDetails
 - [x] `CvIa.UnitTests` : tests d'`AggregateRoot` (le `DomainExceptionHandler` est testé en intégration, il vit dans `Api`)
 
 ### Preuves
@@ -52,3 +52,28 @@
 - [ ] `Add<Module>Handlers()` est enregistré dans `DependencyInjection`, et `Map<Module>()` dans `Program.cs`
 - [ ] Le module est inscrit dans `docs/domains.md`, ses termes dans `docs/glossaire.md`
 - [ ] Les données de démo sont dans le seed
+
+## Socle frontend (même architecture que social-commerce)
+
+- [x] Vite 8 + React 19 + TypeScript strict, alias `@/`, PWA (`vite-plugin-pwa`, icônes générées par `npm run pwa:assets`)
+- [x] Store : Redux Toolkit + RTK Query (`gatewayQuery`), thunks `createAppAsyncThunk` + `apiMiddleware`, `redux-persist` (liste blanche vide)
+- [x] Gateways injectés par `extraArgument` ; règle ESLint contre l'import direct d'un `Http*Gateway`
+- [x] `HttpProvider` : URL de `VITE_API_BASE_URL`, en-tête `Idempotency-Key`, erreurs ProblemDetails converties en `ErrorState`
+- [x] i18n react-intl FR/EN à clés typées ; thème clair, sombre ou système sans flash
+- [x] Espace candidat : layout mobile (360 px), onglets du bas, routes paresseuses, placeholders par module
+- [x] AppShell (`components/app-shell`) : barre latérale sur ordinateur, onglets du bas sur mobile, page active par préfixe, `AppShellActionBar`
+- [x] Module modèle `system/status` (lecture `/health`, loader, écran, tests sur fake)
+- [ ] Types de l'API générés (`npm run api:types`) : au premier endpoint `/api/v1`
+- [ ] Jeton d'accès dans `HttpProvider` et redirection sur `unauthorized` : avec le module Identity
+- [ ] React Compiler, React Hook Form, Testing Library : au premier besoin
+
+## Nouveau module frontend
+
+1. `models/`, `types/` : entités du module ; `*ApiDto` = alias des types de `shared/api/openapi.d.ts`.
+2. Ports `gateway/read|write/<Module>ReadGateway.ts`, puis `infra/repo/read|write/Http<Module>*Gateway.ts`, `api-routes/`, `factory/<Module>Factory.ts`.
+3. Déclarer les gateways dans `modules/<espace>/config/<Espace>Dependencies.ts` et `<Espace>ExtraArguments.ts`, puis dans `app/config/`.
+4. Lectures : `infra/api/<module>Api.ts` (`api.injectEndpoints`, nouveaux tags dans `tagTypes`), loader de route.
+5. Écritures : `usecases/<cas>/<Cas>Command.ts`, `<Cas>Response.ts`, `<Cas>Async.ts` ; id généré à l'ouverture du formulaire (`generateUuid`, sauf exceptions de CLAUDE.md) ; `Idempotency-Key` si l'action débite des crédits ou crée un paiement.
+6. Écrans `infra/ui/` : regroupement mobile (accordéon, onglets, liste groupée), illustration dédiée pour l'action ou l'état vide, chargement, erreur (`QueryError`), état vide qui dit quoi faire, coût en crédits sur chaque bouton payant, textes dans `lib/i18n/lang/<module>/` (FR et EN).
+7. Routes paresseuses dans le router de l'espace ; onglet ou lien de navigation.
+8. Tests `tests/unit/` sur fakes ; `npm test`, puis `npm run check` avant le commit final.

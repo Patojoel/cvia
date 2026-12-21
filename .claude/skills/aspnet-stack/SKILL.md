@@ -99,7 +99,7 @@ internal sealed class TransactionalCommandDispatcher(
             {
                 await using var tx = await db.Database.BeginTransactionAsync(ct);
                 TResponse response = await handler.Handle((dynamic)command, ct);
-                await db.SaveChangesAsync(ct);                 // le seul SaveChanges ; 23505 → ConflictError
+                await db.SaveChangesAsync(ct);                 // le seul SaveChanges ; 23505 devient ConflictError
                 await tx.CommitAsync(ct);
                 return response;
             });

@@ -1,0 +1,83 @@
+import type { pagesFrLang } from "./pages-fr";
+
+export const pagesEnLang: Record<keyof typeof pagesFrLang, string> = {
+  "common.soon": "Coming soon",
+  "common.free": "Free",
+  "common.afterSignIn": "Available after sign-in",
+
+  "pages.home.heroTitle": "A CV tailored to every offer",
+  "pages.home.heroDescription":
+    "You create your CV once. For each offer, CV IA builds a version that highlights what the recruiter is looking for.",
+  "pages.home.stepsTitle": "How it works",
+  "pages.home.step1.title": "Create your master CV",
+  "pages.home.step1.body":
+    "Answer simple questions, one per screen, or import an old CV. Your progress is saved at every step.",
+  "pages.home.step2.title": "Add a job offer",
+  "pages.home.step2.body":
+    "Paste the link, send a screenshot or paste the text of the offer. You see your match score before paying.",
+  "pages.home.step3.title": "Get your tailored CV",
+  "pages.home.step3.body":
+    "CV IA picks and rewords your experience to fit the offer. Your master CV stays unchanged.",
+  "pages.home.cta": "Tailor my CV to an offer",
+
+  "pages.cvs.title": "Create your master CV",
+  "pages.cvs.description":
+    "It is the base of all your tailored CVs. Choose how to start.",
+  "pages.cvs.guided.title": "Answer questions",
+  "pages.cvs.guided.body": "One question per screen, typed or spoken.",
+  "pages.cvs.import.title": "Import an old CV",
+  "pages.cvs.import.body": "PDF or Word file, up to 10 MB.",
+  "pages.cvs.photo.title": "Take a photo of a paper CV",
+  "pages.cvs.photo.body": "You then check what was read.",
+
+  "pages.offer.intro": "How do you want to add the offer?",
+  "pages.offer.link.tab": "Link",
+  "pages.offer.link.title": "Paste the link of the offer",
+  "pages.offer.link.body":
+    "The offer is read in a few seconds. If the page cannot be read, you can send a screenshot or the text instead.",
+  "pages.offer.capture.tab": "Screenshot",
+  "pages.offer.capture.title": "Send a screenshot or a photo",
+  "pages.offer.capture.body": "JPG, PNG or WEBP image, up to 10 MB.",
+  "pages.offer.text.tab": "Text",
+  "pages.offer.text.title": "Paste the text of the offer",
+  "pages.offer.text.body": "Up to 15,000 characters.",
+  "pages.offer.cta": "Analyse the offer",
+
+  "pages.credits.emptyTitle": "Your balance will appear here",
+  "pages.credits.emptyBody":
+    "After sign-in, you will see your credits, the packs for your country and your purchase history.",
+  "pages.credits.faqTitle": "Frequently asked questions",
+  "pages.credits.faq.what.q": "What are credits for?",
+  "pages.credits.faq.what.a":
+    "They pay for actions done by the AI, such as creating a tailored CV. The price is shown on each button, before you confirm.",
+  "pages.credits.faq.free.q": "What is free?",
+  "pages.credits.faq.free.a":
+    "Your master CV score, the match score with an offer, manual edits and the PDF of a CV you already paid for.",
+  "pages.credits.faq.fail.q": "What if the generation fails?",
+  "pages.credits.faq.fail.a":
+    "Credits are reserved when you start and only charged if everything works. Otherwise, they are returned to you automatically.",
+  "pages.credits.faq.topUp.q": "How do I top up?",
+  "pages.credits.faq.topUp.a":
+    "With Mobile Money or by card, with packs priced for your country.",
+  "pages.credits.cta": "Top up my credits",
+
+  "pages.profile.preferences": "Preferences",
+  "pages.profile.language": "Language",
+  "pages.profile.theme": "Theme",
+  "pages.profile.account": "Account",
+  "pages.profile.country": "Country",
+  "pages.profile.email": "Email",
+  "pages.profile.phone": "Phone number",
+  "pages.profile.notSet": "Not set",
+  "pages.profile.logOut": "Sign out",
+  "pages.profile.logOutHint": "On this phone only",
+  "pages.profile.data": "My data",
+  "pages.profile.export": "Download my data",
+  "pages.profile.delete": "Delete my account",
+  "pages.profile.deleteHint":
+    "Your personal data is deleted within 30 days, after confirmation by code.",
+
+  "pages.notFound.title": "Page not found",
+  "pages.notFound.description": "This link does not lead to any page.",
+  "pages.notFound.cta": "Back to home",
+};

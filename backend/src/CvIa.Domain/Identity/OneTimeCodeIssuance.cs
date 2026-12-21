@@ -1,0 +1,64 @@
+using CvIa.Domain.Identity.Errors;
+
+namespace CvIa.Domain.Identity;
+
+/// <summary>
+/// Service de domaine : les règles qui demandent d'autres instances, dans l'ordre R4 (numéro bloqué),
+/// R5 (délai de renvoi), R6 (plafond par numéro), R7 (plafond par appareil), puis la création du code (R8).
+/// </summary>
+public static class OneTimeCodeIssuance
+{
+    public static OneTimeCode Issue(OneTimeCodeHistory history, OtpPolicy policy, DateTimeOffset now, NewOneTimeCode request)
+    {
+        var latest = history.OfNumber.MaxBy(code => code.SentAt);
+
+        if (latest is not null)
+        {
+            EnsureNotLocked(latest, policy, now);
+            EnsureResendDelayPassed(latest, policy, now);
+        }
+
+        var windowStart = now - policy.Window;
+        EnsureBelowLimit(history.OfNumber.Select(code => code.SentAt), policy.MaxCodesPerNumber, windowStart, policy.Window, now);
+        EnsureBelowLimit(history.SentToDevice, policy.MaxCodesPerDevice, windowStart, policy.Window, now);
+
+        return OneTimeCode.Sent(request, now, policy.CodeLifetime);
+    }
+
+    private static void EnsureNotLocked(SentCode latest, OtpPolicy policy, DateTimeOffset now)
+    {
+        if (latest.RejectedAt.Count < policy.MaxAttempts)
+        {
+            return;
+        }
+
+        var lockedUntil = latest.RejectedAt.Order().ElementAt(policy.MaxAttempts - 1) + policy.Lockout;
+        if (now < lockedUntil)
+        {
+            throw new PhoneNumberLocked(SecondsUntil(lockedUntil, now));
+        }
+    }
+
+    private static void EnsureResendDelayPassed(SentCode latest, OtpPolicy policy, DateTimeOffset now)
+    {
+        var allowedAt = latest.SentAt + policy.ResendDelay;
+        if (now < allowedAt)
+        {
+            throw new OtpResendTooEarly(SecondsUntil(allowedAt, now));
+        }
+    }
+
+    // Un code compte dans la fenêtre tant que sentAt > now - fenêtre : à pile une heure, le plus ancien sort.
+    private static void EnsureBelowLimit(
+        IEnumerable<DateTimeOffset> sentAt, int limit, DateTimeOffset windowStart, TimeSpan window, DateTimeOffset now)
+    {
+        var inWindow = sentAt.Where(at => at > windowStart).Order().ToList();
+        if (inWindow.Count >= limit)
+        {
+            throw new OtpTooManyRequests(SecondsUntil(inWindow[inWindow.Count - limit] + window, now));
+        }
+    }
+
+    private static int SecondsUntil(DateTimeOffset moment, DateTimeOffset now) =>
+        (int)Math.Ceiling((moment - now).TotalSeconds);
+}

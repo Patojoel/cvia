@@ -49,7 +49,7 @@ Applique un pattern **uniquement** si tu peux nommer la force présente. **Un pa
 
 Les `/// <summary>` sont **obligatoires** sur les `Request`, `Response` et `ReadModel` exposés, car ils alimentent l'OpenAPI. Ailleurs, la règle ci-dessus s'applique.
 
-Sont **interdits** : le journal des modifications, la paraphrase de la ligne, la pédagogie sur EF ou ASP.NET, une XML doc qui reformule la signature, le code commenté et la mise en scène (capitales, ⚠️ en série). Un commentaire tient en 3 lignes au plus.
+Sont **interdits** : le journal des modifications, la paraphrase de la ligne, la pédagogie sur EF ou ASP.NET, une XML doc qui reformule la signature, le code commenté et la mise en scène (capitales, emojis, symboles d'alerte en série). Un commentaire tient en 3 lignes au plus.
 
 ## Limites concrètes (garde-fous, pas dogme)
 

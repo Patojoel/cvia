@@ -1,9 +1,13 @@
 using System.Text.Json.Serialization;
 
+using CvIa.Api.Identity;
+using CvIa.Api.Identity.Cookies;
 using CvIa.Api.Shared;
 using CvIa.Api.Shared.Authentication;
+using CvIa.Api.Shared.Csrf;
 using CvIa.Api.Shared.Logging;
 using CvIa.Api.Shared.Middleware;
+using CvIa.Api.Shared.RateLimiting;
 using CvIa.Application.Shared;
 using CvIa.Infrastructure;
 using CvIa.Infrastructure.Shared.Persistence;
@@ -36,6 +40,8 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 });
 
 builder.Services.AddJwtAuthentication();
+builder.Services.AddRateLimiting();
+builder.Services.AddIdentityCookies(builder.Environment);
 builder.Services.AddCorsAllowList(builder.Configuration, builder.Environment.IsProduction());
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
@@ -48,8 +54,10 @@ app.UseSerilogRequestLogging();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 app.UseCors();
+app.UseCsrfHeader();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 
 if (app.Environment.IsDevelopment())
 {
@@ -59,6 +67,7 @@ if (app.Environment.IsDevelopment())
 app.MapHealthChecks("/health").AllowAnonymous();
 
 var api = app.MapGroup("/api/v1");
+api.MapIdentity();
 
 app.Run();
 

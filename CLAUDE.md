@@ -47,7 +47,7 @@ Ce fichier contient les règles communes du projet pour Claude Code : orchestrat
   | `backend-reviewer` | cherche les bugs et les écarts aux règles | non | opus |
   | `backend-security` | cherche les failles exploitables | non | opus |
 
-- **Frontend** : pas encore d'agent ni de skill dédié. La session principale écrit le front en suivant la section « Frontend » plus bas.
+- **Frontend** : pas encore d'agent ni de skill dédié. La session principale écrit le front en suivant la section « Frontend » plus bas (même architecture que social-commerce).
 - **Hooks** : aucun n'est installé. Rien ne bloque donc automatiquement un secret commité ou une migration modifiée : ces règles reposent sur la relecture.
 
 ---
@@ -119,11 +119,15 @@ Ce fichier contient les règles communes du projet pour Claude Code : orchestrat
 | Cache et limites | Redis, `Microsoft.AspNetCore.RateLimiting` | OTP, IA, routes publiques |
 | IA | port `IAiProvider` sur **Microsoft.Extensions.AI** (`IChatClient`) | fournisseur à choisir (question ouverte du PRD) |
 | Fichiers | PdfPig (PDF), Open XML SDK (Word), IA vision (images) ; stockage compatible S3 | URL signées à durée courte |
-| PDF | QuestPDF (vérifier la licence) ou HTML → PDF par Playwright | question ouverte du PRD |
+| PDF | QuestPDF (vérifier la licence) ou HTML converti en PDF par Playwright | question ouverte du PRD |
 | Tests | **xUnit v3**, Testcontainers (PostgreSQL), `WebApplicationFactory`, `FakeTimeProvider`, ArchUnitNET | **pas de Moq ni de NSubstitute** : fakes écrits à la main |
 | Observabilité | Serilog (JSON, masquage des données personnelles), OpenTelemetry, Sentry, health checks | coût IA enregistré par action |
 | Paquets | **Central Package Management** (`Directory.Packages.props`) | aucune version dans un `.csproj` |
-| Frontend | **React 19 + Vite + TypeScript strict**, PWA (`vite-plugin-pwa`) | voir « Frontend » |
+| Frontend | **React 19 + Vite 8 + TypeScript 6 strict**, PWA (`vite-plugin-pwa`) | même architecture que social-commerce : voir « Frontend » |
+| État front | **Redux Toolkit 2** (écritures : thunks) + **RTK Query** (lectures) | gateways injectés par `extraArgument` ; `redux-persist` + localForage pour les brouillons |
+| UI | Tailwind CSS v4 + shadcn/ui sur **Base UI** (`@base-ui/react`) + lucide-react | tailles tactiles : 44 px minimum |
+| i18n | **react-intl**, clés typées (`lib/i18n/lang`) | l'anglais doit avoir toutes les clés du français, sinon il ne compile pas |
+| Tests front | **Vitest**, fakes écrits à la main | pas de `vi.mock` de module |
 
 > Une API récente se vérifie sur learn.microsoft.com, pour la version installée, avant son premier usage. Un changement de brique (MediatR, Dapper, Hangfire…) met à jour ce tableau **et** les skills concernés dans le même commit.
 
@@ -158,6 +162,19 @@ dotnet ef database update -p src/CvIa.Infrastructure -s src/CvIa.Api            
 dotnet list CvIa.slnx package --vulnerable --include-transitive
 ```
 
+Frontend (npm, depuis `frontend/` ; Node ≥ 22.18) :
+
+```bash
+cd frontend
+cp .env.example .env                # une fois
+npm install
+npm run dev                         # http://localhost:5173
+npm test                            # Vitest
+npm run check                       # lint, tests, build : avant le commit final
+npm run api:types                   # régénère src/shared/api/openapi.d.ts depuis l'API lancée (/openapi/v1.json)
+npm run pwa:assets                  # régénère les icônes PWA depuis public/favicon.svg
+```
+
 Ports locaux : API `5180`, Vite `5173`, PostgreSQL `5441`, Redis `6390`. Les ports 5000, 7000, 5432 et 5440 sont déjà pris sur le poste.
 
 ---
@@ -166,13 +183,57 @@ Ports locaux : API `5180`, Vite `5173`, PostgreSQL `5441`, Redis `6390`. Les por
 
 SPA Vite installable (PWA), **mobile first** : elle est conçue pour un écran de 360 px et un Android d'entrée de gamme (PRD §7).
 
-- **Stack** : React 19, Vite, TypeScript strict, Tailwind CSS, shadcn/ui (Radix), TanStack Query (lectures et cache), React Router (routes paresseuses par page), React Hook Form + Zod, i18next (`fr`, `en`), `vite-plugin-pwa`.
+- **Stack** : React 19, Vite 8, TypeScript strict, Tailwind CSS v4, shadcn/ui (Base UI), Redux Toolkit + RTK Query, React Router (routes paresseuses par page), React Hook Form + Zod (au premier formulaire), react-intl (`fr`, `en`), `vite-plugin-pwa`. Même architecture que `~/Projets/social-commerce/frontend`.
 - **Budget** : premier chargement inférieur à 300 Ko compressés, images en WebP, code découpé par page, premier affichage utile en moins de 3 s en 3G.
 - **Réseau instable** : brouillons sauvegardés en local, renvoi automatique, en-tête `Idempotency-Key` sur toute requête qui débite des crédits ou crée un paiement.
-- **Contrat** : types générés depuis l'OpenAPI de l'API, jamais réécrits à la main.
+- **Contrat** : types générés depuis l'OpenAPI de l'API (`npm run api:types` écrit `src/shared/api/openapi.d.ts`), jamais réécrits à la main. Les `*ApiDto` d'un module sont des alias de ces types.
 - **Le front génère l'id (UUID v7) de ce qu'il crée** et l'affiche tout de suite. Exception, l'id est généré par le backend pour : compte, session, OTP, paiement, mouvement de crédits, tâche IA.
-- **Principes d'interface** (PRD §11) : une action principale par écran, gros boutons en bas d'écran, zones tactiles de 44 px minimum, états de chargement et d'erreur sur chaque écran, **coût en crédits affiché sur chaque bouton payant avant le clic**. Les refus disent pourquoi et quoi faire ensuite. Aucun texte en dur : tout passe par i18next (FR et EN).
+- **Principes d'interface** (PRD §11) : une action principale par écran, gros boutons en bas d'écran, zones tactiles de 44 px minimum, états de chargement et d'erreur sur chaque écran, **coût en crédits affiché sur chaque bouton payant avant le clic**. Les refus disent pourquoi et quoi faire ensuite. Aucun texte en dur : tout passe par react-intl (FR et EN).
 - **Accessibilité** : contrastes WCAG AA, textes agrandissables.
+- **Allure d'application mobile** : les informations secondaires se replient (accordéon `components/ui/accordion`), les choix se présentent en onglets segmentés (`tabs`), les réglages en listes groupées (`list-group`, lignes de 56 px). L'action principale de l'espace est le bouton central des onglets du bas (« + Nouvelle offre », PRD §11). Un état n'est affiché que s'il demande quelque chose à l'utilisateur (ex. le service ne répond pas).
+- **Illustrations et icônes** : une action ou un état vide qui doit être compris d'un coup d'œil a son illustration SVG dessinée pour lui (`components/illustrations/`, 160 × 120, couleurs du thème, style plat). Ailleurs, une icône lucide-react en `size-5` (ligne de liste, onglet `size-6`). Ni pastille de couleur, ni étincelles, ni effet de flou.
+
+### Architecture (`frontend/src`)
+
+```
+app/
+  config/        env.ts, dependencies.ts (types des gateways), extra-argument.ts (injection)
+  providers/     ThemeProvider, LanguageProvider
+  router/        appRouter.tsx : espaces (candidat, puis admin)
+  store/         create-store, root-reducer, api (RTK Query + gatewayQuery), create-app-thunk, hooks, listener
+infrastructure/http/   HttpProvider (base des gateways, Idempotency-Key), interceptHttpException (ProblemDetails)
+lib/i18n/              config, hooks (useI18n), lang/<module>/<module>-fr.ts et -en.ts
+lib/theme/
+shared/                errors/ (ErrorState), exceptions/, utils/generateUuid.ts, lib/utils.ts (cn), api/openapi.d.ts (généré)
+components/ui/         shadcn/ui (Base UI) : formulaires (input, input-group, field, select, native-select,
+                       input-otp, textarea, checkbox, radio-group, switch), alert, progress,
+                       QueryError, accordion, tabs, list-group
+components/illustrations/  illustrations SVG, une par action (créer un CV, importer, coller un lien…)
+components/app-shell/  AppShell : layout de base de tout espace « tableau de bord » (un bloc par fichier)
+modules/<espace>/                         candidate (layout mobile, onglets du bas, routes), system
+modules/<espace>/<module>/
+  models/  types/                         entités et types du module
+  gateway/read/  gateway/write/           ports : <Module>ReadGateway.ts, <Module>WriteGateway.ts
+  usecases/<cas>/                         <Cas>Command.ts + <Cas>Response.ts ; + <Cas>Async.ts (thunk) pour une écriture
+  slices/                                 état client seulement (critères, sélection, brouillons)
+  infra/
+    api/                                  <module>Api.ts : lectures RTK Query (api.injectEndpoints + gatewayQuery)
+    loaders/                              préchargement de route (util.prefetch)
+    repo/read/  repo/write/               Http<Module>ReadGateway.ts, Http<Module>WriteGateway.ts
+    repo/api-routes/  repo/factory/       URL de l'API ; <Module>Factory.ts : toutes les conversions du module
+    validators/  ui/                      <Module>FormSchema.ts (Zod) ; écrans
+  tests/unit/
+modules/<espace>/config/                  <Espace>Dependencies.ts, <Espace>ExtraArguments.ts
+```
+
+- **Lectures : RTK Query uniquement**, jamais un thunk ni un slice qui recopie des données serveur. `queryFn: gatewayQuery((deps, arg, signal) => …)` appelle le gateway injecté. Le loader de route précharge, l'écran lit avec le hook. Modèle : `modules/system/status`.
+- **Écritures** : thunks `createAppAsyncThunk` + `apiMiddleware`, qui invalident ensuite les tags (`api.util.invalidateTags`). Tout nouveau tag se déclare dans `tagTypes` (`app/store/api.ts`). Modèle d'écriture avec affichage immédiat : `CreateProductAsync` de social-commerce.
+- **`<Module>Factory` est le seul endroit des conversions** : `toFormValues(entity?)` (sans entité : nouvel id), `toCreateCommand(values)`, `fromCreateCommand(command)` (entité provisoire mise dans le cache RTK Query), `fromApi(dto)`.
+- **Jamais d'import d'un `Http*Gateway`** hors de `modules/**/config/*ExtraArgument*.ts` : la règle ESLint `no-restricted-imports` le bloque.
+- **Erreurs** : l'API renvoie des ProblemDetails ; `getErrorState` les range en `ErrorState { kind, status, code, fieldErrors }`. L'écran affiche `errors.<kind>` (ou une traduction du `code` métier), jamais le message brut de l'API.
+- **Layout des espaces** : `<AppShell config={…} />` (`components/app-shell`). Mobile : en-tête + contenu + onglets du bas (`tab: true`, 5 au plus ; le reste va dans l'onglet « Menu », qui ouvre la barre latérale en tiroir). Ordinateur : barre latérale réductible + en-tête. L'action principale d'un écran va dans `<AppShellActionBar>`. Un nouvel espace (admin) = une nouvelle config, pas un nouveau layout.
+- **Formulaires** : toujours les composants de `components/ui` (`Field` + `FieldLabel` + `FieldError`, `Input`, `InputGroup` pour un préfixe comme l'indicatif, `Select` pour une liste stylée, `NativeSelect` pour une longue liste simple, `InputOTP` pour un code). Champs de 48 px, texte à 16 px (pas de zoom sur iPhone), jamais de `<input>` stylé à la main dans un écran.
+- **Tests** : fakes écrits à la main injectés dans un store de test (`configureStore` + `extraArgument`), comme `get-api-status.test.ts`.
 
 ---
 
@@ -189,4 +250,4 @@ SPA Vite installable (PWA), **mobile first** : elle est conçue pour un écran d
 - **Tests obligatoires après tout changement**, en lisant le **nombre** de tests exécutés : « 0 test » est un faux vert.
 - **Seed obligatoire** : toute donnée affichée a ses données de démo (pays, packs, modèles, utilisateur de démo).
 - **Tout ce qui varie par pays** (langue, devise, prix des packs, moyens de paiement, conventions de CV) **est paramétré en base, jamais codé en dur** (PRD §6).
-- **Aucun texte affiché codé en dur** : i18next côté front, `.resx` côté back pour les SMS et les e-mails.
+- **Aucun texte affiché codé en dur** : react-intl côté front, `.resx` côté back pour les SMS et les e-mails.

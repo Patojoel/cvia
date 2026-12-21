@@ -1,6 +1,6 @@
 ---
 name: backend-builder
-description: "Écrit UN cas d'usage backend d'écriture en C# / .NET 10, en TDD, d'après sa fiche docs/use-cases/UC-xxx.md validée : Command, Response, Handler, agrégat, Request et mapper HTTP, endpoint Minimal API, Record EF + configuration + repository, migration EF Core, tests xUnit, seed. Corrige aussi les constats de backend-reviewer et backend-security. À déléguer à l'étape 3 du processus backend-workflow. Pas pour une lecture (→ query-perf), ni pour le frontend."
+description: "Écrit UN cas d'usage backend d'écriture en C# / .NET 10, en TDD, d'après sa fiche docs/use-cases/UC-xxx.md validée : Command, Response, Handler, agrégat, Request et mapper HTTP, endpoint Minimal API, Record EF + configuration + repository, migration EF Core, tests xUnit, seed. Corrige aussi les constats de backend-reviewer et backend-security. À déléguer à l'étape 3 du processus backend-workflow. Pas pour une lecture (voir query-perf), ni pour le frontend."
 tools: Read, Write, Edit, Bash, Grep, Glob, Skill
 model: sonnet
 skills:

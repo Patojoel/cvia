@@ -4,8 +4,11 @@ using CvIa.Application.Shared;
 using CvIa.Domain.Shared.Errors;
 
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+
+using Npgsql;
 
 namespace CvIa.Infrastructure.Shared.Persistence;
 
@@ -57,12 +60,38 @@ internal sealed partial class TransactionalCommandDispatcher(
             db.ChangeTracker.Clear();
             await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
 
-            var response = await HandlerFor(command).Handle(command, handlers, cancellationToken);
-            await db.SaveChangesAsync(cancellationToken);
+            TResponse response;
+            try
+            {
+                response = await HandlerFor(command).Handle(command, handlers, cancellationToken);
+            }
+            catch (DomainError error) when (error is IRecordedRefusal)
+            {
+                await SaveAndCommit(transaction, cancellationToken);
+                throw;
+            }
 
-            await transaction.CommitAsync(cancellationToken);
+            await SaveAndCommit(transaction, cancellationToken);
             return response;
         });
+    }
+
+    private async Task SaveAndCommit(IDbContextTransaction transaction, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            throw new ConcurrencyConflictError();
+        }
+        catch (DbUpdateException error) when (error.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
+        {
+            throw new UniqueConstraintConflict();
+        }
+
+        await transaction.CommitAsync(cancellationToken);
     }
 
     private static long ElapsedMs(long start) => (long)Stopwatch.GetElapsedTime(start).TotalMilliseconds;

@@ -1,0 +1,74 @@
+import {
+  CoinsIcon,
+  FileTextIcon,
+  HouseIcon,
+  PlusIcon,
+  UserIcon,
+} from "lucide-react";
+
+import type { AppShellConfig } from "@/components/app-shell";
+
+import { CANDIDATE_ROUTES } from "../routes/candidateRoutes";
+
+const at = (path: string) => `${CANDIDATE_ROUTES.base}/${path}`;
+
+/**
+ * Navigation de l'espace candidat (PRD §11) : Accueil, Mes CV, + Nouvelle offre,
+ * Crédits, Profil. « Nouvelle offre » est l'action principale, au centre.
+ */
+export const candidateNavigation: AppShellConfig = {
+  brandId: "app.name",
+  homeHref: CANDIDATE_ROUTES.base,
+  navigation: [
+    {
+      links: [
+        {
+          titleId: "nav.home",
+          href: CANDIDATE_ROUTES.base,
+          icon: HouseIcon,
+          tab: true,
+          preload: () => import("../home/infra/ui/HomePageView"),
+        },
+      ],
+    },
+    {
+      labelId: "nav.group.applications",
+      links: [
+        {
+          titleId: "nav.cvs",
+          href: at(CANDIDATE_ROUTES.cvs),
+          icon: FileTextIcon,
+          tab: true,
+          preload: () => import("../cvs/infra/ui/CvsPageView"),
+        },
+        {
+          titleId: "nav.newOffer",
+          href: at(CANDIDATE_ROUTES.newOffer),
+          icon: PlusIcon,
+          tab: true,
+          featured: true,
+          preload: () => import("../offers/infra/ui/NewOfferPageView"),
+        },
+      ],
+    },
+    {
+      labelId: "nav.group.account",
+      links: [
+        {
+          titleId: "nav.credits",
+          href: at(CANDIDATE_ROUTES.credits),
+          icon: CoinsIcon,
+          tab: true,
+          preload: () => import("../credits/infra/ui/CreditsPageView"),
+        },
+        {
+          titleId: "nav.profile",
+          href: at(CANDIDATE_ROUTES.profile),
+          icon: UserIcon,
+          tab: true,
+          preload: () => import("../profile/infra/ui/ProfilePageView"),
+        },
+      ],
+    },
+  ],
+};

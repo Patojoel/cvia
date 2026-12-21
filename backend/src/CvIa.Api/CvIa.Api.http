@@ -8,3 +8,36 @@ GET {{baseUrl}}/openapi/v1.json
 
 ### Route inconnue : doit répondre en ProblemDetails (404)
 GET {{baseUrl}}/api/v1/n-existe-pas
+
+### Pays ouverts au service (anonyme)
+GET {{baseUrl}}/api/v1/countries
+
+
+### Demander un code OTP (le code arrive dans Mailpit : http://localhost:8026)
+POST {{baseUrl}}/api/v1/auth/otp/request
+Content-Type: application/json
+X-CvIa-Request: 1
+
+{
+  "countryCode": "CM",
+  "nationalNumber": "612345678",
+  "channel": "sms",
+  "uiLanguage": "fr",
+  "termsVersion": "2026-12-20"
+}
+
+
+### Vérifier le code (remplacer 123456 par le code lu dans Mailpit) : pose les cookies cvia_at et cvia_rt
+### Le cookie cvia_device vient de la demande de code ; avec ce client, collez-le dans l'en-tête Cookie.
+POST {{baseUrl}}/api/v1/auth/otp/verify
+Content-Type: application/json
+X-CvIa-Request: 1
+
+{
+  "phoneNumber": "+237612345678",
+  "code": "123456"
+}
+
+
+### Profil de l'utilisateur connecté (cookie cvia_at posé par la vérification)
+GET {{baseUrl}}/api/v1/me

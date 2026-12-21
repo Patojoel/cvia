@@ -1,3 +1,5 @@
+using CvIa.Infrastructure.Identity.Tokens;
+
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Options;
@@ -20,7 +22,7 @@ internal static class AuthenticationExtensions
 
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
         services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
-            .Configure<IOptions<JwtOptions>>((bearer, jwt) =>
+            .Configure<IOptions<JwtOptions>, TimeProvider>((bearer, jwt, time) =>
             {
                 // Sans cela, le claim "sub" serait renommé et HttpCurrentUser ne le trouverait pas.
                 bearer.MapInboundClaims = false;
@@ -37,6 +39,28 @@ internal static class AuthenticationExtensions
                     ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
                     ValidTypes = ["at+jwt"],
                     ClockSkew = TimeSpan.FromSeconds(30),
+                    // L'horloge du projet (TimeProvider) décide de l'expiration, comme pour l'émission du jeton.
+                    LifetimeValidator = (notBefore, expires, _, parameters) =>
+                    {
+                        var now = time.GetUtcNow().UtcDateTime;
+                        return expires is not null
+                            && expires.Value >= now - parameters.ClockSkew
+                            && (notBefore is null || notBefore.Value <= now + parameters.ClockSkew);
+                    },
+                };
+                // L'en-tête reste possible (tests, fichier .http) ; sinon le navigateur envoie le cookie HttpOnly.
+                bearer.Events = new JwtBearerEvents
+                {
+                    OnMessageReceived = context =>
+                    {
+                        if (string.IsNullOrEmpty(context.Request.Headers.Authorization)
+                            && context.Request.Cookies.TryGetValue(SessionCookieNames.AccessToken, out var token))
+                        {
+                            context.Token = token;
+                        }
+
+                        return Task.CompletedTask;
+                    },
                 };
             });
 

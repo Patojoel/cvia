@@ -1,0 +1,201 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/parkinsans";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * CV IA : palette bleue et or, police Parkinsans.
+ * Même structure de jetons que social-commerce. Les couples texte/fond visent
+ * WCAG AA (4,5:1 au moins) : à revérifier à chaque changement de teinte.
+ */
+
+/* Clair */
+:root {
+  --radius: 0.75rem;
+
+  /* Surfaces */
+  --background: oklch(0.985 0.004 265);
+  --foreground: oklch(0.2 0.025 265);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.2 0.025 265);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.2 0.025 265);
+
+  /* Marque */
+  --primary: oklch(0.47 0.15 265);
+  --primary-foreground: oklch(0.985 0.01 265);
+  --secondary: oklch(0.945 0.02 265);
+  --secondary-foreground: oklch(0.33 0.09 265);
+  --accent: oklch(0.945 0.022 265);
+  --accent-foreground: oklch(0.33 0.09 265);
+  --highlight: oklch(0.81 0.15 80);
+  --highlight-foreground: oklch(0.27 0.06 60);
+
+  /* Neutres */
+  --muted: oklch(0.955 0.007 265);
+  --muted-foreground: oklch(0.48 0.025 265);
+  --border: oklch(0.905 0.01 265);
+  --input: oklch(0.62 0.016 265); /* bord des champs : contraste ≥ 3:1 (WCAG 1.4.11) */
+  --ring: oklch(0.58 0.14 265);
+
+  /* Statuts (utilisables en texte ET en fond plein avec -foreground) */
+  --destructive: oklch(0.52 0.19 25);
+  --destructive-foreground: oklch(0.99 0.01 25);
+  --success: oklch(0.45 0.115 152);
+  --success-foreground: oklch(0.99 0.01 152);
+  --warning: oklch(0.5 0.11 62);
+  --warning-foreground: oklch(0.99 0.01 62);
+  --info: oklch(0.47 0.14 248);
+  --info-foreground: oklch(0.99 0.01 248);
+
+  /* Barre latérale (bureau) */
+  --sidebar: oklch(0.975 0.006 265);
+  --sidebar-foreground: oklch(0.25 0.025 265);
+  --sidebar-primary: oklch(0.47 0.15 265);
+  --sidebar-primary-foreground: oklch(0.985 0.01 265);
+  --sidebar-accent: oklch(0.935 0.028 265);
+  --sidebar-accent-foreground: oklch(0.31 0.09 265);
+  --sidebar-border: oklch(0.91 0.01 265);
+  --sidebar-ring: oklch(0.58 0.14 265);
+}
+
+/* Sombre */
+.dark {
+  /* Surfaces */
+  --background: oklch(0.165 0.018 265);
+  --foreground: oklch(0.965 0.005 265);
+  --card: oklch(0.205 0.02 265);
+  --card-foreground: oklch(0.965 0.005 265);
+  --popover: oklch(0.225 0.02 265);
+  --popover-foreground: oklch(0.965 0.005 265);
+
+  /* Marque */
+  --primary: oklch(0.74 0.12 265);
+  --primary-foreground: oklch(0.18 0.05 265);
+  --secondary: oklch(0.28 0.035 265);
+  --secondary-foreground: oklch(0.94 0.02 265);
+  --accent: oklch(0.29 0.045 265);
+  --accent-foreground: oklch(0.94 0.02 265);
+  --highlight: oklch(0.82 0.14 82);
+  --highlight-foreground: oklch(0.22 0.05 60);
+
+  /* Neutres */
+  --muted: oklch(0.255 0.018 265);
+  --muted-foreground: oklch(0.72 0.015 265);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(0.55 0.016 265);
+  --ring: oklch(0.66 0.12 265);
+
+  /* Statuts */
+  --destructive: oklch(0.76 0.13 18);
+  --destructive-foreground: oklch(0.24 0.06 20);
+  --success: oklch(0.8 0.13 152);
+  --success-foreground: oklch(0.24 0.05 152);
+  --warning: oklch(0.84 0.13 80);
+  --warning-foreground: oklch(0.25 0.06 60);
+  --info: oklch(0.8 0.1 245);
+  --info-foreground: oklch(0.22 0.05 250);
+
+  /* Barre latérale (bureau) */
+  --sidebar: oklch(0.19 0.02 265);
+  --sidebar-foreground: oklch(0.94 0.005 265);
+  --sidebar-primary: oklch(0.74 0.12 265);
+  --sidebar-primary-foreground: oklch(0.18 0.05 265);
+  --sidebar-accent: oklch(0.27 0.035 265);
+  --sidebar-accent-foreground: oklch(0.94 0.02 265);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.66 0.12 265);
+}
+
+@theme inline {
+  --font-sans: var(--font-body);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-highlight: var(--highlight);
+  --color-highlight-foreground: var(--highlight-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  :root { color-scheme: light; }
+  .dark { color-scheme: dark; }
+  html {
+    @apply font-sans;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-background text-foreground;
+    min-width: 320px;
+    min-height: 100dvh;
+    margin: 0;
+  }
+}
+
+/* Typographie (tailles en rem : le texte suit l'agrandissement du système) */
+:root, .dark {
+  --font-body: "Parkinsans Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-heading: "Parkinsans Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --heading-weight: 700;
+  --heading-tracking: -0.02em;
+}
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+  font-weight: var(--heading-weight);
+  letter-spacing: var(--heading-tracking);
+}
+@utility font-heading {
+  font-family: var(--font-heading);
+  font-weight: var(--heading-weight);
+  letter-spacing: var(--heading-tracking);
+}
+
+/* Barre du bas au-dessus de la zone gestuelle des téléphones */
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}

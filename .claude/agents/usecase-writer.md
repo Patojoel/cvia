@@ -1,6 +1,6 @@
 ---
 name: usecase-writer
-description: "Écrit les cas d'usage métier à partir du cahier des charges (PRD CV IA) : besoin, règles avec exemples, déroulement, refus, scénarios d'acceptation, questions ouvertes. Découpe aussi un module en petits cas d'usage dans docs/backlog.md. À déléguer à l'étape 1 du processus backend-workflow, avant toute conception. N'écrit ni table, ni route, ni code (→ backend-architecture, puis backend-builder)."
+description: "Écrit les cas d'usage métier à partir du cahier des charges (PRD CV IA) : besoin, règles avec exemples, déroulement, refus, scénarios d'acceptation, questions ouvertes. Découpe aussi un module en petits cas d'usage dans docs/backlog.md. À déléguer à l'étape 1 du processus backend-workflow, avant toute conception. N'écrit ni table, ni route, ni code (voir backend-architecture, puis backend-builder)."
 tools: Read, Write, Edit, Grep, Glob
 model: opus
 color: yellow

@@ -1,14 +1,21 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 
 namespace CvIa.IntegrationTests.Infrastructure;
 
 /// <summary>L'API complète en mémoire, branchée sur le PostgreSQL du conteneur, avec une clé JWT de test.</summary>
-public sealed class CvIaApiFactory(string connectionString, string? jwtSigningKey = null) : WebApplicationFactory<Program>
+public sealed class CvIaApiFactory(
+    string connectionString,
+    string? jwtSigningKey = null,
+    Action<IServiceCollection>? configureServices = null,
+    IReadOnlyDictionary<string, string>? settings = null) : WebApplicationFactory<Program>
 {
     public const string AllowedOrigin = "http://localhost:5173";
+    public const string TermsVersion = "2026-12-20";
 
     private const string Issuer = "cvia-tests";
     private const string Audience = "cvia-tests-clients";
@@ -25,6 +32,22 @@ public sealed class CvIaApiFactory(string connectionString, string? jwtSigningKe
         builder.UseSetting("Jwt:Audience", Audience);
         builder.UseSetting("Jwt:SigningKey", jwtSigningKey ?? SigningKey);
         builder.UseSetting("Cors:AllowedOrigins:0", AllowedOrigin);
+        builder.UseSetting("Identity:Otp:Sender", "Smtp");
+        builder.UseSetting("Smtp:Host", "localhost");
+        builder.UseSetting("Smtp:Port", "1026");
+        builder.UseSetting("Smtp:From", "CV IA <no-reply@cvia.local>");
+        builder.UseSetting("Identity:Consent:TermsVersion", TermsVersion);
+        // 32 octets en base64 : clé de test uniquement.
+        builder.UseSetting("Identity:Secrets:HashingKey", "QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVowMTIzNDU=");
+        foreach (var (key, value) in settings ?? new Dictionary<string, string>())
+        {
+            builder.UseSetting(key, value);
+        }
+
+        if (configureServices is not null)
+        {
+            builder.ConfigureTestServices(configureServices);
+        }
     }
 
     /// <summary>Un jeton valide pour cet utilisateur ; les paramètres servent à fabriquer un mauvais jeton.</summary>

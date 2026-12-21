@@ -1,5 +1,7 @@
 using CvIa.Application.Shared;
+using CvIa.Infrastructure.Identity;
 using CvIa.Infrastructure.Shared;
+using CvIa.Infrastructure.Shared.Outbox;
 using CvIa.Infrastructure.Shared.Persistence;
 
 using Microsoft.EntityFrameworkCore;
@@ -27,6 +29,14 @@ public static class DependencyInjection
                 provider.GetRequiredService<ILogger<TransactionalCommandDispatcher>>()));
 
         services.AddScoped<IQueryDispatcher, QueryDispatcher>();
+
+        services.AddOptions<OutboxOptions>().BindConfiguration(OutboxOptions.SectionName).ValidateDataAnnotations().ValidateOnStart();
+        services.AddSingleton(IdentityIntegrationEvents.Register(new IntegrationEventTypes()));
+        services.AddScoped<OutboxWriter>();
+        services.AddSingleton<OutboxProcessor>();
+        services.AddHostedService<OutboxRelay>();
+
+        services.AddIdentityInfrastructure();
 
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<IIdGenerator, GuidV7IdGenerator>();

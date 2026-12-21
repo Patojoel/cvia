@@ -1,0 +1,10 @@
+namespace CvIa.Application.Identity.Queries.GetMe;
+
+/// <summary>Le profil affiché par le front : jamais d'empreinte ni de date d'inscription.</summary>
+/// <param name="Id">Identifiant du compte.</param>
+/// <param name="CountryCode">Pays du compte (ex. CM).</param>
+/// <param name="UiLanguage">Langue de l'interface : fr ou en.</param>
+/// <param name="PhoneNumber">Numéro au format E.164, ou null.</param>
+/// <param name="Email">E-mail (en minuscules), ou null.</param>
+/// <param name="HasGoogleSignIn">Vrai si un compte Google est lié.</param>
+public sealed record MeReadModel(Guid Id, string CountryCode, string UiLanguage, string? PhoneNumber, string? Email, bool HasGoogleSignIn);

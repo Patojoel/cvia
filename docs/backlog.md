@@ -4,22 +4,51 @@ Un seul cas d'usage « En cours » à la fois (skill `backend-workflow`). L'ordr
 
 ## En cours
 
-Aucun. Prochain : découper le module **Identity** avec `usecase-writer`.
+Authentification UC-001 à UC-006. Partie métier validée le 2026-12-20 ; partie technique proposée le 2026-12-20 (`docs/use-cases/UC-001-006-identity-conception-commune.md`), en attente de l'accord du user. Construction en 5 lots ordonnés, un lot à la fois :
+
+| Lot | Contenu | Statut |
+|---|---|---|
+| 1 | Socle : outbox et relais, `processed_events`, erreurs 401/503, refus enregistrés, `23505` → `ConflictError`, CSRF, limiteurs ; pays + seed + `GET /countries` ; `IOtpSender` SMTP (Mailpit) | à faire |
+| 2 | UC-002 Demander un code | à faire |
+| 3 | UC-003 Se connecter par code (+ ouverture de session, cookies, `GET /me`) | à faire |
+| 4 | UC-005 Rester connecté + UC-006 Se déconnecter | à faire |
+| 5 | UC-004 Se connecter avec Google (réel ou fake) | à faire |
 
 ## À faire
+
+### Identity (phase 1, socle)
+
+Dans l'ordre des dépendances. Les fiches UC-001 à UC-006 sont dans `docs/use-cases/`.
+
+| N° | Cas d'usage | Exigences PRD | Écran | Fiche |
+|---|---|---|---|---|
+| UC-001 | Choisir la langue au premier lancement | AUTH-04 | E01 | partie métier validée |
+| UC-002 | Demander un code OTP (pays, numéro, canal) | AUTH-01, AUTH-04 | E02 | partie métier validée |
+| UC-003 | Se connecter avec le code OTP (crée le compte la première fois et annonce « numéro vérifié ») | AUTH-01, AUTH-03 | E03 | partie métier validée |
+| UC-004 | Se connecter avec Google (compte sans numéro possible) | AUTH-02 | E02 | partie métier validée |
+| UC-005 | Rester connecté (renouveler la session) | PRD §7, §10 | aucun | partie métier validée |
+| UC-006 | Se déconnecter | PRD §7 | E20 | partie métier validée |
+| UC-007 | Changer sa langue ou son pays depuis le profil | AUTH-04 | E20 | à écrire |
+| UC-008 | Ajouter un e-mail | AUTH-02 | E20 | à écrire |
+| UC-009 | Confirmer son e-mail par lien | AUTH-02 | aucun | à écrire |
+| UC-010 | Demander la suppression de son compte (confirmation par OTP) | AUTH-05 | E20 | à écrire |
+| UC-011 | Purger les comptes supprimés depuis 30 jours (tâche du système) | AUTH-05 | aucun | à écrire |
+| UC-012 | Ajouter et vérifier un numéro sur un compte Google (à faire avec Billing, avant le premier crédit offert ou paiement) | AUTH-01, AUTH-03 | à définir | à écrire |
+| UC-013 | Lier Google à un compte existant depuis le profil | AUTH-02 | E20 | à écrire |
+
+### Autres modules
 
 Les modules ci-dessous restent **à découper par `usecase-writer`**. Les identifiants viennent du PRD §4.
 
 | Phase PRD | Module | Exigences |
 |---|---|---|
-| 1. Socle | Identity | AUTH-01 à AUTH-05 |
-| 1. Socle | Billing (crédits, packs, recharge Mobile Money Cameroun) | AUTH-03, PAY-01 à PAY-03 |
-| 1. Socle | Cv (CV global) | CVG-01 à CVG-06 |
+| 1. Socle | Billing (crédits, packs, recharge Mobile Money Cameroun) | AUTH-03 (10 crédits offerts en réponse à « numéro vérifié », une fois par numéro, empreinte du numéro gardée), PAY-01 à PAY-03 ; numéro vérifié exigé avant tout paiement (UC-012) |
+| 1. Socle | Cv (CV global) | CVG-01 à CVG-06. Demande du user (2026-12-20) : un **parcours d'accueil après l'inscription** qui mène à la création du CV global (écrans E05 choix de la méthode, E06 question guidée avec barre de progression, E07 vérification d'import), plus d'autres aides de prise en main à préciser. Réutiliser les briques des écrans de connexion (carrousel, progression, barre du haut). |
 | 2. Cœur IA | JobOffers | OFF-01 à OFF-05 |
 | 2. Cœur IA | Cv (CV adaptés, lettres) | CVA-01 à CVA-05 |
 | 2. Cœur IA | Cv (modification, versions) | EDIT-01 à EDIT-05 |
 | 2. Cœur IA | Documents (modèles, PDF) | EXP-01 à EXP-03 |
-| 3. Bêta | Referral | PAY-04 |
+| 3. Bêta | Referral | PAY-04 ; vérifie le code parrain rattaché au compte à l'inscription (UC-003, UC-004) |
 | 3. Bêta | Admin | pays, packs, moyens de paiement, prompts, coûts |
 
 ## Reporté (constats de l'audit sécurité UC-000)
@@ -33,7 +62,7 @@ Les modules ci-dessous restent **à découper par `usecase-writer`**. Les identi
 | Cas d'usage Identity | Limiteur de débit (OTP par numéro et par IP, routes publiques), refresh token, révocation, durée de vie du jeton, claim de rôle admin | dépend de la conception d'Identity |
 | Cas d'usage Identity | CORS avec `AllowCredentials` et `SameSite` si le refresh token passe en cookie | aujourd'hui, pas de cookie |
 | Avant le premier déploiement | `/health` : séparer liveness (publique, sans base) et readiness (interne) | une requête en base par appel anonyme |
-| Premier cas d'usage avec une contrainte d'unicité | traduction `23505` → `ConflictError` dans la persistance | prévu par `backend/CLAUDE.md` §I.5 |
+| Premier cas d'usage avec une contrainte d'unicité | traduction de `23505` en `ConflictError` dans la persistance | prévu par `backend/CLAUDE.md` §I.5 |
 
 ## Terminés
 

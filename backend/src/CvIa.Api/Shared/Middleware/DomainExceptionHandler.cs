@@ -1,6 +1,7 @@
 using CvIa.Domain.Shared.Errors;
 
 using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Mvc;
 
 namespace CvIa.Api.Shared.Middleware;
 
@@ -14,24 +15,28 @@ internal sealed class DomainExceptionHandler(IProblemDetailsService problemDetai
         }
 
         httpContext.Response.StatusCode = status;
+        var problem = new ProblemDetails { Status = status, Detail = error.Message };
+        problem.Extensions["code"] = error.Code;
+        foreach (var (name, value) in error.Details)
+        {
+            problem.Extensions[name] = value;
+        }
+
         return await problemDetails.TryWriteAsync(new ProblemDetailsContext
         {
             HttpContext = httpContext,
             Exception = exception,
-            ProblemDetails =
-            {
-                Status = status,
-                Detail = error.Message,
-                Extensions = { ["code"] = error.Code },
-            },
+            ProblemDetails = problem,
         });
     }
 
     private static int? StatusCodeOf(DomainError error) => error switch
     {
+        UnauthenticatedError => StatusCodes.Status401Unauthorized,
         NotFoundError => StatusCodes.Status404NotFound,
         ConflictError => StatusCodes.Status409Conflict,
         BusinessRuleViolation => StatusCodes.Status422UnprocessableEntity,
+        ServiceUnavailableError => StatusCodes.Status503ServiceUnavailable,
         _ => null,
     };
 }

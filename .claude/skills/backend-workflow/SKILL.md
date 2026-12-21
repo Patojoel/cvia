@@ -71,12 +71,12 @@ Montre ensuite au user ce qui marche (requête et réponse réelles), propose un
 
 | Sigle | Ce qu'il impose ici | Étape | Skill du projet | Skill officiel |
 |---|---|---|---|---|
-| **DDD** | les mots et les règles du métier dans l'agrégat | 2, 3 | `ddd` | — |
+| **DDD** | les mots et les règles du métier dans l'agrégat | 2, 3 | `ddd` | aucun |
 | **CQRS** | écrire et lire par deux chemins séparés | 2, 3, 4 | `hexagonal`, `ef-query` | `dotnet-data:optimizing-ef-core-queries` |
 | **TDD** | le test rouge avant le code, une règle à la fois | 3, 4 | `tdd` | `dotnet-test:test-authoring` |
-| **SOLID** | une classe, une raison de changer ; dépendre des ports | 3, 5 | `clean-code` | — |
-| **KISS / YAGNI** | la solution la plus simple, rien « pour plus tard » | 2, 3, 5 | `clean-code` | — |
+| **SOLID** | une classe, une raison de changer ; dépendre des ports | 3, 5 | `clean-code` | aucun |
+| **KISS / YAGNI** | la solution la plus simple, rien « pour plus tard » | 2, 3, 5 | `clean-code` | aucun |
 | **DRY** | factoriser à la troisième répétition réelle, pas avant | 3, 5 | `clean-code` | `dotnet:csharp-refactoring` |
-| **ACID** | une commande = une transaction = un `SaveChanges` | 3 | `aspnet-stack` | — |
+| **ACID** | une commande = une transaction = un `SaveChanges` | 3 | `aspnet-stack` | aucun |
 | **HTTP** | codes, `TypedResults`, ProblemDetails, OpenAPI | 2, 3 | `aspnet-stack` | `dotnet-aspnetcore:dotnet-webapi` |
-| **Propriété** | chaque donnée filtrée par `UserId` | 3, 6 | `security` | — |
+| **Propriété** | chaque donnée filtrée par `UserId` | 3, 6 | `security` | aucun |

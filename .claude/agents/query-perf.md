@@ -1,6 +1,6 @@
 ---
 name: query-perf
-description: "Écrit ou optimise UNE lecture backend .NET (Query, ReadModel, port de lecture, reader, handler, endpoint GET) : LINQ EF Core AsNoTracking si elle lit une seule table, SQL pur paramétré (Database.SqlQuery interpolé) dès 2 tables. Vérifie les index et l'EXPLAIN sur la vraie base PostgreSQL et rend le rapport d'analyse. À déléguer à l'étape 4 du processus backend-workflow, ou pour une query lente. Pas pour une écriture (→ backend-builder)."
+description: "Écrit ou optimise UNE lecture backend .NET (Query, ReadModel, port de lecture, reader, handler, endpoint GET) : LINQ EF Core AsNoTracking si elle lit une seule table, SQL pur paramétré (Database.SqlQuery interpolé) dès 2 tables. Vérifie les index et l'EXPLAIN sur la vraie base PostgreSQL et rend le rapport d'analyse. À déléguer à l'étape 4 du processus backend-workflow, ou pour une query lente. Pas pour une écriture (voir backend-builder)."
 tools: Read, Write, Edit, Bash, Grep, Glob, Skill
 model: sonnet
 skills:

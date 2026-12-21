@@ -14,11 +14,8 @@ public sealed class ApiSecurityTests(PostgresFixture postgres) : IAsyncLifetime
 {
     private CvIaApiFactory _factory = null!;
 
-    public ValueTask InitializeAsync()
-    {
-        _factory = new CvIaApiFactory(postgres.ConnectionString);
-        return ValueTask.CompletedTask;
-    }
+    public async ValueTask InitializeAsync() =>
+        _factory = new CvIaApiFactory(await postgres.CreateMigratedDatabase());
 
     public async ValueTask DisposeAsync() => await _factory.DisposeAsync();
 
@@ -72,6 +69,35 @@ public sealed class ApiSecurityTests(PostgresFixture postgres) : IAsyncLifetime
         var token = CvIaApiFactory.CreateToken(Guid.CreateVersion7(), tokenType: "JWT");
 
         using var response = await Get("/api/v1/unknown", token);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task The_access_token_is_read_from_the_cvia_at_cookie_when_there_is_no_header()
+    {
+        var cookie = $"cvia_at={CvIaApiFactory.CreateToken(Guid.CreateVersion7())}";
+
+        using var response = await Get("/api/v1/unknown", cookie: cookie);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task A_bad_cookie_token_answers_401()
+    {
+        using var response = await Get("/api/v1/unknown", cookie: "cvia_at=not-a-jwt");
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task The_authorization_header_wins_over_the_cookie()
+    {
+        var goodCookie = $"cvia_at={CvIaApiFactory.CreateToken(Guid.CreateVersion7())}";
+        var expiredHeader = CvIaApiFactory.CreateToken(Guid.CreateVersion7(), lifetime: TimeSpan.FromMinutes(-10));
+
+        using var response = await Get("/api/v1/unknown", expiredHeader, cookie: goodCookie);
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
@@ -140,7 +166,7 @@ public sealed class ApiSecurityTests(PostgresFixture postgres) : IAsyncLifetime
         Assert.Contains(options.Converters, c => c is System.Text.Json.Serialization.JsonStringEnumConverter);
     }
 
-    private async Task<HttpResponseMessage> Get(string path, string? token = null, string? origin = null)
+    private async Task<HttpResponseMessage> Get(string path, string? token = null, string? origin = null, string? cookie = null)
     {
         using var client = _factory.CreateClient();
         using var request = new HttpRequestMessage(HttpMethod.Get, path);
@@ -152,6 +178,11 @@ public sealed class ApiSecurityTests(PostgresFixture postgres) : IAsyncLifetime
         if (origin is not null)
         {
             request.Headers.Add("Origin", origin);
+        }
+
+        if (cookie is not null)
+        {
+            request.Headers.Add("Cookie", cookie);
         }
 
         return await client.SendAsync(request, TestContext.Current.CancellationToken);

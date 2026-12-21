@@ -41,6 +41,34 @@ public sealed class DomainExceptionHandlerTests
     }
 
     [Fact]
+    public async Task An_unauthenticated_error_answers_401_with_its_code()
+    {
+        var response = await RequestThatThrows(new SampleUnauthenticated());
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.Status);
+        Assert.Equal("SAMPLE_UNAUTHENTICATED", response.Code);
+    }
+
+    [Fact]
+    public async Task A_service_that_does_not_answer_gives_503_with_its_code()
+    {
+        var response = await RequestThatThrows(new SampleServiceDown());
+
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, response.Status);
+        Assert.Equal("SAMPLE_SERVICE_DOWN", response.Code);
+    }
+
+    [Fact]
+    public async Task The_numeric_details_of_an_error_reach_the_client_as_extensions()
+    {
+        var response = await RequestThatThrows(new SampleRuleWithDetails());
+
+        Assert.Equal(422, (int)response.Status);
+        Assert.Equal(2, response.Extension("remainingAttempts"));
+        Assert.Equal(900, response.Extension("retryAfterSeconds"));
+    }
+
+    [Fact]
     public async Task Answers_in_problem_details_format()
     {
         var response = await RequestThatThrows(new SampleRuleRefused());
@@ -73,11 +101,28 @@ public sealed class DomainExceptionHandlerTests
         var body = await response.Content.ReadAsStringAsync();
         using var json = JsonDocument.Parse(body);
         var code = json.RootElement.TryGetProperty("code", out var value) ? value.GetString() : null;
+        var numbers = json.RootElement.EnumerateObject()
+            .Where(property => property.Value.ValueKind == JsonValueKind.Number)
+            .ToDictionary(property => property.Name, property => property.Value.GetInt32());
 
-        return new ErrorResponse(response.StatusCode, response.Content.Headers.ContentType?.MediaType, code, body);
+        return new ErrorResponse(response.StatusCode, response.Content.Headers.ContentType?.MediaType, code, body, numbers);
     }
 
-    private sealed record ErrorResponse(HttpStatusCode Status, string? ContentType, string? Code, string Body);
+    private sealed record ErrorResponse(
+        HttpStatusCode Status, string? ContentType, string? Code, string Body, Dictionary<string, int> Numbers)
+    {
+        public int? Extension(string name) => Numbers.TryGetValue(name, out var value) ? value : null;
+    }
+
+    private sealed class SampleUnauthenticated() : UnauthenticatedError("SAMPLE_UNAUTHENTICATED", "Connexion requise.");
+
+    private sealed class SampleServiceDown() : ServiceUnavailableError("SAMPLE_SERVICE_DOWN", "Le service ne répond pas.");
+
+    private sealed class SampleRuleWithDetails() : BusinessRuleViolation("SAMPLE_RULE_WITH_DETAILS", "Refusé.")
+    {
+        public override IReadOnlyDictionary<string, object> Details { get; } =
+            new Dictionary<string, object> { ["remainingAttempts"] = 2, ["retryAfterSeconds"] = 900 };
+    }
 
     private sealed class SampleNotFound() : NotFoundError("SAMPLE_NOT_FOUND", "L'exemple est introuvable.");
 

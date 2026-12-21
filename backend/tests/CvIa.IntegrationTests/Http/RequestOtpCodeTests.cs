@@ -1,0 +1,400 @@
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
+
+using CvIa.Application.Identity.Ports;
+using CvIa.Domain.Identity;
+using CvIa.Domain.Identity.Errors;
+using CvIa.IntegrationTests.Infrastructure;
+
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Time.Testing;
+
+using Npgsql;
+
+namespace CvIa.IntegrationTests.Http;
+
+public sealed class RequestOtpCodeTests(PostgresFixture postgres) : IAsyncLifetime
+{
+    private static readonly DateTimeOffset Start = new(2026, 12, 21, 10, 0, 0, TimeSpan.Zero);
+
+    private readonly RecordingOtpSender _sender = new();
+    private readonly FakeTimeProvider _time = new(Start);
+    private string _connectionString = null!;
+    private CvIaApiFactory _factory = null!;
+
+    public async ValueTask InitializeAsync()
+    {
+        _connectionString = await postgres.CreateMigratedDatabase();
+        _factory = Factory();
+    }
+
+    public async ValueTask DisposeAsync() => await _factory.DisposeAsync();
+
+    [Fact]
+    public async Task S4_a_valid_request_sends_a_code_and_answers_with_relative_durations()
+    {
+        var answer = await Post(Valid());
+
+        Assert.Equal(HttpStatusCode.OK, answer.Status);
+        Assert.Equal("""{"channel":"sms","expiresInSeconds":300,"resendAfterSeconds":60}""", answer.Body);
+        var message = Assert.Single(_sender.Sent);
+        Assert.Equal("+237612345678", message.Phone.Value);
+        Assert.Matches("^[0-9]{6}$", message.Code);
+        Assert.Equal(1, await CountCodes());
+    }
+
+    [Fact]
+    public async Task The_device_cookie_is_http_only_strict_secure_and_scoped_to_the_auth_routes_and_lasts_400_days()
+    {
+        var answer = await Post(Valid());
+
+        var cookie = Assert.Single(answer.SetCookies, c => c.StartsWith("cvia_device=", StringComparison.Ordinal));
+        Assert.Contains("httponly", cookie, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("samesite=strict", cookie, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("secure", cookie, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("path=/api/v1/auth", cookie, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains($"max-age={400 * 24 * 3600}", cookie, StringComparison.OrdinalIgnoreCase);
+        var parts = CookieValue(cookie).Split('.');
+        Assert.True(Guid.TryParse(parts[0], out _));
+        Assert.Matches("^[0-9a-f]{64}$", parts[1]);
+    }
+
+    [Fact]
+    public async Task A_known_device_keeps_its_cookie_and_its_codes_share_the_same_device()
+    {
+        var first = await Post(Valid());
+        var device = DeviceOf(first);
+        _time.Advance(TimeSpan.FromSeconds(60));
+
+        var second = await Post(Valid(), cookie: $"cvia_device={device}");
+
+        Assert.Equal(HttpStatusCode.OK, second.Status);
+        Assert.Empty(second.SetCookies);
+        Assert.Equal([device.Split('.')[0]], await DistinctDevices());
+    }
+
+    [Theory]
+    [InlineData("pas-un-guid")]
+    [InlineData("00000000-0000-0000-0000-000000000000")]
+    public async Task A_device_cookie_that_is_not_valid_is_replaced_by_a_new_one(string value)
+    {
+        var answer = await Post(Valid(), cookie: $"cvia_device={value}");
+
+        Assert.Equal(HttpStatusCode.OK, answer.Status);
+        Assert.NotEqual(value, DeviceOf(answer));
+    }
+
+    [Fact]
+    public async Task A_device_cookie_that_is_a_bare_guid_is_forged_and_replaced_by_a_new_one()
+    {
+        var forged = Guid.CreateVersion7().ToString();
+
+        var answer = await Post(Valid(), cookie: $"cvia_device={forged}");
+
+        Assert.Equal(HttpStatusCode.OK, answer.Status);
+        Assert.DoesNotContain(forged, DeviceOf(answer), StringComparison.Ordinal);
+        Assert.NotEqual([forged], await DistinctDevices());
+    }
+
+    [Fact]
+    public async Task A_device_cookie_with_a_tampered_signature_or_a_swapped_id_is_replaced_by_a_new_one()
+    {
+        var genuine = DeviceOf(await Post(Valid()));
+        _time.Advance(TimeSpan.FromSeconds(60));
+        var signature = genuine[(genuine.IndexOf('.') + 1)..];
+        var tampered = genuine[..^1] + (genuine[^1] == '0' ? '1' : '0');
+        var swapped = Guid.CreateVersion7() + "." + signature;
+
+        foreach (var cookie in new[] { tampered, swapped })
+        {
+            var answer = await Post(Valid(), cookie: $"cvia_device={cookie}");
+
+            Assert.Equal(HttpStatusCode.OK, answer.Status);
+            Assert.NotEqual(cookie, DeviceOf(answer));
+            _time.Advance(TimeSpan.FromSeconds(60));
+        }
+    }
+
+    [Fact]
+    public async Task A_write_without_the_CSRF_header_is_refused_with_403_and_sends_nothing()
+    {
+        var answer = await Post(Valid(), csrf: false);
+
+        Assert.Equal(HttpStatusCode.Forbidden, answer.Status);
+        Assert.Equal("CSRF_HEADER_MISSING", answer.Code);
+        Assert.Empty(_sender.Sent);
+    }
+
+    [Theory]
+    [InlineData("""{"countryCode":"cm","nationalNumber":"612345678","channel":"sms","uiLanguage":"fr","termsVersion":"2026-12-20"}""")]
+    [InlineData("""{"countryCode":"CM","nationalNumber":"61234a678","channel":"sms","uiLanguage":"fr","termsVersion":"2026-12-20"}""")]
+    [InlineData("""{"countryCode":"CM","nationalNumber":"123","channel":"sms","uiLanguage":"fr","termsVersion":"2026-12-20"}""")]
+    [InlineData("""{"countryCode":"CM","nationalNumber":"612345678","channel":"telegram","uiLanguage":"fr","termsVersion":"2026-12-20"}""")]
+    [InlineData("""{"countryCode":"CM","nationalNumber":"612345678","channel":"sms","uiLanguage":"es","termsVersion":"2026-12-20"}""")]
+    [InlineData("""{"countryCode":"CM","nationalNumber":"612345678","channel":"sms","uiLanguage":"fr","termsVersion":"0123456789012345678901234567890123"}""")]
+    [InlineData("""{"nationalNumber":"612345678","channel":"sms","uiLanguage":"fr"}""")]
+    [InlineData("""{"countryCode":"CM","nationalNumber":"612345678","channel":"sms","uiLanguage":"fr","userId":"x"}""")]
+    [InlineData("""not json""")]
+    public async Task An_invalid_body_is_refused_with_400_and_sends_nothing(string json)
+    {
+        var answer = await PostRaw(json);
+
+        Assert.Equal(HttpStatusCode.BadRequest, answer.Status);
+        Assert.Empty(_sender.Sent);
+        Assert.Empty(answer.SetCookies);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("2020-01-01")]
+    public async Task S3_without_the_current_terms_the_answer_is_422_and_nothing_is_sent_nor_remembered(string? terms)
+    {
+        var answer = await Post(Valid(terms: terms));
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, answer.Status);
+        Assert.Equal("TERMS_NOT_ACCEPTED", answer.Code);
+        Assert.Empty(_sender.Sent);
+        Assert.Empty(answer.SetCookies);
+        Assert.Equal(0, await CountCodes());
+    }
+
+    [Fact]
+    public async Task S1_a_number_too_short_for_Cameroon_is_refused_with_PHONE_NUMBER_INVALID()
+    {
+        var answer = await Post(Valid(number: "61234567"));
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, answer.Status);
+        Assert.Equal("PHONE_NUMBER_INVALID", answer.Code);
+        Assert.Empty(_sender.Sent);
+    }
+
+    [Theory]
+    [InlineData("CI")]
+    [InlineData("ZZ")]
+    public async Task R1_an_inactive_or_unknown_country_is_refused_with_COUNTRY_NOT_AVAILABLE(string country)
+    {
+        var answer = await Post(Valid(country: country, number: "0123456789"));
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, answer.Status);
+        Assert.Equal("COUNTRY_NOT_AVAILABLE", answer.Code);
+    }
+
+    [Fact]
+    public async Task R9_WhatsApp_is_refused_in_Cameroon_where_only_SMS_is_active()
+    {
+        var answer = await Post(Valid(channel: "whatsapp"));
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, answer.Status);
+        Assert.Equal("OTP_CHANNEL_UNAVAILABLE", answer.Code);
+    }
+
+    [Fact]
+    public async Task S13_the_message_is_sent_in_English_when_the_visitor_chose_English()
+    {
+        await Post(Valid(language: "en"));
+
+        Assert.Equal(UiLanguage.En, Assert.Single(_sender.Sent).Language);
+    }
+
+    [Fact]
+    public async Task S11_two_different_numbers_get_the_same_answer()
+    {
+        var one = await Post(Valid());
+        var other = await Post(Valid(number: "699999999"));
+
+        Assert.Equal(one.Body, other.Body);
+    }
+
+    [Fact]
+    public async Task S5_S6_a_second_code_is_refused_at_59_seconds_with_one_second_left_and_accepted_at_60()
+    {
+        var device = $"cvia_device={DeviceOf(await Post(Valid()))}";
+        _time.Advance(TimeSpan.FromSeconds(59));
+
+        var tooEarly = await Post(Valid(), cookie: device);
+        _time.Advance(TimeSpan.FromSeconds(1));
+        var onTime = await Post(Valid(), cookie: device);
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, tooEarly.Status);
+        Assert.Equal("OTP_RESEND_TOO_EARLY", tooEarly.Code);
+        Assert.Equal(1, tooEarly.RetryAfterSeconds);
+        Assert.Equal(HttpStatusCode.OK, onTime.Status);
+        Assert.Equal(2, _sender.Sent.Count);
+    }
+
+    [Fact]
+    public async Task S8_the_sixth_code_of_an_hour_is_refused_with_the_time_left_before_the_oldest_leaves_the_window()
+    {
+        var device = $"cvia_device={DeviceOf(await Post(Valid()))}";
+        for (var i = 1; i < 5; i++)
+        {
+            _time.Advance(TimeSpan.FromSeconds(60));
+            Assert.Equal(HttpStatusCode.OK, (await Post(Valid(), cookie: device)).Status);
+        }
+
+        _time.Advance(TimeSpan.FromSeconds(60));
+        var sixth = await Post(Valid(), cookie: device);
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, sixth.Status);
+        Assert.Equal("OTP_TOO_MANY_REQUESTS", sixth.Code);
+        Assert.Equal(3300, sixth.RetryAfterSeconds);
+    }
+
+    [Fact]
+    public async Task S12_when_the_sending_fails_the_answer_is_503_nothing_is_counted_and_a_new_try_works_at_once()
+    {
+        _sender.FailWith = new OtpDeliveryFailed();
+
+        var failed = await Post(Valid());
+        _sender.FailWith = null;
+        var retry = await Post(Valid());
+
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, failed.Status);
+        Assert.Equal("OTP_DELIVERY_FAILED", failed.Code);
+        Assert.Empty(failed.SetCookies);
+        Assert.Equal(HttpStatusCode.OK, retry.Status);
+        Assert.Equal(1, await CountCodes());
+    }
+
+    [Fact]
+    public async Task S14_a_double_tap_sends_only_one_code()
+    {
+        _sender.Delay = TimeSpan.FromMilliseconds(400);
+
+        var answers = await Task.WhenAll(Post(Valid()), Post(Valid()));
+
+        Assert.Single(answers, a => a.Status == HttpStatusCode.OK);
+        Assert.Single(answers, a => a.Code == "OTP_RESEND_TOO_EARLY");
+        Assert.Single(_sender.Sent);
+        Assert.Equal(1, await CountCodes());
+    }
+
+    [Fact]
+    public async Task The_per_IP_limiter_answers_429_after_its_hourly_limit()
+    {
+        await using var limited = Factory(new Dictionary<string, string> { ["RateLimiting:OtpRequestsPerIpPerHour"] = "2" });
+
+        var first = await Post(Valid(country: "ZZ"), limited);
+        var second = await Post(Valid(country: "ZZ"), limited);
+        var third = await Post(Valid(country: "ZZ"), limited);
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, first.Status);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, second.Status);
+        Assert.Equal(HttpStatusCode.TooManyRequests, third.Status);
+        Assert.Equal("TOO_MANY_REQUESTS", third.Code);
+    }
+
+    [Fact]
+    public async Task The_clear_code_and_the_number_are_never_written_to_the_database()
+    {
+        await Post(Valid());
+        var code = Assert.Single(_sender.Sent).Code;
+
+        var dump = await DumpOfCodeTables();
+
+        Assert.DoesNotContain(code, dump, StringComparison.Ordinal);
+        Assert.DoesNotContain("612345678", dump, StringComparison.Ordinal);
+    }
+
+    // --- Mise en place ---
+
+    private CvIaApiFactory Factory(Dictionary<string, string>? settings = null) =>
+        new(_connectionString, configureServices: services =>
+        {
+            services.RemoveAll<IOtpSender>();
+            services.AddSingleton<IOtpSender>(_sender);
+            services.RemoveAll<TimeProvider>();
+            services.AddSingleton<TimeProvider>(_time);
+        }, settings: settings);
+
+    private static string Valid(string country = "CM", string number = "612345678", string channel = "sms", string language = "fr", string? terms = CvIaApiFactory.TermsVersion) =>
+        JsonSerializer.Serialize(new Dictionary<string, string?>
+        {
+            ["countryCode"] = country,
+            ["nationalNumber"] = number,
+            ["channel"] = channel,
+            ["uiLanguage"] = language,
+            ["termsVersion"] = terms,
+        }.Where(pair => pair.Value is not null).ToDictionary());
+
+    private Task<Answer> Post(string json, string? cookie = null, bool csrf = true) => Send(_factory, json, cookie, csrf);
+
+    private static Task<Answer> Post(string json, CvIaApiFactory factory) => Send(factory, json, cookie: null, csrf: true);
+
+    private Task<Answer> PostRaw(string json) => Send(_factory, json, cookie: null, csrf: true);
+
+    private static async Task<Answer> Send(CvIaApiFactory factory, string json, string? cookie, bool csrf)
+    {
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = false });
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/v1/auth/otp/request")
+        {
+            Content = new StringContent(json, System.Text.Encoding.UTF8, "application/json"),
+        };
+        if (csrf)
+        {
+            request.Headers.Add("X-CvIa-Request", "1");
+        }
+
+        if (cookie is not null)
+        {
+            request.Headers.Add("Cookie", cookie);
+        }
+
+        using var response = await client.SendAsync(request, TestContext.Current.CancellationToken);
+        var body = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+        string? code = null;
+        int? retryAfter = null;
+        if (response.Content.Headers.ContentType?.MediaType == "application/problem+json")
+        {
+            using var problem = JsonDocument.Parse(body);
+            code = problem.RootElement.TryGetProperty("code", out var c) ? c.GetString() : null;
+            retryAfter = problem.RootElement.TryGetProperty("retryAfterSeconds", out var r) ? r.GetInt32() : null;
+        }
+
+        var cookies = response.Headers.TryGetValues("Set-Cookie", out var values) ? values.ToList() : [];
+        return new Answer(response.StatusCode, body, code, retryAfter, cookies);
+    }
+
+    private static string DeviceOf(Answer answer) =>
+        CookieValue(Assert.Single(answer.SetCookies, c => c.StartsWith("cvia_device=", StringComparison.Ordinal)));
+
+    private static string CookieValue(string setCookie) => setCookie.Split(';')[0].Split('=')[1];
+
+    private async Task<int> CountCodes() => await Scalar<int>("SELECT count(*)::int FROM one_time_codes");
+
+    private async Task<List<string>> DistinctDevices()
+    {
+        await using var connection = await Open();
+        await using var command = new NpgsqlCommand("SELECT DISTINCT device_id::text FROM one_time_codes", connection);
+        await using var reader = await command.ExecuteReaderAsync(TestContext.Current.CancellationToken);
+        var devices = new List<string>();
+        while (await reader.ReadAsync(TestContext.Current.CancellationToken))
+        {
+            devices.Add(reader.GetString(0));
+        }
+
+        return devices;
+    }
+
+    private async Task<string> DumpOfCodeTables() => await Scalar<string>(
+        "SELECT coalesce(string_agg(c::text, ' '), '') || coalesce((SELECT string_agg(x::text, ' ') FROM one_time_code_contexts x), '') FROM one_time_codes c");
+
+    private async Task<T> Scalar<T>(string sql)
+    {
+        await using var connection = await Open();
+        await using var command = new NpgsqlCommand(sql, connection);
+        return (T)(await command.ExecuteScalarAsync(TestContext.Current.CancellationToken))!;
+    }
+
+    private async Task<NpgsqlConnection> Open()
+    {
+        var connection = new NpgsqlConnection(_connectionString);
+        await connection.OpenAsync(TestContext.Current.CancellationToken);
+        return connection;
+    }
+
+    private sealed record Answer(HttpStatusCode Status, string Body, string? Code, int? RetryAfterSeconds, List<string> SetCookies);
+}

@@ -1,0 +1,79 @@
+using CvIa.Application.Identity.Commands.RequestOtpCode;
+using CvIa.Application.Identity.Commands.SignInWithOtp;
+using CvIa.Application.Identity.Ports;
+using CvIa.Application.Identity.Queries.GetMe;
+using CvIa.Application.Identity.Queries.ListActiveCountries;
+using CvIa.Application.Shared;
+using CvIa.Domain.Identity;
+using CvIa.Infrastructure.Identity.Options;
+using CvIa.Infrastructure.Identity.Persistence;
+using CvIa.Infrastructure.Identity.Providers;
+using CvIa.Infrastructure.Identity.Readers;
+using CvIa.Infrastructure.Identity.Tokens;
+
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
+
+namespace CvIa.Infrastructure.Identity;
+
+internal static class IdentityServiceCollectionExtensions
+{
+    public static IServiceCollection AddIdentityInfrastructure(this IServiceCollection services)
+    {
+        services.AddOptions<SmtpOptions>().BindConfiguration(SmtpOptions.SectionName).ValidateDataAnnotations().ValidateOnStart();
+        services.AddOptions<OtpOptions>().BindConfiguration(OtpOptions.SectionName).ValidateDataAnnotations().ValidateOnStart();
+        services.AddSingleton<IValidateOptions<OtpOptions>, OtpOptionsValidator>();
+
+        services.AddOptions<ConsentOptions>().BindConfiguration(ConsentOptions.SectionName).ValidateDataAnnotations().ValidateOnStart();
+        services.AddOptions<IdentitySecretsOptions>()
+            .BindConfiguration(IdentitySecretsOptions.SectionName)
+            .ValidateDataAnnotations()
+            .Validate(
+                secrets => secrets.DecodeHashingKey() is not null,
+                $"Identity:Secrets:HashingKey doit être du base64 d'au moins {IdentitySecretsOptions.MinHashingKeyBytes} octets (openssl rand -base64 32).")
+            .ValidateOnStart();
+
+        services.AddSingleton(provider =>
+        {
+            var otp = provider.GetRequiredService<IOptions<OtpOptions>>().Value;
+            return new OtpPolicy(
+                TimeSpan.FromSeconds(otp.CodeLifetimeSeconds),
+                TimeSpan.FromSeconds(otp.ResendDelaySeconds),
+                TimeSpan.FromMinutes(otp.WindowMinutes),
+                otp.MaxCodesPerNumber,
+                otp.MaxCodesPerDevice,
+                otp.MaxAttempts,
+                TimeSpan.FromMinutes(otp.LockoutMinutes),
+                TimeSpan.FromSeconds(otp.VerificationReplaySeconds));
+        });
+        services.AddSingleton(provider => new ConsentPolicy(provider.GetRequiredService<IOptions<ConsentOptions>>().Value.TermsVersion));
+
+        services.AddOptions<SessionOptions>().BindConfiguration(SessionOptions.SectionName).ValidateDataAnnotations().ValidateOnStart();
+        services.AddSingleton(provider =>
+        {
+            var session = provider.GetRequiredService<IOptions<SessionOptions>>().Value;
+            return new SessionPolicy(TimeSpan.FromDays(session.LifetimeDays), TimeSpan.FromSeconds(session.PreviousTokenGraceSeconds));
+        });
+
+        services.AddSingleton<IAccessTokenIssuer, JwtAccessTokenIssuer>();
+        services.AddSingleton<IRefreshTokenGenerator, RandomRefreshTokenGenerator>();
+        services.AddSingleton<IOtpSender, SmtpOtpSender>();
+        services.AddSingleton<IOneTimeCodeGenerator, RandomOneTimeCodeGenerator>();
+        services.AddSingleton<IIdentityHasher, HmacIdentityHasher>();
+
+        services.AddScoped<ICountryRepository, EfCountryRepository>();
+        services.AddScoped<IOneTimeCodeRepository, EfOneTimeCodeRepository>();
+        services.AddScoped<IUserRepository, EfUserRepository>();
+        services.AddScoped<ISessionRepository, EfSessionRepository>();
+        services.AddScoped<ICommandHandler<SignInWithOtpCommand, SignInWithOtpResponse>, SignInWithOtpHandler>();
+        services.AddScoped<ICommandHandler<RequestOtpCodeCommand, RequestOtpCodeResponse>, RequestOtpCodeHandler>();
+
+        services.AddScoped<IMeReader, EfMeReader>();
+        services.AddScoped<IQueryHandler<GetMeQuery, MeReadModel>, GetMeHandler>();
+
+        services.AddScoped<IListActiveCountriesReader, EfListActiveCountriesReader>();
+        services.AddScoped<IQueryHandler<ListActiveCountriesQuery, IReadOnlyList<CountryReadModel>>, ListActiveCountriesHandler>();
+
+        return services;
+    }
+}

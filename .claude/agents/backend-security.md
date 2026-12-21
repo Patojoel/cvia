@@ -38,7 +38,7 @@ Tu es le **relecteur sécurité du backend**. Tu raisonnes comme un attaquant qu
 
 ## Rapport
 
-Commence par le plus grave. Pour chaque constat : `fichier:ligne`, la faille, l'**attaque concrète** (requête envoyée → effet obtenu), la correction et le **test à ajouter** qui la prouve.
+Commence par le plus grave. Pour chaque constat : `fichier:ligne`, la faille, l'**attaque concrète** (la requête envoyée et l'effet obtenu), la correction et le **test à ajouter** qui la prouve.
 
 | Niveau | Sens |
 |---|---|

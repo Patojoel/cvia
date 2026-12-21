@@ -31,7 +31,10 @@ Un terme = un mot. Tout nouveau terme entre ici **avant** d'être codé. Le code
 | Numéro de téléphone | `PhoneNumber` | format international E.164 |
 | Canal d'envoi du code | `OtpChannel` | SMS ou WhatsApp, actifs par pays |
 | Blocage du numéro | `OtpLockout` | 15 min après 3 codes faux (AUTH-01) |
-| Langue de l'interface | `UiLanguage` | FR ou EN ; faux ami : la langue d'un CV |
+| Langue de l'interface | `UiLanguage` | FR ou EN ; faux ami : la langue d'un CV. Une fois connecté, c'est la langue du compte : elle vaut sur tout téléphone et pour les SMS et e-mails envoyés au compte ; elle se change depuis le profil (UC-007a) |
+| Changer la langue de l'interface | `ChangeUiLanguage` | commande de UC-007a (`PUT /me/ui-language`, méthode `User.ChangeUiLanguage`) ; côté front, un choix fait sans réseau est un **changement de langue en attente** (la dernière valeur seulement), envoyé au retour du réseau |
+| Langue d'un CV | `CvLanguage` | FR ou EN, propre à chaque CV ; indépendante de la langue de l'interface (PRD §6, UC-001 R7) |
+| Profil | `Profile` (écran E20) | réglages du compte de l'utilisateur connecté : langue, pays, e-mail, déconnexion, suppression du compte |
 | Session | `Session` | une par téléphone connecté ; ouverte, renouvelée, expirée, terminée ; 30 jours glissants |
 | Jeton d'accès | `AccessToken` | courte durée |
 | Jeton de renouvellement | `RefreshToken` | à usage unique, prolonge la session. Le précédent reste accepté 60 s (`SessionPolicy.PreviousTokenGrace`) ; rejoué plus tard, il fait **révoquer** la session (étape `revoked`, code `SESSION_REVOKED`) |

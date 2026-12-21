@@ -7,4 +7,5 @@ export const authApiRoutes = {
   session: "auth/session",
   refreshSession: "auth/session/refresh",
   googleStart: "auth/google/start",
+  uiLanguage: "me/ui-language",
 } as const;

@@ -1,6 +1,7 @@
 import { HttpProvider } from "@/infrastructure/http/HttpProvider";
 
 import type { AuthWriteGateway } from "../../../gateway/write/AuthWriteGateway";
+import type { ChangeUiLanguageCommand } from "../../../usecases/change-ui-language/ChangeUiLanguageCommand";
 import type { RequestOtpCommand } from "../../../usecases/request-otp/RequestOtpCommand";
 import type { RequestOtpResponse } from "../../../usecases/request-otp/RequestOtpResponse";
 import type { VerifyOtpCommand } from "../../../usecases/verify-otp/VerifyOtpCommand";
@@ -34,5 +35,13 @@ export class HttpAuthWriteGateway
 
   logOut(): Promise<void> {
     return this.deleteWithResult({ url: authApiRoutes.session });
+  }
+
+  /** UC-007a : 204 sans corps, même si la langue est déjà active. */
+  changeUiLanguage(command: ChangeUiLanguageCommand): Promise<void> {
+    return this.putWithResult<void>({
+      url: authApiRoutes.uiLanguage,
+      command: AuthFactory.toChangeUiLanguageApi(command),
+    });
   }
 }

@@ -43,6 +43,16 @@ X-CvIa-Request: 1
 GET {{baseUrl}}/api/v1/me
 
 
+### Changer la langue du compte : 204 sans corps (même si la langue est déjà active). Corps : { "uiLanguage": "fr" ou "en" }
+PUT {{baseUrl}}/api/v1/me/ui-language
+Content-Type: application/json
+X-CvIa-Request: 1
+
+{
+  "uiLanguage": "en"
+}
+
+
 ### Renouveler la session (le cookie cvia_rt est envoyé par le navigateur ; avec ce client, collez-le dans Cookie).
 ### Réponse : { accessTokenExpiresAt } + nouveaux cookies cvia_at et cvia_rt. Aucun corps n'est envoyé.
 POST {{baseUrl}}/api/v1/auth/session/refresh

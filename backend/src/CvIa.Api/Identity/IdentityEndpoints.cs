@@ -132,6 +132,24 @@ public static class IdentityEndpoints
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status404NotFound);
 
+        // 204 sans corps, y compris si la langue est déjà active (UC-007a R3). Le compte est celui du jeton.
+        api.MapPut("/me/ui-language", async (ChangeUiLanguageRequest body, ICurrentUser user, ICommandDispatcher commands,
+                CancellationToken ct) =>
+            {
+                await commands.Send(ChangeUiLanguageMapper.ToCommand(body, user), ct);
+                return TypedResults.NoContent();
+            })
+            .RequireAuthorization()
+            .WithTags("Me")
+            .WithName("ChangeUiLanguage")
+            .WithSummary("Changer la langue de l'interface du compte connecté")
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict);
+
         return api;
     }
 }

@@ -2,6 +2,8 @@ import type { AuthReadGateway } from "../../gateway/read/AuthReadGateway";
 import type { AuthWriteGateway } from "../../gateway/write/AuthWriteGateway";
 import type { Country } from "../../models/Country";
 import type { SessionUser } from "../../models/SessionUser";
+import type { UiLanguage } from "../../models/UiLanguage";
+import type { ChangeUiLanguageCommand } from "../../usecases/change-ui-language/ChangeUiLanguageCommand";
 import type { RequestOtpCommand } from "../../usecases/request-otp/RequestOtpCommand";
 import type { RequestOtpResponse } from "../../usecases/request-otp/RequestOtpResponse";
 import type { VerifyOtpCommand } from "../../usecases/verify-otp/VerifyOtpCommand";
@@ -47,6 +49,14 @@ export class FakeAuthWriteGateway implements AuthWriteGateway {
     accessTokenExpiresAt: "2026-12-21T10:15:00Z",
   });
   logOutAnswer: () => Promise<void> = async () => undefined;
+  /** Langues reçues par l'API, dans l'ordre d'envoi (UC-007a). */
+  readonly uiLanguages: UiLanguage[] = [];
+  uiLanguageAnswer: () => Promise<void> = async () => undefined;
+
+  async changeUiLanguage(command: ChangeUiLanguageCommand): Promise<void> {
+    this.uiLanguages.push(command.uiLanguage);
+    return this.uiLanguageAnswer();
+  }
 
   async requestOtp(command: RequestOtpCommand): Promise<RequestOtpResponse> {
     this.requested.push(command);

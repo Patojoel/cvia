@@ -4,6 +4,7 @@ import type { AppStore } from "@/app/store/create-store";
 import { CANDIDATE_ROUTES } from "@/modules/candidate/routes/candidateRoutes";
 import type { ErrorState } from "@/shared/errors/getErrorState";
 
+import { sendPendingUiLanguage } from "../../usecases/change-ui-language/ChangeUiLanguageAsync";
 import { sendPendingLogOut } from "../../usecases/log-out/LogOutAsync";
 import { AUTH_ROUTES } from "../../routes/authRoutes";
 import { authApi } from "../api/authApi";
@@ -13,6 +14,8 @@ import { authLocalStorage } from "../storage/authLocalStorage";
 async function readSession(store: AppStore) {
   await store.dispatch(sendPendingLogOut());
   if (!authLocalStorage.mayBeSignedIn()) return "signedOut" as const;
+  // UC-007a R7 : avant GET /me, pour qu'un compte encore ancien ne remette pas l'ancienne langue.
+  await store.dispatch(sendPendingUiLanguage());
 
   const request = store.dispatch(authApi.endpoints.getMe.initiate());
   try {

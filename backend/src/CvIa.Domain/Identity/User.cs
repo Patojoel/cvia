@@ -41,7 +41,7 @@ public sealed class User : AggregateRoot
         _phoneNumber = phoneNumber;
     }
 
-    public UiLanguage Language { get; }
+    public UiLanguage Language { get; private set; }
 
     public static User RegisterWithPhone(
         Guid id,
@@ -84,6 +84,18 @@ public sealed class User : AggregateRoot
             new GoogleLink(identity.GoogleId, now));
         user.Record(new UserRegistered(id, countryCode, language.Code(), "google", referralCode, now));
         return user;
+    }
+
+    /// <summary>UC-007a : la langue choisie devient celle du compte (R5). La même langue ne change rien et renvoie <c>false</c> (R3).</summary>
+    public bool ChangeUiLanguage(UiLanguage language)
+    {
+        if (language == Language)
+        {
+            return false;
+        }
+
+        Language = language;
+        return true;
     }
 
     public static User Restore(Guid id, string countryCode, UiLanguage language, PhoneNumber? phoneNumber, int version) =>

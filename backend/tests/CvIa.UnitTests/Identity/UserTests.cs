@@ -111,4 +111,31 @@ public sealed class UserTests
         Assert.Null(snapshot.Email);
         Assert.Null(snapshot.Google);
     }
+
+    // --- UC-007a : changer la langue du compte ---
+
+    [Fact]
+    public void UC007a_R5_changing_the_language_makes_it_the_language_of_the_account_and_says_so()
+    {
+        var user = User.Restore(Id, "CM", UiLanguage.Fr, Phone, version: 0);
+
+        var isChanged = user.ChangeUiLanguage(UiLanguage.En);
+
+        Assert.True(isChanged);
+        Assert.Equal(UiLanguage.En, user.Language);
+        Assert.Equal(UiLanguage.En, user.ToSnapshot().Language);
+        Assert.Empty(user.PullEvents());
+    }
+
+    [Fact]
+    public void UC007a_R3_choosing_the_active_language_changes_nothing()
+    {
+        var user = User.Restore(Id, "CM", UiLanguage.Fr, Phone, version: 0);
+
+        var isChanged = user.ChangeUiLanguage(UiLanguage.Fr);
+
+        Assert.False(isChanged);
+        Assert.Equal(UiLanguage.Fr, user.Language);
+        Assert.Empty(user.PullEvents());
+    }
 }

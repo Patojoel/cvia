@@ -1,4 +1,5 @@
 using CvIa.Domain.Identity;
+using CvIa.Domain.Identity.Errors;
 using CvIa.Infrastructure.Shared.Outbox;
 using CvIa.Infrastructure.Shared.Persistence;
 
@@ -6,9 +7,23 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CvIa.Infrastructure.Identity.Persistence;
 
-/// <summary>Écriture seulement par INSERT : un compte n'est jamais réécrit (numéro, e-mail et identifiant Google sont uniques, tranchés par la base).</summary>
+/// <summary>
+/// Un compte s'écrit par INSERT (numéro, e-mail et identifiant Google sont uniques, tranchés par la base). Un compte existant ne change
+/// que par sa langue (UC-007a), avec la <c>version</c> lue comme valeur d'origine ; la même langue n'écrit rien.
+/// </summary>
 internal sealed class EfUserRepository(CvIaDbContext db, OutboxWriter outbox) : IUserRepository
 {
+    public async Task<User> Get(Guid userId, CancellationToken cancellationToken)
+    {
+        var record = await db.Users.SingleOrDefaultAsync(user => user.Id == userId, cancellationToken) ?? throw new UserNotFound();
+        return User.Restore(
+            record.Id,
+            record.CountryCode,
+            IdentityCodes.ParseLanguage(record.UiLanguage),
+            record.PhoneNumber is null ? null : PhoneNumber.FromE164(record.PhoneNumber),
+            record.Version);
+    }
+
     public async Task<User?> FindByPhone(PhoneNumber phoneNumber, CancellationToken cancellationToken)
     {
         var value = phoneNumber.Value;
@@ -47,7 +62,17 @@ internal sealed class EfUserRepository(CvIaDbContext db, OutboxWriter outbox) : 
     {
         if (!user.IsNew)
         {
-            throw new InvalidOperationException("Un compte existant ne se modifie pas dans ce lot.");
+            var record = db.Users.Local.Single(r => r.Id == user.Id);
+            var language = user.Language.Code();
+            if (record.UiLanguage != language)
+            {
+                record.UiLanguage = language;
+                db.Entry(record).Property(r => r.Version).OriginalValue = user.Version;
+                record.Version = user.Version + 1;
+            }
+
+            outbox.Add(user.PullEvents());
+            return Task.CompletedTask;
         }
 
         var snapshot = user.ToSnapshot();

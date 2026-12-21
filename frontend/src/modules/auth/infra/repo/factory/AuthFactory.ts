@@ -5,6 +5,7 @@ import type { OtpChannel } from "../../../models/OtpChannel";
 import { nationalDigits } from "../../../models/phoneNumber";
 import type { SessionUser } from "../../../models/SessionUser";
 import type { UiLanguage } from "../../../models/UiLanguage";
+import type { ChangeUiLanguageCommand } from "../../../usecases/change-ui-language/ChangeUiLanguageCommand";
 import type { RequestOtpCommand } from "../../../usecases/request-otp/RequestOtpCommand";
 import type { RequestOtpResponse } from "../../../usecases/request-otp/RequestOtpResponse";
 import type { VerifyOtpCommand } from "../../../usecases/verify-otp/VerifyOtpCommand";
@@ -26,6 +27,7 @@ export type RequestOtpApiRequest = Schemas["RequestOtpCodeRequest"];
 export type RequestOtpApiDto = Schemas["RequestOtpCodeBody"];
 export type VerifyOtpApiRequest = Schemas["SignInWithOtpRequest"];
 export type VerifyOtpApiDto = Schemas["SignInWithOtpBody"];
+export type ChangeUiLanguageApiRequest = Schemas["ChangeUiLanguageRequest"];
 
 const isOtpChannel = (value: unknown): value is OtpChannel =>
   value === "sms" || value === "whatsapp";
@@ -47,6 +49,12 @@ export const AuthFactory = {
       uiLanguage,
       termsVersion,
     };
+  },
+
+  toChangeUiLanguageApi(
+    command: ChangeUiLanguageCommand,
+  ): ChangeUiLanguageApiRequest {
+    return { uiLanguage: command.uiLanguage };
   },
 
   toRequestOtpApi(command: RequestOtpCommand): RequestOtpApiRequest {

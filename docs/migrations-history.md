@@ -9,3 +9,5 @@
 
 Lots 4 et 5 (UC-005, UC-006, UC-004) : aucune migration. Les quatre tables `session*` du lot 3 suffisent (INSERT d une étape, de sa fin et d un jeton ; `sessions.version` incrémentée).
 Le lot 5 (UC-004) écrit dans `user_emails` et `user_google_identities`, créées au lot 3.
+
+UC-007a (2026-12-21) : aucune migration. La langue est déjà portée par `users.ui_language` (CHECK `fr`/`en`) ; le changement met à jour cette colonne et `users.version`.

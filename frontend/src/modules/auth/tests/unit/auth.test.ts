@@ -19,6 +19,10 @@ import {
   sendPendingLogOut,
 } from "../../usecases/log-out/LogOutAsync";
 import { requestOtpAsync } from "../../usecases/request-otp/RequestOtpAsync";
+import {
+  changeUiLanguageAsync,
+  sendPendingUiLanguage,
+} from "../../usecases/change-ui-language/ChangeUiLanguageAsync";
 import { verifyOtpAsync } from "../../usecases/verify-otp/VerifyOtpAsync";
 import {
   CAMEROON,
@@ -243,5 +247,138 @@ describe("Indice de session (aucun 401 pour un visiteur)", () => {
     await dispatch(logOutAsync());
 
     expect(authLocalStorage.mayBeSignedIn()).toBe(false);
+  });
+});
+
+describe("Langue du compte (UC-007a)", () => {
+  const signedIn = () => authLocalStorage.setSignedIn(true);
+
+  it("envoie la langue choisie et ne garde rien en attente (S4)", async () => {
+    const { dispatch, write } = setup();
+    signedIn();
+
+    await dispatch(changeUiLanguageAsync({ uiLanguage: "en" }));
+
+    expect(write.uiLanguages).toEqual(["en"]);
+    expect(authLocalStorage.getPendingUiLanguage()).toBeNull();
+  });
+
+  it("reporte le choix dans le compte en cache, sans attendre l'API", async () => {
+    const { store, dispatch, read, write } = setup();
+    signedIn();
+    read.me = async () => ({
+      id: "u1",
+      countryCode: "CM",
+      uiLanguage: "fr",
+      phoneNumber: "+237612345678",
+      email: null,
+      hasGoogleSignIn: false,
+    });
+    await store.dispatch(authApi.endpoints.getMe.initiate());
+    let release = () => undefined as void;
+    write.uiLanguageAnswer = () =>
+      new Promise<void>((resolve) => {
+        release = resolve;
+      });
+
+    const sending = dispatch(changeUiLanguageAsync({ uiLanguage: "en" }));
+
+    expect(
+      authApi.endpoints.getMe.select()(store.getState()).data?.uiLanguage,
+    ).toBe("en");
+    release();
+    await sending;
+  });
+
+  it("garde le choix hors ligne et l'envoie au retour du réseau (S7)", async () => {
+    const { dispatch, write } = setup();
+    signedIn();
+    write.uiLanguageAnswer = () => Promise.reject(new InternetErrorException());
+
+    await dispatch(changeUiLanguageAsync({ uiLanguage: "en" }));
+    expect(authLocalStorage.getPendingUiLanguage()).toBe("en");
+
+    write.uiLanguageAnswer = async () => undefined;
+    await dispatch(sendPendingUiLanguage());
+
+    expect(write.uiLanguages).toEqual(["en", "en"]);
+    expect(authLocalStorage.getPendingUiLanguage()).toBeNull();
+  });
+
+  it("n'envoie que le dernier choix fait hors ligne (R7, S8)", async () => {
+    const { dispatch, write } = setup();
+    signedIn();
+    write.uiLanguageAnswer = () => Promise.reject(new InternetErrorException());
+    await dispatch(changeUiLanguageAsync({ uiLanguage: "en" }));
+    await dispatch(changeUiLanguageAsync({ uiLanguage: "fr" }));
+    write.uiLanguages.length = 0;
+
+    write.uiLanguageAnswer = async () => undefined;
+    await dispatch(sendPendingUiLanguage());
+
+    expect(write.uiLanguages).toEqual(["fr"]);
+  });
+
+  it("envoie à son tour un choix fait pendant un envoi (R8)", async () => {
+    const { dispatch, write } = setup();
+    signedIn();
+    let release = () => undefined as void;
+    write.uiLanguageAnswer = () =>
+      new Promise<void>((resolve) => {
+        release = resolve;
+      });
+
+    const first = dispatch(changeUiLanguageAsync({ uiLanguage: "en" }));
+    const second = dispatch(changeUiLanguageAsync({ uiLanguage: "fr" }));
+    write.uiLanguageAnswer = async () => undefined;
+    release();
+    await Promise.all([first, second]);
+
+    expect(write.uiLanguages).toEqual(["en", "fr"]);
+    expect(authLocalStorage.getPendingUiLanguage()).toBeNull();
+  });
+
+  it("réessaie plus tard après un conflit de version", async () => {
+    const { dispatch, write } = setup();
+    signedIn();
+    write.uiLanguageAnswer = () =>
+      Promise.reject(
+        new HttpException({ status: 409, message: "", code: "CONCURRENCY_CONFLICT" }),
+      );
+
+    await dispatch(changeUiLanguageAsync({ uiLanguage: "en" }));
+
+    expect(authLocalStorage.getPendingUiLanguage()).toBe("en");
+  });
+
+  it("abandonne l'envoi si la session est terminée, la langue reste sur le téléphone (Q1)", async () => {
+    const { dispatch, write } = setup();
+    signedIn();
+    write.uiLanguageAnswer = () =>
+      Promise.reject(new HttpException({ status: 401, message: "" }));
+
+    await dispatch(changeUiLanguageAsync({ uiLanguage: "en" }));
+
+    expect(authLocalStorage.getPendingUiLanguage()).toBeNull();
+  });
+
+  it("n'envoie rien sans session sur ce téléphone", async () => {
+    const { dispatch, write } = setup();
+
+    await dispatch(changeUiLanguageAsync({ uiLanguage: "en" }));
+
+    expect(write.uiLanguages).toEqual([]);
+    expect(authLocalStorage.getPendingUiLanguage()).toBeNull();
+  });
+
+  it("oublie le choix en attente à la déconnexion (Q3)", async () => {
+    const { dispatch, write } = setup();
+    signedIn();
+    write.uiLanguageAnswer = () => Promise.reject(new InternetErrorException());
+    await dispatch(changeUiLanguageAsync({ uiLanguage: "en" }));
+
+    await dispatch(logOutAsync());
+
+    expect(authLocalStorage.getPendingUiLanguage()).toBeNull();
   });
 });

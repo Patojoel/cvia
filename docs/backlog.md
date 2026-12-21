@@ -21,6 +21,8 @@ Authentification UC-001 à UC-006, terminée le 2026-12-21 et branchée au front
 | 4 | UC-005 Rester connecté + UC-006 Se déconnecter | fait (aucune migration) |
 | 5 | UC-004 Se connecter avec Google (réel ou fake) | fait (aucune migration) |
 
+UC-007a Changer la langue de l'interface depuis le profil, terminé le 2026-12-21 en mode light (`docs/use-cases/UC-007a-changer-langue-profil.md`). UC-007 découpé : la langue maintenant, le pays (UC-007b) avec ou après Billing. `PUT /me/ui-language` (204), aucune migration, aucun événement ; ni `query-perf` (aucune lecture), ni `backend-security` (hors périmètre critique, décision du user). Front : choix sur E20 appliqué tout de suite, envoi différé hors ligne (dernière valeur), langue du compte appliquée dans l'espace connecté, y compris au retour de Google (oubli de UC-004 R6 corrigé). Le PRD n'était pas dans le dépôt : hypothèses de la fiche acceptées par le user, à reconfirmer.
+
 ## À faire
 
 ### Identity (phase 1, socle)
@@ -35,10 +37,11 @@ Dans l'ordre des dépendances. Les fiches UC-001 à UC-006 sont dans `docs/use-c
 | UC-004 | Se connecter avec Google (compte sans numéro possible) | AUTH-02 | E02 | terminé |
 | UC-005 | Rester connecté (renouveler la session) | PRD §7, §10 | aucun | terminé |
 | UC-006 | Se déconnecter | PRD §7 | E20 | terminé |
-| UC-007 | Changer sa langue ou son pays depuis le profil | AUTH-04 | E20 | à écrire |
-| UC-008 | Ajouter un e-mail | AUTH-02 | E20 | à écrire |
+| UC-007a | Changer la langue de l'interface depuis le profil (découpage validé le 2026-12-21) | AUTH-04 | E20 | terminé |
+| UC-007b | Changer le pays du compte depuis le profil (devise, packs, moyens de paiement, conventions de CV : à écrire avec ou après Billing, avant l'ouverture d'un 2e pays ; d'ici là, pays en lecture seule) | AUTH-04 | E20 | à écrire |
+| UC-008 | Ajouter un e-mail (l'e-mail de confirmation part dans la langue du compte, `user.Language`, jamais celle de la requête : UC-007a R9) | AUTH-02 | E20 | à écrire |
 | UC-009 | Confirmer son e-mail par lien | AUTH-02 | aucun | à écrire |
-| UC-010 | Demander la suppression de son compte (confirmation par OTP) | AUTH-05 | E20 | à écrire |
+| UC-010 | Demander la suppression de son compte (confirmation par OTP ; le SMS part dans la langue du compte : UC-007a R9 ; trancher si un compte en cours de suppression peut encore se connecter : UC-007a Q5) | AUTH-05 | E20 | à écrire |
 | UC-011 | Purger les comptes supprimés depuis 30 jours (tâche du système) | AUTH-05 | aucun | à écrire |
 | UC-012 | Ajouter et vérifier un numéro sur un compte Google (à faire avec Billing, avant le premier crédit offert ou paiement) | AUTH-01, AUTH-03 | à définir | à écrire |
 | UC-013 | Lier Google à un compte existant depuis le profil | AUTH-02 | E20 | à écrire |

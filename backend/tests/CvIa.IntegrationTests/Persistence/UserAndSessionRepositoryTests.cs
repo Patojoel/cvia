@@ -36,6 +36,7 @@ public sealed class UserAndSessionRepositoryTests(PostgresFixture postgres) : IA
             .AddScoped<ICommandHandler<EditSessionCommand, bool>, EditSessionHandler>()
             .AddScoped<ICommandHandler<FindGoogleUserCommand, Guid?>, FindGoogleUserHandler>()
             .AddScoped<ICommandHandler<EmailIsTakenCommand, bool>, EmailIsTakenHandler>()
+            .AddScoped<ICommandHandler<ChangeLanguageCommand, bool>, ChangeLanguageHandler>()
             .BuildServiceProvider();
     }
 
@@ -247,6 +248,66 @@ public sealed class UserAndSessionRepositoryTests(PostgresFixture postgres) : IA
         Assert.Equal(1, await Count("users"));
     }
 
+    // --- UC-007a : changer la langue d'un compte existant ---
+
+    [Fact]
+    public async Task A_language_change_updates_the_language_and_raises_the_version_by_one_and_touches_no_other_table()
+    {
+        var id = Guid.CreateVersion7();
+        await Dispatch(new SaveUserCommand(Register(id, Phone)));
+        var outbox = await Count("outbox_messages");
+
+        Assert.True(await Dispatch(new ChangeLanguageCommand(id, UiLanguage.En)));
+
+        Assert.Equal("en", await Scalar<string>("SELECT ui_language FROM users"));
+        Assert.Equal(1, await Scalar<int>("SELECT version FROM users"));
+        Assert.Equal(Phone.Value, await Scalar<string>("SELECT phone_number FROM users"));
+        Assert.Equal(outbox, await Count("outbox_messages"));
+        Assert.Equal(1, await Count("user_registrations"));
+    }
+
+    [Fact]
+    public async Task Choosing_the_active_language_writes_nothing_and_leaves_the_version_alone()
+    {
+        var id = Guid.CreateVersion7();
+        await Dispatch(new SaveUserCommand(Register(id, Phone)));
+
+        Assert.False(await Dispatch(new ChangeLanguageCommand(id, UiLanguage.Fr)));
+
+        Assert.Equal("fr", await Scalar<string>("SELECT ui_language FROM users"));
+        Assert.Equal(0, await Scalar<int>("SELECT version FROM users"));
+    }
+
+    [Fact]
+    public async Task An_unknown_account_is_not_found()
+    {
+        await Assert.ThrowsAsync<UserNotFound>(() => Dispatch(new ChangeLanguageCommand(Guid.CreateVersion7(), UiLanguage.En)));
+    }
+
+    [Fact]
+    public async Task Two_language_changes_started_from_the_same_version_cannot_both_win_the_second_is_a_concurrency_conflict()
+    {
+        var id = Guid.CreateVersion7();
+        await Dispatch(new SaveUserCommand(Register(id, Phone)));
+        var meeting = new TaskCompletionSource();
+        var arrived = 0;
+        void Meet()
+        {
+            if (Interlocked.Increment(ref arrived) == 2)
+            {
+                meeting.SetResult();
+            }
+        }
+
+        var outcomes = await Task.WhenAll(
+            Dispatch(new ChangeLanguageCommand(id, UiLanguage.En, Meet, meeting.Task)).ContinueWith(t => t.Exception?.GetBaseException(), TaskScheduler.Default),
+            Dispatch(new ChangeLanguageCommand(id, UiLanguage.En, Meet, meeting.Task)).ContinueWith(t => t.Exception?.GetBaseException(), TaskScheduler.Default));
+
+        Assert.Single(outcomes, e => e is null);
+        Assert.Single(outcomes, e => e is ConcurrencyConflictError);
+        Assert.Equal(1, await Scalar<int>("SELECT version FROM users"));
+    }
+
     private static byte[] Hash(byte seed) => Enumerable.Repeat(seed, 32).ToArray();
 
     private async Task<(Guid UserId, byte[] Hash)> OpenSession()
@@ -333,6 +394,25 @@ public sealed class UserAndSessionRepositoryTests(PostgresFixture postgres) : IA
 
             await sessions.Save(session, cancellationToken);
             return true;
+        }
+    }
+
+    private sealed record ChangeLanguageCommand(Guid UserId, UiLanguage Language, Action? Loaded = null, Task? Meeting = null) : ICommand<bool>;
+
+    private sealed class ChangeLanguageHandler(IUserRepository users) : ICommandHandler<ChangeLanguageCommand, bool>
+    {
+        public async Task<bool> Handle(ChangeLanguageCommand command, CancellationToken cancellationToken)
+        {
+            var user = await users.Get(command.UserId, cancellationToken);
+            command.Loaded?.Invoke();
+            if (command.Meeting is not null)
+            {
+                await command.Meeting;
+            }
+
+            var isChanged = user.ChangeUiLanguage(command.Language);
+            await users.Save(user, cancellationToken);
+            return isChanged;
         }
     }
 

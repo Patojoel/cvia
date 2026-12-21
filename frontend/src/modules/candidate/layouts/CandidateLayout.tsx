@@ -1,11 +1,13 @@
 import { AppShell } from "@/components/app-shell";
+import { useAccountLanguage } from "@/modules/auth/infra/ui/useAccountLanguage";
 
 import { candidateNavigation } from "../navigation/navigation.config";
 
 /**
- * Espace candidat. L'utilisateur connecté, la déconnexion et le solde de
- * crédits (`headerActions`) se brancheront avec les modules Identity et Billing.
+ * Espace candidat. L'interface suit la langue du compte (UC-007a). Le solde de
+ * crédits (`headerActions`) se branchera avec le module Billing.
  */
 export function CandidateLayout() {
+  useAccountLanguage();
   return <AppShell config={candidateNavigation} />;
 }

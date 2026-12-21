@@ -35,6 +35,7 @@ import { persistor } from "@/app/store/create-store";
 import { useAppDispatch } from "@/app/store/hooks";
 import { useGetMeQuery } from "@/modules/auth/infra/api/authApi";
 import { AUTH_ROUTES } from "@/modules/auth/routes/authRoutes";
+import { changeUiLanguageAsync } from "@/modules/auth/usecases/change-ui-language/ChangeUiLanguageAsync";
 import { logOutAsync } from "@/modules/auth/usecases/log-out/LogOutAsync";
 import { toUiLanguage } from "@/modules/auth/models/UiLanguage";
 
@@ -78,7 +79,8 @@ function ChoiceRow({
 
 /**
  * Profil (PRD E20), en listes groupées comme les réglages d'un téléphone.
- * Changer de pays, ajouter un e-mail et les données viendront avec UC-007 à UC-011.
+ * La langue suit le compte (UC-007a) ; le pays reste en lecture seule jusqu'à
+ * UC-007b. L'e-mail et les données viendront avec UC-008 à UC-011.
  */
 export function ProfilePageView() {
   const { formatMessage, language, setLanguage } = useI18n();
@@ -121,7 +123,12 @@ export function ProfilePageView() {
           <DropdownMenuRadioGroup
             value={language}
             onValueChange={(value: unknown) => {
-              if (value === "Fr" || value === "En") setLanguage(value);
+              if (value !== "Fr" && value !== "En") return;
+              // UC-007a : l'écran change tout de suite, le compte suit (R4 à R7).
+              setLanguage(value);
+              void dispatch(
+                changeUiLanguageAsync({ uiLanguage: toUiLanguage(value) }),
+              );
             }}
           >
             {LANGUAGE_OPTIONS.map(({ value, label, lang }) => (

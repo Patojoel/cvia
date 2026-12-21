@@ -14,6 +14,8 @@ export const logOutAsync = createAppAsyncThunk<void, void>(
   async (_arg, { dispatch, extra }) => {
     dispatch(api.util.resetApiState());
     authLocalStorage.setSignedIn(false);
+    // UC-007a Q3 : la langue reste sur le téléphone, mais n'ira à aucun compte.
+    authLocalStorage.setPendingUiLanguage(null);
 
     try {
       await extra.auth.authWriteGateway.logOut();

@@ -1,10 +1,12 @@
 import { isValidReferralCode } from "../../models/referralCode";
+import type { UiLanguage } from "../../models/UiLanguage";
 
 const KEYS = {
   welcomeDone: "cv-ia:welcome-done",
   referralCode: "cv-ia:referral-code",
   pendingLogOut: "cv-ia:pending-logout",
   signedIn: "cv-ia:signed-in",
+  pendingUiLanguage: "cv-ia:pending-ui-language",
 } as const;
 
 const read = (key: string): string | null => {
@@ -55,4 +57,12 @@ export const authLocalStorage = {
   hasPendingLogOut: (): boolean => read(KEYS.pendingLogOut) === "1",
   setPendingLogOut: (pending: boolean): void =>
     write(KEYS.pendingLogOut, pending ? "1" : null),
+
+  /** UC-007a R7 : changement de langue pas encore reçu par l'API (la dernière valeur seulement). */
+  getPendingUiLanguage: (): UiLanguage | null => {
+    const value = read(KEYS.pendingUiLanguage);
+    return value === "fr" || value === "en" ? value : null;
+  },
+  setPendingUiLanguage: (language: UiLanguage | null): void =>
+    write(KEYS.pendingUiLanguage, language),
 };

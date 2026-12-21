@@ -1,3 +1,4 @@
+using CvIa.Application.Identity.Commands.ChangeUiLanguage;
 using CvIa.Application.Identity.Commands.LogOut;
 using CvIa.Application.Identity.Commands.RenewSession;
 using CvIa.Application.Identity.Commands.RequestOtpCode;
@@ -78,6 +79,7 @@ internal static class IdentityServiceCollectionExtensions
         services.AddScoped<ICommandHandler<SignInWithGoogleCommand, SignInWithGoogleResponse>, SignInWithGoogleHandler>();
         services.AddScoped<ICommandHandler<RenewSessionCommand, RenewSessionResponse>, RenewSessionHandler>();
         services.AddScoped<ICommandHandler<LogOutCommand, LogOutResponse>, LogOutHandler>();
+        services.AddScoped<ICommandHandler<ChangeUiLanguageCommand, ChangeUiLanguageResponse>, ChangeUiLanguageHandler>();
         services.AddScoped<ICommandHandler<RequestOtpCodeCommand, RequestOtpCodeResponse>, RequestOtpCodeHandler>();
 
         services.AddScoped<IMeReader, EfMeReader>();

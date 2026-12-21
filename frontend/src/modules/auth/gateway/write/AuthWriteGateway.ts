@@ -1,3 +1,4 @@
+import type { ChangeUiLanguageCommand } from "../../usecases/change-ui-language/ChangeUiLanguageCommand";
 import type { RequestOtpCommand } from "../../usecases/request-otp/RequestOtpCommand";
 import type { RequestOtpResponse } from "../../usecases/request-otp/RequestOtpResponse";
 import type { VerifyOtpCommand } from "../../usecases/verify-otp/VerifyOtpCommand";
@@ -8,4 +9,5 @@ export interface AuthWriteGateway {
   requestOtp(command: RequestOtpCommand): Promise<RequestOtpResponse>;
   verifyOtp(command: VerifyOtpCommand): Promise<VerifyOtpResponse>;
   logOut(): Promise<void>;
+  changeUiLanguage(command: ChangeUiLanguageCommand): Promise<void>;
 }

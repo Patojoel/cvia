@@ -1,4 +1,5 @@
 using CvIa.Application.Billing.Commands.GrantWelcomeBonus;
+using CvIa.Application.Billing.Queries.GetMyCreditPacks;
 using CvIa.Application.Billing.Queries.GetMyCredits;
 using CvIa.Application.Billing.Subscribers;
 using CvIa.Application.Shared;
@@ -23,6 +24,9 @@ internal static class BillingServiceCollectionExtensions
 
         services.AddScoped<IMyCreditsReader, EfMyCreditsReader>();
         services.AddScoped<IQueryHandler<GetMyCreditsQuery, MyCreditsReadModel>, GetMyCreditsHandler>();
+
+        services.AddScoped<ICreditPacksReader, EfCreditPacksReader>();
+        services.AddScoped<IQueryHandler<GetMyCreditPacksQuery, CreditPacksReadModel>, GetMyCreditPacksHandler>();
         return services;
     }
 }

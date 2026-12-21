@@ -57,6 +57,15 @@ export const pagesFrLang = {
   "pages.credits.balanceLabel": "Solde disponible",
   "pages.credits.balanceValue":
     "{count, plural, one {# crédit} other {# crédits}}",
+  "pages.credits.packs.title": "Recharger",
+  "pages.credits.packs.names.discovery": "Découverte",
+  "pages.credits.packs.names.standard": "Standard",
+  "pages.credits.packs.names.pro": "Pro",
+  "pages.credits.packs.credits":
+    "{count, plural, one {# crédit} other {# crédits}}",
+  "pages.credits.packs.featured": "Le plus choisi",
+  "pages.credits.packs.closed":
+    "La recharge n'est pas encore ouverte dans votre pays.",
   "pages.credits.historyTitle": "Historique",
   "pages.credits.historyEmpty":
     "Aucun mouvement pour l'instant. Vos crédits offerts arrivent dès que votre numéro est vérifié.",

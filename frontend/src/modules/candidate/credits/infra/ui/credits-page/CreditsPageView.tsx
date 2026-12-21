@@ -13,13 +13,14 @@ import { QueryError } from "@/components/ui/query-error";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
+import { CreditPacksSection } from "./components/CreditPacksSection";
 import { EntryRow } from "./components/EntryRow";
 import { useCreditsPage } from "./useCreditsPage";
 
 /** Règles du PRD : prix affiché avant clic, gratuités, réservation puis débit ou remboursement (R8), paiement. */
 const FAQ = ["what", "free", "fail", "topUp"] as const;
 
-/** Crédits (PRD E17, UC-021) : le solde, l'historique, puis les questions fréquentes. Les packs viendront avec UC-022. */
+/** Crédits (PRD E17) : le solde (UC-021), les packs du pays (UC-022), l'historique, puis les questions fréquentes. */
 export function CreditsPageView() {
   const { formatMessage } = useI18n();
   const page = useCreditsPage();
@@ -51,6 +52,8 @@ export function CreditsPageView() {
               </h1>
             )}
           </div>
+
+          <CreditPacksSection />
 
           {data && (
             <ListGroup

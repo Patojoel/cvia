@@ -4,7 +4,7 @@ Un seul cas d'usage « En cours » à la fois (skill `backend-workflow`). L'ordr
 
 ## En cours
 
-Aucun. Prochains proposés : UC-022 Voir les packs de crédits de son pays, ou UC-010 Demander la suppression de son compte (Identity).
+Aucun. Prochain proposé : UC-023 Recharger par Mobile Money (ou UC-010 Supprimer son compte).
 
 ## Terminé
 
@@ -25,6 +25,8 @@ UC-008 Ajouter un e-mail + UC-009 Confirmer son e-mail par lien, terminés le 20
 UC-012 Ajouter et vérifier un numéro sur un compte Google, terminé le 2026-12-21 en mode light, sans agents (`docs/use-cases/UC-012-ajouter-numero-compte-google.md`). `POST /me/phone-number/code` (code d'ajout lié au compte qui le demande, message dans la langue du compte) et `PUT /me/phone-number` (204 ; `PHONE_NUMBER_TAKEN` après le bon code, sans fusion). Un code d'ajout ne connecte personne et un code de connexion n'ajoute rien. Limites et blocage communs au numéro. `PhoneNumberVerified` annoncé, en attente de `Billing`. Migration `OneTimeCodeRequester` (une colonne nullable). Audit de sécurité par la session principale (décision du user) : 0 critique, 0 important, m1 à m3 notés dans la fiche. Front : feuille « numéro » sur le profil et rappel sur l'accueil (non refermable).
 
 UC-020 Offrir les crédits de bienvenue + UC-021 Voir son solde, terminés le 2026-12-21 en mode light, sans agents (`docs/use-cases/UC-020-021-credits-bienvenue-solde.md`). Premier cas d'usage du module `Billing`. `PhoneNumberVerified` porte désormais le pays du compte ; le consommateur `billing.grant_welcome_bonus` offre **5 crédits** (réglage par pays, `billing_countries`), une fois par empreinte de numéro, avec une échéance à 90 jours. `GET /me/credits` : solde et 50 derniers mouvements. Migration `BillingCredits` (4 tables). Audit de sécurité par la session principale : 0 critique, 0 important ; m1 (une SIM = 5 crédits), m2 (rotation de la clé HMAC), m3 (pays du compte Google), m4 (immuabilité par le code) notés dans la fiche. Front : solde sur l'accueil (relu 3 s après une vérification récente), message « 5 crédits offerts pour commencer » une fois par navigateur, solde et historique sur l'onglet Crédits.
+
+UC-022 Voir les packs de crédits de son pays, terminé le 2026-12-21 en mode light, sans agents (`docs/use-cases/UC-022-voir-packs-credits.md`). `GET /me/credit-packs` : packs du pays du compte (lu par `GetMeQuery` d'`Identity`), triés, avec la devise ; pays sans pack : liste vide, jamais 404. Migration `CreditPacks` (table `credit_packs`, colonne `billing_countries.currency`, seed CM : 10 = 1 000, 30 = 2 500 « Le plus choisi », 70 = 5 000 FCFA). Audit de sécurité par la session principale : 0 critique, 0 important ; m1, m2, m4 à reprendre dans UC-023, m3 (limiteur) avant la bêta. Front : section « Recharger » sur l'onglet Crédits, bouton de recharge toujours « Bientôt disponible ».
 
 ## À faire
 
@@ -57,8 +59,8 @@ Découpé le 2026-12-21 par la session principale (sans agents). Dans l'ordre de
 |---|---|---|---|---|
 | UC-020 | Offrir les crédits de bienvenue à la vérification d'un numéro (5 crédits, une fois par numéro) | AUTH-03 | aucun | terminé |
 | UC-021 | Voir son solde et l'historique de ses crédits (avec UC-020) | PAY-01 | E04, E17 | terminé |
-| UC-022 | Voir les packs de crédits de son pays | PAY-01 | E17 | à écrire |
-| UC-023 | Recharger par Mobile Money (paiement, webhook signé) ; numéro vérifié exigé | PAY-02 | E17 | à écrire |
+| UC-022 | Voir les packs de crédits de son pays | PAY-01 | E17 | fait |
+| UC-023 | Recharger par Mobile Money (paiement, webhook signé) ; numéro vérifié exigé ; reprendre UC-022 m1, m2, m4 (pack relu en base et du pays du compte, prix figé à la création du paiement) | PAY-02 | E17 | à écrire |
 | UC-024 | Expirer les crédits offerts après 90 jours (tâche du système ; d'ici là, des crédits offerts échus comptent encore dans le solde : UC-020 T3) | AUTH-03 | aucun | à écrire |
 | UC-025 | Réserver, débiter et rembourser les crédits d'une tâche IA | PAY-03 | aucun | à écrire avec le premier cas d'usage IA |
 

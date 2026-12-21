@@ -59,6 +59,14 @@ export const pagesEnLang: Record<keyof typeof pagesFrLang, string> = {
   "pages.credits.balanceLabel": "Available balance",
   "pages.credits.balanceValue":
     "{count, plural, one {# credit} other {# credits}}",
+  "pages.credits.packs.title": "Top up",
+  "pages.credits.packs.names.discovery": "Starter",
+  "pages.credits.packs.names.standard": "Standard",
+  "pages.credits.packs.names.pro": "Pro",
+  "pages.credits.packs.credits":
+    "{count, plural, one {# credit} other {# credits}}",
+  "pages.credits.packs.featured": "Most popular",
+  "pages.credits.packs.closed": "Top-up is not open in your country yet.",
   "pages.credits.historyTitle": "History",
   "pages.credits.historyEmpty":
     "No activity yet. Your free credits arrive as soon as your number is verified.",

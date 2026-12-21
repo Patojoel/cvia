@@ -14,7 +14,9 @@ Un terme = un mot. Tout nouveau terme entre ici **avant** d'être codé. Le code
 | Lettre de motivation | `CoverLetter` | ton : formel, administratif, moderne |
 | Modèle de mise en page | `Template` | faux ami : le modèle d'IA (`AiModel`) |
 | Crédit | `Credit` | unité de paiement à l'usage |
-| Pack de crédits | `CreditPack` | prix par pays, en devise locale (R11) |
+| Pack de crédits | `CreditPack` (table `credit_packs`) | prix par pays, en devise locale (R11). Code stable `discovery`, `standard`, `pro` (le nom affiché vient de la traduction ; code inconnu : `other` côté front), ordre `position`, un seul pack mis en avant par pays (« Le plus choisi ») |
+| Prix en unité mineure | `PriceMinor` (`price_minor`) | prix en plus petite unité de la devise (ISO 4217) ; le franc CFA n'a pas de décimales : 2 500 FCFA = `2500`. Converti à l'affichage par `Intl` |
+| Devise du pays | `Currency` (`billing_countries.currency`) | code ISO 4217 en majuscules (`XAF` pour le Cameroun), réglage de `Billing` par pays |
 | Recharge | `TopUp` | achat d'un pack |
 | Paiement | `Payment` | confirmé par le fournisseur uniquement |
 | Réservation de crédits | `CreditReservation` | puis débit ou remboursement (R8) |

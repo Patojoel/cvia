@@ -46,6 +46,8 @@ public sealed class CvIaDbContext(DbContextOptions<CvIaDbContext> options) : DbC
 
     internal DbSet<BillingCountryRecord> BillingCountries => Set<BillingCountryRecord>();
 
+    internal DbSet<CreditPackRecord> CreditPacks => Set<CreditPackRecord>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
         => modelBuilder.ApplyConfigurationsFromAssembly(typeof(CvIaDbContext).Assembly);
 }

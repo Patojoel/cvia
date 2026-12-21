@@ -5,6 +5,12 @@ import { createTestStore } from "@/shared/test-utils/createTestStore";
 import { creditsApi } from "../../infra/api/creditsApi";
 import { CreditsFactory } from "../../infra/repo/factory/CreditsFactory";
 import {
+  isTopUpOpen,
+  NO_PACKS,
+  priceInMajorUnits,
+  type CreditPacks,
+} from "../../models/CreditPack";
+import {
   shouldRecheckSoon,
   welcomeBonusToAnnounce,
   type MyCredits,
@@ -99,5 +105,96 @@ describe("Crédits (UC-020, UC-021)", () => {
     expect(shouldRecheckSoon(EMPTY, "+237612345678")).toBe(true);
     expect(shouldRecheckSoon(EMPTY, null)).toBe(false);
     expect(shouldRecheckSoon(WELCOME, "+237612345678")).toBe(false);
+  });
+});
+
+const CAMEROON: CreditPacks = {
+  currency: "XAF",
+  packs: [
+    {
+      id: "0193f2c0-0000-7000-8000-000000000001",
+      code: "discovery",
+      credits: 10,
+      priceMinor: 1000,
+      isFeatured: false,
+    },
+    {
+      id: "0193f2c0-0000-7000-8000-000000000002",
+      code: "standard",
+      credits: 30,
+      priceMinor: 2500,
+      isFeatured: true,
+    },
+  ],
+};
+
+describe("Packs de crédits (UC-022)", () => {
+  it("convertit la réponse de l'API, et garde un code inconnu comme « other »", () => {
+    expect(
+      CreditsFactory.packsFromApi({
+        currency: "XAF",
+        packs: [
+          {
+            id: "a",
+            code: "standard",
+            credits: 30,
+            priceMinor: 2500,
+            isFeatured: true,
+          },
+          {
+            id: "b",
+            code: "mega",
+            credits: 500,
+            priceMinor: 30000,
+            isFeatured: false,
+          },
+        ],
+      }),
+    ).toEqual({
+      currency: "XAF",
+      packs: [
+        {
+          id: "a",
+          code: "standard",
+          credits: 30,
+          priceMinor: 2500,
+          isFeatured: true,
+        },
+        {
+          id: "b",
+          code: "other",
+          credits: 500,
+          priceMinor: 30000,
+          isFeatured: false,
+        },
+      ],
+    });
+  });
+
+  it("R2 : rend le prix dans l'unité de la devise (FCFA sans décimales)", () => {
+    expect(priceInMajorUnits(2500, "XAF")).toBe(2500);
+    expect(priceInMajorUnits(1999, "EUR")).toBe(19.99);
+  });
+
+  it("R6 : la recharge n'est ouverte que si le pays a des packs et une devise", () => {
+    expect(isTopUpOpen(CAMEROON)).toBe(true);
+    expect(isTopUpOpen(NO_PACKS)).toBe(false);
+    expect(isTopUpOpen({ currency: null, packs: CAMEROON.packs })).toBe(false);
+  });
+
+  it("S1 : lit les packs du pays par le gateway injecté et les garde en cache", async () => {
+    const gateway = new FakeCreditsReadGateway();
+    gateway.packsAnswer = async () => CAMEROON;
+    const { store } = createTestStore({
+      candidate: { credits: { creditsReadGateway: gateway } },
+    });
+
+    await store.dispatch(creditsApi.endpoints.getMyCreditPacks.initiate());
+    await store.dispatch(creditsApi.endpoints.getMyCreditPacks.initiate());
+
+    expect(
+      creditsApi.endpoints.getMyCreditPacks.select()(store.getState()).data,
+    ).toEqual(CAMEROON);
+    expect(gateway.packsCalls).toBe(1);
   });
 });

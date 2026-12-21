@@ -4,11 +4,12 @@ import type { AppStore } from "@/app/store/create-store";
 
 import { creditsApi } from "../api/creditsApi";
 
-/** Précharge le solde ; l'écran le lit ensuite avec `useGetMyCreditsQuery`. */
+/** Précharge le solde et les packs ; l'écran les lit ensuite avec leurs hooks. */
 export const createGetMyCreditsLoader =
   (store: AppStore): LoaderFunction =>
   () => {
     store.dispatch(creditsApi.util.prefetch("getMyCredits", undefined, {}));
+    store.dispatch(creditsApi.util.prefetch("getMyCreditPacks", undefined, {}));
 
     return null;
   };

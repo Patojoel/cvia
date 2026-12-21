@@ -123,6 +123,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/credit-packs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lire les packs de crédits du pays de l'utilisateur connecté, avec leur prix en devise locale */
+        get: operations["GetMyCreditPacks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/otp/request": {
         parameters: {
             query?: never;
@@ -303,6 +320,35 @@ export interface components {
              * @description L'échéance des crédits offerts, ou null s'ils n'expirent pas.
              */
             expiresAt: null | string;
+        };
+        /** @description Un pack de crédits. */
+        CreditPackReadModel: {
+            /**
+             * Format: uuid
+             * @description Identifiant du pack.
+             */
+            id: string;
+            /** @description Code stable, traduit par le front (ex. `standard`). */
+            code: string;
+            /**
+             * Format: int32
+             * @description Le nombre de crédits du pack.
+             */
+            credits: number;
+            /**
+             * Format: int64
+             * @description Le prix dans la plus petite unité de la devise (XAF : sans décimales, 2 500 FCFA = 2500).
+             */
+            priceMinor: number;
+            /** @description Vrai pour le pack « le plus choisi » (au plus un par pays, R3). */
+            isFeatured: boolean;
+        };
+        /** @description Les packs d'un pays, dans l'ordre fixé pour ce pays (UC-022 R4). */
+        CreditPacksReadModel: {
+            /** @description La devise des prix (ISO 4217, ex. XAF), ou null si le pays n'a aucun réglage. */
+            currency: null | string;
+            /** @description Les packs ; vide si la recharge n'est pas ouverte dans le pays (R6). */
+            packs: components["schemas"]["CreditPackReadModel"][];
         };
         HttpValidationProblemDetails: {
             type?: null | string;
@@ -847,6 +893,44 @@ export interface operations {
             };
             /** @description Unauthorized */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetMyCreditPacks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreditPacksReadModel"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

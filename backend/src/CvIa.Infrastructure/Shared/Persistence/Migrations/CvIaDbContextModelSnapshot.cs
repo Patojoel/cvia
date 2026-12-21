@@ -28,6 +28,11 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         .HasColumnType("char(2)")
                         .HasColumnName("country_code");
 
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasColumnType("char(3)")
+                        .HasColumnName("currency");
+
                     b.Property<int>("WelcomeBonusCredits")
                         .HasColumnType("integer")
                         .HasColumnName("welcome_bonus_credits");
@@ -37,6 +42,8 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
 
                     b.ToTable("billing_countries", null, t =>
                         {
+                            t.HasCheckConstraint("ck_billing_countries_currency", "currency ~ '^[A-Z]{3}$'");
+
                             t.HasCheckConstraint("ck_billing_countries_welcome_bonus_credits", "welcome_bonus_credits >= 0");
                         });
 
@@ -44,6 +51,7 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         new
                         {
                             CountryCode = "CM",
+                            Currency = "XAF",
                             WelcomeBonusCredits = 5
                         });
                 });
@@ -115,6 +123,96 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                             t.HasCheckConstraint("ck_credit_entries_amount", "amount <> 0");
 
                             t.HasCheckConstraint("ck_credit_entries_kind", "kind IN ('welcome_bonus')");
+                        });
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Billing.Persistence.CreditPackRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("code");
+
+                    b.Property<string>("CountryCode")
+                        .IsRequired()
+                        .HasColumnType("char(2)")
+                        .HasColumnName("country_code");
+
+                    b.Property<int>("Credits")
+                        .HasColumnType("integer")
+                        .HasColumnName("credits");
+
+                    b.Property<bool>("IsFeatured")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_featured");
+
+                    b.Property<short>("Position")
+                        .HasColumnType("smallint")
+                        .HasColumnName("position");
+
+                    b.Property<long>("PriceMinor")
+                        .HasColumnType("bigint")
+                        .HasColumnName("price_minor");
+
+                    b.HasKey("Id")
+                        .HasName("pk_credit_packs");
+
+                    b.HasIndex("CountryCode")
+                        .IsUnique()
+                        .HasDatabaseName("ux_credit_packs_featured")
+                        .HasFilter("is_featured");
+
+                    b.HasIndex("CountryCode", "Code")
+                        .IsUnique()
+                        .HasDatabaseName("ux_credit_packs_country_code");
+
+                    b.HasIndex("CountryCode", "Position")
+                        .IsUnique()
+                        .HasDatabaseName("ux_credit_packs_country_position");
+
+                    b.ToTable("credit_packs", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_credit_packs_code", "code ~ '^[a-z][a-z0-9_]{0,31}$'");
+
+                            t.HasCheckConstraint("ck_credit_packs_credits", "credits > 0");
+
+                            t.HasCheckConstraint("ck_credit_packs_price_minor", "price_minor > 0");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("0193f2c0-0000-7000-8000-000000000001"),
+                            Code = "discovery",
+                            CountryCode = "CM",
+                            Credits = 10,
+                            IsFeatured = false,
+                            Position = (short)1,
+                            PriceMinor = 1000L
+                        },
+                        new
+                        {
+                            Id = new Guid("0193f2c0-0000-7000-8000-000000000002"),
+                            Code = "standard",
+                            CountryCode = "CM",
+                            Credits = 30,
+                            IsFeatured = true,
+                            Position = (short)2,
+                            PriceMinor = 2500L
+                        },
+                        new
+                        {
+                            Id = new Guid("0193f2c0-0000-7000-8000-000000000003"),
+                            Code = "pro",
+                            CountryCode = "CM",
+                            Credits = 70,
+                            IsFeatured = false,
+                            Position = (short)3,
+                            PriceMinor = 5000L
                         });
                 });
 
@@ -770,6 +868,16 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_credit_entries_users_user_id");
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Billing.Persistence.CreditPackRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.Billing.Persistence.BillingCountryRecord", null)
+                        .WithMany()
+                        .HasForeignKey("CountryCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_credit_packs_billing_countries_country_code");
                 });
 
             modelBuilder.Entity("CvIa.Infrastructure.Identity.Persistence.OneTimeCodeCompletedStepRecord", b =>

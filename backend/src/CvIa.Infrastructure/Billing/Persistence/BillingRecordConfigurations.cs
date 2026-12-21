@@ -59,14 +59,53 @@ internal sealed class BillingCountryRecordConfiguration : IEntityTypeConfigurati
 {
     public void Configure(EntityTypeBuilder<BillingCountryRecord> builder)
     {
-        builder.ToTable("billing_countries", table => table.HasCheckConstraint("ck_billing_countries_welcome_bonus_credits", "welcome_bonus_credits >= 0"));
+        builder.ToTable("billing_countries", table =>
+        {
+            table.HasCheckConstraint("ck_billing_countries_welcome_bonus_credits", "welcome_bonus_credits >= 0");
+            table.HasCheckConstraint("ck_billing_countries_currency", "currency ~ '^[A-Z]{3}$'");
+        });
         builder.HasKey(c => c.CountryCode);
         builder.Property(c => c.CountryCode).HasColumnType("char(2)").ValueGeneratedNever();
         builder.Property(c => c.WelcomeBonusCredits).HasColumnType("integer");
+        builder.Property(c => c.Currency).HasColumnType("char(3)").IsRequired();
 
         builder.HasOne<CountryRecord>().WithOne().HasForeignKey<BillingCountryRecord>(c => c.CountryCode).OnDelete(DeleteBehavior.Restrict);
 
-        // Données de référence (décision du user 2026-12-21) : 5 crédits de bienvenue au Cameroun, seul pays ouvert.
-        builder.HasData(new BillingCountryRecord { CountryCode = "CM", WelcomeBonusCredits = 5 });
+        // Données de référence (décisions du user 2026-12-21) : 5 crédits de bienvenue au Cameroun, seul pays ouvert, prix en francs CFA (XAF).
+        builder.HasData(new BillingCountryRecord { CountryCode = "CM", WelcomeBonusCredits = 5, Currency = "XAF" });
+    }
+}
+
+internal sealed class CreditPackRecordConfiguration : IEntityTypeConfiguration<CreditPackRecord>
+{
+    public void Configure(EntityTypeBuilder<CreditPackRecord> builder)
+    {
+        builder.ToTable("credit_packs", table =>
+        {
+            table.HasCheckConstraint("ck_credit_packs_credits", "credits > 0");
+            table.HasCheckConstraint("ck_credit_packs_price_minor", "price_minor > 0");
+            table.HasCheckConstraint("ck_credit_packs_code", "code ~ '^[a-z][a-z0-9_]{0,31}$'");
+        });
+        builder.HasKey(p => p.Id);
+        builder.Property(p => p.Id).HasColumnType("uuid").ValueGeneratedNever();
+        builder.Property(p => p.CountryCode).HasColumnType("char(2)").IsRequired();
+        builder.Property(p => p.Code).HasColumnType("text").IsRequired();
+        builder.Property(p => p.Credits).HasColumnType("integer");
+        builder.Property(p => p.PriceMinor).HasColumnType("bigint");
+        builder.Property(p => p.Position).HasColumnType("smallint");
+        builder.Property(p => p.IsFeatured).HasColumnType("boolean");
+
+        builder.HasIndex(p => new { p.CountryCode, p.Code }).IsUnique().HasDatabaseName("ux_credit_packs_country_code");
+        // Sert aussi d'index à la lecture : les packs d'un pays triés par position (UC-022 R4).
+        builder.HasIndex(p => new { p.CountryCode, p.Position }).IsUnique().HasDatabaseName("ux_credit_packs_country_position");
+        // Au plus un pack « le plus choisi » par pays (UC-022 R3).
+        builder.HasIndex(p => p.CountryCode).IsUnique().HasFilter("is_featured").HasDatabaseName("ux_credit_packs_featured");
+        builder.HasOne<BillingCountryRecord>().WithMany().HasForeignKey(p => p.CountryCode).OnDelete(DeleteBehavior.Restrict);
+
+        // Packs du Cameroun (décision du user 2026-12-21, UC-022 Q1) ; ids fixes pour une migration stable.
+        builder.HasData(
+            new CreditPackRecord { Id = Guid.Parse("0193f2c0-0000-7000-8000-000000000001"), CountryCode = "CM", Code = "discovery", Credits = 10, PriceMinor = 1_000, Position = 1, IsFeatured = false },
+            new CreditPackRecord { Id = Guid.Parse("0193f2c0-0000-7000-8000-000000000002"), CountryCode = "CM", Code = "standard", Credits = 30, PriceMinor = 2_500, Position = 2, IsFeatured = true },
+            new CreditPackRecord { Id = Guid.Parse("0193f2c0-0000-7000-8000-000000000003"), CountryCode = "CM", Code = "pro", Credits = 70, PriceMinor = 5_000, Position = 3, IsFeatured = false });
     }
 }

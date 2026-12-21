@@ -27,9 +27,27 @@ internal sealed class WelcomeBonusGrantRecord
     public DateTimeOffset GrantedAt { get; set; }
 }
 
-/// <summary>Les réglages de <c>Billing</c> par pays (UC-020 R3).</summary>
+/// <summary>Les réglages de <c>Billing</c> par pays : crédits de bienvenue (UC-020 R3) et devise des packs (UC-022).</summary>
 internal sealed class BillingCountryRecord
 {
     public string CountryCode { get; set; } = "";
     public int WelcomeBonusCredits { get; set; }
+
+    /// <summary>Code ISO 4217 (ex. XAF).</summary>
+    public string Currency { get; set; } = "";
+}
+
+/// <summary>Un pack de crédits d'un pays (UC-022). Donnée de référence, sans <c>user_id</c>.</summary>
+internal sealed class CreditPackRecord
+{
+    public Guid Id { get; set; }
+    public string CountryCode { get; set; } = "";
+    public string Code { get; set; } = "";
+    public int Credits { get; set; }
+
+    /// <summary>Prix dans la plus petite unité de la devise du pays.</summary>
+    public long PriceMinor { get; set; }
+
+    public short Position { get; set; }
+    public bool IsFeatured { get; set; }
 }

@@ -92,13 +92,28 @@ internal sealed class PaymentCollectionRecordConfiguration : IEntityTypeConfigur
         builder.Property(c => c.UserId).HasColumnType("uuid");
         builder.Property(c => c.Provider).HasColumnType("text").IsRequired();
         builder.Property(c => c.Method).HasColumnType("text").IsRequired();
-        builder.Property(c => c.ProviderRef).HasColumnType("text").HasMaxLength(128).IsRequired();
         builder.Property(c => c.IdempotencyKey).HasColumnType("text").IsRequired();
 
         // R7 : une clé par compte.
         builder.HasIndex(c => new { c.UserId, c.IdempotencyKey }).IsUnique().HasDatabaseName("ux_payment_collections_user_key");
-        builder.HasIndex(c => new { c.Provider, c.ProviderRef }).IsUnique().HasDatabaseName("ux_payment_collections_provider_ref");
         builder.HasOne<PaymentStateRecord>().WithOne().HasForeignKey<PaymentCollectionRecord>(c => c.StateId).OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
+internal sealed class PaymentLaunchRecordConfiguration : IEntityTypeConfiguration<PaymentLaunchRecord>
+{
+    public void Configure(EntityTypeBuilder<PaymentLaunchRecord> builder)
+    {
+        builder.ToTable("payment_launches");
+        // I1 : un seul lancement par intention.
+        builder.HasKey(l => l.StateId);
+        builder.Property(l => l.StateId).HasColumnType("uuid").ValueGeneratedNever();
+        builder.Property(l => l.UserId).HasColumnType("uuid");
+        builder.Property(l => l.Provider).HasColumnType("text").IsRequired();
+        builder.Property(l => l.ProviderRef).HasColumnType("text").HasMaxLength(128).IsRequired();
+
+        builder.HasIndex(l => new { l.Provider, l.ProviderRef }).IsUnique().HasDatabaseName("ux_payment_launches_provider_ref");
+        builder.HasOne<PaymentCollectionRecord>().WithOne().HasForeignKey<PaymentLaunchRecord>(l => l.StateId).OnDelete(DeleteBehavior.Cascade);
     }
 }
 

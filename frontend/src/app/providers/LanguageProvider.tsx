@@ -31,7 +31,10 @@ interface LanguageProviderProps extends PropsWithChildren {
   loading?: ReactNode;
 }
 
-export function LanguageProvider({ children, loading = null }: LanguageProviderProps) {
+export function LanguageProvider({
+  children,
+  loading = null,
+}: LanguageProviderProps) {
   const [locale, setLocale] = useState<LocaleType>(getBrowserLocale);
   const [isInitialized, setIsInitialized] = useState(false);
 
@@ -45,7 +48,8 @@ export function LanguageProvider({ children, loading = null }: LanguageProviderP
         if (isMounted && isSupportedLocale(savedLocale)) setLocale(savedLocale);
       })
       .catch((error: unknown) => {
-        if (import.meta.env.DEV) console.error("Unable to restore language:", error);
+        if (import.meta.env.DEV)
+          console.error("Unable to restore language:", error);
       })
       .finally(() => {
         if (isMounted) setIsInitialized(true);
@@ -61,9 +65,12 @@ export function LanguageProvider({ children, loading = null }: LanguageProviderP
 
     setLocale(nextLocale);
 
-    languageStorage.setItem(LANGUAGE_STORAGE_KEY, nextLocale).catch((error: unknown) => {
-      if (import.meta.env.DEV) console.error("Unable to save language:", error);
-    });
+    languageStorage
+      .setItem(LANGUAGE_STORAGE_KEY, nextLocale)
+      .catch((error: unknown) => {
+        if (import.meta.env.DEV)
+          console.error("Unable to save language:", error);
+      });
   }, []);
 
   // Synchronise le document HTML (lecteurs d'écran, césure).

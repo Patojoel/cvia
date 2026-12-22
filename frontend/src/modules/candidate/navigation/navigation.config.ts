@@ -1,5 +1,6 @@
 import {
   CoinsIcon,
+  FilesIcon,
   FileTextIcon,
   HouseIcon,
   PlusIcon,
@@ -13,8 +14,9 @@ import { CANDIDATE_ROUTES } from "../routes/candidateRoutes";
 const at = (path: string) => `${CANDIDATE_ROUTES.base}/${path}`;
 
 /**
- * Navigation de l'espace candidat (PRD §11) : Accueil, Mes CV, + Nouvelle offre,
- * Crédits, Profil. « Nouvelle offre » est l'action principale, au centre.
+ * Navigation de l'espace candidat (PRD §11) : Accueil, Mes CV (les CV adaptés),
+ * + Nouvelle offre, Crédits, Profil en onglets ; « CV global » dans la barre
+ * latérale (et le menu sur mobile). « Nouvelle offre » est l'action principale.
  */
 export const candidateNavigation: AppShellConfig = {
   brandId: "app.name",
@@ -35,11 +37,19 @@ export const candidateNavigation: AppShellConfig = {
       labelId: "nav.group.applications",
       links: [
         {
+          titleId: "nav.globalCv",
+          href: at(CANDIDATE_ROUTES.globalCv),
+          icon: FileTextIcon,
+          preload: () =>
+            import("../cvs/infra/ui/global-cv-page/GlobalCvPageView"),
+        },
+        {
           titleId: "nav.cvs",
           href: at(CANDIDATE_ROUTES.cvs),
-          icon: FileTextIcon,
+          icon: FilesIcon,
           tab: true,
-          preload: () => import("../cvs/infra/ui/cvs-page/CvsPageView"),
+          preload: () =>
+            import("../cvs/infra/ui/tailored-cvs-page/TailoredCvsPageView"),
         },
         {
           titleId: "nav.newOffer",

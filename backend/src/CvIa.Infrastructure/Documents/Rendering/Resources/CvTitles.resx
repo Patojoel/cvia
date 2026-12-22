@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Profile" xml:space="preserve"><value>Profil</value></data>
+  <data name="Summary" xml:space="preserve"><value>Résumé</value></data>
+  <data name="Experience" xml:space="preserve"><value>Expérience professionnelle</value></data>
+  <data name="Education" xml:space="preserve"><value>Formation</value></data>
+  <data name="Skills" xml:space="preserve"><value>Compétences</value></data>
+  <data name="Languages" xml:space="preserve"><value>Langues</value></data>
+  <data name="Projects" xml:space="preserve"><value>Projets</value></data>
+  <data name="Volunteering" xml:space="preserve"><value>Engagements</value></data>
+  <data name="Interests" xml:space="preserve"><value>Centres d'intérêt</value></data>
+  <data name="Referees" xml:space="preserve"><value>Référents</value></data>
+  <data name="PersonalDetails" xml:space="preserve"><value>Informations personnelles</value></data>
+  <data name="BirthDate" xml:space="preserve"><value>Date de naissance</value></data>
+  <data name="Nationality" xml:space="preserve"><value>Nationalité</value></data>
+  <data name="MaritalStatus" xml:space="preserve"><value>Situation familiale</value></data>
+  <data name="Present" xml:space="preserve"><value>aujourd'hui</value></data>
+  <data name="Contact" xml:space="preserve"><value>Contact</value></data>
+</root>

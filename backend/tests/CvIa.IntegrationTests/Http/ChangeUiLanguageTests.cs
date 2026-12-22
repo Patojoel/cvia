@@ -122,13 +122,13 @@ public sealed class ChangeUiLanguageTests(PostgresFixture postgres) : IAsyncLife
     }
 
     [Fact]
-    public async Task R1_the_token_of_an_account_that_no_longer_exists_is_a_404_USER_NOT_FOUND()
+    public async Task R1_the_token_of_an_account_that_no_longer_exists_is_a_401_since_UC010()
     {
         var token = CvIaApiFactory.CreateToken(Guid.CreateVersion7(), TimeSpan.FromHours(5), now: _time.GetUtcNow());
 
         var answer = await Put(token, """{"uiLanguage":"en"}""");
 
-        Assert.Equal((HttpStatusCode.NotFound, "USER_NOT_FOUND"), (answer.Status, answer.Code));
+        Assert.Equal(HttpStatusCode.Unauthorized, answer.Status);
     }
 
     [Fact]
@@ -339,6 +339,10 @@ public sealed class ChangeUiLanguageTests(PostgresFixture postgres) : IAsyncLife
 
         public Task<bool> EmailIsTaken(string normalizedEmail, CancellationToken cancellationToken) => inner.EmailIsTaken(normalizedEmail, cancellationToken);
 
+        public Task<User?> Find(Guid userId, CancellationToken cancellationToken) => inner.Find(userId, cancellationToken);
+
         public Task Save(User user, CancellationToken cancellationToken) => inner.Save(user, cancellationToken);
+
+        public Task Remove(User user, CancellationToken cancellationToken) => inner.Remove(user, cancellationToken);
     }
 }

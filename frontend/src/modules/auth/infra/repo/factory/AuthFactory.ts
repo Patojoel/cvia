@@ -6,8 +6,12 @@ import { nationalDigits } from "../../../models/phoneNumber";
 import type { SessionUser } from "../../../models/SessionUser";
 import type { UiLanguage } from "../../../models/UiLanguage";
 import type { AddPhoneNumberCommand } from "../../../usecases/add-phone-number/AddPhoneNumberCommand";
+import type { ChangeCountryCommand } from "../../../usecases/change-country/ChangeCountryCommand";
 import type { ChangeUiLanguageCommand } from "../../../usecases/change-ui-language/ChangeUiLanguageCommand";
 import type { ConfirmEmailCommand } from "../../../usecases/confirm-email/ConfirmEmailCommand";
+import type { DeleteAccountCommand } from "../../../usecases/delete-account/DeleteAccountCommand";
+import type { DeleteAccountResponse } from "../../../usecases/delete-account/DeleteAccountResponse";
+import type { RequestAccountDeletionCodeCommand } from "../../../usecases/request-account-deletion-code/RequestAccountDeletionCodeCommand";
 import type { RequestEmailConfirmationCommand } from "../../../usecases/request-email-confirmation/RequestEmailConfirmationCommand";
 import type { RequestOtpCommand } from "../../../usecases/request-otp/RequestOtpCommand";
 import type { RequestOtpResponse } from "../../../usecases/request-otp/RequestOtpResponse";
@@ -38,6 +42,11 @@ export type ConfirmEmailApiRequest = Schemas["ConfirmEmailRequest"];
 export type RequestPhoneNumberCodeApiRequest =
   Schemas["RequestPhoneNumberCodeRequest"];
 export type AddPhoneNumberApiRequest = Schemas["AddPhoneNumberRequest"];
+export type RequestAccountDeletionCodeApiRequest =
+  Schemas["RequestAccountDeletionCodeRequest"];
+export type DeleteAccountApiRequest = Schemas["DeleteAccountRequest"];
+export type DeleteAccountApiDto = Schemas["AccountDeletionBody"];
+export type ChangeCountryApiRequest = Schemas["ChangeCountryRequest"];
 
 const isOtpChannel = (value: unknown): value is OtpChannel =>
   value === "sms" || value === "whatsapp";
@@ -59,6 +68,24 @@ export const AuthFactory = {
       uiLanguage,
       termsVersion,
     };
+  },
+
+  toRequestAccountDeletionCodeApi(
+    command: RequestAccountDeletionCodeCommand,
+  ): RequestAccountDeletionCodeApiRequest {
+    return { channel: command.channel };
+  },
+
+  toDeleteAccountApi(command: DeleteAccountCommand): DeleteAccountApiRequest {
+    return { code: command.code };
+  },
+
+  fromDeleteAccountApi(dto: DeleteAccountApiDto): DeleteAccountResponse {
+    return { purgeAfter: new Date(dto.purgeAfter) };
+  },
+
+  toChangeCountryApi(command: ChangeCountryCommand): ChangeCountryApiRequest {
+    return { countryCode: command.countryCode };
   },
 
   toChangeUiLanguageApi(
@@ -83,7 +110,9 @@ export const AuthFactory = {
     return { ...command };
   },
 
-  toAddPhoneNumberApi(command: AddPhoneNumberCommand): AddPhoneNumberApiRequest {
+  toAddPhoneNumberApi(
+    command: AddPhoneNumberCommand,
+  ): AddPhoneNumberApiRequest {
     return { ...command };
   },
 

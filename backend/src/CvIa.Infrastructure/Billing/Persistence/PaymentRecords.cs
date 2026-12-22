@@ -41,15 +41,23 @@ internal sealed class PaymentStateRecord
     public DateTimeOffset RequestedAt { get; set; }
 }
 
-/// <summary>L'encaissement lancé chez le fournisseur pour cette intention (1-1 avec <see cref="PaymentStateRecord"/>).</summary>
+/// <summary>L'encaissement demandé pour cette intention (1-1 avec <see cref="PaymentStateRecord"/>), écrit avant son lancement (I1).</summary>
 internal sealed class PaymentCollectionRecord
 {
     public Guid StateId { get; set; }
     public Guid UserId { get; set; }
     public string Provider { get; set; } = "";
     public string Method { get; set; } = "";
-    public string ProviderRef { get; set; } = "";
     public string IdempotencyKey { get; set; } = "";
+}
+
+/// <summary>Le lancement chez le fournisseur : sa référence, insérée une fois, après l'enregistrement du paiement (UC-023 I1).</summary>
+internal sealed class PaymentLaunchRecord
+{
+    public Guid StateId { get; set; }
+    public Guid UserId { get; set; }
+    public string Provider { get; set; } = "";
+    public string ProviderRef { get; set; } = "";
 }
 
 /// <summary>La fin d'une intention : confirmée ou refusée, insérée une fois (UC-023 R10).</summary>

@@ -1,6 +1,7 @@
+using CvIa.Application.Billing.Commands.RecordPaymentLaunch;
+using CvIa.Application.Billing.Commands.RequestPayment;
+using CvIa.Application.Billing.Commands.SettlePayment;
 using CvIa.Application.Billing.Ports;
-using CvIa.Application.Identity.Queries.GetMe;
-using CvIa.Application.Identity.Queries.ListActiveCountries;
 using CvIa.Application.Shared;
 using CvIa.Domain.Billing.Errors;
 using CvIa.Domain.Billing.Payments;
@@ -8,62 +9,41 @@ using CvIa.Domain.Billing.Payments;
 namespace CvIa.Application.Billing.Commands.StartPayment;
 
 /// <summary>
-/// UC-023 : un rejeu de la clé rend le même paiement (R7) ; sinon numéro vérifié (R1), pack du pays relu en base (R2, R3), moyen ouvert (R4),
-/// numéro payeur au format du pays (R5), aucun paiement en attente (R6), puis l'encaissement chez le fournisseur. Une panne du
-/// fournisseur annule tout (R14).
+/// UC-023, en trois étapes validées chacune à part (I1) : le paiement est enregistré, puis l'encaissement est demandé hors de toute
+/// transaction, puis la référence du fournisseur est notée. Un fournisseur en panne termine le paiement en échec et rend 503 (R14) ;
+/// une réponse du fournisseur retrouve toujours le paiement, même si la dernière étape n'a pas eu lieu.
 /// </summary>
-public sealed class StartPaymentHandler(
-    IQueryDispatcher queries,
-    IPaymentCatalog catalog,
-    IPaymentRepository payments,
-    IPaymentProviders providers,
-    IIdGenerator ids,
-    TimeProvider clock) : ICommandHandler<StartPaymentCommand, StartPaymentResponse>
+public sealed class StartPaymentHandler(ICommandDispatcher commands, IPaymentProviders providers)
+    : ICommandHandler<StartPaymentCommand, StartPaymentResponse>
 {
+    /// <summary>Qui termine un paiement dont l'encaissement n'a pas pu partir.</summary>
+    public const string LaunchUnavailable = "launch:unavailable";
+
     public async Task<StartPaymentResponse> Handle(StartPaymentCommand command, CancellationToken cancellationToken)
     {
-        var replayed = await payments.FindByIdempotencyKey(command.UserId, command.IdempotencyKey, cancellationToken);
-        if (replayed is not null)
-        {
-            return replayed.Pack.PackId == command.PackId && replayed.Method == command.Method
-                ? ResponseFor(replayed)
-                : throw new IdempotencyKeyReused();
-        }
-
-        var me = await queries.Send(new GetMeQuery(command.UserId), cancellationToken);
-        if (me.PhoneNumber is null)
-        {
-            throw new PhoneNumberRequired();
-        }
-
-        var pack = await catalog.FindPack(command.PackId, me.CountryCode, cancellationToken) ?? throw new CreditPackNotFound();
-        var providerName = await catalog.ProviderFor(me.CountryCode, command.Method, cancellationToken) ?? throw new PaymentMethodUnavailable();
-        var countries = await queries.Send(new ListActiveCountriesQuery(), cancellationToken);
-        var country = countries.SingleOrDefault(c => c.Code == me.CountryCode) ?? throw new PaymentMethodUnavailable();
-        var payer = PayerPhoneNumber.FromNational(command.PayerNationalNumber, country.DialCode, country.NationalNumberLength);
-
-        var now = clock.GetUtcNow();
-        if (await payments.HasPendingSince(command.UserId, now - Payment.PendingFor, cancellationToken))
-        {
-            throw new PaymentAlreadyPending();
-        }
-
-        var provider = providers.Find(providerName) ?? throw new PaymentUnavailable();
-        var payment = Payment.Request(ids.NewId(), ids.NewId(), command.UserId, pack, command.Method, provider.Name, command.IdempotencyKey, now);
-        var providerRef = await provider.RequestCollection(
-            new PaymentCollectionRequest(payment.Id, pack.AmountMinor, pack.Currency, command.Method, payer.E164),
+        var requested = await commands.Send(
+            new RequestPaymentCommand(command.UserId, command.IdempotencyKey, command.PackId, command.Method, command.PayerNationalNumber),
             cancellationToken);
-        payment.Started(providerRef);
-        await payments.Save(payment, cancellationToken);
-        return ResponseFor(payment);
-    }
+        if (requested.Collection is not { } collection)
+        {
+            return requested.Payment;
+        }
 
-    private static StartPaymentResponse ResponseFor(Payment payment) => new(
-        payment.Id,
-        PaymentMethodCodes.Of(payment.Method),
-        payment.Pack.Credits,
-        payment.Pack.AmountMinor,
-        payment.Pack.Currency,
-        payment.RequestedAt,
-        payment.RequestedAt + Payment.PendingFor);
+        var provider = providers.Find(requested.Provider) ?? throw new PaymentUnavailable();
+        string providerRef;
+        try
+        {
+            providerRef = await provider.RequestCollection(collection, cancellationToken);
+        }
+        catch (PaymentUnavailable)
+        {
+            await commands.Send(
+                new SettlePaymentCommand(collection.PaymentId, requested.Provider, PaymentOutcome.Refused, LaunchUnavailable),
+                CancellationToken.None);
+            throw;
+        }
+
+        await commands.Send(new RecordPaymentLaunchCommand(collection.PaymentId, providerRef), CancellationToken.None);
+        return requested.Payment;
+    }
 }

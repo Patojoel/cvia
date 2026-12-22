@@ -9,7 +9,7 @@ export function AuthStepContent({ flow }: { flow: AuthFlowBehavior }) {
   if (flow.step === "welcome") return <WelcomePanel onStart={flow.start} />;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-4">
       <AuthFormHeading step={flow.step} />
       {flow.step === "otp" ? (
         <OtpForm key={`${flow.country?.code ?? ""}${flow.phone}`} flow={flow} />

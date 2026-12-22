@@ -1,18 +1,26 @@
 using CvIa.Application.Identity.Commands.AddPhoneNumber;
+using CvIa.Application.Identity.Commands.ChangeCountry;
 using CvIa.Application.Identity.Commands.ChangeUiLanguage;
 using CvIa.Application.Identity.Commands.ConfirmEmail;
+using CvIa.Application.Identity.Commands.DeleteAccount;
+using CvIa.Application.Identity.Commands.DeleteAccountWithGoogle;
+using CvIa.Application.Identity.Commands.LinkGoogle;
 using CvIa.Application.Identity.Commands.LogOut;
+using CvIa.Application.Identity.Commands.PurgeDeletedAccount;
 using CvIa.Application.Identity.Commands.RenewSession;
+using CvIa.Application.Identity.Commands.RequestAccountDeletionCode;
 using CvIa.Application.Identity.Commands.RequestEmailConfirmation;
 using CvIa.Application.Identity.Commands.RequestOtpCode;
 using CvIa.Application.Identity.Commands.RequestPhoneNumberCode;
 using CvIa.Application.Identity.Commands.SignInWithGoogle;
 using CvIa.Application.Identity.Commands.SignInWithOtp;
 using CvIa.Application.Identity.Ports;
+using CvIa.Application.Identity.Queries.GetAccountAccess;
 using CvIa.Application.Identity.Queries.GetMe;
 using CvIa.Application.Identity.Queries.ListActiveCountries;
 using CvIa.Application.Shared;
 using CvIa.Domain.Identity;
+using CvIa.Infrastructure.Identity.Deletion;
 using CvIa.Infrastructure.Identity.Options;
 using CvIa.Infrastructure.Identity.Persistence;
 using CvIa.Infrastructure.Identity.Providers;
@@ -92,6 +100,8 @@ internal static class IdentityServiceCollectionExtensions
         services.AddScoped<ICommandHandler<RequestPhoneNumberCodeCommand, RequestPhoneNumberCodeResponse>, RequestPhoneNumberCodeHandler>();
         services.AddScoped<ICommandHandler<AddPhoneNumberCommand, AddPhoneNumberResponse>, AddPhoneNumberHandler>();
 
+        AddAccountLifecycle(services);
+
         services.AddScoped<IMeReader, EfMeReader>();
         services.AddScoped<IQueryHandler<GetMeQuery, MeReadModel>, GetMeHandler>();
 
@@ -99,6 +109,24 @@ internal static class IdentityServiceCollectionExtensions
         services.AddScoped<IQueryHandler<ListActiveCountriesQuery, IReadOnlyList<CountryReadModel>>, ListActiveCountriesHandler>();
 
         return services;
+    }
+
+    /// <summary>UC-010 supprimer, UC-011 effacer, UC-013 lier Google, UC-007b changer de pays.</summary>
+    private static void AddAccountLifecycle(IServiceCollection services)
+    {
+        services.AddScoped<ICommandHandler<RequestAccountDeletionCodeCommand, RequestAccountDeletionCodeResponse>, RequestAccountDeletionCodeHandler>();
+        services.AddScoped<ICommandHandler<DeleteAccountCommand, DeleteAccountResponse>, DeleteAccountHandler>();
+        services.AddScoped<ICommandHandler<DeleteAccountWithGoogleCommand, DeleteAccountWithGoogleResponse>, DeleteAccountWithGoogleHandler>();
+        services.AddScoped<ICommandHandler<LinkGoogleCommand, LinkGoogleResponse>, LinkGoogleHandler>();
+        services.AddScoped<ICommandHandler<PurgeDeletedAccountCommand, PurgeDeletedAccountResponse>, PurgeDeletedAccountHandler>();
+        services.AddScoped<ICommandHandler<ChangeCountryCommand, ChangeCountryResponse>, ChangeCountryHandler>();
+
+        services.AddScoped<IAccountAccessReader, SqlAccountAccessReader>();
+        services.AddScoped<IQueryHandler<GetAccountAccessQuery, AccountAccessReadModel>, GetAccountAccessHandler>();
+
+        services.AddOptions<AccountPurgeOptions>().BindConfiguration(AccountPurgeOptions.SectionName).ValidateDataAnnotations().ValidateOnStart();
+        services.AddSingleton<AccountPurger>();
+        services.AddHostedService<AccountPurgeService>();
     }
 
     private static void AddGoogle(IServiceCollection services)

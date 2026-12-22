@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 import { persistor } from "@/app/store/create-store";
 import { useAppDispatch } from "@/app/store/hooks";
@@ -9,17 +9,29 @@ import { useCountryName } from "@/lib/i18n/hooks/useCountryName";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { isSupportedTheme } from "@/lib/theme/config/theme-config";
 import { useTheme } from "@/lib/theme/hooks/useTheme";
-import { useGetMeQuery } from "@/modules/auth/infra/api/authApi";
+import {
+  useGetMeQuery,
+  useListCountriesQuery,
+} from "@/modules/auth/infra/api/authApi";
+import { goToGoogle } from "@/modules/auth/infra/ui/googleIntent";
 import {
   isEmailPending,
   mayAddPhoneNumber,
   mayChangeEmail,
+  mayLinkGoogle,
+  otherOpenCountries,
   pendingEmailOf,
 } from "@/modules/auth/models/SessionUser";
 import { toUiLanguage } from "@/modules/auth/models/UiLanguage";
 import { AUTH_ROUTES } from "@/modules/auth/routes/authRoutes";
+import { changeCountryAsync } from "@/modules/auth/usecases/change-country/ChangeCountryAsync";
 import { changeUiLanguageAsync } from "@/modules/auth/usecases/change-ui-language/ChangeUiLanguageAsync";
 import { logOutAsync } from "@/modules/auth/usecases/log-out/LogOutAsync";
+
+import {
+  profileNoticeFrom,
+  type ProfileNotice,
+} from "../../../models/profileNotice";
 
 /**
  * Profil (PRD E20) : préférences (langue du compte, thème), compte (pays,
@@ -30,11 +42,40 @@ export function useProfilePage() {
   const { theme, setTheme } = useTheme();
   const countryName = useCountryName();
   const { data: me } = useGetMeQuery();
+  const { data: countries } = useListCountriesQuery();
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const [params, setParams] = useSearchParams();
   const [loggingOut, setLoggingOut] = useState(false);
   const [emailOpen, setEmailOpen] = useState(false);
   const [phoneOpen, setPhoneOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [changingCountry, setChangingCountry] = useState(false);
+  // UC-013, UC-010 : le résultat d'un retour de Google, lu une fois dans l'adresse.
+  const [notice, setNotice] = useState<ProfileNotice | null>(() =>
+    profileNoticeFrom(params),
+  );
+
+  // L'adresse est nettoyée : un rechargement ne réaffiche pas le message.
+  useEffect(() => {
+    if (params.has("error") || params.has("google"))
+      setParams({}, { replace: true });
+  }, [params, setParams]);
+
+  /** UC-007b : le pays change ; packs et moyens de paiement suivent (invalidations). */
+  const chooseCountry = async (code: string) => {
+    if (!me || code === me.countryCode || changingCountry) return;
+    setChangingCountry(true);
+    setNotice(null);
+    const result = await dispatch(changeCountryAsync({ countryCode: code }));
+    setChangingCountry(false);
+    setNotice(
+      changeCountryAsync.fulfilled.match(result)
+        ? { tone: "success", id: "pages.profile.countryChanged" }
+        : { tone: "error", error: result.payload ?? { kind: "unknown" } },
+    );
+  };
+  const countryChoices = otherOpenCountries(countries, me);
 
   /** UC-006 : seul ce téléphone est déconnecté ; ses données locales sont effacées, sauf la langue. */
   const logOut = async () => {
@@ -59,9 +100,21 @@ export function useProfilePage() {
     chooseTheme: (value: unknown) => {
       if (isSupportedTheme(value)) setTheme(value);
     },
+    notice,
+    me,
     account: {
       isLoaded: !!me,
       country: me ? countryName(me.countryCode) : "",
+      countryCode: me?.countryCode ?? "",
+      /** Le pays du compte, puis les autres pays ouverts (UC-007b R1). */
+      countryOptions: me
+        ? [me.countryCode, ...countryChoices.map((c) => c.code)].map(
+            (code) => ({ code, label: countryName(code) }),
+          )
+        : [],
+      canChangeCountry: countryChoices.length > 0 && !changingCountry,
+      hasGoogle: !!me?.hasGoogleSignIn,
+      canLinkGoogle: mayLinkGoogle(me),
       phoneNumber: me?.phoneNumber ?? null,
       email: me?.email ?? null,
       canAddPhoneNumber: mayAddPhoneNumber(me),
@@ -69,7 +122,13 @@ export function useProfilePage() {
       canChangeEmail: mayChangeEmail(me),
       pendingEmail: pendingEmailOf(me),
     },
+    chooseCountry: (value: unknown) => {
+      if (typeof value === "string") void chooseCountry(value);
+    },
+    /** UC-013 : une navigation vers Google ; le retour se fait sur ce profil. */
+    linkGoogle: () => goToGoogle("link"),
     phoneSheet: { open: phoneOpen, setOpen: setPhoneOpen },
+    deleteSheet: { open: deleteOpen, setOpen: setDeleteOpen },
     emailSheet: { open: emailOpen, setOpen: setEmailOpen },
     loggingOut,
     logOut: () => void logOut(),

@@ -13,12 +13,21 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="DocumentFormat.OpenXml" />
     <PackageReference Include="EFCore.NamingConventions" />
+    <PackageReference Include="Google.GenAI" />
     <PackageReference Include="MailKit" />
     <PackageReference Include="Microsoft.Extensions.Http.Resilience" />
     <PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" />
     <PackageReference Include="Microsoft.IdentityModel.Protocols.OpenIdConnect" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
+    <PackageReference Include="PdfPig" />
+    <PackageReference Include="QuestPDF" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- UC-048 : polices du CV (OFL, sous-ensemble latin), embarquées dans le PDF. -->
+    <EmbeddedResource Include="Documents/Rendering/Fonts/*.ttf" />
   </ItemGroup>
 
 </Project>

@@ -1,4 +1,4 @@
-import { CameraIcon, LinkIcon, TextIcon } from "lucide-react";
+import { CameraIcon, LinkIcon, PlusIcon, TextIcon } from "lucide-react";
 
 import { AppShellActionBar } from "@/components/app-shell";
 import {
@@ -26,7 +26,7 @@ export function NewOfferPageView() {
 
   return (
     <section className="flex flex-1 flex-col gap-5">
-      <h1 className="text-2xl">{formatMessage({ id: "pages.offer.intro" })}</h1>
+      <h1 className="text-xl">{formatMessage({ id: "pages.offer.intro" })}</h1>
 
       <Tabs defaultValue="link">
         <TabsList>
@@ -42,7 +42,7 @@ export function NewOfferPageView() {
           <TabsContent
             key={value}
             value={value}
-            className="flex flex-col items-center gap-3 rounded-xl border bg-card px-5 py-6 text-center"
+            className="flex flex-col items-center gap-3 rounded-xl border bg-card px-4 py-4 text-center"
           >
             <Illustration />
             <h2 className="text-lg">
@@ -63,6 +63,7 @@ export function NewOfferPageView() {
             disabled
             aria-describedby="offer-cta-hint"
           >
+            <PlusIcon aria-hidden="true" />
             {formatMessage({ id: "pages.offer.cta" })}
             <span className="rounded-md bg-primary-foreground/20 px-2 py-0.5 text-xs">
               {formatMessage({ id: "common.free" })}

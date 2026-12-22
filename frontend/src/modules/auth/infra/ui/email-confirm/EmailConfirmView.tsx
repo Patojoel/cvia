@@ -1,4 +1,9 @@
-import { CircleAlertIcon, MailCheckIcon } from "lucide-react";
+import {
+  CircleAlertIcon,
+  MailCheckIcon,
+  MailIcon,
+  RotateCwIcon,
+} from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -59,6 +64,7 @@ export function EmailConfirmView() {
           </p>
           {confirmation.canRetry && (
             <Button variant="outline" size="lg" onClick={confirmation.retry}>
+              <RotateCwIcon aria-hidden="true" />
               {formatMessage({ id: "auth.emailConfirm.retry" })}
             </Button>
           )}
@@ -70,6 +76,7 @@ export function EmailConfirmView() {
           to={CANDIDATE_ROUTES.base}
           className={buttonVariants({ size: "lg", className: "mt-2" })}
         >
+          <MailIcon aria-hidden="true" />
           {formatMessage({ id: "auth.emailConfirm.open" })}
         </Link>
       )}

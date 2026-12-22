@@ -8,4 +8,8 @@ namespace CvIa.Api.Identity.Requests;
 /// <param name="Language">Langue de l'interface du compte à créer : fr ou en.</param>
 /// <param name="TermsVersion">Version des conditions que le visiteur a acceptées.</param>
 /// <param name="ReferralCode">Code de parrainage facultatif (lettres et chiffres, 32 au plus).</param>
-public sealed record GoogleStartRequest(string? Country, string? Language, string? TermsVersion, string? ReferralCode);
+/// <param name="Intent">
+/// Absent pour se connecter. <c>link</c> : lier Google au compte connecté (UC-013) ; <c>delete</c> : confirmer la suppression du compte
+/// connecté (UC-010). Ces deux-là exigent d'être connecté et ignorent les autres paramètres.
+/// </param>
+public sealed record GoogleStartRequest(string? Country, string? Language, string? TermsVersion, string? ReferralCode, string? Intent = null);

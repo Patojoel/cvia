@@ -11,6 +11,7 @@ import {
   type CreditPacks,
 } from "../../models/CreditPack";
 import {
+  offeredReminder,
   shouldRecheckSoon,
   welcomeBonusToAnnounce,
   type MyCredits,
@@ -19,6 +20,7 @@ import { FakeCreditsReadGateway } from "./FakeCreditsReadGateway";
 
 const WELCOME: MyCredits = {
   balance: 5,
+  offered: 5,
   entries: [
     {
       id: "0193d5a0-0000-7000-8000-0000000000e1",
@@ -29,7 +31,7 @@ const WELCOME: MyCredits = {
     },
   ],
 };
-const EMPTY: MyCredits = { balance: 0, entries: [] };
+const EMPTY: MyCredits = { balance: 0, offered: 0, entries: [] };
 
 function setup(gateway: FakeCreditsReadGateway) {
   const { store } = createTestStore({
@@ -47,6 +49,7 @@ describe("Crédits (UC-020, UC-021)", () => {
     expect(
       CreditsFactory.fromApi({
         balance: 5,
+        offered: 5,
         entries: [
           {
             id: "a",
@@ -57,7 +60,7 @@ describe("Crédits (UC-020, UC-021)", () => {
           },
           {
             id: "b",
-            kind: "refund",
+            kind: "referral_bonus",
             amount: 20,
             createdAt: "2026-12-22T10:00:00Z",
             expiresAt: null,
@@ -66,6 +69,7 @@ describe("Crédits (UC-020, UC-021)", () => {
       }),
     ).toEqual({
       balance: 5,
+      offered: 5,
       entries: [
         {
           id: "a",
@@ -196,5 +200,21 @@ describe("Packs de crédits (UC-022)", () => {
       creditsApi.endpoints.getMyCreditPacks.select()(store.getState()).data,
     ).toEqual(CAMEROON);
     expect(gateway.packsCalls).toBe(1);
+  });
+
+  it("UC-024 : rappelle les crédits offerts restants et leur échéance la plus proche", () => {
+    expect(offeredReminder(WELCOME, new Date("2027-01-01T00:00:00Z"))).toEqual({
+      count: 5,
+      expiresAt: "2027-03-21T10:00:00Z",
+    });
+    expect(
+      offeredReminder(
+        { ...WELCOME, offered: 0 },
+        new Date("2027-01-01T00:00:00Z"),
+      ),
+    ).toBeUndefined();
+    expect(
+      offeredReminder(WELCOME, new Date("2027-03-22T00:00:00Z")),
+    ).toBeUndefined();
   });
 });

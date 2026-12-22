@@ -6,6 +6,11 @@ namespace CvIa.UnitTests.Fakes;
 internal sealed class InMemoryUserRepository : IUserRepository
 {
     private readonly List<UserSnapshot> _saved = [];
+    private readonly Dictionary<Guid, DateTimeOffset> _lastCountryChanges = [];
+
+    public List<CountryChange> CountryChanges { get; } = [];
+
+    public List<Guid> Removed { get; } = [];
 
     public IReadOnlyList<UserSnapshot> Saved => _saved;
 
@@ -41,6 +46,19 @@ internal sealed class InMemoryUserRepository : IUserRepository
         return Task.FromResult(found is null ? null : Restore(found));
     }
 
+    public Task<User?> Find(Guid userId, CancellationToken cancellationToken)
+    {
+        var found = _saved.FirstOrDefault(user => user.Id == userId);
+        return Task.FromResult(found is null ? null : Restore(found));
+    }
+
+    public Task Remove(User user, CancellationToken cancellationToken)
+    {
+        _saved.RemoveAll(saved => saved.Id == user.Id);
+        Removed.Add(user.Id);
+        return Task.CompletedTask;
+    }
+
     /// <summary>Seule une adresse vérifiée est prise (comme l'index unique partiel).</summary>
     public Task<bool> EmailIsTaken(string normalizedEmail, CancellationToken cancellationToken) =>
         Task.FromResult(_saved.Any(user => user.Email?.Address == normalizedEmail && user.Email.VerifiedAt is not null));
@@ -56,9 +74,18 @@ internal sealed class InMemoryUserRepository : IUserRepository
             var index = _saved.FindIndex(saved => saved.Id == user.Id);
             var current = user.ToSnapshot();
             var before = _saved[index];
+            if (user.NewCountryChange is { } countryChange)
+            {
+                CountryChanges.Add(countryChange);
+                _lastCountryChanges[user.Id] = countryChange.ChangedAt;
+            }
+
             var changed = before.Language != current.Language
                 || before.PhoneNumber != current.PhoneNumber
                 || before.Email != current.Email
+                || before.CountryCode != current.CountryCode
+                || before.Deletion != current.Deletion
+                || before.Google != current.Google
                 || !Same(before.EmailConfirmation, current.EmailConfirmation);
             if (changed)
             {
@@ -68,6 +95,9 @@ internal sealed class InMemoryUserRepository : IUserRepository
                     PhoneNumber = current.PhoneNumber,
                     Email = current.Email,
                     EmailConfirmation = current.EmailConfirmation,
+                    CountryCode = current.CountryCode,
+                    Deletion = current.Deletion,
+                    Google = current.Google,
                     Version = before.Version + 1,
                 };
                 WriteCount++;
@@ -78,8 +108,18 @@ internal sealed class InMemoryUserRepository : IUserRepository
         return Task.CompletedTask;
     }
 
-    private static User Restore(UserSnapshot found) =>
-        User.Restore(found.Id, found.CountryCode, found.Language, found.PhoneNumber, found.Version, found.Email, found.EmailConfirmation);
+    private User Restore(UserSnapshot found) =>
+        User.Restore(
+            found.Id,
+            found.CountryCode,
+            found.Language,
+            found.PhoneNumber,
+            found.Version,
+            found.Email,
+            found.EmailConfirmation,
+            found.Google,
+            found.Deletion,
+            _lastCountryChanges.TryGetValue(found.Id, out var last) ? last : null);
 
     private static bool Same(EmailConfirmation? a, EmailConfirmation? b) =>
         a is null || b is null

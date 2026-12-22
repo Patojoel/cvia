@@ -102,6 +102,17 @@ export abstract class HttpProvider {
     return this.parseJson<TResponse>(response);
   }
 
+  /** Remplace un fichier (ex. la photo du CV) : formulaire multipart en PUT. */
+  public async putFileWithResult<TResponse>({
+    url,
+    data,
+    signal,
+  }: HttpProviderFileOptions): Promise<TResponse> {
+    const response = await this.send("PUT", url, { body: data, signal });
+
+    return this.parseJson<TResponse>(response);
+  }
+
   public async download(url: string, signal?: AbortSignal): Promise<Blob> {
     const response = await this.send("GET", url, { signal, accept: "*/*" });
 

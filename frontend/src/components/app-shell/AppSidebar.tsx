@@ -19,7 +19,12 @@ interface AppSidebarProps {
 }
 
 /** Barre latérale : fixe sur ordinateur (réductible aux icônes), en tiroir sur mobile. */
-export function AppSidebar({ config, user, accountHref, onLogout }: AppSidebarProps) {
+export function AppSidebar({
+  config,
+  user,
+  accountHref,
+  onLogout,
+}: AppSidebarProps) {
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader>

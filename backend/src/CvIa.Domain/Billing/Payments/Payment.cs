@@ -51,7 +51,7 @@ public sealed class Payment : AggregateRoot
 
     public string IdempotencyKey { get; }
 
-    /// <summary>La référence rendue par le fournisseur au lancement.</summary>
+    /// <summary>La référence rendue par le fournisseur au lancement ; <c>null</c> tant que l'encaissement n'est pas lancé (I1).</summary>
     public string? ProviderRef { get; private set; }
 
     public DateTimeOffset RequestedAt { get; }
@@ -60,6 +60,9 @@ public sealed class Payment : AggregateRoot
 
     /// <summary>Vrai si la fin vient d'être écrite pendant ce chargement : le repository l'insère.</summary>
     public bool IsNewlySettled { get; private set; }
+
+    /// <summary>Vrai si le lancement vient d'être noté pendant ce chargement : le repository l'insère.</summary>
+    public bool IsNewlyStarted { get; private set; }
 
     public static Payment Request(
         Guid paymentId,
@@ -81,10 +84,20 @@ public sealed class Payment : AggregateRoot
 
     public static Payment Restore(PaymentSnapshot snapshot) => new(snapshot);
 
+    /// <summary>
+    /// Note la référence du fournisseur, une fois l'encaissement lancé. Le paiement est enregistré avant (I1) : un encaissement ne part
+    /// jamais pour un paiement que nous ne connaîtrions pas.
+    /// </summary>
     public void Started(string providerRef)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(providerRef);
+        if (ProviderRef is not null)
+        {
+            throw new InvalidOperationException("L'encaissement de ce paiement est déjà lancé.");
+        }
+
         ProviderRef = providerRef;
+        IsNewlyStarted = true;
     }
 
     /// <summary>En attente : aucune fin, et moins de 10 minutes depuis la demande (R11).</summary>

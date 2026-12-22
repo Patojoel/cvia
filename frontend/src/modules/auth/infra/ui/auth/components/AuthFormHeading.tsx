@@ -16,7 +16,7 @@ export function AuthFormHeading({
 
   return (
     <div className={cn("flex flex-col gap-2", className)}>
-      <h1 className="text-2xl font-semibold text-balance">
+      <h1 className="text-xl font-semibold text-balance">
         {formatMessage({ id: isOtp ? "auth.otp.title" : "auth.phone.title" })}
       </h1>
       {!isOtp && (

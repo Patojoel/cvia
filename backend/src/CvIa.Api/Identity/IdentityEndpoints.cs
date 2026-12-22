@@ -4,6 +4,7 @@ using CvIa.Api.Identity.Mappers;
 using CvIa.Api.Identity.Requests;
 using CvIa.Api.Identity.Responses;
 using CvIa.Api.Shared.RateLimiting;
+using CvIa.Application.Identity.Commands.ChangeCountry;
 using CvIa.Application.Identity.Queries.GetMe;
 using CvIa.Application.Identity.Queries.ListActiveCountries;
 using CvIa.Application.Shared;
@@ -121,7 +122,7 @@ public static class IdentityEndpoints
 
         // Exception validée : navigations du navigateur (302), pas des appels fetch ; les cookies de session sont posés au retour.
         var google = auth.MapGroup("/google");
-        google.MapGet("/start", ([AsParameters] GoogleStartRequest query, HttpResponse response, GoogleSignInFlow flow) => flow.Start(query, response))
+        google.MapGet("/start", ([AsParameters] GoogleStartRequest query, HttpContext context, GoogleSignInFlow flow) => flow.Start(query, context))
             .AllowAnonymous()
             .RequireRateLimiting(RateLimitPolicies.AuthPerIp)
             .WithName("StartGoogleSignIn")
@@ -235,6 +236,71 @@ public static class IdentityEndpoints
             .ProducesProblem(StatusCodes.Status409Conflict)
             .ProducesProblem(StatusCodes.Status422UnprocessableEntity)
             .ProducesProblem(StatusCodes.Status429TooManyRequests);
+
+        // UC-010. Comme /me/phone-number/code : il pose le cookie de l'appareil. Le code part sur le numéro du compte, dans sa langue.
+        api.MapPost("/me/deletion/code", async (RequestAccountDeletionCodeRequest body, ICurrentUser user, HttpRequest request,
+                HttpResponse response, ICommandDispatcher commands, DeviceCookie device, CancellationToken ct) =>
+            {
+                var result = await commands.Send(AccountDeletionMapper.ToCommand(body, user, device.Read(request)), ct);
+                if (result.DeviceIsNew)
+                {
+                    device.Write(response, result.DeviceId);
+                }
+
+                return new RequestOtpCodeBody(result.Channel, result.ExpiresInSeconds, result.ResendAfterSeconds);
+            })
+            .RequireAuthorization()
+            .RequireRateLimiting(RateLimitPolicies.OtpPerIp)
+            .WithTags("Me")
+            .WithName("RequestAccountDeletionCode")
+            .WithSummary("Envoyer au numéro du compte connecté le code qui confirmera sa suppression")
+            .Produces<RequestOtpCodeBody>()
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status422UnprocessableEntity)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests)
+            .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+
+        // UC-010 R4, R5 : sans retour. Le compte est bloqué tout de suite ; les cookies de session sont effacés.
+        api.MapPost("/me/deletion", async (DeleteAccountRequest body, ICurrentUser user, HttpRequest request, HttpResponse response,
+                ICommandDispatcher commands, DeviceCookie device, IOptions<IdentityCookiesOptions> cookies, CancellationToken ct) =>
+            {
+                var result = await commands.Send(AccountDeletionMapper.ToCommand(body, user, device.Read(request)), ct);
+                SessionCookies.Cleared(response, cookies);
+                return new AccountDeletionBody(result.PurgeAfter);
+            })
+            .RequireAuthorization()
+            .RequireRateLimiting(RateLimitPolicies.AuthPerIp)
+            .WithTags("Me")
+            .WithName("DeleteAccount")
+            .WithSummary("Confirmer avec le code reçu la suppression du compte connecté (sans retour, effacé 30 jours plus tard)")
+            .Produces<AccountDeletionBody>()
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status422UnprocessableEntity)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests);
+
+        // UC-007b : 204 sans corps, y compris pour le pays déjà actif (R2).
+        api.MapPut("/me/country", async (ChangeCountryRequest body, ICurrentUser user, ICommandDispatcher commands, CancellationToken ct) =>
+            {
+                await commands.Send(new ChangeCountryCommand(user.UserId, body.CountryCode), ct);
+                return TypedResults.NoContent();
+            })
+            .RequireAuthorization()
+            .WithTags("Me")
+            .WithName("ChangeCountry")
+            .WithSummary("Changer le pays du compte connecté (un pays actif, au plus tous les 30 jours, hors paiement en attente)")
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
 
         return api;
     }

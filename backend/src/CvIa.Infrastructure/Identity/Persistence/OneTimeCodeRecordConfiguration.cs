@@ -32,6 +32,7 @@ internal sealed class OneTimeCodeContextRecordConfiguration : IEntityTypeConfigu
         {
             table.HasCheckConstraint("ck_one_time_code_contexts_channel", "channel IN ('sms','whatsapp')");
             table.HasCheckConstraint("ck_one_time_code_contexts_ui_language", "ui_language IN ('fr','en')");
+            table.HasCheckConstraint("ck_one_time_code_contexts_purpose", "purpose IN ('sign_in','add_phone_number','delete_account')");
         });
         builder.HasKey(c => c.OneTimeCodeId);
         builder.Property(c => c.OneTimeCodeId).HasColumnType("uuid").ValueGeneratedNever();
@@ -40,10 +41,12 @@ internal sealed class OneTimeCodeContextRecordConfiguration : IEntityTypeConfigu
         builder.Property(c => c.UiLanguage).HasColumnType("text").IsRequired();
         builder.Property(c => c.TermsVersion).HasColumnType("text").HasMaxLength(32).IsRequired();
         builder.Property(c => c.RequestedByUserId).HasColumnType("uuid");
+        builder.Property(c => c.Purpose).HasColumnType("text").IsRequired();
 
         builder.HasOne<CountryRecord>().WithMany().HasForeignKey(c => c.CountryCode).OnDelete(DeleteBehavior.Restrict);
-        // UC-012 : le code d'ajout part avec le compte qui l'a demandé (suppression du compte, UC-011).
-        builder.HasOne<UserRecord>().WithMany().HasForeignKey(c => c.RequestedByUserId).OnDelete(DeleteBehavior.Cascade);
+        // UC-011 : à l'effacement du compte, le code reste (il compte dans les limites du numéro) mais n'est plus lié à personne ;
+        // un code de suppression ou d'ajout sans compte ne sert plus à rien (son but ne correspond à aucune demande).
+        builder.HasOne<UserRecord>().WithMany().HasForeignKey(c => c.RequestedByUserId).OnDelete(DeleteBehavior.SetNull);
         builder.HasIndex(c => c.RequestedByUserId).HasDatabaseName("ix_one_time_code_contexts_requested_by");
     }
 }

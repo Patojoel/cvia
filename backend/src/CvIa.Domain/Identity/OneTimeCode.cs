@@ -47,7 +47,13 @@ public sealed class OneTimeCode : AggregateRoot
     /// Un faux code est enregistré avant le refus ; le troisième bloque le numéro.
     /// </summary>
     public CodeConfirmation Verify(
-        byte[] candidateHash, DeviceId device, Guid stateId, DateTimeOffset now, OtpPolicy policy, Guid? requestedBy = null)
+        byte[] candidateHash,
+        DeviceId device,
+        Guid stateId,
+        DateTimeOffset now,
+        OtpPolicy policy,
+        Guid? requestedBy = null,
+        OneTimeCodePurpose purpose = OneTimeCodePurpose.SignIn)
     {
         // Seul l'appareil qui a demandé le code peut le vérifier : un autre ne peut ni le deviner, ni compter de faux
         // (donc bloquer le numéro), ni savoir qu'un code existe.
@@ -56,9 +62,9 @@ public sealed class OneTimeCode : AggregateRoot
             throw new OtpExpired();
         }
 
-        // UC-012 R6 : un code d'ajout ne sert qu'au compte qui l'a demandé, et un code de connexion n'ajoute rien.
-        // Même réponse qu'« aucun code », et rien n'est compté.
-        if (requestedBy != _data.Context.RequestedBy)
+        // UC-012 R6, UC-010 : un code ne sert qu'au compte qui l'a demandé et qu'à ce pour quoi il a été demandé ; un code de
+        // connexion n'ajoute ni ne supprime rien. Même réponse qu'« aucun code », et rien n'est compté.
+        if (requestedBy != _data.Context.RequestedBy || purpose != _data.Context.Purpose)
         {
             throw new OtpExpired();
         }

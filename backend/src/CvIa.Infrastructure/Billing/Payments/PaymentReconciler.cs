@@ -66,9 +66,9 @@ internal sealed partial class PaymentReconciler(
         var db = scope.ServiceProvider.GetRequiredService<CvIaDbContext>();
         // Tâche de fond, tous comptes : aucun filtre user_id, rien n'en sort vers un client.
         return await db.Database.SqlQuery<UnsettledPayment>($"""
-            SELECT s.payment_id AS payment_id, c.provider AS provider, c.provider_ref AS provider_ref
+            SELECT s.payment_id AS payment_id, l.provider AS provider, l.provider_ref AS provider_ref
             FROM payment_states s
-            JOIN payment_collections c ON c.state_id = s.id
+            JOIN payment_launches l ON l.state_id = s.id
             WHERE s.requested_at > {from} AND s.requested_at <= {until}
               AND NOT EXISTS (SELECT 1 FROM payment_completed_steps d WHERE d.state_id = s.id)
             ORDER BY s.requested_at

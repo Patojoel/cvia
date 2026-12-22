@@ -27,3 +27,26 @@ export const pendingEmailOf = (me: SessionUser | undefined): string | null =>
 /** Ajouter ou changer l'adresse tant qu'elle n'est pas confirmée (UC-009 : ensuite, figée). */
 export const mayChangeEmail = (me: SessionUser | undefined): boolean =>
   !!me && !me.emailVerified;
+
+/**
+ * UC-010 R1, R2 : comment le compte confirme sa suppression. Avec un numéro,
+ * par un code SMS ; sans numéro, en repassant par Google.
+ */
+export const deletionConfirmation = (
+  me: SessionUser | undefined,
+): "sms" | "google" | null => {
+  if (!me) return null;
+  if (me.phoneNumber) return "sms";
+  return me.hasGoogleSignIn ? "google" : null;
+};
+
+/** UC-013 : un compte sans compte Google lié peut en lier un. */
+export const mayLinkGoogle = (me: SessionUser | undefined): boolean =>
+  !!me && !me.hasGoogleSignIn;
+
+/** UC-007b R1 : seuls les pays ouverts, autres que celui du compte, se proposent. */
+export const otherOpenCountries = <T extends { code: string }>(
+  countries: readonly T[] | undefined,
+  me: SessionUser | undefined,
+): T[] =>
+  me && countries ? countries.filter((c) => c.code !== me.countryCode) : [];

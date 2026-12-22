@@ -1,3 +1,5 @@
+using CvIa.Application.Identity.Queries.GetAccountAccess;
+using CvIa.Application.Shared;
 using CvIa.Infrastructure.Identity.Tokens;
 
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -60,6 +62,22 @@ internal static class AuthenticationExtensions
                         }
 
                         return Task.CompletedTask;
+                    },
+                    // UC-010 R4 : un compte supprimé ou effacé ne sert plus, même avec un jeton encore valide.
+                    OnTokenValidated = async context =>
+                    {
+                        if (!Guid.TryParse(context.Principal?.FindFirst("sub")?.Value, out var userId))
+                        {
+                            context.Fail("Jeton sans compte.");
+                            return;
+                        }
+
+                        var access = await context.HttpContext.RequestServices.GetRequiredService<IQueryDispatcher>()
+                            .Send(new GetAccountAccessQuery(userId), context.HttpContext.RequestAborted);
+                        if (!access.IsOpen)
+                        {
+                            context.Fail("Compte fermé.");
+                        }
                     },
                 };
             });

@@ -1,3 +1,4 @@
+import { RotateCwIcon } from "lucide-react";
 import { useId } from "react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -42,6 +43,7 @@ export function NumberStep({ onSent }: { onSent: (sent: SentCode) => void }) {
         <AlertDescription className="flex flex-col items-start gap-2">
           {formatMessage({ id: "auth.phone.countriesError" })}
           <Button variant="outline" onClick={step.retryCountries}>
+            <RotateCwIcon aria-hidden="true" />
             {formatMessage({ id: "auth.phone.retry" })}
           </Button>
         </AlertDescription>

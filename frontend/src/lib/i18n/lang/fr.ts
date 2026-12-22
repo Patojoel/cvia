@@ -1,5 +1,7 @@
 import { authFrLang } from "./auth/auth-fr";
 import { creditsFrLang } from "./credits/credits-fr";
+import { cvsFrLang } from "./cvs/cvs-fr";
+import { documentsFrLang } from "./documents/documents-fr";
 import { commonsFrLang } from "./commons/commons-fr";
 import { errorsFrLang } from "./errors/errors-fr";
 import { pagesFrLang } from "./pages/pages-fr";
@@ -15,6 +17,8 @@ export const FR_LOCALE_MESSAGE = {
   ...statusFrLang,
   ...authFrLang,
   ...creditsFrLang,
+  ...cvsFrLang,
+  ...documentsFrLang,
 } as const;
 
 export type LocalMessage = keyof typeof FR_LOCALE_MESSAGE;

@@ -83,3 +83,38 @@ internal sealed class UserEmailConfirmationRecordConfiguration : IEntityTypeConf
         builder.HasOne<UserRecord>().WithOne().HasForeignKey<UserEmailConfirmationRecord>(c => c.UserId);
     }
 }
+internal sealed class UserDeletionRecordConfiguration : IEntityTypeConfiguration<UserDeletionRecord>
+{
+    public void Configure(EntityTypeBuilder<UserDeletionRecord> builder)
+    {
+        builder.ToTable("user_deletions", table => table.HasCheckConstraint("ck_user_deletions_confirmed_by", "confirmed_by IN ('sms','google')"));
+        // UC-010 R4 : une seule demande par compte, sans retour.
+        builder.HasKey(d => d.UserId);
+        builder.Property(d => d.UserId).HasColumnType("uuid").ValueGeneratedNever();
+        builder.Property(d => d.RequestedAt).HasColumnType("timestamptz");
+        builder.Property(d => d.ConfirmedBy).HasColumnType("text").IsRequired();
+
+        // UC-011 : la tâche cherche les demandes échues, tous comptes confondus.
+        builder.HasIndex(d => d.RequestedAt).HasDatabaseName("ix_user_deletions_requested_at");
+        builder.HasOne<UserRecord>().WithOne().HasForeignKey<UserDeletionRecord>(d => d.UserId).OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
+internal sealed class UserCountryChangeRecordConfiguration : IEntityTypeConfiguration<UserCountryChangeRecord>
+{
+    public void Configure(EntityTypeBuilder<UserCountryChangeRecord> builder)
+    {
+        builder.ToTable("user_country_changes");
+        builder.HasKey(c => c.Id);
+        builder.Property(c => c.Id).HasColumnType("uuid").ValueGeneratedNever();
+        builder.Property(c => c.UserId).HasColumnType("uuid");
+        builder.Property(c => c.FromCountry).HasColumnType("char(2)").IsRequired();
+        builder.Property(c => c.ToCountry).HasColumnType("char(2)").IsRequired();
+        builder.Property(c => c.ChangedAt).HasColumnType("timestamptz");
+
+        // UC-007b R4 : le dernier changement du compte.
+        builder.HasIndex(c => new { c.UserId, c.ChangedAt }).IsDescending(false, true).HasDatabaseName("ix_user_country_changes_user_changed");
+        builder.HasOne<UserRecord>().WithMany().HasForeignKey(c => c.UserId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasOne<CountryRecord>().WithMany().HasForeignKey(c => c.ToCountry).OnDelete(DeleteBehavior.Restrict);
+    }
+}

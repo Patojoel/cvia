@@ -105,6 +105,16 @@ public sealed class PaymentTests
         payment.Started("sim-123");
 
         Assert.Equal("sim-123", payment.ProviderRef);
+        Assert.True(payment.IsNewlyStarted);
+    }
+
+    [Fact]
+    public void I1_a_collection_is_started_only_once()
+    {
+        var payment = Request();
+        payment.Started("sim-123");
+
+        Assert.Throws<InvalidOperationException>(() => payment.Started("sim-456"));
     }
 
     [Theory]

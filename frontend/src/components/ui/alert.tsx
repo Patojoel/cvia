@@ -13,26 +13,47 @@ const alertVariants = cva(
     variants: {
       variant: {
         default: "bg-card text-card-foreground [&>svg]:text-muted-foreground",
-        destructive: "border-destructive/40 bg-destructive/5 text-destructive [&>svg]:text-destructive",
+        destructive:
+          "border-destructive/40 bg-destructive/5 text-destructive [&>svg]:text-destructive",
       },
     },
     defaultVariants: { variant: "default" },
   },
 );
 
-function Alert({ className, variant, ...props }: ComponentProps<"div"> & VariantProps<typeof alertVariants>) {
-  return <div data-slot="alert" role="alert" className={cn(alertVariants({ variant }), className)} {...props} />;
+function Alert({
+  className,
+  variant,
+  ...props
+}: ComponentProps<"div"> & VariantProps<typeof alertVariants>) {
+  return (
+    <div
+      data-slot="alert"
+      role="alert"
+      className={cn(alertVariants({ variant }), className)}
+      {...props}
+    />
+  );
 }
 
 function AlertTitle({ className, ...props }: ComponentProps<"p">) {
-  return <p data-slot="alert-title" className={cn("font-medium", className)} {...props} />;
+  return (
+    <p
+      data-slot="alert-title"
+      className={cn("font-medium", className)}
+      {...props}
+    />
+  );
 }
 
 function AlertDescription({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       data-slot="alert-description"
-      className={cn("leading-relaxed text-muted-foreground in-data-[variant=destructive]:text-destructive/90", className)}
+      className={cn(
+        "leading-relaxed text-muted-foreground in-data-[variant=destructive]:text-destructive/90",
+        className,
+      )}
       {...props}
     />
   );

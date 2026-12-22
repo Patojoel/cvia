@@ -19,15 +19,25 @@ export function SidebarNav({ config }: { config: AppShellConfig }) {
   return config.navigation.map((group, index) => (
     <SidebarGroup key={group.labelId ?? index}>
       {group.labelId ? (
-        <SidebarGroupLabel>{formatMessage({ id: group.labelId })}</SidebarGroupLabel>
+        <SidebarGroupLabel>
+          {formatMessage({ id: group.labelId })}
+        </SidebarGroupLabel>
       ) : null}
       <SidebarGroupContent>
         <SidebarMenu>
           {group.links.map((link) =>
             link.items?.length ? (
-              <NavCollapsibleItem key={link.href} link={link} isActive={isActive} />
+              <NavCollapsibleItem
+                key={link.href}
+                link={link}
+                isActive={isActive}
+              />
             ) : (
-              <NavLinkItem key={link.href} link={link} isActive={isActive(link.href)} />
+              <NavLinkItem
+                key={link.href}
+                link={link}
+                isActive={isActive(link.href)}
+              />
             ),
           )}
         </SidebarMenu>

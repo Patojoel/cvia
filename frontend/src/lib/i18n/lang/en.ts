@@ -1,5 +1,7 @@
 import { authEnLang } from "./auth/auth-en";
 import { creditsEnLang } from "./credits/credits-en";
+import { cvsEnLang } from "./cvs/cvs-en";
+import { documentsEnLang } from "./documents/documents-en";
 import { commonsEnLang } from "./commons/commons-en";
 import { errorsEnLang } from "./errors/errors-en";
 import type { LocalMessage } from "./fr";
@@ -15,4 +17,6 @@ export const EN_LOCALE_MESSAGE: Record<LocalMessage, string> = {
   ...statusEnLang,
   ...authEnLang,
   ...creditsEnLang,
+  ...cvsEnLang,
+  ...documentsEnLang,
 };

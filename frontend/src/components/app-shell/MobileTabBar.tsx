@@ -72,7 +72,9 @@ export function MobileTabBar({ config }: { config: AppShellConfig }) {
     >
       <ul
         className="grid h-16"
-        style={{ gridTemplateColumns: `repeat(${tabs.length + (hasMore ? 1 : 0)}, minmax(0, 1fr))` }}
+        style={{
+          gridTemplateColumns: `repeat(${tabs.length + (hasMore ? 1 : 0)}, minmax(0, 1fr))`,
+        }}
       >
         {tabs.map((link) => (
           <li key={link.href}>
@@ -82,7 +84,11 @@ export function MobileTabBar({ config }: { config: AppShellConfig }) {
 
         {hasMore ? (
           <li>
-            <button type="button" className={tabClassName} onClick={() => setOpenMobile(true)}>
+            <button
+              type="button"
+              className={tabClassName}
+              onClick={() => setOpenMobile(true)}
+            >
               <MenuIcon className="size-6" aria-hidden="true" />
               <span>{formatMessage({ id: "appShell.menu" })}</span>
             </button>

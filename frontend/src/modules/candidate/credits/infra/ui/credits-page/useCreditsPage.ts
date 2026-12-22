@@ -1,5 +1,6 @@
 import { candidatePaths } from "../../../../routes/candidateRoutes";
 import { packToSuggest } from "../../../models/CreditPack";
+import { offeredReminder } from "../../../models/MyCredits";
 import {
   useGetMyCreditPacksQuery,
   useGetMyCreditsQuery,
@@ -26,6 +27,8 @@ export function useCreditsPage() {
     isEmpty: credits?.entries.length === 0,
     isRetrying: query.isFetching,
     retry: () => void query.refetch(),
+    /** UC-024 : les crédits offerts restants et leur échéance, ou rien. */
+    offered: credits && offeredReminder(credits, new Date()),
     /** UC-023 : le lien du bouton « Recharger » ; `null` si la recharge n'est pas ouverte. */
     topUpPath: suggested ? candidatePaths.payPack(suggested.id) : null,
   };

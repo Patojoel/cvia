@@ -4,8 +4,12 @@ import type { Country } from "../../models/Country";
 import type { SessionUser } from "../../models/SessionUser";
 import type { UiLanguage } from "../../models/UiLanguage";
 import type { AddPhoneNumberCommand } from "../../usecases/add-phone-number/AddPhoneNumberCommand";
+import type { ChangeCountryCommand } from "../../usecases/change-country/ChangeCountryCommand";
 import type { ChangeUiLanguageCommand } from "../../usecases/change-ui-language/ChangeUiLanguageCommand";
 import type { ConfirmEmailCommand } from "../../usecases/confirm-email/ConfirmEmailCommand";
+import type { DeleteAccountCommand } from "../../usecases/delete-account/DeleteAccountCommand";
+import type { DeleteAccountResponse } from "../../usecases/delete-account/DeleteAccountResponse";
+import type { RequestAccountDeletionCodeCommand } from "../../usecases/request-account-deletion-code/RequestAccountDeletionCodeCommand";
 import type { RequestEmailConfirmationCommand } from "../../usecases/request-email-confirmation/RequestEmailConfirmationCommand";
 import type { RequestOtpCommand } from "../../usecases/request-otp/RequestOtpCommand";
 import type { RequestOtpResponse } from "../../usecases/request-otp/RequestOtpResponse";
@@ -85,6 +89,34 @@ export class FakeAuthWriteGateway implements AuthWriteGateway {
   async addPhoneNumber(command: AddPhoneNumberCommand): Promise<void> {
     this.addedPhones.push(command);
     return this.addPhoneAnswer();
+  }
+
+  /** Suppression (UC-010) et pays (UC-007b). */
+  readonly deletionCodeRequests: RequestAccountDeletionCodeCommand[] = [];
+  readonly deletions: DeleteAccountCommand[] = [];
+  deleteAnswer: () => Promise<DeleteAccountResponse> = async () => ({
+    purgeAfter: new Date("2027-01-20T10:00:00Z"),
+  });
+  readonly countries: string[] = [];
+  countryAnswer: () => Promise<void> = async () => undefined;
+
+  async requestAccountDeletionCode(
+    command: RequestAccountDeletionCodeCommand,
+  ): Promise<RequestOtpResponse> {
+    this.deletionCodeRequests.push(command);
+    return this.requestAnswer();
+  }
+
+  async deleteAccount(
+    command: DeleteAccountCommand,
+  ): Promise<DeleteAccountResponse> {
+    this.deletions.push(command);
+    return this.deleteAnswer();
+  }
+
+  async changeCountry(command: ChangeCountryCommand): Promise<void> {
+    this.countries.push(command.countryCode);
+    return this.countryAnswer();
   }
 
   async confirmEmail(command: ConfirmEmailCommand): Promise<void> {

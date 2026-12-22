@@ -31,6 +31,26 @@ internal sealed class UserGoogleIdentityRecord
     public DateTimeOffset LinkedAt { get; set; }
 }
 
+/// <summary>UC-010 : la demande de suppression, insérée une fois. Sa présence bloque le compte ; UC-011 efface le compte 30 jours après.</summary>
+internal sealed class UserDeletionRecord
+{
+    public Guid UserId { get; set; }
+    public DateTimeOffset RequestedAt { get; set; }
+
+    /// <summary>Comment la demande a été confirmée : <c>sms</c> ou <c>google</c>.</summary>
+    public string ConfirmedBy { get; set; } = "";
+}
+
+/// <summary>UC-007b : un changement de pays, inséré une fois.</summary>
+internal sealed class UserCountryChangeRecord
+{
+    public Guid Id { get; set; }
+    public Guid UserId { get; set; }
+    public string FromCountry { get; set; } = "";
+    public string ToCountry { get; set; } = "";
+    public DateTimeOffset ChangedAt { get; set; }
+}
+
 internal sealed class UserEmailConfirmationRecord
 {
     public Guid UserId { get; set; }

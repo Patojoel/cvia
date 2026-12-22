@@ -42,7 +42,12 @@ export function LanguageToggle({ className }: { className?: string }) {
           }}
         >
           {LANGUAGE_OPTIONS.map(({ value, label, lang }) => (
-            <DropdownMenuRadioItem key={value} value={value} lang={lang} closeOnClick>
+            <DropdownMenuRadioItem
+              key={value}
+              value={value}
+              lang={lang}
+              closeOnClick
+            >
               {label}
             </DropdownMenuRadioItem>
           ))}

@@ -54,6 +54,11 @@ public sealed class SignInWithOtpHandler(
                 ids.NewId(), phone, fingerprint, context.CountryCode, context.Language, consent, command.ReferralCode, now);
             await users.Save(user, cancellationToken);
         }
+        else
+        {
+            // UC-010 R5 : un compte en cours de suppression ne se connecte plus.
+            user.EnsureNotBeingDeleted();
+        }
 
         var refresh = refreshTokens.New();
         var session = Session.Open(ids.NewId(), user.Id, ids.NewId(), refresh.Hash, now, sessionPolicy);

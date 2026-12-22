@@ -2,8 +2,12 @@ import { HttpProvider } from "@/infrastructure/http/HttpProvider";
 
 import type { AuthWriteGateway } from "../../../gateway/write/AuthWriteGateway";
 import type { AddPhoneNumberCommand } from "../../../usecases/add-phone-number/AddPhoneNumberCommand";
+import type { ChangeCountryCommand } from "../../../usecases/change-country/ChangeCountryCommand";
 import type { ChangeUiLanguageCommand } from "../../../usecases/change-ui-language/ChangeUiLanguageCommand";
 import type { ConfirmEmailCommand } from "../../../usecases/confirm-email/ConfirmEmailCommand";
+import type { DeleteAccountCommand } from "../../../usecases/delete-account/DeleteAccountCommand";
+import type { DeleteAccountResponse } from "../../../usecases/delete-account/DeleteAccountResponse";
+import type { RequestAccountDeletionCodeCommand } from "../../../usecases/request-account-deletion-code/RequestAccountDeletionCodeCommand";
 import type { RequestEmailConfirmationCommand } from "../../../usecases/request-email-confirmation/RequestEmailConfirmationCommand";
 import type { RequestOtpCommand } from "../../../usecases/request-otp/RequestOtpCommand";
 import type { RequestOtpResponse } from "../../../usecases/request-otp/RequestOtpResponse";
@@ -13,6 +17,7 @@ import type { VerifyOtpResponse } from "../../../usecases/verify-otp/VerifyOtpRe
 import { authApiRoutes } from "../api-routes/auth-api-routes";
 import {
   AuthFactory,
+  type DeleteAccountApiDto,
   type RequestOtpApiDto,
   type VerifyOtpApiDto,
 } from "../factory/AuthFactory";
@@ -67,6 +72,36 @@ export class HttpAuthWriteGateway
     return this.putWithResult<void>({
       url: authApiRoutes.phoneNumber,
       command: AuthFactory.toAddPhoneNumberApi(command),
+    });
+  }
+
+  /** UC-010 : même réponse que la demande de code de connexion ; le code part sur le numéro du compte. */
+  async requestAccountDeletionCode(
+    command: RequestAccountDeletionCodeCommand,
+  ): Promise<RequestOtpResponse> {
+    const body = await this.postWithResult<RequestOtpApiDto>({
+      url: authApiRoutes.accountDeletionCode,
+      command: AuthFactory.toRequestAccountDeletionCodeApi(command),
+    });
+    return AuthFactory.fromRequestOtpApi(body, command.channel);
+  }
+
+  /** UC-010 : l'API efface aussi les cookies de session. */
+  async deleteAccount(
+    command: DeleteAccountCommand,
+  ): Promise<DeleteAccountResponse> {
+    const body = await this.postWithResult<DeleteAccountApiDto>({
+      url: authApiRoutes.accountDeletion,
+      command: AuthFactory.toDeleteAccountApi(command),
+    });
+    return AuthFactory.fromDeleteAccountApi(body);
+  }
+
+  /** UC-007b : 204 sans corps, y compris pour le pays déjà actif. */
+  changeCountry(command: ChangeCountryCommand): Promise<void> {
+    return this.putWithResult<void>({
+      url: authApiRoutes.country,
+      command: AuthFactory.toChangeCountryApi(command),
     });
   }
 

@@ -29,7 +29,10 @@ export function QueryError({
       className="flex flex-col items-start gap-3 rounded-lg border border-destructive/30 bg-destructive/5 p-4"
     >
       <p className="flex gap-2 text-sm">
-        <CircleAlertIcon className="mt-0.5 size-4 shrink-0 text-destructive" aria-hidden="true" />
+        <CircleAlertIcon
+          className="mt-0.5 size-4 shrink-0 text-destructive"
+          aria-hidden="true"
+        />
         {formatMessage({ id: `errors.${kind}` })}
       </p>
       {onRetry && (

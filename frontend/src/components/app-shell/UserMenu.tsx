@@ -44,7 +44,9 @@ export function UserMenu({ user, accountHref, onLogout }: UserMenuProps) {
             <span className="flex min-w-0 flex-1 flex-col group-data-[collapsible=icon]:hidden">
               <span className="truncate font-medium">{user.name}</span>
               {user.contact ? (
-                <span className="truncate text-xs text-muted-foreground">{user.contact}</span>
+                <span className="truncate text-xs text-muted-foreground">
+                  {user.contact}
+                </span>
               ) : null}
             </span>
             <ChevronsUpDownIcon

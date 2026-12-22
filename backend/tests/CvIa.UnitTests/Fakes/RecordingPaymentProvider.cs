@@ -13,6 +13,9 @@ internal sealed class RecordingPaymentProvider(string name = "simulator") : IPay
 
     public bool IsDown { get; set; }
 
+    /// <summary>Appelé au lancement, avant la réponse : pour regarder ce qui est déjà enregistré.</summary>
+    public Action<PaymentCollectionRequest> OnRequest { get; set; } = _ => { };
+
     public string Name => name;
 
     public IPaymentProvider? Find(string providerName) => providerName == name ? this : null;
@@ -24,6 +27,7 @@ internal sealed class RecordingPaymentProvider(string name = "simulator") : IPay
             throw new PaymentUnavailable();
         }
 
+        OnRequest(request);
         _requested.Add(request);
         return Task.FromResult($"ref-{request.PaymentId:N}");
     }

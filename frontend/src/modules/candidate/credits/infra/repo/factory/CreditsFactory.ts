@@ -28,7 +28,13 @@ export type PaymentApiDto = Schemas["PaymentReadModel"];
 export type StartPaymentApiRequest = Schemas["StartPaymentRequest"];
 export type StartPaymentApiDto = Schemas["StartPaymentResponse"];
 
-const KNOWN_KINDS: readonly CreditEntryKind[] = ["welcome_bonus", "purchase"];
+const KNOWN_KINDS: readonly CreditEntryKind[] = [
+  "welcome_bonus",
+  "purchase",
+  "expiry",
+  "debit",
+  "refund",
+];
 
 const KNOWN_METHODS: readonly PaymentMethodCode[] = [
   "mtn_momo",
@@ -76,6 +82,7 @@ export class CreditsFactory {
   static fromApi(dto: MyCreditsApiDto): MyCredits {
     return {
       balance: dto.balance,
+      offered: dto.offered,
       entries: dto.entries.map(CreditsFactory.fromEntryApi),
     };
   }

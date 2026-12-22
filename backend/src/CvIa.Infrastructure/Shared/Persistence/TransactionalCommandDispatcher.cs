@@ -68,7 +68,8 @@ internal sealed partial class TransactionalCommandDispatcher(
 
     private async Task<TResponse> Execute<TResponse>(ICommand<TResponse> command, CancellationToken cancellationToken)
     {
-        if (db.Database.CurrentTransaction is not null)
+        // Une commande en étapes n'a pas de transaction à elle : chaque commande qu'elle envoie a la sienne.
+        if (db.Database.CurrentTransaction is not null || command is ICommandInSteps)
         {
             return await HandlerFor(command).Handle(command, handlers, cancellationToken);
         }

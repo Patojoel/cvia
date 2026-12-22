@@ -1,3 +1,4 @@
+import { WalletIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { AppShellActionBar } from "@/components/app-shell";
@@ -24,7 +25,7 @@ const FAQ = ["what", "free", "fail", "topUp"] as const;
 
 /** Crédits (PRD E17) : le solde (UC-021), les packs du pays (UC-022), l'historique, puis les questions fréquentes. */
 export function CreditsPageView() {
-  const { formatMessage } = useI18n();
+  const { formatMessage, formatDate } = useI18n();
   const page = useCreditsPage();
   const data = page.credits;
 
@@ -38,7 +39,7 @@ export function CreditsPageView() {
         />
       ) : (
         <Busy busy={page.isRefetching} className="flex flex-col gap-6">
-          <div className="flex flex-col items-center gap-3 rounded-2xl border bg-card px-5 py-6 text-center">
+          <div className="flex flex-col items-center gap-3 rounded-2xl border bg-card px-4 py-4 text-center">
             <TopUpIllustration />
             <p className="text-sm text-muted-foreground">
               {formatMessage({ id: "pages.credits.balanceLabel" })}
@@ -52,6 +53,21 @@ export function CreditsPageView() {
                   values: { count: data.balance },
                 })}
               </h1>
+            )}
+            {page.offered && (
+              <p className="text-sm text-muted-foreground">
+                {formatMessage({
+                  id: "pages.credits.offeredReminder",
+                  values: {
+                    count: page.offered.count,
+                    date: formatDate(page.offered.expiresAt, {
+                      day: "numeric",
+                      month: "long",
+                      year: "numeric",
+                    }),
+                  },
+                })}
+              </p>
             )}
           </div>
 
@@ -102,6 +118,7 @@ export function CreditsPageView() {
               className: "w-full md:w-auto md:px-8",
             })}
           >
+            <WalletIcon aria-hidden="true" />
             {formatMessage({ id: "pages.credits.cta" })}
           </Link>
         </AppShellActionBar>

@@ -9,7 +9,11 @@ function Textarea({ className, ...props }: ComponentProps<"textarea">) {
   return (
     <textarea
       data-slot="textarea"
-      className={cn(controlClassName, "field-sizing-content min-h-28 resize-none px-3 py-3 leading-relaxed", className)}
+      className={cn(
+        controlClassName,
+        "field-sizing-content min-h-28 resize-none px-3 py-3 leading-relaxed",
+        className,
+      )}
       {...props}
     />
   );

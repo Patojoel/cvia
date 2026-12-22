@@ -8,7 +8,11 @@ import { controlClassName } from "./input";
 /** Liste déroulante stylée (Base UI). Lignes de 44 px minimum. */
 const Select = SelectPrimitive.Root;
 
-function SelectTrigger({ className, children, ...props }: SelectPrimitive.Trigger.Props) {
+function SelectTrigger({
+  className,
+  children,
+  ...props
+}: SelectPrimitive.Trigger.Props) {
   return (
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
@@ -20,13 +24,26 @@ function SelectTrigger({ className, children, ...props }: SelectPrimitive.Trigge
       {...props}
     >
       {children}
-      <SelectPrimitive.Icon render={<ChevronDownIcon aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />} />
+      <SelectPrimitive.Icon
+        render={
+          <ChevronDownIcon
+            aria-hidden="true"
+            className="size-5 shrink-0 text-muted-foreground"
+          />
+        }
+      />
     </SelectPrimitive.Trigger>
   );
 }
 
 function SelectValue({ className, ...props }: SelectPrimitive.Value.Props) {
-  return <SelectPrimitive.Value data-slot="select-value" className={cn("flex-1 truncate", className)} {...props} />;
+  return (
+    <SelectPrimitive.Value
+      data-slot="select-value"
+      className={cn("flex-1 truncate", className)}
+      {...props}
+    />
+  );
 }
 
 function SelectContent({
@@ -38,7 +55,10 @@ function SelectContent({
   alignItemWithTrigger = false,
   ...props
 }: SelectPrimitive.Popup.Props &
-  Pick<SelectPrimitive.Positioner.Props, "align" | "side" | "sideOffset" | "alignItemWithTrigger">) {
+  Pick<
+    SelectPrimitive.Positioner.Props,
+    "align" | "side" | "sideOffset" | "alignItemWithTrigger"
+  >) {
   return (
     <SelectPrimitive.Portal>
       <SelectPrimitive.Positioner
@@ -69,7 +89,11 @@ function SelectContent({
   );
 }
 
-function SelectItem({ className, children, ...props }: SelectPrimitive.Item.Props) {
+function SelectItem({
+  className,
+  children,
+  ...props
+}: SelectPrimitive.Item.Props) {
   return (
     <SelectPrimitive.Item
       data-slot="select-item"
@@ -79,7 +103,9 @@ function SelectItem({ className, children, ...props }: SelectPrimitive.Item.Prop
       )}
       {...props}
     >
-      <SelectPrimitive.ItemText className="flex flex-1 items-center gap-3">{children}</SelectPrimitive.ItemText>
+      <SelectPrimitive.ItemText className="flex flex-1 items-center gap-3">
+        {children}
+      </SelectPrimitive.ItemText>
       <SelectPrimitive.ItemIndicator className="absolute right-3 flex items-center text-primary">
         <CheckIcon aria-hidden="true" className="size-5" />
       </SelectPrimitive.ItemIndicator>
@@ -88,21 +114,51 @@ function SelectItem({ className, children, ...props }: SelectPrimitive.Item.Prop
 }
 
 function SelectGroup({ className, ...props }: SelectPrimitive.Group.Props) {
-  return <SelectPrimitive.Group data-slot="select-group" className={cn("py-1", className)} {...props} />;
-}
-
-function SelectLabel({ className, ...props }: SelectPrimitive.GroupLabel.Props) {
   return (
-    <SelectPrimitive.GroupLabel
-      data-slot="select-label"
-      className={cn("px-3 py-2 text-xs font-semibold text-muted-foreground uppercase", className)}
+    <SelectPrimitive.Group
+      data-slot="select-group"
+      className={cn("py-1", className)}
       {...props}
     />
   );
 }
 
-function SelectSeparator({ className, ...props }: SelectPrimitive.Separator.Props) {
-  return <SelectPrimitive.Separator data-slot="select-separator" className={cn("my-1 h-px bg-border", className)} {...props} />;
+function SelectLabel({
+  className,
+  ...props
+}: SelectPrimitive.GroupLabel.Props) {
+  return (
+    <SelectPrimitive.GroupLabel
+      data-slot="select-label"
+      className={cn(
+        "px-3 py-2 text-xs font-semibold text-muted-foreground uppercase",
+        className,
+      )}
+      {...props}
+    />
+  );
 }
 
-export { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger, SelectValue };
+function SelectSeparator({
+  className,
+  ...props
+}: SelectPrimitive.Separator.Props) {
+  return (
+    <SelectPrimitive.Separator
+      data-slot="select-separator"
+      className={cn("my-1 h-px bg-border", className)}
+      {...props}
+    />
+  );
+}
+
+export {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectLabel,
+  SelectSeparator,
+  SelectTrigger,
+  SelectValue,
+};

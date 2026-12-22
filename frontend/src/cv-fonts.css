@@ -1,0 +1,96 @@
+/* UC-048 : polices du CV (OFL, sous-ensemble latin), téléchargées seulement quand un aperçu les utilise. */
+@font-face {
+  font-family: "CV Inter";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/cv/inter-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "CV Inter";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/cv/inter-700-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "CV Inter";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/cv/inter-400-italic.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "CV Lato";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/cv/lato-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "CV Lato";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/cv/lato-700-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "CV Lato";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/cv/lato-400-italic.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "CV Merriweather";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/cv/merriweather-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "CV Merriweather";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/cv/merriweather-700-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "CV Merriweather";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/cv/merriweather-400-italic.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "CV Source Sans";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/cv/source-sans-3-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "CV Source Sans";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/cv/source-sans-3-700-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "CV Source Sans";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/cv/source-sans-3-400-italic.woff2") format("woff2");
+}

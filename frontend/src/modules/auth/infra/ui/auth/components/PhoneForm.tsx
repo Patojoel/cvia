@@ -1,4 +1,4 @@
-import { ChevronDownIcon } from "lucide-react";
+import { ChevronDownIcon, RotateCwIcon } from "lucide-react";
 import { useId } from "react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -70,6 +70,7 @@ export function PhoneForm({ flow, className }: PhoneFormProps) {
         <AlertDescription className="flex flex-col items-start gap-2">
           {formatMessage({ id: "auth.phone.countriesError" })}
           <Button variant="outline" onClick={form.retryCountries}>
+            <RotateCwIcon aria-hidden="true" />
             {formatMessage({ id: "auth.phone.retry" })}
           </Button>
         </AlertDescription>

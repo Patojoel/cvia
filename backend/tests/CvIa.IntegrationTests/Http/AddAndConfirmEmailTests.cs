@@ -121,13 +121,13 @@ public sealed class AddAndConfirmEmailTests(PostgresFixture postgres) : IAsyncLi
     }
 
     [Fact]
-    public async Task A1_the_token_of_an_account_that_no_longer_exists_is_a_404_USER_NOT_FOUND()
+    public async Task A1_the_token_of_an_account_that_no_longer_exists_is_a_401_since_UC010()
     {
         var token = CvIaApiFactory.CreateToken(Guid.CreateVersion7(), TimeSpan.FromHours(5), now: _time.GetUtcNow());
 
         var answer = await Add(token, """{"email":"awa@mail.cm"}""");
 
-        Assert.Equal((HttpStatusCode.NotFound, "USER_NOT_FOUND"), (answer.Status, answer.Code));
+        Assert.Equal(HttpStatusCode.Unauthorized, answer.Status);
     }
 
     [Fact]

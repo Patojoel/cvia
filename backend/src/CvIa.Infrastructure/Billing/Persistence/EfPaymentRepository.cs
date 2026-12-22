@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 namespace CvIa.Infrastructure.Billing.Persistence;
 
 /// <summary>
-/// Un paiement neuf s'écrit par INSERT : l'objet, son intention « payé » et son encaissement. Sa fin s'insère ensuite une seule fois
+/// Un paiement neuf s'écrit par INSERT : l'objet, son intention « payé » et son encaissement ; son lancement s'insère ensuite, une fois (I1). Sa fin s'insère ensuite une seule fois
 /// (clé <c>state_id</c>), avec la <c>version</c> lue comme jeton de concurrence : deux réponses simultanées ne terminent pas deux fois.
 /// </summary>
 internal sealed class EfPaymentRepository(CvIaDbContext db, OutboxWriter outbox) : IPaymentRepository
@@ -56,8 +56,18 @@ internal sealed class EfPaymentRepository(CvIaDbContext db, OutboxWriter outbox)
                 UserId = payment.UserId,
                 Provider = payment.Provider,
                 Method = PaymentMethodCodes.Of(payment.Method),
-                ProviderRef = payment.ProviderRef ?? throw new InvalidOperationException("Un paiement s'enregistre une fois lancé chez le fournisseur."),
                 IdempotencyKey = payment.IdempotencyKey,
+            });
+        }
+
+        if (payment.IsNewlyStarted && payment.ProviderRef is { } providerRef)
+        {
+            db.PaymentLaunches.Add(new PaymentLaunchRecord
+            {
+                StateId = payment.StateId,
+                UserId = payment.UserId,
+                Provider = payment.Provider,
+                ProviderRef = providerRef,
             });
         }
 
@@ -100,6 +110,8 @@ internal sealed class EfPaymentRepository(CvIaDbContext db, OutboxWriter outbox)
             .SingleAsync(s => s.UserId == payment.UserId && s.PaymentId == paymentId && s.Step == PaymentStateRecordConfiguration.PaidStep, cancellationToken);
         var collection = await db.PaymentCollections.AsNoTracking()
             .SingleAsync(c => c.UserId == payment.UserId && c.StateId == state.Id, cancellationToken);
+        var launch = await db.PaymentLaunches.AsNoTracking()
+            .SingleOrDefaultAsync(l => l.UserId == payment.UserId && l.StateId == state.Id, cancellationToken);
         var completed = await db.PaymentCompletedSteps.AsNoTracking()
             .SingleOrDefaultAsync(c => c.UserId == payment.UserId && c.StateId == state.Id, cancellationToken);
 
@@ -123,7 +135,7 @@ internal sealed class EfPaymentRepository(CvIaDbContext db, OutboxWriter outbox)
             method,
             collection.Provider,
             collection.IdempotencyKey,
-            collection.ProviderRef,
+            launch?.ProviderRef,
             state.RequestedAt,
             settlement,
             payment.Version));

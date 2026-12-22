@@ -1,3 +1,4 @@
+import { PlusIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { AppShellActionBar } from "@/components/app-shell";
@@ -93,6 +94,7 @@ export function HomePageView() {
             className: "w-full md:w-auto md:px-8",
           })}
         >
+          <PlusIcon aria-hidden="true" />
           {formatMessage({ id: "pages.home.cta" })}
         </Link>
       </AppShellActionBar>

@@ -6,9 +6,13 @@ using CvIa.Domain.Shared.Errors;
 
 namespace CvIa.Application.Identity.Commands.RenewSession;
 
-/// <summary>UC-005 : échange le jeton de renouvellement contre un nouvel accès et un nouveau jeton. Ne modifie que la session.</summary>
+/// <summary>
+/// UC-005 : échange le jeton de renouvellement contre un nouvel accès et un nouveau jeton. Ne modifie que la session. Un compte en cours
+/// de suppression ne renouvelle plus (UC-010 R5).
+/// </summary>
 public sealed class RenewSessionHandler(
     ISessionRepository sessions,
+    IUserRepository users,
     IRefreshTokenGenerator refreshTokens,
     IAccessTokenIssuer accessTokens,
     IIdGenerator ids,
@@ -26,6 +30,16 @@ public sealed class RenewSessionHandler(
         var session = await sessions.FindByRefreshTokenHash(presented, cancellationToken)
             ?? throw new SessionInvalid();
         var now = clock.GetUtcNow();
+
+        // UC-010 R5 : un compte en cours de suppression (ou déjà effacé) ne renouvelle plus : sa session est révoquée.
+        var user = await users.Find(session.UserId, cancellationToken);
+        if (user is null || user.IsBeingDeleted)
+        {
+            session.Revoke(ids.NewId(), now);
+            await sessions.Save(session, cancellationToken);
+            throw new SessionClosedByDeletion();
+        }
+
         var next = refreshTokens.New();
 
         RefreshToken issued;

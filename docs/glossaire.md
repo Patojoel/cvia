@@ -62,3 +62,18 @@ Un terme = un mot. Tout nouveau terme entre ici **avant** d'être codé. Le code
 | Fournisseur de paiement | `IPaymentProvider` | l'agrégateur qui encaisse ; en Development et Test, le simulateur `simulator` |
 | Numéro payeur | `PayerPhoneNumber` | le numéro qui valide le paiement ; prérempli avec celui du compte, modifiable, jamais stocké |
 | Paiement confirmé (fait annoncé) | `PaymentConfirmed` | le fournisseur a encaissé le prix figé ; déclenche l'ajout des crédits achetés (nature `purchase`, sans échéance) |
+| Crédits offerts | `CreditAccount.Offered` | la part offerte du solde (bienvenue), dépensée en premier ; ce qui reste d'un lot expire à 90 jours (UC-024, genre `expiry`) |
+| Réservation de crédits | `CreditReservation` | crédits mis de côté au lancement d'une tâche IA, puis débités (`debit`) au succès ou rendus (`refund`) à l'échec ; une seule fin (UC-025) |
+| Suppression du compte | `UserDeletion` | demande sans retour (UC-010) : le compte est bloqué tout de suite et effacé 30 jours plus tard par la tâche du système (UC-011, `PurgeDeletedAccount`). Table `user_deletions` |
+| But d'un code | `OneTimeCodePurpose` | `sign_in`, `add_phone_number` ou `delete_account` : un code ne sert qu'au but pour lequel il a été envoyé |
+| Changement de pays | `CountryChange` | UC-007b : un pays ouvert, au plus tous les 30 jours, pas pendant un paiement en attente. Table `user_country_changes` |
+| CV global | `GlobalCv` | le CV complet du candidat, un par compte, source de tous les CV adaptés. Table `global_cvs`, contenu `CvDocument` en jsonb (`schema_version`) |
+| Brouillon de CV | `CvDraft` | réponses du parcours guidé, enregistrées au fil de l'eau ; rien n'est payé tant que le CV n'est pas créé. Table `cv_drafts` |
+| Import de CV | `CvImport` | CV lu dans un fichier ou une photo, à vérifier avant de devenir le CV global. Table `cv_imports` |
+| Tâche IA | `AiJob` | travail long (import, composition) : crédits réservés au lancement, débités au succès, rendus à l'échec ; statut déduit de `ai_job_completed_steps` |
+| Score du CV | `CvScore` | note sur 100 et conseils, recalculée à chaque modification, gratuite |
+| Photo du CV | `CvPhoto` | photo carrée envoyée par le candidat (600 × 600), une par compte ; l'originale reste quand une retouche existe. Tables `cv_photos`, `cv_photo_retouches` |
+| Retouche professionnelle | `photo.retouch` (tâche IA) | fond uni, lumière, netteté, tenue en option, sans changer le visage ; 3 crédits débités à la livraison |
+| Modèle de mise en page | `CvTemplates` | le style du CV (classique, moderne, compact, élégant), proposé par pays (`document_country_templates`) |
+| Format du CV | `CvFormats` | les usages d'une région (Afrique francophone, Afrique anglophone, France, Canada, États-Unis) : décide de la photo, des informations personnelles, des référents et du titre du résumé |
+| Référent | `CvReferee` | personne qui peut recommander le candidat (« Referees »), affichée par le format Afrique anglophone |

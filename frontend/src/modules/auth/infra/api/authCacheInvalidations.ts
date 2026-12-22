@@ -2,6 +2,7 @@ import { invalidateWhen } from "@/app/store/invalidate-when";
 
 import { addPhoneNumberAsync } from "../../usecases/add-phone-number/AddPhoneNumberAsync";
 import { sendPendingUiLanguage } from "../../usecases/change-ui-language/ChangeUiLanguageAsync";
+import { changeCountryAsync } from "../../usecases/change-country/ChangeCountryAsync";
 import { confirmEmailAsync } from "../../usecases/confirm-email/ConfirmEmailAsync";
 import { requestEmailConfirmationAsync } from "../../usecases/request-email-confirmation/RequestEmailConfirmationAsync";
 import { verifyOtpAsync } from "../../usecases/verify-otp/VerifyOtpAsync";
@@ -14,6 +15,12 @@ export const authCacheInvalidations = [
   invalidateWhen(addPhoneNumberAsync, ME),
   invalidateWhen(requestEmailConfirmationAsync, ME),
   invalidateWhen(confirmEmailAsync, ME),
+  // UC-007b R5 : packs, prix et moyens de paiement suivent le nouveau pays.
+  invalidateWhen(changeCountryAsync, [
+    ...ME,
+    { type: "CreditPacks" as const, id: "MINE" },
+    { type: "PaymentMethods" as const, id: "MINE" },
+  ]),
   // Seulement si une langue est vraiment partie (UC-007a).
   invalidateWhen(sendPendingUiLanguage, ME, (sent) => sent),
 ];

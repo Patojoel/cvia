@@ -1,7 +1,9 @@
 import type { AppShellConfig, AppShellLink, AppShellSubLink } from "./types";
 
 /** Toutes les entrées de la navigation (liens et sous-liens), à plat. */
-const allEntries = (config: AppShellConfig): (AppShellLink | AppShellSubLink)[] =>
+const allEntries = (
+  config: AppShellConfig,
+): (AppShellLink | AppShellSubLink)[] =>
   config.navigation.flatMap(({ links }) =>
     links.flatMap((link) => [link, ...(link.items ?? [])]),
   );
@@ -34,7 +36,9 @@ const MAX_TABS = 5;
 export const getMobileTabs = (config: AppShellConfig) => {
   const links = config.navigation.flatMap(({ links }) => links);
   const hasMore = links.some((link) => !link.tab);
-  const tabs = links.filter((link) => link.tab).slice(0, hasMore ? MAX_TABS - 1 : MAX_TABS);
+  const tabs = links
+    .filter((link) => link.tab)
+    .slice(0, hasMore ? MAX_TABS - 1 : MAX_TABS);
 
   return { tabs, hasMore };
 };

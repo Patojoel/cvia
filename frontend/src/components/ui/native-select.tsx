@@ -14,7 +14,11 @@ function NativeSelect({ className, ...props }: ComponentProps<"select">) {
     <div data-slot="native-select-wrapper" className="relative w-full">
       <select
         data-slot="native-select"
-        className={cn(controlClassName, "h-12 appearance-none pr-10 pl-3", className)}
+        className={cn(
+          controlClassName,
+          "h-12 appearance-none pr-10 pl-3",
+          className,
+        )}
         {...props}
       />
       <ChevronDownIcon

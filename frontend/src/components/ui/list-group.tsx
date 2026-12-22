@@ -7,7 +7,15 @@ import { cn } from "@/shared/lib/utils";
  * Liste groupée, comme les réglages d'un téléphone : un titre de section,
  * puis des lignes de 56 px dans une carte.
  */
-function ListGroup({ title, children, className }: { title?: string; children: ReactNode; className?: string }) {
+function ListGroup({
+  title,
+  children,
+  className,
+}: {
+  title?: string;
+  children: ReactNode;
+  className?: string;
+}) {
   return (
     <section className={cn("space-y-2", className)}>
       {title ? (
@@ -37,31 +45,73 @@ interface ListRowBodyProps {
 }
 
 /** Contenu d'une ligne : icône, titre, explication, valeur. */
-function ListRowBody({ icon: Icon, title, description, value, trailing, tone = "default" }: ListRowBodyProps) {
+function ListRowBody({
+  icon: Icon,
+  title,
+  description,
+  value,
+  trailing,
+  tone = "default",
+}: ListRowBodyProps) {
   return (
     <>
       <Icon
         aria-hidden="true"
-        className={cn("size-5 shrink-0", tone === "destructive" ? "text-destructive" : "text-muted-foreground")}
+        className={cn(
+          "size-5 shrink-0",
+          tone === "destructive" ? "text-destructive" : "text-muted-foreground",
+        )}
       />
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className={cn("text-sm font-medium", tone === "destructive" && "text-destructive")}>{title}</span>
-        {description ? <span className="text-xs text-muted-foreground">{description}</span> : null}
+        <span
+          className={cn(
+            "text-sm font-medium",
+            tone === "destructive" && "text-destructive",
+          )}
+        >
+          {title}
+        </span>
+        {description ? (
+          <span className="text-xs text-muted-foreground">{description}</span>
+        ) : null}
       </span>
-      {value ? <span className="shrink-0 text-sm text-muted-foreground">{value}</span> : null}
+      {value ? (
+        <span className="shrink-0 text-sm text-muted-foreground">{value}</span>
+      ) : null}
       {trailing}
     </>
   );
 }
 
-type ListRowProps = ListRowBodyProps & Omit<ComponentProps<"button">, "title" | "value">;
+type ListRowProps = ListRowBodyProps &
+  Omit<ComponentProps<"button">, "title" | "value">;
 
 /** Ligne cliquable d'une `ListGroup`. */
-function ListRow({ icon, title, description, value, trailing, tone, className, ...props }: ListRowProps) {
+function ListRow({
+  icon,
+  title,
+  description,
+  value,
+  trailing,
+  tone,
+  className,
+  ...props
+}: ListRowProps) {
   return (
     <li className="not-last:border-b">
-      <button type="button" className={cn(listRowClassName, className)} {...props}>
-        <ListRowBody icon={icon} title={title} description={description} value={value} trailing={trailing} tone={tone} />
+      <button
+        type="button"
+        className={cn(listRowClassName, className)}
+        {...props}
+      >
+        <ListRowBody
+          icon={icon}
+          title={title}
+          description={description}
+          value={value}
+          trailing={trailing}
+          tone={tone}
+        />
       </button>
     </li>
   );

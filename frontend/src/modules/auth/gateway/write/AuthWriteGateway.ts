@@ -1,6 +1,10 @@
 import type { AddPhoneNumberCommand } from "../../usecases/add-phone-number/AddPhoneNumberCommand";
+import type { ChangeCountryCommand } from "../../usecases/change-country/ChangeCountryCommand";
 import type { ChangeUiLanguageCommand } from "../../usecases/change-ui-language/ChangeUiLanguageCommand";
 import type { ConfirmEmailCommand } from "../../usecases/confirm-email/ConfirmEmailCommand";
+import type { DeleteAccountCommand } from "../../usecases/delete-account/DeleteAccountCommand";
+import type { DeleteAccountResponse } from "../../usecases/delete-account/DeleteAccountResponse";
+import type { RequestAccountDeletionCodeCommand } from "../../usecases/request-account-deletion-code/RequestAccountDeletionCodeCommand";
 import type { RequestEmailConfirmationCommand } from "../../usecases/request-email-confirmation/RequestEmailConfirmationCommand";
 import type { RequestOtpCommand } from "../../usecases/request-otp/RequestOtpCommand";
 import type { RequestOtpResponse } from "../../usecases/request-otp/RequestOtpResponse";
@@ -22,4 +26,9 @@ export interface AuthWriteGateway {
     command: RequestPhoneNumberCodeCommand,
   ): Promise<RequestOtpResponse>;
   addPhoneNumber(command: AddPhoneNumberCommand): Promise<void>;
+  requestAccountDeletionCode(
+    command: RequestAccountDeletionCodeCommand,
+  ): Promise<RequestOtpResponse>;
+  deleteAccount(command: DeleteAccountCommand): Promise<DeleteAccountResponse>;
+  changeCountry(command: ChangeCountryCommand): Promise<void>;
 }

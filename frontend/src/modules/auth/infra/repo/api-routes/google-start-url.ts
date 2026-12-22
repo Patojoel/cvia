@@ -23,3 +23,11 @@ export const googleStartUrl = (params: {
 
   return `${API_BASE_URL.replace(/\/+$/, "")}/${authApiRoutes.googleStart}?${query}`;
 };
+
+/**
+ * UC-013 lier, UC-010 supprimer (compte sans numéro) : le compte connecté
+ * repasse par Google. Le compte vient de la session, jamais de l'adresse ;
+ * le retour se fait sur le profil, ou sur la connexion après une suppression.
+ */
+export const googleIntentUrl = (intent: "link" | "delete"): string =>
+  `${API_BASE_URL.replace(/\/+$/, "")}/${authApiRoutes.googleStart}?${new URLSearchParams({ intent })}`;

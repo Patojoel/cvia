@@ -166,7 +166,9 @@ public sealed class AddPhoneNumberTests
             Start,
             new NewOneTimeCode(
                 _ids.NewId(), fingerprint, new DeviceId(Device), _hasher.HashCode(fingerprint, code),
-                new OneTimeCodeContext("CM", OtpChannel.Sms, UiLanguage.Fr, "2026-12-20", requestedBy)));
+                new OneTimeCodeContext(
+                    "CM", OtpChannel.Sms, UiLanguage.Fr, "2026-12-20", requestedBy,
+                    requestedBy is null ? OneTimeCodePurpose.SignIn : OneTimeCodePurpose.AddPhoneNumber)));
         _codes.Save(sent, CancellationToken.None);
         return sent.Id;
     }

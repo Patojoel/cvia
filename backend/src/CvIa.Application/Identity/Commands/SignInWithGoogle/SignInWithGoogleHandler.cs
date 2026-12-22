@@ -31,6 +31,11 @@ public sealed class SignInWithGoogleHandler(
         {
             user = await Register(command, identity, now, cancellationToken);
         }
+        else
+        {
+            // UC-010 R5 : un compte en cours de suppression ne se connecte plus.
+            user.EnsureNotBeingDeleted();
+        }
 
         var refresh = refreshTokens.New();
         var session = Session.Open(ids.NewId(), user.Id, ids.NewId(), refresh.Hash, now, sessionPolicy);

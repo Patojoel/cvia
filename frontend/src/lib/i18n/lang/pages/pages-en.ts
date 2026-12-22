@@ -71,6 +71,11 @@ export const pagesEnLang: Record<keyof typeof pagesFrLang, string> = {
   "pages.credits.historyEmpty":
     "No activity yet. Your free credits arrive as soon as your number is verified.",
   "pages.credits.kinds.welcome_bonus": "Welcome credits",
+  "pages.credits.kinds.expiry": "Free credits expired",
+  "pages.credits.kinds.debit": "Credits used",
+  "pages.credits.kinds.refund": "Credits returned",
+  "pages.credits.offeredReminder":
+    "Including {count, plural, one {# free credit} other {# free credits}} to use before {date}",
   "pages.credits.kinds.other": "Credit activity",
   "pages.credits.expiresOn": "Expire on {date}",
   "pages.credits.faqTitle": "Frequently asked questions",
@@ -127,6 +132,26 @@ export const pagesEnLang: Record<keyof typeof pagesFrLang, string> = {
   "pages.profile.theme": "Theme",
   "pages.profile.account": "Account",
   "pages.profile.country": "Country",
+  "pages.profile.countryChanged":
+    "Country changed. Packs and payment methods follow this country.",
+  "pages.profile.countryHint": "At most one change every 30 days",
+  "pages.profile.google": "Google account",
+  "pages.profile.googleLinked": "Linked",
+  "pages.profile.googleLink": "Link",
+  "pages.profile.googleLinkedNotice":
+    "Google account linked. You can now sign in with Google.",
+  "pages.profile.deleteSheet.title": "Delete your account",
+  "pages.profile.deleteSheet.description":
+    "The account is blocked at once and cannot be restored. Your CVs, letters, credits and payments are erased within 30 days.",
+  "pages.profile.deleteSheet.sendCode": "Get the code by SMS",
+  "pages.profile.deleteSheet.sending": "Sending…",
+  "pages.profile.deleteSheet.codeSent": "Code sent to {phone}.",
+  "pages.profile.deleteSheet.confirm": "Delete for good",
+  "pages.profile.deleteSheet.deleting": "Deleting…",
+  "pages.profile.deleteSheet.withGoogle": "Confirm with Google",
+  "pages.profile.deleteSheet.googleHint":
+    "Your account has no phone number: sign in again with Google to confirm.",
+  "pages.profile.deleteSheet.cancel": "Cancel",
   "pages.profile.email": "Email",
   "pages.profile.phone": "Phone number",
   "pages.profile.notSet": "Not set",
@@ -153,8 +178,7 @@ export const pagesEnLang: Record<keyof typeof pagesFrLang, string> = {
   "pages.profile.data": "My data",
   "pages.profile.export": "Download my data",
   "pages.profile.delete": "Delete my account",
-  "pages.profile.deleteHint":
-    "Your personal data is deleted within 30 days, after confirmation by code.",
+  "pages.profile.deleteHint": "Blocked at once, erased within 30 days",
 
   "pages.notFound.title": "Page not found",
   "pages.notFound.description": "This link does not lead to any page.",

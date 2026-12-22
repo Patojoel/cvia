@@ -113,8 +113,10 @@ export const authFrLang = {
     "Deux connexions sont arrivées en même temps. Recommencez.",
   "auth.errors.INVALID_REQUEST":
     "La connexion n'a pas pu démarrer. Rechargez la page, puis recommencez.",
-  "auth.errors.EMAIL_INVALID": "Cette adresse e-mail n'est pas valide. Vérifiez-la.",
-  "auth.errors.EMAIL_ALREADY_VERIFIED": "Votre compte a déjà un e-mail vérifié.",
+  "auth.errors.EMAIL_INVALID":
+    "Cette adresse e-mail n'est pas valide. Vérifiez-la.",
+  "auth.errors.EMAIL_ALREADY_VERIFIED":
+    "Votre compte a déjà un e-mail vérifié.",
   "auth.errors.EMAIL_TAKEN":
     "Cette adresse est déjà vérifiée sur un autre compte. Utilisez une autre adresse.",
   "auth.errors.EMAIL_LINK_INVALID":
@@ -123,14 +125,34 @@ export const authFrLang = {
     "Ce lien a expiré (24 heures). Demandez un nouveau lien depuis votre profil.",
   "auth.errors.EMAIL_DELIVERY_FAILED":
     "L'e-mail n'a pas pu partir. Réessayez dans quelques minutes.",
-  "auth.errors.PHONE_NUMBER_ALREADY_SET": "Votre compte a déjà un numéro de téléphone.",
+  "auth.errors.PHONE_NUMBER_ALREADY_SET":
+    "Votre compte a déjà un numéro de téléphone.",
   "auth.errors.PHONE_NUMBER_TAKEN":
     "Ce numéro est déjà utilisé par un autre compte. Déconnectez-vous, puis connectez-vous avec ce numéro.",
+  "auth.errors.ACCOUNT_DELETED":
+    "Votre compte est supprimé. Toutes ses données seront effacées sous 30 jours.",
+  "auth.errors.ACCOUNT_DELETION_PENDING":
+    "Ce compte est en cours de suppression. Il ne peut plus être utilisé.",
+  "auth.errors.SIGN_IN_REQUIRED":
+    "Votre session a expiré. Connectez-vous, puis recommencez.",
+  "auth.errors.DELETION_REQUIRES_GOOGLE":
+    "Votre compte n'a pas de numéro. Confirmez la suppression avec Google.",
+  "auth.errors.GOOGLE_ACCOUNT_MISMATCH":
+    "Ce n'est pas le compte Google lié à votre compte. Recommencez avec le bon compte Google.",
+  "auth.errors.GOOGLE_ALREADY_LINKED":
+    "Un compte Google est déjà lié à votre compte.",
+  "auth.errors.GOOGLE_ACCOUNT_TAKEN":
+    "Ce compte Google est déjà lié à un autre compte. Choisissez un autre compte Google.",
+  "auth.errors.COUNTRY_CHANGE_TOO_SOON":
+    "Vous avez changé de pays il y a moins de 30 jours. Réessayez plus tard.",
+  "auth.errors.PAYMENT_PENDING":
+    "Un paiement attend encore la réponse de l'opérateur. Réessayez dans quelques minutes.",
 
   // Confirmation de l'e-mail par lien (UC-009)
   "auth.emailConfirm.checking": "Confirmation de votre e-mail…",
   "auth.emailConfirm.successTitle": "E-mail confirmé",
-  "auth.emailConfirm.successBody": "Votre adresse est maintenant vérifiée sur votre compte.",
+  "auth.emailConfirm.successBody":
+    "Votre adresse est maintenant vérifiée sur votre compte.",
   "auth.emailConfirm.failedTitle": "E-mail non confirmé",
   "auth.emailConfirm.missingToken":
     "Ce lien est incomplet. Ouvrez de nouveau le lien reçu par e-mail.",

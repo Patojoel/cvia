@@ -22,6 +22,9 @@ internal sealed class OneTimeCodeContextRecord
 
     /// <summary>UC-012 : le compte qui a demandé un code d'ajout de numéro ; <c>null</c> pour un code de connexion.</summary>
     public Guid? RequestedByUserId { get; set; }
+
+    /// <summary>Ce à quoi sert le code : <c>sign_in</c>, <c>add_phone_number</c> ou <c>delete_account</c> (UC-010).</summary>
+    public string Purpose { get; set; } = "";
 }
 
 internal sealed class OneTimeCodeStateRecord

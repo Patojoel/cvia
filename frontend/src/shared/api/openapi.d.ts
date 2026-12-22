@@ -4,1608 +4,3932 @@
  */
 
 export interface paths {
-    "/api/v1/countries": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Lister les pays ouverts au service */
-        get: operations["ListActiveCountries"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+  "/api/v1/countries": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/me": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Lire le profil de l'utilisateur connecté */
-        get: operations["GetMe"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /** Lister les pays ouverts au service */
+    get: operations["ListActiveCountries"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/me": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/me/ui-language": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Changer la langue de l'interface du compte connecté */
-        put: operations["ChangeUiLanguage"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /** Lire le profil de l'utilisateur connecté */
+    get: operations["GetMe"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/me/ui-language": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/me/email": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Ajouter un e-mail au compte connecté et lui envoyer le lien de confirmation */
-        put: operations["RequestEmailConfirmation"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    /** Changer la langue de l'interface du compte connecté */
+    put: operations["ChangeUiLanguage"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/me/email": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/me/phone-number/code": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Envoyer le code qui prouve le numéro à ajouter au compte connecté */
-        post: operations["RequestPhoneNumberCode"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    /** Ajouter un e-mail au compte connecté et lui envoyer le lien de confirmation */
+    put: operations["RequestEmailConfirmation"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/me/phone-number/code": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/me/phone-number": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Vérifier le code reçu et ajouter le numéro au compte connecté */
-        put: operations["AddPhoneNumber"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    put?: never;
+    /** Envoyer le code qui prouve le numéro à ajouter au compte connecté */
+    post: operations["RequestPhoneNumberCode"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/me/phone-number": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/me/credits": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Lire le solde et les derniers mouvements de crédits de l'utilisateur connecté */
-        get: operations["GetMyCredits"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    /** Vérifier le code reçu et ajouter le numéro au compte connecté */
+    put: operations["AddPhoneNumber"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/me/deletion/code": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/me/credit-packs": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Lire les packs de crédits du pays de l'utilisateur connecté, avec leur prix en devise locale */
-        get: operations["GetMyCreditPacks"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    put?: never;
+    /** Envoyer au numéro du compte connecté le code qui confirmera sa suppression */
+    post: operations["RequestAccountDeletionCode"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/me/deletion": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/me/payment-methods": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Lire les moyens de paiement ouverts dans le pays de l'utilisateur connecté */
-        get: operations["GetMyPaymentMethods"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    put?: never;
+    /** Confirmer avec le code reçu la suppression du compte connecté (sans retour, effacé 30 jours plus tard) */
+    post: operations["DeleteAccount"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/me/country": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/me/payments": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Payer un pack de crédits par Mobile Money (en-tête Idempotency-Key obligatoire) */
-        post: operations["StartPayment"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    /** Changer le pays du compte connecté (un pays actif, au plus tous les 30 jours, hors paiement en attente) */
+    put: operations["ChangeCountry"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/me/credits": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/me/payments/{paymentId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Lire un paiement de l'utilisateur connecté et son statut (pending, expired, confirmed, failed) */
-        get: operations["GetMyPayment"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /** Lire le solde et les derniers mouvements de crédits de l'utilisateur connecté */
+    get: operations["GetMyCredits"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/me/credit-packs": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/auth/otp/request": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Demander un code OTP par SMS ou WhatsApp */
-        post: operations["RequestOtpCode"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /** Lire les packs de crédits du pays de l'utilisateur connecté, avec leur prix en devise locale */
+    get: operations["GetMyCreditPacks"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/me/payment-methods": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/auth/otp/verify": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Vérifier le code reçu et ouvrir la session (cookies) */
-        post: operations["SignInWithOtp"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /** Lire les moyens de paiement ouverts dans le pays de l'utilisateur connecté */
+    get: operations["GetMyPaymentMethods"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/me/payments": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/auth/session/refresh": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Renouveler la session avec le cookie de renouvellement */
-        post: operations["RenewSession"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    put?: never;
+    /** Payer un pack de crédits par Mobile Money (en-tête Idempotency-Key obligatoire) */
+    post: operations["StartPayment"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/me/payments/{paymentId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/auth/session": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Se déconnecter : termine la session et efface les cookies */
-        delete: operations["LogOut"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /** Lire un paiement de l'utilisateur connecté et son statut (pending, expired, confirmed, failed) */
+    get: operations["GetMyPayment"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/me/ai-jobs/{jobId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/auth/email/confirm": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Confirmer son e-mail avec le lien reçu */
-        post: operations["ConfirmEmail"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    /** Lire le statut d'une tâche IA (pending, succeeded, failed) */
+    get: operations["GetMyAiJob"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/auth/otp/request": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/auth/google/start": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Démarrer la connexion Google : redirige vers Google (ou, avec le fake, directement vers le retour) */
-        get: operations["StartGoogleSignIn"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    put?: never;
+    /** Demander un code OTP par SMS ou WhatsApp */
+    post: operations["RequestOtpCode"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/auth/otp/verify": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    "/api/v1/auth/google/callback": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Retour de Google : pose les cookies de session puis redirige vers le front (/app ou /auth?error=CODE) */
-        get: operations["CompleteGoogleSignIn"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
+    get?: never;
+    put?: never;
+    /** Vérifier le code reçu et ouvrir la session (cookies) */
+    post: operations["SignInWithOtp"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/auth/session/refresh": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
+    get?: never;
+    put?: never;
+    /** Renouveler la session avec le cookie de renouvellement */
+    post: operations["RenewSession"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/auth/session": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    /** Se déconnecter : termine la session et efface les cookies */
+    delete: operations["LogOut"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/auth/email/confirm": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Confirmer son e-mail avec le lien reçu */
+    post: operations["ConfirmEmail"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/auth/google/start": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Démarrer la connexion Google : redirige vers Google (ou, avec le fake, directement vers le retour) */
+    get: operations["StartGoogleSignIn"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/auth/google/callback": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Retour de Google : pose les cookies de session puis redirige vers le front (/app ou /auth?error=CODE) */
+    get: operations["CompleteGoogleSignIn"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/me/cv": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Lire son CV global, sa version et son score sur 100 avec 3 à 5 conseils */
+    get: operations["GetMyGlobalCv"];
+    /** Enregistrer son CV global modifié à la main (version lue obligatoire) */
+    put: operations["EditGlobalCv"];
+    post?: never;
+    /** Supprimer son CV global, sa photo et sa mise en page */
+    delete: operations["DeleteGlobalCv"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/me/cv/draft": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Lire le brouillon du parcours guidé */
+    get: operations["GetMyCvDraft"];
+    /** Enregistrer les réponses du parcours guidé et la question atteinte */
+    put: operations["SaveCvDraft"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/me/cv/draft/complete": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Créer son CV global à partir du parcours guidé (3 crédits, en-tête Idempotency-Key obligatoire) */
+    post: operations["CompleteCvDraft"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/me/cv/rewrites": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Proposer une reformulation d'une réponse (résumé ou missions) */
+    post: operations["RewriteText"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/me/cv/transcriptions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Transcrire une réponse vocale (2 minutes au plus) */
+    post: operations["TranscribeAudio"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/me/cv/imports": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Importer un ancien CV : PDF, Word ou photo (3 crédits, en-tête Idempotency-Key obligatoire) */
+    post: operations["StartCvImport"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/me/cv/imports/{importId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Lire ce qu'un import a trouvé, à vérifier avant d'enregistrer */
+    get: operations["GetMyCvImport"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/me/cv/imports/{importId}/confirm": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Enregistrer l'import vérifié comme CV global (gratuit) */
+    post: operations["ConfirmCvImport"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/me/cv/improvements": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Faire améliorer des sections du CV global par l'IA (1 ou 2 crédits, en-tête Idempotency-Key obligatoire) */
+    post: operations["RequestCvImprovement"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/me/cv/improvements/{improvementId}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Lire les propositions d'une amélioration, à garder ou non */
+    get: operations["GetMyCvImprovement"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/me/cv/photo": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Lire l'état de la photo du CV : envoyée, retouchée, laquelle est montrée */
+    get: operations["GetMyCvPhoto"];
+    /** Envoyer ou remplacer la photo du CV (une retouche existante est retirée) */
+    put: operations["UploadCvPhoto"];
+    post?: never;
+    /** Retirer la photo du CV et sa retouche */
+    delete: operations["DeleteCvPhoto"];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/me/cv/photo/{variant}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Lire l'image de la photo : celle montrée (current), l'originale ou la retouchée */
+    get: operations["GetMyCvPhotoImage"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/me/cv/photo/choice": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** Montrer la photo retouchée ou revenir à l'originale (gratuit) */
+    put: operations["ChooseCvPhoto"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/me/cv/photo/retouches": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Retoucher la photo du CV (3 crédits, en-tête Idempotency-Key obligatoire) */
+    post: operations["RequestPhotoRetouch"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/me/cv/layout": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Lire le modèle et le format choisis, et ceux proposés dans le pays du compte */
+    get: operations["GetMyCvLayout"];
+    /** Mémoriser le modèle, le format et l'affichage de la photo (gratuit) */
+    put: operations["SaveCvLayout"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/me/cv/style": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Lire l'apparence choisie du CV (couleurs, police, taille, espacement, photo) */
+    get: operations["GetMyCvStyle"];
+    /** Mémoriser l'apparence du CV (gratuit) ; une couleur illisible sur le fond est refusée */
+    put: operations["SaveCvStyle"];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/me/cv/preview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Voir l'aperçu de la première page du CV global mis en page */
+    get: operations["GetMyCvPreview"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/me/cv/document.pdf": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Télécharger le CV global en PDF (gratuit) */
+    get: operations["DownloadMyCvPdf"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/me/cv/document.docx": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Télécharger le CV global en Word (gratuit) */
+    get: operations["DownloadMyCvWord"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
-    schemas: {
-        /** @description Saisie du code d'ajout (UC-012) : le numéro devient celui du compte connecté. */
-        AddPhoneNumberRequest: {
-            /** @description Numéro complet au format E.164 (ex. +237612345678), celui de la demande de code. */
-            phoneNumber: string;
-            /** @description Le code à six chiffres. */
-            code: string;
-        };
-        /** @description Changement de la langue du compte connecté. Le compte est celui du jeton : aucun identifiant n'est accepté. */
-        ChangeUiLanguageRequest: {
-            /** @description Nouvelle langue de l'interface et des messages du compte : `fr` ou `en`. */
-            uiLanguage: string;
-        };
-        /** @description Confirmation de l'e-mail par le lien reçu. */
-        ConfirmEmailRequest: {
-            /** @description Le jeton du paramètre `token` du lien. */
-            token: string;
-        };
-        /** @description Un pays ouvert au service. Le nom s'affiche côté front à partir du code ISO. */
-        CountryReadModel: {
-            /** @description Code ISO 3166-1 alpha-2 (ex. CM). */
-            code: string;
-            /** @description Indicatif téléphonique avec le plus (ex. +237). */
-            dialCode: string;
-            /**
-             * Format: int32
-             * @description Nombre de chiffres du numéro national.
-             */
-            nationalNumberLength: number;
-            /** @description Canaux d'envoi du code actifs : sms, whatsapp. */
-            otpChannels: string[];
-            /** @description Langue proposée par défaut : fr ou en. */
-            defaultLanguage: string;
-        };
-        /** @description Un mouvement de crédits. */
-        CreditEntryReadModel: {
-            /**
-             * Format: uuid
-             * @description Identifiant du mouvement.
-             */
-            id: string;
-            /** @description Sa nature : `welcome_bonus`. */
-            kind: string;
-            /**
-             * Format: int32
-             * @description Le nombre de crédits, signé.
-             */
-            amount: number;
-            /**
-             * Format: date-time
-             * @description La date du mouvement.
-             */
-            createdAt: string;
-            /**
-             * Format: date-time
-             * @description L'échéance des crédits offerts, ou null s'ils n'expirent pas.
-             */
-            expiresAt: null | string;
-        };
-        /** @description Un pack de crédits. */
-        CreditPackReadModel: {
-            /**
-             * Format: uuid
-             * @description Identifiant du pack.
-             */
-            id: string;
-            /** @description Code stable, traduit par le front (ex. `standard`). */
-            code: string;
-            /**
-             * Format: int32
-             * @description Le nombre de crédits du pack.
-             */
-            credits: number;
-            /**
-             * Format: int64
-             * @description Le prix dans la plus petite unité de la devise (XAF : sans décimales, 2 500 FCFA = 2500).
-             */
-            priceMinor: number;
-            /** @description Vrai pour le pack « le plus choisi » (au plus un par pays, R3). */
-            isFeatured: boolean;
-        };
-        /** @description Les packs d'un pays, dans l'ordre fixé pour ce pays (UC-022 R4). */
-        CreditPacksReadModel: {
-            /** @description La devise des prix (ISO 4217, ex. XAF), ou null si le pays n'a aucun réglage. */
-            currency: null | string;
-            /** @description Les packs ; vide si la recharge n'est pas ouverte dans le pays (R6). */
-            packs: components["schemas"]["CreditPackReadModel"][];
-        };
-        HttpValidationProblemDetails: {
-            type?: null | string;
-            title?: null | string;
-            /** Format: int32 */
-            status?: null | number;
-            detail?: null | string;
-            instance?: null | string;
-            errors?: {
-                [key: string]: string[];
-            };
-        };
-        /** @description Le profil affiché par le front : jamais d'empreinte ni de date d'inscription. */
-        MeReadModel: {
-            /**
-             * Format: uuid
-             * @description Identifiant du compte.
-             */
-            id: string;
-            /** @description Pays du compte (ex. CM). */
-            countryCode: string;
-            /** @description Langue de l'interface : fr ou en. */
-            uiLanguage: string;
-            /** @description Numéro au format E.164, ou null. */
-            phoneNumber: null | string;
-            /** @description E-mail (en minuscules), ou null. */
-            email: null | string;
-            /** @description Vrai si l'e-mail est vérifié ; faux s'il est seulement en attente de confirmation (ou absent). */
-            emailVerified: boolean;
-            /** @description Vrai si un compte Google est lié. */
-            hasGoogleSignIn: boolean;
-        };
-        /** @description Le solde et les derniers mouvements, du plus récent au plus ancien (UC-021 R9). */
-        MyCreditsReadModel: {
-            /**
-             * Format: int32
-             * @description Les crédits disponibles ; 0 pour un compte sans mouvement.
-             */
-            balance: number;
-            /** @description Les 50 derniers mouvements. */
-            entries: components["schemas"]["CreditEntryReadModel"][];
-        };
-        /** @description Les moyens de paiement ouverts dans le pays du compte, dans l'ordre d'affichage. */
-        PaymentMethodsReadModel: {
-            /** @description Codes : mtn_momo, orange_money. Liste vide si rien n'est ouvert. */
-            methods: string[];
-        };
-        /** @description Un paiement du compte, avec son statut déduit (UC-023). */
-        PaymentReadModel: {
-            /**
-             * Format: uuid
-             * @description Identifiant du paiement.
-             */
-            id: string;
-            /** @description pending, expired, confirmed ou failed. */
-            status: string;
-            /** @description Moyen de paiement : mtn_momo ou orange_money. */
-            method: string;
-            /**
-             * Format: int32
-             * @description Crédits du pack payé.
-             */
-            credits: number;
-            /**
-             * Format: int64
-             * @description Prix figé, dans la plus petite unité de la devise.
-             */
-            amountMinor: number;
-            /** @description Devise ISO 4217. */
-            currency: string;
-            /**
-             * Format: date-time
-             * @description Heure de la demande.
-             */
-            requestedAt: string;
-            /**
-             * Format: date-time
-             * @description Fin de l'attente (10 min après la demande).
-             */
-            expiresAt: string;
-        };
-        ProblemDetails: {
-            type?: null | string;
-            title?: null | string;
-            /** Format: int32 */
-            status?: null | number;
-            detail?: null | string;
-            instance?: null | string;
-        };
-        /** @description La session est renouvelée. Les nouveaux jetons sont dans les cookies, jamais ici. */
-        RenewSessionBody: {
-            /**
-             * Format: date-time
-             * @description Échéance du nouveau jeton d'accès : le front peut renouveler une minute avant.
-             */
-            accessTokenExpiresAt: string;
-        };
-        /** @description Ajout d'un e-mail au compte connecté. Le compte est celui du jeton : aucun identifiant n'est accepté. */
-        RequestEmailConfirmationRequest: {
-            /** @description L'adresse e-mail à confirmer (254 caractères au plus) ; elle est gardée en minuscules. */
-            email: string;
-        };
-        /** @description Le code est parti. Durées relatives, sans identifiant ni indice sur l'existence d'un compte. */
-        RequestOtpCodeBody: {
-            /** @description Canal utilisé : sms ou whatsapp. */
-            channel: string;
-            /**
-             * Format: int32
-             * @description Validité du code, en secondes.
-             */
-            expiresInSeconds: number;
-            /**
-             * Format: int32
-             * @description Délai avant de pouvoir en demander un autre, en secondes.
-             */
-            resendAfterSeconds: number;
-        };
-        /** @description Demande d'un code OTP par un visiteur non connecté. */
-        RequestOtpCodeRequest: {
-            /** @description Code ISO 3166-1 alpha-2 du pays choisi, en majuscules (ex. CM). */
-            countryCode: string;
-            /** @description Numéro national : chiffres seuls, sans indicatif ni espace. */
-            nationalNumber: string;
-            /** @description Canal d'envoi : `sms` ou `whatsapp`. */
-            channel: string;
-            /** @description Langue du message : `fr` ou `en`. */
-            uiLanguage: string;
-            /** @description Version des conditions acceptées. Absente ou périmée : refus 422 `TERMS_NOT_ACCEPTED`. */
-            termsVersion?: null | string;
-        };
-        /** @description Demande du code d'ajout d'un numéro par un compte connecté sans numéro (UC-012). Le message part dans la langue du compte. */
-        RequestPhoneNumberCodeRequest: {
-            /** @description Code ISO 3166-1 alpha-2 du pays de l'indicatif, en majuscules (ex. CM). Le pays du compte ne change pas. */
-            countryCode: string;
-            /** @description Numéro national : chiffres seuls, sans indicatif ni espace. */
-            nationalNumber: string;
-            /** @description Canal d'envoi : `sms` ou `whatsapp`. */
-            channel: string;
-        };
-        /** @description Le visiteur est connecté. Les jetons sont dans les cookies, jamais ici. */
-        SignInWithOtpBody: {
-            /**
-             * Format: uuid
-             * @description Identifiant du compte.
-             */
-            userId: string;
-            /** @description Langue de l'interface du compte : fr ou en. */
-            uiLanguage: string;
-            /**
-             * Format: date-time
-             * @description Échéance du jeton d'accès : le front peut renouveler une minute avant.
-             */
-            accessTokenExpiresAt: string;
-        };
-        /** @description Vérification du code reçu par SMS : connecte le visiteur, et crée son compte la première fois. */
-        SignInWithOtpRequest: {
-            /** @description Numéro complet au format E.164 (ex. +237612345678). */
-            phoneNumber: string;
-            /** @description Le code à six chiffres. */
-            code: string;
-            /** @description Code de parrainage (lettres et chiffres, 32 au plus). Pris en compte à la création du compte seulement. */
-            referralCode?: null | string;
-        };
-        /** @description Payer un pack de crédits par Mobile Money (UC-023). Le prix n'est jamais envoyé : il est relu en base. */
-        StartPaymentRequest: {
-            /**
-             * Format: uuid
-             * @description Le pack choisi, parmi ceux du pays du compte.
-             */
-            packId: string;
-            /** @description Moyen de paiement : mtn_momo ou orange_money. */
-            method: string;
-            /** @description Le numéro qui paie, sans indicatif (ex. 699887766). Prérempli avec celui du compte, modifiable. */
-            payerNationalNumber: string;
-        };
-        /** @description Le paiement lancé : le prix et les crédits figés (UC-023 R3). Le statut se lit par `GET /me/payments/{id}`. */
-        StartPaymentResponse: {
-            /**
-             * Format: uuid
-             * @description Identifiant du paiement, généré par le serveur.
-             */
-            paymentId: string;
-            /** @description Moyen de paiement : mtn_momo ou orange_money. */
-            method: string;
-            /**
-             * Format: int32
-             * @description Crédits du pack, ajoutés à la confirmation.
-             */
-            credits: number;
-            /**
-             * Format: int64
-             * @description Prix figé, dans la plus petite unité de la devise.
-             */
-            amountMinor: number;
-            /** @description Devise ISO 4217 (ex. XAF). */
-            currency: string;
-            /**
-             * Format: date-time
-             * @description Heure de la demande.
-             */
-            requestedAt: string;
-            /**
-             * Format: date-time
-             * @description Au-delà, sans réponse, le paiement est « expiré » pour le candidat (10 min).
-             */
-            expiresAt: string;
-        };
+  schemas: {
+    /** @description La suppression est enregistrée ; le compte est bloqué et sera effacé à PurgeAfter. */
+    AccountDeletionBody: {
+      /**
+       * Format: date-time
+       * @description Date à laquelle toutes les données du compte seront effacées.
+       */
+      purgeAfter: string;
     };
-    responses: never;
-    parameters: never;
-    requestBodies: never;
-    headers: never;
-    pathItems: never;
+    /** @description Saisie du code d'ajout (UC-012) : le numéro devient celui du compte connecté. */
+    AddPhoneNumberRequest: {
+      /** @description Numéro complet au format E.164 (ex. +237612345678), celui de la demande de code. */
+      phoneNumber: string;
+      /** @description Le code à six chiffres. */
+      code: string;
+    };
+    /** @description Une tâche IA du compte et son statut déduit. */
+    AiJobReadModel: {
+      /**
+       * Format: uuid
+       * @description Identifiant de la tâche (et de son résultat, pour un import).
+       */
+      id: string;
+      /** @description cv.import ou cv.compose. */
+      kind: string;
+      /** @description pending, succeeded ou failed. */
+      status: string;
+      /** @description Code de l'échec (ex. GLOBAL_CV_EXISTS, AI_UNAVAILABLE), seulement si failed. */
+      errorCode: null | string;
+    };
+    /** @description Le nouveau pays du compte connecté (UC-007b). */
+    ChangeCountryRequest: {
+      /** @description Code ISO 3166-1 alpha-2, en majuscules (ex. CM). Le pays doit être ouvert. */
+      countryCode: string;
+    };
+    /** @description Changement de la langue du compte connecté. Le compte est celui du jeton : aucun identifiant n'est accepté. */
+    ChangeUiLanguageRequest: {
+      /** @description Nouvelle langue de l'interface et des messages du compte : `fr` ou `en`. */
+      uiLanguage: string;
+    };
+    /** @description UC-046 R7 : la photo à montrer sur le CV. */
+    ChooseCvPhotoRequest: {
+      /** @description true : la photo retouchée ; false : l'originale. */
+      retouched: boolean;
+    };
+    /** @description La photo que montrent désormais le CV et ses fichiers. */
+    ChooseCvPhotoResponse: {
+      usesRetouched: boolean;
+    };
+    /** @description La tâche qui compose le CV ; le front la suit par `GET /me/ai-jobs/{id}`. */
+    CompleteCvDraftResponse: {
+      /** Format: uuid */
+      jobId: string;
+    };
+    /** @description UC-034 R9 : le contenu de l'import, vérifié et corrigé par le candidat. */
+    ConfirmCvImportRequest: {
+      /** @description Le contenu à enregistrer comme CV global. */
+      document: components["schemas"]["CvDocument"];
+    };
+    /** @description Le CV global créé et sa version. */
+    ConfirmCvImportResponse: {
+      /** Format: uuid */
+      globalCvId: string;
+      /** Format: int32 */
+      version: number;
+    };
+    /** @description Confirmation de l'e-mail par le lien reçu. */
+    ConfirmEmailRequest: {
+      /** @description Le jeton du paramètre `token` du lien. */
+      token: string;
+    };
+    /** @description Un pays ouvert au service. Le nom s'affiche côté front à partir du code ISO. */
+    CountryReadModel: {
+      /** @description Code ISO 3166-1 alpha-2 (ex. CM). */
+      code: string;
+      /** @description Indicatif téléphonique avec le plus (ex. +237). */
+      dialCode: string;
+      /**
+       * Format: int32
+       * @description Nombre de chiffres du numéro national.
+       */
+      nationalNumberLength: number;
+      /** @description Canaux d'envoi du code actifs : sms, whatsapp. */
+      otpChannels: string[];
+      /** @description Langue proposée par défaut : fr ou en. */
+      defaultLanguage: string;
+    };
+    /** @description Un mouvement de crédits. */
+    CreditEntryReadModel: {
+      /**
+       * Format: uuid
+       * @description Identifiant du mouvement.
+       */
+      id: string;
+      /** @description Sa nature : `welcome_bonus`, `purchase`, `expiry`, `debit` ou `refund`. */
+      kind: string;
+      /**
+       * Format: int32
+       * @description Le nombre de crédits, signé.
+       */
+      amount: number;
+      /**
+       * Format: date-time
+       * @description La date du mouvement.
+       */
+      createdAt: string;
+      /**
+       * Format: date-time
+       * @description L'échéance des crédits offerts, ou null s'ils n'expirent pas.
+       */
+      expiresAt: null | string;
+    };
+    /** @description Un pack de crédits. */
+    CreditPackReadModel: {
+      /**
+       * Format: uuid
+       * @description Identifiant du pack.
+       */
+      id: string;
+      /** @description Code stable, traduit par le front (ex. `standard`). */
+      code: string;
+      /**
+       * Format: int32
+       * @description Le nombre de crédits du pack.
+       */
+      credits: number;
+      /**
+       * Format: int64
+       * @description Le prix dans la plus petite unité de la devise (XAF : sans décimales, 2 500 FCFA = 2500).
+       */
+      priceMinor: number;
+      /** @description Vrai pour le pack « le plus choisi » (au plus un par pays, R3). */
+      isFeatured: boolean;
+    };
+    /** @description Les packs d'un pays, dans l'ordre fixé pour ce pays (UC-022 R4). */
+    CreditPacksReadModel: {
+      /** @description La devise des prix (ISO 4217, ex. XAF), ou null si le pays n'a aucun réglage. */
+      currency: null | string;
+      /** @description Les packs ; vide si la recharge n'est pas ouverte dans le pays (R6). */
+      packs: components["schemas"]["CreditPackReadModel"][];
+    };
+    /**
+     * @description Le contenu d'un CV, section par section (CVG-01 : 9 sections). Un texte absent est une chaîne vide, une section passée est une liste vide
+     *     (UC-031 R3). Les bornes de taille sont vérifiées par CvDocument CvDocumentRules.Validate(CvDocument document), y compris sur une sortie IA.
+     */
+    CvDocument: {
+      identity: components["schemas"]["CvIdentity"];
+      summary: string;
+      experiences: components["schemas"]["CvExperience"][];
+      educations: components["schemas"]["CvEducation"][];
+      skills: string[];
+      languages: components["schemas"]["CvLanguage"][];
+      projects: components["schemas"]["CvProject"][];
+      volunteering: components["schemas"]["CvVolunteering"][];
+      interests: string[];
+      /** @description UC-045 : les référents (« Referees »), affichés par le format Afrique anglophone. */
+      referees?: components["schemas"]["CvReferee"][];
+    };
+    /** @description UC-031 : le brouillon du parcours ; vide (UpdatedAt nul) s'il n'a pas commencé. */
+    CvDraftReadModel: {
+      /** @description Les réponses déjà données. */
+      document: components["schemas"]["CvDocument"];
+      /** @description La question atteinte (vide si le parcours n'a pas commencé). */
+      step: string;
+      /**
+       * Format: date-time
+       * @description Dernier enregistrement, ou null.
+       */
+      updatedAt: null | string;
+    };
+    CvEducation: {
+      degree: string;
+      school: string;
+      city: string;
+      year: string;
+    };
+    /** @description Un poste. Start et End : « 2022 » ou « 2022-01 » ; une fin vide = poste actuel. */
+    CvExperience: {
+      title: string;
+      company: string;
+      city: string;
+      start: string;
+      end: string;
+      missions: string[];
+    };
+    /**
+     * @description L'identité. BirthDate : « 1998-04-12 » ou vide. Date de naissance, nationalité et situation familiale ne sont
+     *     affichées que par les formats où c'est l'usage (UC-045 R2).
+     */
+    CvIdentity: {
+      fullName: string;
+      headline: string;
+      city: string;
+      phone: string;
+      email: string;
+      /** @default  */
+      birthDate: string;
+      /** @default  */
+      nationality: string;
+      /** @default  */
+      maritalStatus: string;
+    };
+    /** @description UC-034 : ce que l'assistant a lu, à vérifier (E07). */
+    CvImportReadModel: {
+      /** Format: uuid */
+      id: string;
+      document: components["schemas"]["CvDocument"];
+    };
+    /** @description UC-047 : les propositions, à comparer au CV global (E13). */
+    CvImprovementReadModel: {
+      /**
+       * Format: uuid
+       * @description Identifiant de l'amélioration (celui de la tâche).
+       */
+      id: string;
+      /** @description Les sections améliorées : headline, summary, skills, projects, volunteering, interests. */
+      sections: string[];
+      /** @description Une ou deux variantes : le CV complet, où seules ces sections changent. */
+      proposals: components["schemas"]["CvDocument"][];
+    };
+    CvLanguage: {
+      name: string;
+      level: string;
+    };
+    /** @description UC-041, UC-045 : le choix mémorisé (ou celui proposé d'après le pays), et ce que le pays propose. */
+    CvLayoutReadModel: {
+      /** @description Modèle choisi, ou le premier du pays. */
+      template: string;
+      /** @description Format choisi, ou celui du pays. */
+      format: string;
+      /** @description Afficher la photo là où le format le permet. */
+      showPhoto: boolean;
+      /** @description Modèles proposés dans le pays du compte, dans l'ordre. */
+      templates: string[];
+      /** @description Tous les formats. */
+      formats: string[];
+      /** @description Format proposé pour le pays du compte. */
+      suggestedFormat: string;
+      /** @description Vrai si le candidat a déjà enregistré un choix. */
+      isSaved: boolean;
+    };
+    /** @description UC-040, UC-046 : l'état de la photo, sans l'image (lue par `GET /me/cv/photo/{variant}`). */
+    CvPhotoReadModel: {
+      /**
+       * Format: date-time
+       * @description Envoi de l'originale ; change à chaque nouvelle photo (sert à rafraîchir l'image affichée).
+       */
+      uploadedAt: string;
+      /** @description Une retouche existe pour cette photo. */
+      hasRetouch: boolean;
+      /** @description Le CV montre la retouche plutôt que l'originale. */
+      usesRetouched: boolean;
+    };
+    CvProject: {
+      name: string;
+      description: string;
+    };
+    /** @description Un référent : une personne qui peut recommander le candidat. */
+    CvReferee: {
+      name: string;
+      role: string;
+      organization: string;
+      contact: string;
+    };
+    /** @description Note sur 100 et conseils, du plus rentable au moins rentable. */
+    CvScoreReadModel: {
+      /** Format: int32 */
+      value: number;
+      tips: string[];
+    };
+    /** @description UC-048 : l'apparence mémorisée, ou celle des modèles si le candidat n'a rien choisi. */
+    CvStyleReadModel: {
+      /** @description lato, inter, merriweather ou source-sans. */
+      font: string;
+      /** @description small, normal ou large. */
+      textSize: string;
+      /** @description tight, normal ou airy. */
+      spacing: string;
+      /** @description square ou round. */
+      photoShape: string;
+      /** @description Couleur principale (#RRGGBB), ou `null` pour celle du modèle. */
+      accent: null | string;
+      /** @description Couleur du texte, ou `null` (noir). */
+      textColor: null | string;
+      /** @description Couleur du fond de la page, ou `null` (blanc). */
+      background: null | string;
+      /** @description Vrai si le candidat a déjà enregistré une apparence. */
+      isSaved: boolean;
+    };
+    CvVolunteering: {
+      role: string;
+      organization: string;
+      description: string;
+    };
+    /** @description Confirmation de la suppression du compte connecté (UC-010) par le code reçu. */
+    DeleteAccountRequest: {
+      /** @description Le code à six chiffres. */
+      code: string;
+    };
+    /** @description Faux si le compte n'avait pas de photo : retirer deux fois ne refuse rien. */
+    DeleteCvPhotoResponse: {
+      isDeleted: boolean;
+    };
+    /** @description Le CV global est supprimé ; le candidat peut en créer un autre. */
+    DeleteGlobalCvResponse: {
+      isDeleted: boolean;
+    };
+    /** @description UC-036 : le CV global modifié à la main, avec la version lue. */
+    EditGlobalCvRequest: {
+      /** @description Le contenu complet du CV. */
+      document: components["schemas"]["CvDocument"];
+      /**
+       * Format: int32
+       * @description La version lue par GET /me/cv (ou rendue par le dernier enregistrement).
+       */
+      version: number;
+    };
+    /** @description La nouvelle version, à renvoyer au prochain enregistrement, et l'heure d'enregistrement. */
+    EditGlobalCvResponse: {
+      /** Format: int32 */
+      version: number;
+      /** Format: date-time */
+      updatedAt: string;
+    };
+    EntityTagHeaderValue: {
+      tag?: components["schemas"]["StringSegment"];
+      isWeak?: boolean;
+    };
+    FileContentHttpResult: {
+      contentType?: string;
+      fileDownloadName?: null | string;
+      /** Format: date-time */
+      lastModified?: null | string;
+      entityTag?: null | components["schemas"]["EntityTagHeaderValue"];
+      enableRangeProcessing?: boolean;
+      /** Format: int64 */
+      fileLength?: null | number;
+      fileContents?: components["schemas"]["ReadOnlyMemoryOfbyte"];
+    };
+    /** @description UC-035 : le CV global du compte, sa version (à renvoyer pour l'enregistrer) et son score. */
+    GlobalCvReadModel: {
+      /**
+       * Format: uuid
+       * @description Identifiant du CV global.
+       */
+      id: string;
+      /** @description Le contenu, section par section. */
+      document: components["schemas"]["CvDocument"];
+      /**
+       * Format: int32
+       * @description Version lue, attendue par `PUT /me/cv`.
+       */
+      version: number;
+      /**
+       * Format: date-time
+       * @description Dernier enregistrement.
+       */
+      updatedAt: string;
+      /** @description Note sur 100 et 3 à 5 conseils (codes). */
+      score: components["schemas"]["CvScoreReadModel"];
+    };
+    HttpValidationProblemDetails: {
+      type?: null | string;
+      title?: null | string;
+      /** Format: int32 */
+      status?: null | number;
+      detail?: null | string;
+      instance?: null | string;
+      errors?: {
+        [key: string]: string[];
+      };
+    };
+    /** Format: binary */
+    IFormFile: string;
+    /** @description Le profil affiché par le front : jamais d'empreinte ni de date d'inscription. */
+    MeReadModel: {
+      /**
+       * Format: uuid
+       * @description Identifiant du compte.
+       */
+      id: string;
+      /** @description Pays du compte (ex. CM). */
+      countryCode: string;
+      /** @description Langue de l'interface : fr ou en. */
+      uiLanguage: string;
+      /** @description Numéro au format E.164, ou null. */
+      phoneNumber: null | string;
+      /** @description E-mail (en minuscules), ou null. */
+      email: null | string;
+      /** @description Vrai si l'e-mail est vérifié ; faux s'il est seulement en attente de confirmation (ou absent). */
+      emailVerified: boolean;
+      /** @description Vrai si un compte Google est lié. */
+      hasGoogleSignIn: boolean;
+    };
+    /** @description Le solde et les derniers mouvements, du plus récent au plus ancien (UC-021 R9). */
+    MyCreditsReadModel: {
+      /**
+       * Format: int32
+       * @description Les crédits disponibles ; 0 pour un compte sans mouvement.
+       */
+      balance: number;
+      /**
+       * Format: int32
+       * @description La part offerte du solde, dépensée en premier et qui peut expirer (UC-024).
+       */
+      offered: number;
+      /** @description Les 50 derniers mouvements. */
+      entries: components["schemas"]["CreditEntryReadModel"][];
+    };
+    /** @description Les moyens de paiement ouverts dans le pays du compte, dans l'ordre d'affichage. */
+    PaymentMethodsReadModel: {
+      /** @description Codes : mtn_momo, orange_money. Liste vide si rien n'est ouvert. */
+      methods: string[];
+    };
+    /** @description Un paiement du compte, avec son statut déduit (UC-023). */
+    PaymentReadModel: {
+      /**
+       * Format: uuid
+       * @description Identifiant du paiement.
+       */
+      id: string;
+      /** @description pending, expired, confirmed ou failed. */
+      status: string;
+      /** @description Moyen de paiement : mtn_momo ou orange_money. */
+      method: string;
+      /**
+       * Format: int32
+       * @description Crédits du pack payé.
+       */
+      credits: number;
+      /**
+       * Format: int64
+       * @description Prix figé, dans la plus petite unité de la devise.
+       */
+      amountMinor: number;
+      /** @description Devise ISO 4217. */
+      currency: string;
+      /**
+       * Format: date-time
+       * @description Heure de la demande.
+       */
+      requestedAt: string;
+      /**
+       * Format: date-time
+       * @description Fin de l'attente (10 min après la demande).
+       */
+      expiresAt: string;
+    };
+    ProblemDetails: {
+      type?: null | string;
+      title?: null | string;
+      /** Format: int32 */
+      status?: null | number;
+      detail?: null | string;
+      instance?: null | string;
+    };
+    ReadOnlyMemoryOfbyte: string;
+    /** @description La session est renouvelée. Les nouveaux jetons sont dans les cookies, jamais ici. */
+    RenewSessionBody: {
+      /**
+       * Format: date-time
+       * @description Échéance du nouveau jeton d'accès : le front peut renouveler une minute avant.
+       */
+      accessTokenExpiresAt: string;
+    };
+    /** @description Demande du code de suppression (UC-010) : il part sur le numéro du compte connecté, dans la langue du compte. */
+    RequestAccountDeletionCodeRequest: {
+      /** @description Canal d'envoi : `sms` ou `whatsapp`. */
+      channel: string;
+    };
+    /** @description UC-047 : les sections à faire améliorer par l'IA (1 crédit pour une section, 2 pour plusieurs). */
+    RequestCvImprovementRequest: {
+      /** @description headline, summary, skills, projects, volunteering ou interests (expériences et formations exclues). */
+      sections: string[];
+      /** @description none, shorter (plus court), formal (plus formel) ou impactful (plus percutant). */
+      tone: string;
+      /** @description Consigne facultative du candidat (200 caractères au plus) ; une préférence de style, jamais un fait à ajouter. */
+      instruction?: string;
+      /** @description Langue du CV : fr ou en. */
+      language: string;
+    };
+    /** @description La tâche d'amélioration, à suivre par `GET /me/ai-jobs/{id}` ; son résultat se lit par `GET /me/cv/improvements/{id}`. */
+    RequestCvImprovementResponse: {
+      /** Format: uuid */
+      jobId: string;
+      /** Format: int32 */
+      credits: number;
+    };
+    /** @description Ajout d'un e-mail au compte connecté. Le compte est celui du jeton : aucun identifiant n'est accepté. */
+    RequestEmailConfirmationRequest: {
+      /** @description L'adresse e-mail à confirmer (254 caractères au plus) ; elle est gardée en minuscules. */
+      email: string;
+    };
+    /** @description Le code est parti. Durées relatives, sans identifiant ni indice sur l'existence d'un compte. */
+    RequestOtpCodeBody: {
+      /** @description Canal utilisé : sms ou whatsapp. */
+      channel: string;
+      /**
+       * Format: int32
+       * @description Validité du code, en secondes.
+       */
+      expiresInSeconds: number;
+      /**
+       * Format: int32
+       * @description Délai avant de pouvoir en demander un autre, en secondes.
+       */
+      resendAfterSeconds: number;
+    };
+    /** @description Demande d'un code OTP par un visiteur non connecté. */
+    RequestOtpCodeRequest: {
+      /** @description Code ISO 3166-1 alpha-2 du pays choisi, en majuscules (ex. CM). */
+      countryCode: string;
+      /** @description Numéro national : chiffres seuls, sans indicatif ni espace. */
+      nationalNumber: string;
+      /** @description Canal d'envoi : `sms` ou `whatsapp`. */
+      channel: string;
+      /** @description Langue du message : `fr` ou `en`. */
+      uiLanguage: string;
+      /** @description Version des conditions acceptées. Absente ou périmée : refus 422 `TERMS_NOT_ACCEPTED`. */
+      termsVersion?: null | string;
+    };
+    /** @description Demande du code d'ajout d'un numéro par un compte connecté sans numéro (UC-012). Le message part dans la langue du compte. */
+    RequestPhoneNumberCodeRequest: {
+      /** @description Code ISO 3166-1 alpha-2 du pays de l'indicatif, en majuscules (ex. CM). Le pays du compte ne change pas. */
+      countryCode: string;
+      /** @description Numéro national : chiffres seuls, sans indicatif ni espace. */
+      nationalNumber: string;
+      /** @description Canal d'envoi : `sms` ou `whatsapp`. */
+      channel: string;
+    };
+    /** @description UC-046 : la retouche demandée. */
+    RequestPhotoRetouchRequest: {
+      /** @description Ajouter une tenue professionnelle (veste et chemise). */
+      attire: boolean;
+    };
+    /** @description La tâche de retouche, à suivre par `GET /me/ai-jobs/{id}`. */
+    RequestPhotoRetouchResponse: {
+      /** Format: uuid */
+      jobId: string;
+    };
+    /** @description UC-032 : le texte à reformuler. */
+    RewriteTextRequest: {
+      /** @description La réponse du candidat. */
+      text: string;
+      /** @description summary (une ligne) ou missions (une mission par ligne). */
+      kind: string;
+      /** @description Langue du texte : fr ou en. */
+      language: string;
+    };
+    /** @description La proposition, en lignes ; le candidat l'accepte, la modifie ou la refuse (CVG-04). */
+    RewriteTextResponse: {
+      lines: string[];
+    };
+    /** @description UC-031 : les réponses du parcours guidé et la question atteinte. Les bornes du document sont vérifiées par le domaine (422). */
+    SaveCvDraftRequest: {
+      /** @description Les réponses, rangées dans les sections du CV. */
+      document: components["schemas"]["CvDocument"];
+      /** @description La question atteinte (ex. identity.headline, finish). */
+      step: string;
+    };
+    /** @description L'heure d'enregistrement du brouillon. */
+    SaveCvDraftResponse: {
+      /** Format: date-time */
+      updatedAt: string;
+    };
+    /** @description UC-041, UC-045 : le modèle, le format et l'affichage de la photo à mémoriser. */
+    SaveCvLayoutRequest: {
+      /** @description classic, modern, compact ou elegant ; il doit être proposé dans le pays du compte. */
+      template: string;
+      /** @description africa_fr, africa_en, france, canada ou usa. */
+      format: string;
+      /** @description Montrer la photo ; ignoré par les formats où l'usage l'interdit (Canada, États-Unis). */
+      showPhoto: boolean;
+    };
+    /** @description Le choix enregistré. */
+    SaveCvLayoutResponse: {
+      template: string;
+      format: string;
+      showPhoto: boolean;
+    };
+    /** @description UC-048 : l'apparence du CV à mémoriser. Une couleur absente est celle du modèle. */
+    SaveCvStyleRequest: {
+      /** @description lato, inter, merriweather ou source-sans. */
+      font: string;
+      /** @description small, normal ou large. */
+      textSize: string;
+      /** @description tight, normal ou airy. */
+      spacing: string;
+      /** @description square ou round. */
+      photoShape: string;
+      /** @description Couleur principale (titres, filets, bandeau) en #RRGGBB, ou absente. */
+      accent?: null | string;
+      /** @description Couleur du texte en #RRGGBB, ou absente. */
+      textColor?: null | string;
+      /** @description Couleur du fond de la page en #RRGGBB, ou absente. */
+      background?: null | string;
+    };
+    /** @description L'apparence enregistrée, couleurs écrites en majuscules ; une couleur absente est celle du modèle. */
+    SaveCvStyleResponse: {
+      font: string;
+      textSize: string;
+      spacing: string;
+      photoShape: string;
+      accent: null | string;
+      textColor: null | string;
+      background: null | string;
+    };
+    /** @description Le visiteur est connecté. Les jetons sont dans les cookies, jamais ici. */
+    SignInWithOtpBody: {
+      /**
+       * Format: uuid
+       * @description Identifiant du compte.
+       */
+      userId: string;
+      /** @description Langue de l'interface du compte : fr ou en. */
+      uiLanguage: string;
+      /**
+       * Format: date-time
+       * @description Échéance du jeton d'accès : le front peut renouveler une minute avant.
+       */
+      accessTokenExpiresAt: string;
+    };
+    /** @description Vérification du code reçu par SMS : connecte le visiteur, et crée son compte la première fois. */
+    SignInWithOtpRequest: {
+      /** @description Numéro complet au format E.164 (ex. +237612345678). */
+      phoneNumber: string;
+      /** @description Le code à six chiffres. */
+      code: string;
+      /** @description Code de parrainage (lettres et chiffres, 32 au plus). Pris en compte à la création du compte seulement. */
+      referralCode?: null | string;
+    };
+    /** @description La tâche de lecture ; son id est aussi celui de l'import lu. */
+    StartCvImportResponse: {
+      /** Format: uuid */
+      jobId: string;
+    };
+    /** @description Payer un pack de crédits par Mobile Money (UC-023). Le prix n'est jamais envoyé : il est relu en base. */
+    StartPaymentRequest: {
+      /**
+       * Format: uuid
+       * @description Le pack choisi, parmi ceux du pays du compte.
+       */
+      packId: string;
+      /** @description Moyen de paiement : mtn_momo ou orange_money. */
+      method: string;
+      /** @description Le numéro qui paie, sans indicatif (ex. 699887766). Prérempli avec celui du compte, modifiable. */
+      payerNationalNumber: string;
+    };
+    /** @description Le paiement lancé : le prix et les crédits figés (UC-023 R3). Le statut se lit par `GET /me/payments/{id}`. */
+    StartPaymentResponse: {
+      /**
+       * Format: uuid
+       * @description Identifiant du paiement, généré par le serveur.
+       */
+      paymentId: string;
+      /** @description Moyen de paiement : mtn_momo ou orange_money. */
+      method: string;
+      /**
+       * Format: int32
+       * @description Crédits du pack, ajoutés à la confirmation.
+       */
+      credits: number;
+      /**
+       * Format: int64
+       * @description Prix figé, dans la plus petite unité de la devise.
+       */
+      amountMinor: number;
+      /** @description Devise ISO 4217 (ex. XAF). */
+      currency: string;
+      /**
+       * Format: date-time
+       * @description Heure de la demande.
+       */
+      requestedAt: string;
+      /**
+       * Format: date-time
+       * @description Au-delà, sans réponse, le paiement est « expiré » pour le candidat (10 min).
+       */
+      expiresAt: string;
+    };
+    StringSegment: {
+      buffer?: null | string;
+      /** Format: int32 */
+      offset?: number;
+      /** Format: int32 */
+      length?: number;
+      value?: null | string;
+      hasValue?: boolean;
+    };
+    /** @description Le texte, à relire et corriger avant de valider (CVG-02). */
+    TranscribeAudioResponse: {
+      text: string;
+    };
+    /** @description La photo enregistrée. */
+    UploadCvPhotoResponse: {
+      /** @description Type lu sur le contenu. */
+      contentType: string;
+      /** @description Vrai si elle remplace une photo (et efface sa retouche). */
+      isReplaced: boolean;
+    };
+  };
+  responses: never;
+  parameters: never;
+  requestBodies: never;
+  headers: never;
+  pathItems: never;
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    ListActiveCountries: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CountryReadModel"][];
-                };
-            };
-        };
+  ListActiveCountries: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    GetMe: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MeReadModel"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
+        content: {
+          "application/json": components["schemas"]["CountryReadModel"][];
         };
+      };
     };
-    ChangeUiLanguage: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ChangeUiLanguageRequest"];
-            };
-        };
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
+  };
+  GetMe: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    RequestEmailConfirmation: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RequestEmailConfirmationRequest"];
-            };
+        content: {
+          "application/json": components["schemas"]["MeReadModel"];
         };
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Service Unavailable */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
         };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
     };
-    RequestPhoneNumberCode: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RequestPhoneNumberCodeRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RequestOtpCodeBody"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Service Unavailable */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
+  };
+  ChangeUiLanguage: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    AddPhoneNumber: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AddPhoneNumberRequest"];
-            };
-        };
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ChangeUiLanguageRequest"];
+      };
     };
-    GetMyCredits: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MyCreditsReadModel"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
+        content?: never;
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
         };
+        content: {
+          "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
     };
-    GetMyCreditPacks: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CreditPacksReadModel"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
+  };
+  RequestEmailConfirmation: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    GetMyPaymentMethods: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaymentMethodsReadModel"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RequestEmailConfirmationRequest"];
+      };
     };
-    StartPayment: {
-        parameters: {
-            query?: never;
-            header?: {
-                "Idempotency-Key"?: string;
-            };
-            path?: never;
-            cookie?: never;
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["StartPaymentRequest"];
-            };
+        content?: never;
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
         };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StartPaymentResponse"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Service Unavailable */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
+        content: {
+          "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
         };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
     };
-    GetMyPayment: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                paymentId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaymentReadModel"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
+  };
+  RequestPhoneNumberCode: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    RequestOtpCode: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RequestOtpCodeRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RequestOtpCodeBody"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Service Unavailable */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RequestPhoneNumberCodeRequest"];
+      };
     };
-    SignInWithOtp: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SignInWithOtpRequest"];
-            };
+        content: {
+          "application/json": components["schemas"]["RequestOtpCodeBody"];
         };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SignInWithOtpBody"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
         };
+        content: {
+          "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
     };
-    RenewSession: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RenewSessionBody"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
+  };
+  AddPhoneNumber: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    LogOut: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AddPhoneNumberRequest"];
+      };
     };
-    ConfirmEmail: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ConfirmEmailRequest"];
-            };
+        content?: never;
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
         };
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
+        content: {
+          "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
         };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
     };
-    StartGoogleSignIn: {
-        parameters: {
-            query?: {
-                /** @description Pays du compte à créer (ISO 3166-1 alpha-2, ex. CM). */
-                Country?: string;
-                /** @description Langue de l'interface du compte à créer : fr ou en. */
-                Language?: string;
-                /** @description Version des conditions que le visiteur a acceptées. */
-                TermsVersion?: string;
-                /** @description Code de parrainage facultatif (lettres et chiffres, 32 au plus). */
-                ReferralCode?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Found */
-            302: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
+  };
+  RequestAccountDeletionCode: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
     };
-    CompleteGoogleSignIn: {
-        parameters: {
-            query?: {
-                /** @description Le code d'autorisation de Google. */
-                Code?: string;
-                /** @description Le `state` envoyé au départ : doit être celui du cookie `cvia_google`. */
-                State?: string;
-                /** @description Renseigné par Google quand le visiteur annule (`access_denied`). */
-                Error?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Found */
-            302: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RequestAccountDeletionCodeRequest"];
+      };
     };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RequestOtpCodeBody"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  DeleteAccount: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["DeleteAccountRequest"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AccountDeletionBody"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  ChangeCountry: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ChangeCountryRequest"];
+      };
+    };
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  GetMyCredits: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MyCreditsReadModel"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  GetMyCreditPacks: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CreditPacksReadModel"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  GetMyPaymentMethods: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PaymentMethodsReadModel"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  StartPayment: {
+    parameters: {
+      query?: never;
+      header?: {
+        "Idempotency-Key"?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["StartPaymentRequest"];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["StartPaymentResponse"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  GetMyPayment: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        paymentId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PaymentReadModel"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  GetMyAiJob: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        jobId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AiJobReadModel"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  RequestOtpCode: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RequestOtpCodeRequest"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RequestOtpCodeBody"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  SignInWithOtp: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SignInWithOtpRequest"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SignInWithOtpBody"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  RenewSession: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RenewSessionBody"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  LogOut: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  ConfirmEmail: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ConfirmEmailRequest"];
+      };
+    };
+    responses: {
+      /** @description No Content */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  StartGoogleSignIn: {
+    parameters: {
+      query?: {
+        /** @description Pays du compte à créer (ISO 3166-1 alpha-2, ex. CM). */
+        Country?: string;
+        /** @description Langue de l'interface du compte à créer : fr ou en. */
+        Language?: string;
+        /** @description Version des conditions que le visiteur a acceptées. */
+        TermsVersion?: string;
+        /** @description Code de parrainage facultatif (lettres et chiffres, 32 au plus). */
+        ReferralCode?: string;
+        /**
+         * @description Absent pour se connecter. `link` : lier Google au compte connecté (UC-013) ; `delete` : confirmer la suppression du compte
+         *     connecté (UC-010). Ces deux-là exigent d'être connecté et ignorent les autres paramètres.
+         */
+        Intent?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Found */
+      302: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  CompleteGoogleSignIn: {
+    parameters: {
+      query?: {
+        /** @description Le code d'autorisation de Google. */
+        Code?: string;
+        /** @description Le `state` envoyé au départ : doit être celui du cookie `cvia_google`. */
+        State?: string;
+        /** @description Renseigné par Google quand le visiteur annule (`access_denied`). */
+        Error?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Found */
+      302: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  GetMyGlobalCv: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["GlobalCvReadModel"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  EditGlobalCv: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["EditGlobalCvRequest"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EditGlobalCvResponse"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  DeleteGlobalCv: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DeleteGlobalCvResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  GetMyCvDraft: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CvDraftReadModel"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  SaveCvDraft: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SaveCvDraftRequest"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SaveCvDraftResponse"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  CompleteCvDraft: {
+    parameters: {
+      query?: never;
+      header?: {
+        "Idempotency-Key"?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Accepted */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CompleteCvDraftResponse"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  RewriteText: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RewriteTextRequest"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RewriteTextResponse"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  TranscribeAudio: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "multipart/form-data": components["schemas"]["IFormFile"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TranscribeAudioResponse"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  StartCvImport: {
+    parameters: {
+      query?: never;
+      header?: {
+        "Idempotency-Key"?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "multipart/form-data": components["schemas"]["IFormFile"];
+      };
+    };
+    responses: {
+      /** @description Accepted */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["StartCvImportResponse"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  GetMyCvImport: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        importId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CvImportReadModel"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  ConfirmCvImport: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        importId: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ConfirmCvImportRequest"];
+      };
+    };
+    responses: {
+      /** @description Created */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ConfirmCvImportResponse"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  RequestCvImprovement: {
+    parameters: {
+      query?: never;
+      header?: {
+        "Idempotency-Key"?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RequestCvImprovementRequest"];
+      };
+    };
+    responses: {
+      /** @description Accepted */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RequestCvImprovementResponse"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  GetMyCvImprovement: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        improvementId: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CvImprovementReadModel"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  GetMyCvPhoto: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CvPhotoReadModel"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  UploadCvPhoto: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "multipart/form-data": components["schemas"]["IFormFile"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["UploadCvPhotoResponse"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  DeleteCvPhoto: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DeleteCvPhotoResponse"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  GetMyCvPhotoImage: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        variant: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "image/jpeg": components["schemas"]["FileContentHttpResult"];
+          "image/png": components["schemas"]["FileContentHttpResult"];
+          "image/webp": components["schemas"]["FileContentHttpResult"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  ChooseCvPhoto: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ChooseCvPhotoRequest"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ChooseCvPhotoResponse"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  RequestPhotoRetouch: {
+    parameters: {
+      query?: never;
+      header?: {
+        "Idempotency-Key"?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["RequestPhotoRetouchRequest"];
+      };
+    };
+    responses: {
+      /** @description Accepted */
+      202: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["RequestPhotoRetouchResponse"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  GetMyCvLayout: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CvLayoutReadModel"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  SaveCvLayout: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SaveCvLayoutRequest"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SaveCvLayoutResponse"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  GetMyCvStyle: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CvStyleReadModel"];
+        };
+      };
+    };
+  };
+  SaveCvStyle: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SaveCvStyleRequest"];
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SaveCvStyleResponse"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  GetMyCvPreview: {
+    parameters: {
+      query: {
+        /** @description classic, modern, compact ou elegant. */
+        Template: string;
+        /** @description africa_fr, africa_en, france, canada ou usa. */
+        Format: string;
+        /** @description Montrer la photo, si le format le permet. */
+        ShowPhoto: boolean;
+        /** @description Langue des titres des sections : fr ou en. */
+        Language: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "image/png": components["schemas"]["FileContentHttpResult"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  DownloadMyCvPdf: {
+    parameters: {
+      query: {
+        /** @description classic, modern, compact ou elegant. */
+        Template: string;
+        /** @description africa_fr, africa_en, france, canada ou usa. */
+        Format: string;
+        /** @description Montrer la photo, si le format le permet. */
+        ShowPhoto: boolean;
+        /** @description Langue des titres des sections : fr ou en. */
+        Language: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/pdf": components["schemas"]["FileContentHttpResult"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
+  DownloadMyCvWord: {
+    parameters: {
+      query: {
+        /** @description classic, modern, compact ou elegant. */
+        Template: string;
+        /** @description africa_fr, africa_en, france, canada ou usa. */
+        Format: string;
+        /** @description Montrer la photo, si le format le permet. */
+        ShowPhoto: boolean;
+        /** @description Langue des titres des sections : fr ou en. */
+        Language: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description OK */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/vnd.openxmlformats-officedocument.wordprocessingml.document": components["schemas"]["FileContentHttpResult"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Unprocessable Entity */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/problem+json": components["schemas"]["ProblemDetails"];
+        };
+      };
+    };
+  };
 }

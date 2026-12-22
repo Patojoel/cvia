@@ -46,7 +46,7 @@ public sealed class RequestPhoneNumberCodeHandler(
             fingerprint,
             device,
             hasher.HashCode(fingerprint, code),
-            new OneTimeCodeContext(country.Code, command.Channel, user.Language, consentPolicy.CurrentTermsVersion, RequestedBy: user.Id)));
+            new OneTimeCodeContext(country.Code, command.Channel, user.Language, consentPolicy.CurrentTermsVersion, RequestedBy: user.Id, OneTimeCodePurpose.AddPhoneNumber)));
 
         // Envoi avant l'écriture : s'il échoue (R11), rien n'est gardé ni compté.
         await sender.Send(new OtpMessage(phone, command.Channel, code, user.Language), cancellationToken);

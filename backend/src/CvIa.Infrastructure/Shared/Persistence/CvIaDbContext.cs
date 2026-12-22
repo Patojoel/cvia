@@ -1,4 +1,7 @@
+using CvIa.Infrastructure.Ai.Persistence;
 using CvIa.Infrastructure.Billing.Persistence;
+using CvIa.Infrastructure.Cv.Persistence;
+using CvIa.Infrastructure.Documents.Persistence;
 using CvIa.Infrastructure.Identity.Persistence;
 using CvIa.Infrastructure.Shared.Outbox;
 
@@ -30,6 +33,10 @@ public sealed class CvIaDbContext(DbContextOptions<CvIaDbContext> options) : DbC
 
     internal DbSet<UserEmailConfirmationRecord> UserEmailConfirmations => Set<UserEmailConfirmationRecord>();
 
+    internal DbSet<UserDeletionRecord> UserDeletions => Set<UserDeletionRecord>();
+
+    internal DbSet<UserCountryChangeRecord> UserCountryChanges => Set<UserCountryChangeRecord>();
+
     internal DbSet<SessionRecord> Sessions => Set<SessionRecord>();
 
     internal DbSet<SessionStateRecord> SessionStates => Set<SessionStateRecord>();
@@ -41,6 +48,10 @@ public sealed class CvIaDbContext(DbContextOptions<CvIaDbContext> options) : DbC
     internal DbSet<CreditEntryRecord> CreditEntries => Set<CreditEntryRecord>();
 
     internal DbSet<CreditBalanceRecord> CreditBalances => Set<CreditBalanceRecord>();
+
+    internal DbSet<CreditReservationRecord> CreditReservations => Set<CreditReservationRecord>();
+
+    internal DbSet<CreditReservationCompletedStepRecord> CreditReservationCompletedSteps => Set<CreditReservationCompletedStepRecord>();
 
     internal DbSet<WelcomeBonusGrantRecord> WelcomeBonusGrants => Set<WelcomeBonusGrantRecord>();
 
@@ -56,7 +67,35 @@ public sealed class CvIaDbContext(DbContextOptions<CvIaDbContext> options) : DbC
 
     internal DbSet<PaymentCollectionRecord> PaymentCollections => Set<PaymentCollectionRecord>();
 
+    internal DbSet<PaymentLaunchRecord> PaymentLaunches => Set<PaymentLaunchRecord>();
+
     internal DbSet<PaymentCompletedStepRecord> PaymentCompletedSteps => Set<PaymentCompletedStepRecord>();
+
+    internal DbSet<GlobalCvRecord> GlobalCvs => Set<GlobalCvRecord>();
+
+    internal DbSet<CvDraftRecord> CvDrafts => Set<CvDraftRecord>();
+
+    internal DbSet<CvImportRecord> CvImports => Set<CvImportRecord>();
+
+    internal DbSet<CvImprovementRecord> CvImprovements => Set<CvImprovementRecord>();
+
+    internal DbSet<CvPhotoRecord> CvPhotos => Set<CvPhotoRecord>();
+
+    internal DbSet<CvPhotoRetouchRecord> CvPhotoRetouches => Set<CvPhotoRetouchRecord>();
+
+    internal DbSet<CvLayoutRecord> CvLayouts => Set<CvLayoutRecord>();
+    internal DbSet<CvStyleRecord> CvStyles => Set<CvStyleRecord>();
+    internal DbSet<CvStyleColorsRecord> CvStyleColors => Set<CvStyleColorsRecord>();
+
+    internal DbSet<DocumentCountryRecord> DocumentCountries => Set<DocumentCountryRecord>();
+
+    internal DbSet<DocumentCountryTemplateRecord> DocumentCountryTemplates => Set<DocumentCountryTemplateRecord>();
+
+    internal DbSet<AiJobRecord> AiJobs => Set<AiJobRecord>();
+
+    internal DbSet<AiJobInputRecord> AiJobInputs => Set<AiJobInputRecord>();
+
+    internal DbSet<AiJobCompletedStepRecord> AiJobCompletedSteps => Set<AiJobCompletedStepRecord>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
         => modelBuilder.ApplyConfigurationsFromAssembly(typeof(CvIaDbContext).Assembly);

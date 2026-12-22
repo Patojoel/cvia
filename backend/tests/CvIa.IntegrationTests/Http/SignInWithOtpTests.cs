@@ -164,7 +164,7 @@ public sealed class SignInWithOtpTests(PostgresFixture postgres) : IAsyncLifetim
     }
 
     [Fact]
-    public async Task GET_me_for_an_account_that_no_longer_exists_is_404()
+    public async Task UC010_R4_GET_me_for_an_account_that_no_longer_exists_is_401()
     {
         await using var real = new CvIaApiFactory(_connectionString);
         using var client = real.CreateClient();
@@ -173,7 +173,7 @@ public sealed class SignInWithOtpTests(PostgresFixture postgres) : IAsyncLifetim
 
         using var response = await client.SendAsync(request, TestContext.Current.CancellationToken);
 
-        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
     [Fact]

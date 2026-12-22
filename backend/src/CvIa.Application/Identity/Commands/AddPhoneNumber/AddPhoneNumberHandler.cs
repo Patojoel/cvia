@@ -33,7 +33,7 @@ public sealed class AddPhoneNumberHandler(
 
         try
         {
-            code.Verify(hasher.HashCode(fingerprint, command.Code), device, ids.NewId(), now, otpPolicy, requestedBy: user.Id);
+            code.Verify(hasher.HashCode(fingerprint, command.Code), device, ids.NewId(), now, otpPolicy, requestedBy: user.Id, OneTimeCodePurpose.AddPhoneNumber);
         }
         catch (DomainError refusal) when (refusal is IRecordedRefusal)
         {

@@ -13,6 +13,10 @@ import {
 import type { CandidateDependencies } from "@/modules/candidate/config/CandidateDependencies";
 import { FakeCreditsReadGateway } from "@/modules/candidate/credits/tests/unit/FakeCreditsReadGateway";
 import { FakeCreditsWriteGateway } from "@/modules/candidate/credits/tests/unit/FakeCreditsWriteGateway";
+import { FakeCvsReadGateway } from "@/modules/candidate/cvs/tests/unit/FakeCvsReadGateway";
+import { FakeCvsWriteGateway } from "@/modules/candidate/cvs/tests/unit/FakeCvsWriteGateway";
+import { FakeDocumentsReadGateway } from "@/modules/candidate/documents/tests/unit/FakeDocumentsReadGateway";
+import { FakeDocumentsWriteGateway } from "@/modules/candidate/documents/tests/unit/FakeDocumentsWriteGateway";
 import type { SystemDependencies } from "@/modules/system/config/SystemDependencies";
 import { FakeStatusReadGateway } from "@/modules/system/status/tests/unit/FakeStatusReadGateway";
 
@@ -42,6 +46,16 @@ export function createTestStore(overrides: TestDependencies = {}) {
         creditsReadGateway: new FakeCreditsReadGateway(),
         creditsWriteGateway: new FakeCreditsWriteGateway(),
         ...overrides.candidate?.credits,
+      },
+      cvs: {
+        cvsReadGateway: new FakeCvsReadGateway(),
+        cvsWriteGateway: new FakeCvsWriteGateway(),
+        ...overrides.candidate?.cvs,
+      },
+      documents: {
+        documentsReadGateway: new FakeDocumentsReadGateway(),
+        documentsWriteGateway: new FakeDocumentsWriteGateway(),
+        ...overrides.candidate?.documents,
       },
     },
     system: {

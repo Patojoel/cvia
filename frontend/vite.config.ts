@@ -43,6 +43,18 @@ export default defineConfig({
       workbox: {
         // L'application (JS, CSS, polices) est en cache ; l'API ne l'est jamais.
         globPatterns: ["**/*.{js,css,html,svg,png,woff2}"],
+        // UC-048 : les polices du CV ne se chargent qu'au besoin, puis restent en cache.
+        globIgnores: ["fonts/cv/**"],
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.pathname.startsWith("/fonts/cv/"),
+            handler: "CacheFirst",
+            options: {
+              cacheName: "cv-fonts",
+              expiration: { maxEntries: 20 },
+            },
+          },
+        ],
         navigateFallback: "/index.html",
         navigateFallbackDenylist: [/^\/api\//, /^\/health/],
       },

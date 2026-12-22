@@ -236,16 +236,16 @@ public sealed class RechargeByMobileMoneyTests(PostgresFixture postgres) : IAsyn
     }
 
     [Fact]
-    public async Task S13_R14_an_unavailable_provider_leaves_no_payment_behind()
+    public async Task S13_R14_I1_an_unavailable_provider_fails_the_payment_and_lets_a_new_attempt_start()
     {
         var access = await SignUp("612345678");
 
         var down = await StartPayment(access, "key-1", StandardPackId, payer: "699991111");
-        var retry = await StartPayment(access, "key-1", StandardPackId);
+        var retry = await StartPayment(access, "key-2", StandardPackId);
 
         Assert.Equal(HttpStatusCode.ServiceUnavailable, down.Status);
         Assert.Equal("PAYMENT_UNAVAILABLE", down.Body.GetProperty("code").GetString());
-        Assert.Equal(HttpStatusCode.Created, retry.Status); // la même clé est libre : rien n'avait été enregistré
+        Assert.Equal(HttpStatusCode.Created, retry.Status); // le paiement en panne est terminé en échec : il ne bloque pas (R6)
     }
 
     [Fact]
@@ -253,7 +253,7 @@ public sealed class RechargeByMobileMoneyTests(PostgresFixture postgres) : IAsyn
     {
         var access = await SignUp("612345678");
         var paymentId = (await StartPayment(access, "key-1", StandardPackId)).Body.GetProperty("paymentId").GetGuid();
-        var other = CvIaApiFactory.CreateToken(Guid.CreateVersion7(), now: _time.GetUtcNow());
+        var other = await SignUp("655555555");
 
         using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = false });
         using var request = new HttpRequestMessage(HttpMethod.Get, $"{PaymentsUrl}/{paymentId}");

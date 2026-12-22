@@ -1,6 +1,6 @@
 namespace CvIa.Domain.Billing.Payments;
 
-/// <summary>Un paiement relu en base : l'objet, son intention, son encaissement et sa fin, s'il en a une.</summary>
+/// <summary>Un paiement relu en base : l'objet, son intention, son encaissement, son lancement s'il a eu lieu, et sa fin, s'il en a une.</summary>
 public sealed record PaymentSnapshot(
     Guid Id,
     Guid StateId,
@@ -9,7 +9,7 @@ public sealed record PaymentSnapshot(
     PaymentMethod Method,
     string Provider,
     string IdempotencyKey,
-    string ProviderRef,
+    string? ProviderRef,
     DateTimeOffset RequestedAt,
     PaymentSettlement? Settlement,
     int Version);

@@ -1,3 +1,4 @@
+import { RefreshCwIcon } from "lucide-react";
 import { useRef } from "react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -113,6 +114,7 @@ export function OtpForm({
             onClick={form.resend}
             disabled={form.pending}
           >
+            <RefreshCwIcon aria-hidden="true" />
             {formatMessage({ id: "auth.otp.resend" })}
           </Button>
         )}

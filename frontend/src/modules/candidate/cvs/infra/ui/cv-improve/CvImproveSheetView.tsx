@@ -1,0 +1,262 @@
+import {
+  CheckIcon,
+  PencilLineIcon,
+  Repeat2Icon,
+  WalletIcon,
+  XIcon,
+} from "lucide-react";
+import { Link } from "react-router-dom";
+
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button, buttonVariants } from "@/components/ui/button";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import { Spinner } from "@/components/ui/spinner";
+import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
+import { useI18n } from "@/lib/i18n/hooks/useI18n";
+import { cn } from "@/shared/lib/utils";
+
+import { candidatePaths } from "../../../../routes/candidateRoutes";
+import { IMPROVEMENT_TONES } from "../../../models/cvImprovement";
+import type { CvImproveBehavior } from "./useCvImprove";
+
+/**
+ * E13 : la feuille du bas d'une amélioration par l'IA. Demander (ton, consigne,
+ * coût), attendre, puis comparer avant et après et garder ce qui plaît.
+ */
+export function CvImproveSheetView({
+  improve,
+}: {
+  improve: CvImproveBehavior;
+}) {
+  const { formatMessage } = useI18n();
+  const subject = formatMessage({
+    id:
+      improve.subject === "wholeCv"
+        ? "cvs.improve.wholeCv"
+        : `cvs.improve.sections.${improve.subject}`,
+  });
+
+  return (
+    <Sheet
+      open={improve.isOpen}
+      onOpenChange={(open) => {
+        if (!open) improve.close();
+      }}
+    >
+      <SheetContent
+        side="bottom"
+        className="mx-auto max-h-[90dvh] max-w-2xl overflow-y-auto rounded-t-2xl"
+      >
+        <SheetHeader>
+          <SheetTitle>
+            {formatMessage({ id: "cvs.improve.title", values: { subject } })}
+          </SheetTitle>
+          <SheetDescription>
+            {formatMessage({ id: `cvs.improve.text.${improve.phase}` })}
+          </SheetDescription>
+        </SheetHeader>
+        <div className="flex flex-col gap-4 px-4 pb-6">
+          {improve.phase === "configure" && <Configure improve={improve} />}
+          {improve.phase === "waiting" && (
+            <div
+              role="status"
+              className="flex items-center gap-3 py-6 text-sm text-muted-foreground"
+            >
+              <Spinner />
+              {formatMessage({ id: "cvs.improve.waiting" })}
+            </div>
+          )}
+          {improve.phase === "failed" && (
+            <>
+              <Alert variant="destructive">
+                <AlertDescription>{improve.failedMessage}</AlertDescription>
+              </Alert>
+              <Button
+                type="button"
+                size="lg"
+                variant="outline"
+                onClick={improve.close}
+              >
+                <XIcon aria-hidden="true" />
+                {formatMessage({ id: "common.close" })}
+              </Button>
+            </>
+          )}
+          {improve.phase === "result" && <Result improve={improve} />}
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+}
+
+function Configure({ improve }: { improve: CvImproveBehavior }) {
+  const { formatMessage } = useI18n();
+  return (
+    <>
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-2 text-sm font-medium">
+          {formatMessage({ id: "cvs.improve.tone" })}
+        </legend>
+        <div className="flex flex-wrap gap-2">
+          {IMPROVEMENT_TONES.map((tone) => (
+            <button
+              key={tone}
+              type="button"
+              aria-pressed={improve.tone === tone}
+              className={cn(
+                "h-11 rounded-full border px-4 text-sm transition-colors",
+                improve.tone === tone
+                  ? "border-primary bg-primary text-primary-foreground"
+                  : "bg-card",
+              )}
+              onClick={() => improve.chooseTone(tone)}
+            >
+              {formatMessage({ id: `cvs.improve.tones.${tone}` })}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+
+      <label className="flex flex-col gap-2">
+        <span className="text-sm font-medium">
+          {formatMessage({ id: "cvs.improve.instruction" })}
+        </span>
+        <Textarea
+          value={improve.instruction}
+          maxLength={improve.maxInstruction}
+          rows={3}
+          placeholder={formatMessage({
+            id: "cvs.improve.instructionPlaceholder",
+          })}
+          onChange={(event) => improve.changeInstruction(event.target.value)}
+        />
+        <span className="text-right text-xs text-muted-foreground">
+          {improve.instruction.length} / {improve.maxInstruction}
+        </span>
+      </label>
+
+      <p className="text-sm text-muted-foreground">
+        {formatMessage({ id: "cvs.improve.promise" })}
+      </p>
+
+      {improve.errorMessage && (
+        <Alert variant="destructive">
+          <AlertDescription>{improve.errorMessage}</AlertDescription>
+        </Alert>
+      )}
+
+      {improve.canAfford ? (
+        <Button
+          type="button"
+          size="lg"
+          disabled={improve.pending}
+          onClick={improve.start}
+        >
+          {improve.pending ? (
+            <Spinner />
+          ) : (
+            <PencilLineIcon aria-hidden="true" />
+          )}
+          {formatMessage({
+            id: "cvs.improve.start",
+            values: { credits: improve.cost },
+          })}
+        </Button>
+      ) : (
+        <>
+          <p className="text-sm">
+            {formatMessage({
+              id: "cvs.improve.notEnough",
+              values: { credits: improve.cost },
+            })}
+          </p>
+          <Link
+            to={candidatePaths.credits}
+            className={buttonVariants({ size: "lg" })}
+          >
+            <WalletIcon aria-hidden="true" />
+            {formatMessage({ id: "cvs.improve.topUp" })}
+          </Link>
+        </>
+      )}
+      {improve.balance !== null && (
+        <p className="text-center text-xs text-muted-foreground">
+          {formatMessage({
+            id: "cvs.improve.balance",
+            values: { balance: improve.balance },
+          })}
+        </p>
+      )}
+    </>
+  );
+}
+
+function Result({ improve }: { improve: CvImproveBehavior }) {
+  const { formatMessage } = useI18n();
+  return (
+    <>
+      <ul className="flex flex-col gap-4">
+        {improve.rows.map((row) => (
+          <li key={row.section} className="rounded-xl border bg-card p-3">
+            <div className="flex min-h-11 items-center justify-between gap-3">
+              <span className="font-medium">
+                {formatMessage({ id: `cvs.improve.rows.${row.section}` })}
+              </span>
+              <label className="flex items-center gap-2 text-sm">
+                {formatMessage({ id: "cvs.improve.keepSection" })}
+                <Switch
+                  checked={row.kept}
+                  onCheckedChange={() => improve.toggle(row.section)}
+                />
+              </label>
+            </div>
+            <p className="mt-2 text-xs font-medium text-muted-foreground">
+              {formatMessage({ id: "cvs.improve.before" })}
+            </p>
+            <p className="text-sm whitespace-pre-line text-muted-foreground">
+              {row.before}
+            </p>
+            <p className="mt-3 text-xs font-medium">
+              {formatMessage({ id: "cvs.improve.after" })}
+            </p>
+            <p className="text-sm whitespace-pre-line">{row.after}</p>
+          </li>
+        ))}
+      </ul>
+      <p className="text-sm text-muted-foreground">
+        {formatMessage({ id: "cvs.improve.keepNote" })}
+      </p>
+      <Button
+        type="button"
+        size="lg"
+        disabled={improve.keptCount === 0}
+        onClick={improve.keep}
+      >
+        <CheckIcon aria-hidden="true" />
+        {formatMessage({ id: "cvs.improve.keep" })}
+      </Button>
+      {improve.hasOtherProposal && (
+        <Button
+          type="button"
+          size="lg"
+          variant="outline"
+          onClick={improve.showOtherProposal}
+        >
+          <Repeat2Icon aria-hidden="true" />
+          {formatMessage({ id: "cvs.improve.other" })}
+        </Button>
+      )}
+      <Button type="button" size="lg" variant="ghost" onClick={improve.close}>
+        <XIcon aria-hidden="true" />
+        {formatMessage({ id: "cvs.improve.discard" })}
+      </Button>
+    </>
+  );
+}

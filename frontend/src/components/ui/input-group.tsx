@@ -30,7 +30,12 @@ interface InputGroupAddonProps extends ComponentProps<"div"> {
   variant?: "plain" | "muted";
 }
 
-function InputGroupAddon({ className, align = "start", variant = "plain", ...props }: InputGroupAddonProps) {
+function InputGroupAddon({
+  className,
+  align = "start",
+  variant = "plain",
+  ...props
+}: InputGroupAddonProps) {
   return (
     <div
       data-slot="input-group-addon"
@@ -38,8 +43,12 @@ function InputGroupAddon({ className, align = "start", variant = "plain", ...pro
       className={cn(
         "flex h-full shrink-0 items-center gap-2 px-3 text-base text-muted-foreground [&_svg:not([class*='size-'])]:size-5",
         align === "end" && "order-last",
-        variant === "muted" && "bg-muted font-medium text-foreground tabular-nums",
-        variant === "muted" && (align === "start" ? "border-r border-input" : "border-l border-input"),
+        variant === "muted" &&
+          "bg-muted font-medium text-foreground tabular-nums",
+        variant === "muted" &&
+          (align === "start"
+            ? "border-r border-input"
+            : "border-l border-input"),
         className,
       )}
       {...props}

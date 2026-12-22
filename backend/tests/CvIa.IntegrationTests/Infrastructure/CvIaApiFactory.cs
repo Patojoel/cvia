@@ -41,12 +41,21 @@ public sealed class CvIaApiFactory(
         builder.UseSetting("Identity:Consent:TermsVersion", TermsVersion);
         builder.UseSetting("Frontend:BaseUrl", FrontendBaseUrl);
         builder.UseSetting("Google:RedirectUri", GoogleRedirectUri);
+        builder.UseSetting("Ai:EnableScriptedAssistant", "true");
         // 32 octets en base64 : clé de test uniquement.
         builder.UseSetting("Identity:Secrets:HashingKey", "QUJDREVGR0hJSktMTU5PUFFSU1RVVldYWVowMTIzNDU=");
         foreach (var (key, value) in settings ?? new Dictionary<string, string>())
         {
             builder.UseSetting(key, value);
         }
+
+        // Les tests lancent les tâches IA eux-mêmes (AiJobRunner.RunOnce) : le worker en boucle
+        // leur ferait concurrence et garderait des connexions dans chaque hôte de test.
+        builder.ConfigureTestServices(services =>
+        {
+            var worker = services.Single(d => d.ImplementationType?.Name == "AiJobWorker");
+            services.Remove(worker);
+        });
 
         if (configureServices is not null)
         {

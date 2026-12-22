@@ -36,7 +36,7 @@ internal sealed class SmtpOtpSender(IOptions<SmtpOptions> options) : IOtpSender
     private static MimeMessage Build(OtpMessage message, SmtpOptions smtp)
     {
         var culture = CultureInfo.GetCultureInfo(message.Language == UiLanguage.En ? "en" : "fr");
-        var body = string.Format(culture, Texts.GetString("Body", culture)!, message.Code);
+        var body = string.Format(culture, Texts.GetString(message.Purpose == OneTimeCodePurpose.DeleteAccount ? "DeletionBody" : "Body", culture)!, message.Code);
 
         var mail = new MimeMessage();
         mail.From.Add(MailboxAddress.Parse(smtp.From));

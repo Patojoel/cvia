@@ -70,6 +70,11 @@ export const pagesFrLang = {
   "pages.credits.historyEmpty":
     "Aucun mouvement pour l'instant. Vos crédits offerts arrivent dès que votre numéro est vérifié.",
   "pages.credits.kinds.welcome_bonus": "Crédits de bienvenue",
+  "pages.credits.kinds.expiry": "Crédits offerts expirés",
+  "pages.credits.kinds.debit": "Crédits utilisés",
+  "pages.credits.kinds.refund": "Crédits rendus",
+  "pages.credits.offeredReminder":
+    "Dont {count, plural, one {# crédit offert} other {# crédits offerts}}, à utiliser avant le {date}",
   "pages.credits.kinds.other": "Mouvement de crédits",
   "pages.credits.expiresOn": "Expirent le {date}",
   "pages.credits.faqTitle": "Questions fréquentes",
@@ -128,6 +133,26 @@ export const pagesFrLang = {
   "pages.profile.theme": "Thème",
   "pages.profile.account": "Compte",
   "pages.profile.country": "Pays",
+  "pages.profile.countryChanged":
+    "Pays modifié. Les packs et les moyens de paiement suivent ce pays.",
+  "pages.profile.countryHint": "Un changement tous les 30 jours au plus",
+  "pages.profile.google": "Compte Google",
+  "pages.profile.googleLinked": "Lié",
+  "pages.profile.googleLink": "Lier",
+  "pages.profile.googleLinkedNotice":
+    "Compte Google lié. Vous pouvez maintenant vous connecter avec Google.",
+  "pages.profile.deleteSheet.title": "Supprimer votre compte",
+  "pages.profile.deleteSheet.description":
+    "Le compte est bloqué tout de suite, sans retour possible. Vos CV, lettres, crédits et paiements sont effacés sous 30 jours.",
+  "pages.profile.deleteSheet.sendCode": "Recevoir le code par SMS",
+  "pages.profile.deleteSheet.sending": "Envoi…",
+  "pages.profile.deleteSheet.codeSent": "Code envoyé au {phone}.",
+  "pages.profile.deleteSheet.confirm": "Supprimer définitivement",
+  "pages.profile.deleteSheet.deleting": "Suppression…",
+  "pages.profile.deleteSheet.withGoogle": "Confirmer avec Google",
+  "pages.profile.deleteSheet.googleHint":
+    "Votre compte n'a pas de numéro : reconnectez-vous avec Google pour confirmer.",
+  "pages.profile.deleteSheet.cancel": "Annuler",
   "pages.profile.email": "E-mail",
   "pages.profile.phone": "Numéro de téléphone",
   "pages.profile.notSet": "Non renseigné",
@@ -154,8 +179,7 @@ export const pagesFrLang = {
   "pages.profile.data": "Mes données",
   "pages.profile.export": "Télécharger mes données",
   "pages.profile.delete": "Supprimer mon compte",
-  "pages.profile.deleteHint":
-    "Vos données personnelles sont supprimées sous 30 jours, après confirmation par code.",
+  "pages.profile.deleteHint": "Bloqué tout de suite, effacé sous 30 jours",
 
   "pages.notFound.title": "Page introuvable",
   "pages.notFound.description": "Ce lien ne mène à aucune page.",

@@ -1,4 +1,10 @@
-import { CoinsIcon, GiftIcon } from "lucide-react";
+import {
+  CoinsIcon,
+  GiftIcon,
+  HourglassIcon,
+  Undo2Icon,
+  type LucideIcon,
+} from "lucide-react";
 
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
@@ -6,10 +12,16 @@ import type { CreditEntry } from "../../../../models/MyCredits";
 
 const DATE_FORMAT = { day: "numeric", month: "long", year: "numeric" } as const;
 
+const ICONS: Partial<Record<CreditEntry["kind"], LucideIcon>> = {
+  welcome_bonus: GiftIcon,
+  expiry: HourglassIcon,
+  refund: Undo2Icon,
+};
+
 /** UC-021 R9 : date, nature, montant signé et, pour les crédits offerts, leur échéance. */
 export function EntryRow({ entry }: { entry: CreditEntry }) {
   const { formatMessage, formatDate, formatNumber } = useI18n();
-  const Icon = entry.kind === "welcome_bonus" ? GiftIcon : CoinsIcon;
+  const Icon = ICONS[entry.kind] ?? CoinsIcon;
   const date = formatDate(entry.createdAt, DATE_FORMAT);
   const description = entry.expiresAt
     ? `${date} · ${formatMessage({

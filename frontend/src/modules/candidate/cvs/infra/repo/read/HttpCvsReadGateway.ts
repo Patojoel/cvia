@@ -1,0 +1,64 @@
+import { HttpProvider } from "@/infrastructure/http/HttpProvider";
+
+import type { CvsReadGateway } from "../../../gateway/read/CvsReadGateway";
+import type { AiJob } from "../../../models/AiJob";
+import type { CvDocument } from "../../../models/CvDocument";
+import type { CvImprovement } from "../../../models/cvImprovement";
+import type { CvDraft, GlobalCv } from "../../../models/GlobalCv";
+import { cvsApiRoutes } from "../api-routes/cvs-api-routes";
+import {
+  CvsFactory,
+  type AiJobApiDto,
+  type CvDraftApiDto,
+  type CvImportApiDto,
+  type CvImprovementApiDto,
+  type GlobalCvApiDto,
+} from "../factory/CvsFactory";
+
+export class HttpCvsReadGateway extends HttpProvider implements CvsReadGateway {
+  async getMyGlobalCv(signal?: AbortSignal): Promise<GlobalCv> {
+    const body = await this.getWithResult<GlobalCvApiDto>({
+      url: cvsApiRoutes.myCv,
+      signal,
+    });
+    return CvsFactory.globalCvFromApi(body);
+  }
+
+  async getMyCvDraft(signal?: AbortSignal): Promise<CvDraft> {
+    const body = await this.getWithResult<CvDraftApiDto>({
+      url: cvsApiRoutes.myCvDraft,
+      signal,
+    });
+    return CvsFactory.draftFromApi(body);
+  }
+
+  async getMyCvImport(
+    importId: string,
+    signal?: AbortSignal,
+  ): Promise<{ id: string; document: CvDocument }> {
+    const body = await this.getWithResult<CvImportApiDto>({
+      url: cvsApiRoutes.myImport(importId),
+      signal,
+    });
+    return { id: body.id, document: CvsFactory.documentFromApi(body.document) };
+  }
+
+  async getMyAiJob(jobId: string, signal?: AbortSignal): Promise<AiJob> {
+    const body = await this.getWithResult<AiJobApiDto>({
+      url: cvsApiRoutes.myAiJob(jobId),
+      signal,
+    });
+    return CvsFactory.aiJobFromApi(body);
+  }
+
+  async getMyCvImprovement(
+    improvementId: string,
+    signal?: AbortSignal,
+  ): Promise<CvImprovement> {
+    const body = await this.getWithResult<CvImprovementApiDto>({
+      url: cvsApiRoutes.myImprovement(improvementId),
+      signal,
+    });
+    return CvsFactory.improvementFromApi(body);
+  }
+}

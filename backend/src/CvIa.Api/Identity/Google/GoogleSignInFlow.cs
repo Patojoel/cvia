@@ -5,9 +5,12 @@ using System.Text.RegularExpressions;
 using CvIa.Api.Identity.Cookies;
 using CvIa.Api.Identity.Mappers;
 using CvIa.Api.Identity.Requests;
+using CvIa.Application.Identity.Commands.DeleteAccountWithGoogle;
+using CvIa.Application.Identity.Commands.LinkGoogle;
 using CvIa.Application.Identity.Commands.SignInWithGoogle;
 using CvIa.Application.Identity.Ports;
 using CvIa.Application.Shared;
+using CvIa.Domain.Shared.Errors;
 
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.Extensions.Options;
@@ -31,18 +34,42 @@ internal sealed partial class GoogleSignInFlow(
     public const string StateInvalid = "GOOGLE_STATE_INVALID";
     public const string Unavailable = "GOOGLE_UNAVAILABLE";
 
-    public IResult Start(GoogleStartRequest request, HttpResponse response)
+    public const string LinkIntent = "link";
+    public const string DeleteIntent = "delete";
+    public const string AccountDeleted = "ACCOUNT_DELETED";
+    public const string SignInRequired = "SIGN_IN_REQUIRED";
+
+    public IResult Start(GoogleStartRequest request, HttpContext context)
     {
+        var state = Base64Url(RandomNumberGenerator.GetBytes(32));
+        var verifier = Base64Url(RandomNumberGenerator.GetBytes(32));
+        var challenge = Base64Url(SHA256.HashData(Encoding.ASCII.GetBytes(verifier)));
+        var expiresAt = clock.GetUtcNow() + GoogleSignInCookie.Lifetime;
+
+        if (request.Intent is not null)
+        {
+            // UC-013, UC-010 : un compte déjà connecté ; le compte vient du jeton, jamais d'un paramètre.
+            if (request.Intent is not (LinkIntent or DeleteIntent))
+            {
+                return Refused(InvalidRequest);
+            }
+
+            if (!Guid.TryParse(context.User.FindFirst("sub")?.Value, out var accountId))
+            {
+                return Refused(SignInRequired);
+            }
+
+            stateCookie.Write(context.Response, new GoogleSignInState(state, verifier, "", "", "", null, expiresAt, request.Intent, accountId));
+            return TypedResults.Redirect(google.AuthorizationUrl(state, challenge).ToString());
+        }
+
         if (!IsValid(request))
         {
             return Refused(InvalidRequest);
         }
 
-        var state = Base64Url(RandomNumberGenerator.GetBytes(32));
-        var verifier = Base64Url(RandomNumberGenerator.GetBytes(32));
-        var challenge = Base64Url(SHA256.HashData(Encoding.ASCII.GetBytes(verifier)));
-        stateCookie.Write(response, new GoogleSignInState(
-            state, verifier, request.Country!, request.Language!, request.TermsVersion!, request.ReferralCode, clock.GetUtcNow() + GoogleSignInCookie.Lifetime));
+        stateCookie.Write(context.Response, new GoogleSignInState(
+            state, verifier, request.Country!, request.Language!, request.TermsVersion!, request.ReferralCode, expiresAt));
 
         return TypedResults.Redirect(google.AuthorizationUrl(state, challenge).ToString());
     }
@@ -63,9 +90,39 @@ internal sealed partial class GoogleSignInFlow(
             return Refused(StateInvalid);
         }
 
+        if (saved is { Intent: not null, AccountId: { } accountId })
+        {
+            return await CompleteForAccount(saved.Intent, accountId, request.Code, saved.CodeVerifier, response, commands, cancellationToken);
+        }
+
         var result = await commands.Send(SignInWithGoogleMapper.ToCommand(request.Code, saved), cancellationToken);
         SessionCookies.SignedIn(response, result, sessionCookies, clock);
         return TypedResults.Redirect(frontend.Value.AppUrl);
+    }
+
+    /// <summary>
+    /// UC-013 lier, UC-010 supprimer : un compte connecté revient de Google. Le résultat ou le refus revient au profil, par un code
+    /// et sans donnée personnelle. Une suppression efface les cookies de session et renvoie à l'accueil de connexion.
+    /// </summary>
+    private async Task<IResult> CompleteForAccount(
+        string intent, Guid accountId, string code, string verifier, HttpResponse response, ICommandDispatcher commands, CancellationToken cancellationToken)
+    {
+        try
+        {
+            if (intent == DeleteIntent)
+            {
+                await commands.Send(new DeleteAccountWithGoogleCommand(accountId, code, verifier), cancellationToken);
+                SessionCookies.Cleared(response, sessionCookies);
+                return TypedResults.Redirect(frontend.Value.AuthErrorUrl(AccountDeleted));
+            }
+
+            await commands.Send(new LinkGoogleCommand(accountId, code, verifier), cancellationToken);
+            return TypedResults.Redirect(frontend.Value.ProfileUrl("google=linked"));
+        }
+        catch (DomainError refusal)
+        {
+            return TypedResults.Redirect(frontend.Value.ProfileUrl($"error={Uri.EscapeDataString(refusal.Code)}"));
+        }
     }
 
     private RedirectHttpResult Refused(string code) => TypedResults.Redirect(frontend.Value.AuthErrorUrl(code));

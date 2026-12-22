@@ -19,5 +19,8 @@ public sealed class FrontendOptions
 
     public string AuthErrorUrl(string code) => $"{Combine("/auth")}?error={Uri.EscapeDataString(code)}";
 
+    /// <summary>UC-013, UC-010 : le retour vers le profil, avec un résultat (<c>google=linked</c>) ou un code de refus.</summary>
+    public string ProfileUrl(string query) => $"{Combine("/app/profile")}?{query}";
+
     private string Combine(string path) => BaseUrl.TrimEnd('/') + path;
 }

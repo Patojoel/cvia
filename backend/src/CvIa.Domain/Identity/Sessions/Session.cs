@@ -94,6 +94,19 @@ public sealed class Session : AggregateRoot
         return true;
     }
 
+    /// <summary>UC-010 R5 : le compte est en cours de suppression, la session est révoquée. Sans effet si elle est déjà terminée.</summary>
+    public bool Revoke(Guid stateId, DateTimeOffset now)
+    {
+        if (_isEnded)
+        {
+            return false;
+        }
+
+        _newSteps.Add(new SessionStep(stateId, "revoked", now));
+        _isEnded = true;
+        return true;
+    }
+
     public SessionSnapshot ToSnapshot() => new(Id, UserId, Version, [.. _newSteps], [.. _newTokens]);
 
     private static bool Matches(RefreshToken token, byte[] presentedHash) =>

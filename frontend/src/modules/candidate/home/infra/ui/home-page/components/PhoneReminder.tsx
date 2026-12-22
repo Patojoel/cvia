@@ -1,4 +1,4 @@
-import { PhoneIcon } from "lucide-react";
+import { PhoneIcon, SmartphoneIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
@@ -30,6 +30,7 @@ export function PhoneReminder() {
         </p>
       </div>
       <Button variant="outline" onClick={reminder.openSheet}>
+        <SmartphoneIcon aria-hidden="true" />
         {formatMessage({ id: "pages.home.phoneReminder.action" })}
       </Button>
       <PhoneNumberSheet

@@ -18,6 +18,7 @@ import { candidatePaths } from "../../../../routes/candidateRoutes";
 import { priceInMajorUnits } from "../../../models/CreditPack";
 import {
   findPack,
+  isPaymentAttemptSpent,
   payerNumberFrom,
   usableMethods,
   type PaymentMethodCode,
@@ -96,7 +97,9 @@ export function usePayPackPage() {
     if (startPaymentAsync.fulfilled.match(result)) {
       void navigate(candidatePaths.payment(result.payload.paymentId));
     } else {
-      setError(result.payload ?? { kind: "unknown" });
+      const refusal = result.payload ?? { kind: "unknown" as const };
+      if (isPaymentAttemptSpent(refusal)) setIdempotencyKey(generateUuid());
+      setError(refusal);
     }
   };
 

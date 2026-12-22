@@ -12,4 +12,7 @@ export const authApiRoutes = {
   confirmEmail: "auth/email/confirm",
   phoneNumberCode: "me/phone-number/code",
   phoneNumber: "me/phone-number",
+  accountDeletionCode: "me/deletion/code",
+  accountDeletion: "me/deletion",
+  country: "me/country",
 } as const;

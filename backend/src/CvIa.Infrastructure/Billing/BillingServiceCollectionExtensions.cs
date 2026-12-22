@@ -1,5 +1,11 @@
+using CvIa.Application.Billing.Commands.DebitReservedCredits;
+using CvIa.Application.Billing.Commands.ExpireWelcomeBonus;
 using CvIa.Application.Billing.Commands.GrantWelcomeBonus;
 using CvIa.Application.Billing.Commands.PurchaseCredits;
+using CvIa.Application.Billing.Commands.RecordPaymentLaunch;
+using CvIa.Application.Billing.Commands.RefundReservedCredits;
+using CvIa.Application.Billing.Commands.RequestPayment;
+using CvIa.Application.Billing.Commands.ReserveCredits;
 using CvIa.Application.Billing.Commands.SettlePayment;
 using CvIa.Application.Billing.Commands.StartPayment;
 using CvIa.Application.Billing.Ports;
@@ -7,11 +13,13 @@ using CvIa.Application.Billing.Queries.GetMyCreditPacks;
 using CvIa.Application.Billing.Queries.GetMyCredits;
 using CvIa.Application.Billing.Queries.GetMyPayment;
 using CvIa.Application.Billing.Queries.GetMyPaymentMethods;
+using CvIa.Application.Billing.Queries.HasPendingPayment;
 using CvIa.Application.Billing.Subscribers;
 using CvIa.Application.Shared;
 using CvIa.Domain.Billing;
 using CvIa.Domain.Billing.Payments;
 using CvIa.Domain.Identity;
+using CvIa.Infrastructure.Billing.Credits;
 using CvIa.Infrastructure.Billing.Payments;
 using CvIa.Infrastructure.Billing.Persistence;
 using CvIa.Infrastructure.Billing.Readers;
@@ -37,8 +45,22 @@ internal static class BillingServiceCollectionExtensions
         services.AddScoped<ICreditPacksReader, EfCreditPacksReader>();
         services.AddScoped<IQueryHandler<GetMyCreditPacksQuery, CreditPacksReadModel>, GetMyCreditPacksHandler>();
 
+        AddCreditLifecycle(services);
         AddPayments(services);
         return services;
+    }
+
+    /// <summary>UC-024 (échéance des crédits offerts) et UC-025 (réserver, débiter, rendre ; sans route, pour les tâches IA).</summary>
+    private static void AddCreditLifecycle(IServiceCollection services)
+    {
+        services.AddScoped<ICommandHandler<ExpireWelcomeBonusCommand, ExpireWelcomeBonusResponse>, ExpireWelcomeBonusHandler>();
+        services.AddScoped<ICommandHandler<ReserveCreditsCommand, ReserveCreditsResponse>, ReserveCreditsHandler>();
+        services.AddScoped<ICommandHandler<DebitReservedCreditsCommand, DebitReservedCreditsResponse>, DebitReservedCreditsHandler>();
+        services.AddScoped<ICommandHandler<RefundReservedCreditsCommand, RefundReservedCreditsResponse>, RefundReservedCreditsHandler>();
+
+        services.AddOptions<CreditExpiryOptions>().BindConfiguration(CreditExpiryOptions.SectionName).ValidateDataAnnotations().ValidateOnStart();
+        services.AddSingleton<WelcomeBonusExpirer>();
+        services.AddHostedService<WelcomeBonusExpiryService>();
     }
 
     private static void AddPayments(IServiceCollection services)
@@ -57,6 +79,8 @@ internal static class BillingServiceCollectionExtensions
         services.AddScoped<IPaymentCatalog, EfPaymentCatalog>();
         services.AddScoped<IPaymentRepository, EfPaymentRepository>();
         services.AddScoped<ICommandHandler<StartPaymentCommand, StartPaymentResponse>, StartPaymentHandler>();
+        services.AddScoped<ICommandHandler<RequestPaymentCommand, RequestPaymentResponse>, RequestPaymentHandler>();
+        services.AddScoped<ICommandHandler<RecordPaymentLaunchCommand, RecordPaymentLaunchResponse>, RecordPaymentLaunchHandler>();
         services.AddScoped<ICommandHandler<SettlePaymentCommand, SettlePaymentResponse>, SettlePaymentHandler>();
         services.AddScoped<ICommandHandler<PurchaseCreditsCommand, PurchaseCreditsResponse>, PurchaseCreditsHandler>();
         services.AddScoped<IIntegrationEventConsumer<PaymentConfirmed>, WhenPaymentConfirmed>();
@@ -65,6 +89,8 @@ internal static class BillingServiceCollectionExtensions
         services.AddScoped<IQueryHandler<GetMyPaymentMethodsQuery, PaymentMethodsReadModel>, GetMyPaymentMethodsHandler>();
         services.AddScoped<IMyPaymentReader, SqlMyPaymentReader>();
         services.AddScoped<IQueryHandler<GetMyPaymentQuery, PaymentReadModel>, GetMyPaymentHandler>();
+        services.AddScoped<IPendingPaymentReader, SqlPendingPaymentReader>();
+        services.AddScoped<IQueryHandler<HasPendingPaymentQuery, PendingPaymentReadModel>, HasPendingPaymentHandler>();
 
         services.AddSingleton<PaymentReconciler>();
         services.AddHostedService<PaymentReconciliationService>();

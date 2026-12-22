@@ -1,3 +1,4 @@
+import { WalletIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { AppShellActionBar } from "@/components/app-shell";
@@ -33,6 +34,7 @@ export function PaymentStatusPageView() {
           to={candidatePaths.credits}
           className={buttonVariants({ variant: "outline" })}
         >
+          <WalletIcon aria-hidden="true" />
           {formatMessage({ id: "pages.credits.payment.seeCredits" })}
         </Link>
       </section>
@@ -100,6 +102,7 @@ export function PaymentStatusPageView() {
             className: "w-full md:w-auto md:px-8",
           })}
         >
+          <WalletIcon aria-hidden="true" />
           {formatMessage({
             id:
               status === "failed" || status === "expired"

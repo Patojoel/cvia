@@ -9,15 +9,33 @@ import { Label } from "./label";
  * Pas de logique de validation ici : React Hook Form + Zod la portent.
  */
 function FieldGroup({ className, ...props }: ComponentProps<"div">) {
-  return <div data-slot="field-group" className={cn("flex w-full flex-col gap-5", className)} {...props} />;
+  return (
+    <div
+      data-slot="field-group"
+      className={cn("flex w-full flex-col gap-3", className)}
+      {...props}
+    />
+  );
 }
 
 function FieldSet({ className, ...props }: ComponentProps<"fieldset">) {
-  return <fieldset data-slot="field-set" className={cn("flex flex-col gap-3", className)} {...props} />;
+  return (
+    <fieldset
+      data-slot="field-set"
+      className={cn("flex flex-col gap-3", className)}
+      {...props}
+    />
+  );
 }
 
 function FieldLegend({ className, ...props }: ComponentProps<"legend">) {
-  return <legend data-slot="field-legend" className={cn("mb-1 text-sm font-medium", className)} {...props} />;
+  return (
+    <legend
+      data-slot="field-legend"
+      className={cn("mb-1 text-sm font-medium", className)}
+      {...props}
+    />
+  );
 }
 
 interface FieldProps extends ComponentProps<"div"> {
@@ -26,7 +44,12 @@ interface FieldProps extends ComponentProps<"div"> {
   invalid?: boolean;
 }
 
-function Field({ className, orientation = "vertical", invalid, ...props }: FieldProps) {
+function Field({
+  className,
+  orientation = "vertical",
+  invalid,
+  ...props
+}: FieldProps) {
   return (
     <div
       role="group"
@@ -44,18 +67,33 @@ function Field({ className, orientation = "vertical", invalid, ...props }: Field
 }
 
 function FieldContent({ className, ...props }: ComponentProps<"div">) {
-  return <div data-slot="field-content" className={cn("flex flex-1 flex-col gap-1", className)} {...props} />;
+  return (
+    <div
+      data-slot="field-content"
+      className={cn("flex flex-1 flex-col gap-1", className)}
+      {...props}
+    />
+  );
 }
 
 function FieldLabel({ className, ...props }: ComponentProps<typeof Label>) {
-  return <Label data-slot="field-label" className={cn("leading-snug", className)} {...props} />;
+  return (
+    <Label
+      data-slot="field-label"
+      className={cn("leading-snug", className)}
+      {...props}
+    />
+  );
 }
 
 function FieldDescription({ className, ...props }: ComponentProps<"p">) {
   return (
     <p
       data-slot="field-description"
-      className={cn("text-sm leading-relaxed text-muted-foreground [&>a]:text-primary [&>a]:underline", className)}
+      className={cn(
+        "text-sm leading-relaxed text-muted-foreground [&>a]:text-primary [&>a]:underline",
+        className,
+      )}
       {...props}
     />
   );
@@ -66,16 +104,33 @@ function FieldError({ className, children, ...props }: ComponentProps<"p">) {
   if (!children) return null;
 
   return (
-    <p role="alert" data-slot="field-error" className={cn("text-sm text-destructive", className)} {...props}>
+    <p
+      role="alert"
+      data-slot="field-error"
+      className={cn("text-sm text-destructive", className)}
+      {...props}
+    >
       {children}
     </p>
   );
 }
 
 /** Séparateur avec un mot au milieu (« ou »). */
-function FieldSeparator({ children, className }: { children?: ReactNode; className?: string }) {
+function FieldSeparator({
+  children,
+  className,
+}: {
+  children?: ReactNode;
+  className?: string;
+}) {
   return (
-    <div data-slot="field-separator" className={cn("flex items-center gap-3 text-sm text-muted-foreground", className)}>
+    <div
+      data-slot="field-separator"
+      className={cn(
+        "flex items-center gap-3 text-sm text-muted-foreground",
+        className,
+      )}
+    >
       <span className="h-px flex-1 bg-border" />
       {children}
       {children ? <span className="h-px flex-1 bg-border" /> : null}
@@ -83,4 +138,14 @@ function FieldSeparator({ children, className }: { children?: ReactNode; classNa
   );
 }
 
-export { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSeparator, FieldSet };
+export {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+  FieldLegend,
+  FieldSeparator,
+  FieldSet,
+};

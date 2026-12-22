@@ -1,3 +1,4 @@
+import { ChevronLeftIcon } from "lucide-react";
 import { useId } from "react";
 import { Link } from "react-router-dom";
 
@@ -88,6 +89,7 @@ export function PayPackPageView() {
           to={blocked?.to ?? candidatePaths.credits}
           className={buttonVariants({ variant: "outline" })}
         >
+          <ChevronLeftIcon aria-hidden="true" />
           {formatMessage({
             id: blocked?.action ?? "pages.credits.payment.backToPacks",
           })}

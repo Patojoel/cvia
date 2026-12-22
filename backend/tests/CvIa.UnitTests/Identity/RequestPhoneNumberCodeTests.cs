@@ -43,7 +43,7 @@ public sealed class RequestPhoneNumberCodeTests
         await Handle(Valid());
 
         var stored = Assert.Single(_codes.Saved);
-        Assert.Equal(new OneTimeCodeContext("CM", OtpChannel.Sms, UiLanguage.En, "2026-12-20", RequestedBy: Account), stored.Context);
+        Assert.Equal(new OneTimeCodeContext("CM", OtpChannel.Sms, UiLanguage.En, "2026-12-20", RequestedBy: Account, OneTimeCodePurpose.AddPhoneNumber), stored.Context);
         Assert.Equal(_hasher.HashCode(stored.PhoneFingerprint, "123456"), stored.CodeHash);
     }
 

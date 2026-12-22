@@ -8,7 +8,13 @@ import { cn } from "@/shared/lib/utils";
  * Classes utiles : fill-card, fill-muted, fill-primary, fill-primary/15,
  * fill-highlight, stroke-border.
  */
-export function Illustration({ children, className }: { children: ReactNode; className?: string }) {
+export function Illustration({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
   return (
     <svg
       viewBox="0 0 160 120"
@@ -22,8 +28,26 @@ export function Illustration({ children, className }: { children: ReactNode; cla
 }
 
 /** Lignes de texte grises dans un document (x, y de départ, largeurs). */
-export function TextLines({ x, y, widths, gap = 10 }: { x: number; y: number; widths: number[]; gap?: number }) {
+export function TextLines({
+  x,
+  y,
+  widths,
+  gap = 10,
+}: {
+  x: number;
+  y: number;
+  widths: number[];
+  gap?: number;
+}) {
   return widths.map((width, index) => (
-    <rect key={index} x={x} y={y + index * gap} width={width} height="4" rx="2" className="fill-muted-foreground/25" />
+    <rect
+      key={index}
+      x={x}
+      y={y + index * gap}
+      width={width}
+      height="4"
+      rx="2"
+      className="fill-muted-foreground/25"
+    />
   ));
 }

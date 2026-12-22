@@ -19,5 +19,11 @@ public interface IUserRepository
     /// <summary>Un compte a déjà vérifié cet e-mail (déjà en minuscules) ; une adresse en attente ne compte pas. L'index UNIQUE partiel tranche les courses.</summary>
     Task<bool> EmailIsTaken(string normalizedEmail, CancellationToken cancellationToken);
 
+    /// <summary>Le compte, ou <c>null</c> s'il n'existe plus (UC-010 renouvellement de session, UC-011 purge).</summary>
+    Task<User?> Find(Guid userId, CancellationToken cancellationToken);
+
     Task Save(User user, CancellationToken cancellationToken);
+
+    /// <summary>UC-011 : efface le compte ; tout ce qui lui appartient part avec lui (clés étrangères en cascade).</summary>
+    Task Remove(User user, CancellationToken cancellationToken);
 }

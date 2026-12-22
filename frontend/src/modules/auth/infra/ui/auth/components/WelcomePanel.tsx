@@ -1,4 +1,4 @@
-import { GiftIcon } from "lucide-react";
+import { GiftIcon, LogInIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { LANGUAGE_OPTIONS } from "@/components/ui/language-toggle";
@@ -23,7 +23,7 @@ export function WelcomePanel({
   return (
     <div className={cn("flex flex-col gap-5", className)}>
       {showTitle && (
-        <h1 className="text-2xl font-semibold text-balance">
+        <h1 className="text-xl font-semibold text-balance">
           {formatMessage({ id: "auth.welcome.title" })}
         </h1>
       )}
@@ -54,6 +54,7 @@ export function WelcomePanel({
       </p>
 
       <Button size="lg" className="w-full" onClick={onStart}>
+        <LogInIcon aria-hidden="true" />
         {formatMessage({ id: "auth.welcome.start" })}
       </Button>
     </div>

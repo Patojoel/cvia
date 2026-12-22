@@ -1,3 +1,4 @@
+import { HouseIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { NotFoundIllustration } from "@/components/illustrations";
@@ -23,6 +24,7 @@ export function NotFoundPageView() {
         to={CANDIDATE_ROUTES.base}
         className={buttonVariants({ variant: "outline", className: "mt-2" })}
       >
+        <HouseIcon aria-hidden="true" />
         {formatMessage({ id: "pages.notFound.cta" })}
       </Link>
     </section>

@@ -17,6 +17,7 @@ export class FakeCreditsReadGateway implements CreditsReadGateway {
   constructor(
     public answer: () => Promise<MyCredits> = async () => ({
       balance: 0,
+      offered: 0,
       entries: [],
     }),
   ) {}

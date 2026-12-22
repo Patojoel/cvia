@@ -1,3 +1,6 @@
+using CvIa.Application.Billing.Commands.RecordPaymentLaunch;
+using CvIa.Application.Billing.Commands.RequestPayment;
+using CvIa.Application.Billing.Commands.SettlePayment;
 using CvIa.Application.Billing.Commands.StartPayment;
 using CvIa.Application.Identity.Queries.GetMe;
 using CvIa.Application.Identity.Queries.ListActiveCountries;
@@ -115,7 +118,7 @@ public sealed class StartPaymentTests
 
         Assert.Equal(first, replay);
         Assert.Single(_provider.Requested);
-        Assert.Equal(1, _payments.Saves);
+        Assert.Equal(2, _payments.Saves);
     }
 
     [Fact]
@@ -128,12 +131,33 @@ public sealed class StartPaymentTests
     }
 
     [Fact]
-    public async Task S13_R14_an_unavailable_provider_leaves_nothing_saved()
+    public async Task S13_R14_an_unavailable_provider_fails_the_payment_and_lets_another_one_start()
     {
         _provider.IsDown = true;
 
-        await Assert.ThrowsAsync<PaymentUnavailable>(() => Start());
-        Assert.Empty(_payments.Saved);
+        await Assert.ThrowsAsync<PaymentUnavailable>(() => Start(key: "key-1"));
+
+        var failed = Assert.Single(_payments.Saved);
+        Assert.Null(failed.ProviderRef);
+        Assert.Equal(PaymentStepOutcome.Rejected, failed.Settlement?.Outcome);
+        Assert.Equal("launch:unavailable", failed.Settlement?.CompletedBy);
+
+        _provider.IsDown = false;
+        await Start(key: "key-2");
+    }
+
+    [Fact]
+    public async Task I1_the_payment_is_saved_before_the_collection_is_requested()
+    {
+        _provider.OnRequest = request => Assert.Contains(_payments.Saved, p => p.Id == request.PaymentId && p.ProviderRef is null);
+
+        var response = await Start();
+
+        Assert.Equal($"ref-{response.PaymentId:N}", Assert.Single(_payments.Saved).ProviderRef);
+        Assert.Collection(
+            _commands.Sent,
+            sent => Assert.IsType<RequestPaymentCommand>(sent),
+            sent => Assert.IsType<RecordPaymentLaunchCommand>(sent));
     }
 
     [Fact]
@@ -145,7 +169,16 @@ public sealed class StartPaymentTests
         Assert.Empty(_payments.Saved);
     }
 
-    private Task<StartPaymentResponse> Start(string key = "key-1", PaymentMethod method = PaymentMethod.MtnMomo, string payer = "699887766") =>
-        new StartPaymentHandler(_queries, _catalog, _payments, _provider, new SequentialIdGenerator(), _time)
+    private readonly HandlersCommandDispatcher _commands = new();
+    private readonly SequentialIdGenerator _ids = new();
+
+    private Task<StartPaymentResponse> Start(string key = "key-1", PaymentMethod method = PaymentMethod.MtnMomo, string payer = "699887766")
+    {
+        _commands
+            .Register(new RequestPaymentHandler(_queries, _catalog, _payments, _provider, _ids, _time))
+            .Register(new RecordPaymentLaunchHandler(_payments))
+            .Register(new SettlePaymentHandler(_payments, _time));
+        return new StartPaymentHandler(_commands, _provider)
             .Handle(new StartPaymentCommand(UserId, key, StandardId, method, payer), TestContext.Current.CancellationToken);
+    }
 }

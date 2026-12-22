@@ -4,9 +4,28 @@ Un seul cas d'usage « En cours » à la fois (skill `backend-workflow`). L'ordr
 
 ## En cours
 
-Aucun. Prochain : UC-024 (expirer les crédits offerts), à confirmer par le user.
+Offres et CV adaptés, UC-050 à UC-061 : `docs/use-cases/UC-050-061-offres-cv-adaptes.md`. Le découpage et les maquettes sont validés par le user le 2026-12-22. UC-050 (coller le texte d'une offre) vient en premier.
 
 ## Terminé
+
+UC-048 Personnaliser l'apparence du CV, terminé le 2026-12-22 en mode light, sans agents (`docs/use-cases/UC-047-048-ameliorer-ia-personnaliser.md`).
+
+- Ce qui se règle : couleurs (palette ou code libre, contraste WCAG vérifié), 4 polices embarquées dans le PDF, taille, espacement, photo ronde ou carrée.
+- Gratuit, et gardé quand on change de modèle.
+- Migration `CvStyles`. m1 ouvert. Aperçus vérifiés en image ; aucune vérification de l'écran dans un navigateur.
+
+UC-047 Améliorer son CV global avec l'IA, terminé le 2026-12-22 en mode light, sans agents (`docs/use-cases/UC-047-048-ameliorer-ia-personnaliser.md`).
+
+- Coût : 1 crédit pour une section, 2 crédits pour tout le CV. Deux propositions par appel, la seconde offerte.
+- Expériences et diplômes exclus.
+- Le CV ne change qu'avec « Garder », puis « Enregistrer ».
+- Migration `CvImprovements`. m1 ouvert. Aucune vérification visuelle dans un navigateur.
+
+UC-037 Supprimer son CV global, avec l'éditeur avec aperçu en direct, l'écran Mise en page unique, la retouche vue sur le CV et la densité réduite, terminés le 2026-12-22 en mode light, sans agents (`docs/use-cases/UC-037-supprimer-cv-global.md`, maquettes des étapes 3 et 4 validées par le user). `DELETE /me/cv`, événement `cv.global_cv_deleted` consommé par `Documents`. Enregistrement par bouton à la place de l'enregistrement automatique. Aucune migration. m1 ouvert (copie locale après déconnexion). Aucune vérification visuelle dans un navigateur.
+
+UC-040 à UC-046 Photo, modèles, formats, PDF, Word et retouche, terminés le 2026-12-22 en mode light, sans agents (`docs/use-cases/UC-040-046-documents.md`, maquettes validées par le user). Photo recadrée et réduite sur le téléphone (600 × 600 JPEG), 4 modèles par pays (classique, moderne, compact, élégant) avec aperçu réel de la première page, 5 formats (Afrique francophone et anglophone, France, Canada, États-Unis) qui décident de ce qui s'affiche, PDF QuestPDF (texte sélectionnable, moins de 500 Ko) et Word Open XML sans photo, titres en français ou en anglais, partage par le téléphone. Champs facultatifs du CV (date de naissance, nationalité, situation familiale, référents, `schema_version` 2). Retouche professionnelle par tâche IA (3 crédits débités à la livraison, rendus en cas d'échec ou de photo remplacée), l'originale reste. Migration `CvPhotosAndLayouts`. Auto-audit : 0 critique, m1 à m4 ouverts (fiche). Limite : Gemini ne génère pas d'images sur l'offre gratuite (la retouche échoue et rembourse tant que la facturation n'est pas activée). Aucune vérification visuelle dans un navigateur ; aperçus des 4 modèles vérifiés en image.
+
+UC-031 à UC-036 CV global, terminés le 2026-12-21 en mode light (`docs/use-cases/UC-031-036-cv-global.md`, maquettes de l'étape 1 validées par le user). Parcours guidé (12 questions, brouillon enregistré, 3 crédits débités à la fin seulement), import d'un fichier ou d'une photo (PDF, Word, image ; 3 crédits), vérification de l'import, éditeur du CV global avec score sur 100 recalculé gratuitement, reformulation et saisie vocale. Tâches IA asynchrones (`ai_jobs`, réservation puis débit ou remboursement, une nouvelle tentative). Migration `GlobalCvAndAiJobs`. Assistant scénarisé seulement en Development et Test : sans fournisseur IA, les routes IA répondent 503 `AI_UNAVAILABLE`. Auto-audit sécurité : notes m1 à m5 ouvertes (fiche). Aucune vérification visuelle dans un navigateur.
 
 Authentification UC-001 à UC-006, terminée le 2026-12-21 et branchée au front (branche `feature/auth-identity`). Partie métier validée le 2026-12-20 ; partie technique validée le 2026-12-21 (`docs/use-cases/UC-001-006-identity-conception-commune.md`). Construite en 5 lots :
 
@@ -30,6 +49,12 @@ UC-023 Recharger par Mobile Money, terminé le 2026-12-21 en mode light, sans ag
 
 UC-022 Voir les packs de crédits de son pays, terminé le 2026-12-21 en mode light, sans agents (`docs/use-cases/UC-022-voir-packs-credits.md`). `GET /me/credit-packs` : packs du pays du compte (lu par `GetMeQuery` d'`Identity`), triés, avec la devise ; pays sans pack : liste vide, jamais 404. Migration `CreditPacks` (table `credit_packs`, colonne `billing_countries.currency`, seed CM : 10 = 1 000, 30 = 2 500 « Le plus choisi », 70 = 5 000 FCFA). Audit de sécurité par la session principale : 0 critique, 0 important ; m1, m2, m4 à reprendre dans UC-023, m3 (limiteur) avant la bêta. Front : section « Recharger » sur l'onglet Crédits, bouton de recharge toujours « Bientôt disponible ».
 
+UC-023 I1 corrigé le 2026-12-21 : le paiement est enregistré (transaction 1), puis l'encaissement est demandé hors transaction, puis son lancement est enregistré (transaction 2, table `payment_launches`, migration `PaymentLaunches`). Un fournisseur indisponible termine le paiement en échec (`launch:unavailable`) et une nouvelle clé peut repartir.
+
+UC-024 Expirer les crédits offerts + UC-025 Réserver, débiter et rendre, terminés le 2026-12-21 en mode light, sans agents (`docs/use-cases/UC-024-025-cycle-des-credits.md`). Offerts dépensés en premier ; tâche `WelcomeBonusExpiryService` ; UC-025 sans route, prêt pour le premier cas d'usage IA. Migration `CreditLifecycle`. Audit : 0 critique, 0 important. Front : rappel des crédits offerts et nouveaux genres dans l'historique.
+
+UC-010 Supprimer son compte, UC-011 Effacer à 30 jours, UC-013 Lier Google, UC-007b Changer de pays, terminés le 2026-12-21 en mode light, sans agents (`docs/use-cases/UC-010-011-013-007b-cycle-du-compte.md`). Suppression bloquée sans retour (code SMS, ou Google pour un compte sans numéro), blocage du jeton à chaque requête, effacement par `AccountPurgeService`, lien Google depuis le profil, pays parmi les pays ouverts (30 jours, pas pendant un paiement en attente). Migration `AccountLifecycle`. Audit : 0 critique, 0 important, m1 à m4 dans la fiche. Front : profil complet (Google, pays, suppression).
+
 ## À faire
 
 ### Identity (phase 1, socle)
@@ -45,13 +70,13 @@ Dans l'ordre des dépendances. Les fiches UC-001 à UC-006 sont dans `docs/use-c
 | UC-005 | Rester connecté (renouveler la session) | PRD §7, §10 | aucun | terminé |
 | UC-006 | Se déconnecter | PRD §7 | E20 | terminé |
 | UC-007a | Changer la langue de l'interface depuis le profil (découpage validé le 2026-12-21) | AUTH-04 | E20 | terminé |
-| UC-007b | Changer le pays du compte depuis le profil (devise, packs, moyens de paiement, conventions de CV : à écrire avec ou après Billing, avant l'ouverture d'un 2e pays ; d'ici là, pays en lecture seule) | AUTH-04 | E20 | à écrire |
+| UC-007b | Changer le pays du compte depuis le profil (devise, packs, moyens de paiement, conventions de CV : à écrire avec ou après Billing, avant l'ouverture d'un 2e pays ; d'ici là, pays en lecture seule) | AUTH-04 | E20 | terminé |
 | UC-008 | Ajouter un e-mail | AUTH-02 | E20 | terminé |
 | UC-009 | Confirmer son e-mail par lien | AUTH-02 | aucun (page `/email/confirm`) | terminé |
-| UC-010 | Demander la suppression de son compte (confirmation par OTP ; le SMS part dans la langue du compte : UC-007a R9 ; trancher si un compte en cours de suppression peut encore se connecter : UC-007a Q5) | AUTH-05 | E20 | à écrire |
-| UC-011 | Purger les comptes supprimés depuis 30 jours (tâche du système) | AUTH-05 | aucun | à écrire |
+| UC-010 | Demander la suppression de son compte (confirmation par OTP ; le SMS part dans la langue du compte : UC-007a R9 ; trancher si un compte en cours de suppression peut encore se connecter : UC-007a Q5) | AUTH-05 | E20 | terminé |
+| UC-011 | Purger les comptes supprimés depuis 30 jours (tâche du système) | AUTH-05 | aucun | terminé |
 | UC-012 | Ajouter et vérifier un numéro sur un compte Google | AUTH-01, AUTH-03 | E20, rappel E04 | terminé |
-| UC-013 | Lier Google à un compte existant depuis le profil | AUTH-02 | E20 | à écrire |
+| UC-013 | Lier Google à un compte existant depuis le profil | AUTH-02 | E20 | terminé |
 
 ### Billing (phase 1, socle)
 
@@ -61,10 +86,10 @@ Découpé le 2026-12-21 par la session principale (sans agents). Dans l'ordre de
 |---|---|---|---|---|
 | UC-020 | Offrir les crédits de bienvenue à la vérification d'un numéro (5 crédits, une fois par numéro) | AUTH-03 | aucun | terminé |
 | UC-021 | Voir son solde et l'historique de ses crédits (avec UC-020) | PAY-01 | E04, E17 | terminé |
-| UC-022 | Voir les packs de crédits de son pays | PAY-01 | E17 | fait |
+| UC-022 | Voir les packs de crédits de son pays | PAY-01 | E17 | terminé |
 | UC-023 | Recharger par Mobile Money (paiement, webhook signé) ; numéro vérifié exigé ; reprendre UC-022 m1, m2, m4 (pack relu en base et du pays du compte, prix figé à la création du paiement) | PAY-01 | E17, E18 | terminé |
-| UC-024 | Expirer les crédits offerts après 90 jours (tâche du système ; d'ici là, des crédits offerts échus comptent encore dans le solde : UC-020 T3) | AUTH-03 | aucun | à écrire |
-| UC-025 | Réserver, débiter et rembourser les crédits d'une tâche IA | PAY-03 | aucun | à écrire avec le premier cas d'usage IA |
+| UC-024 | Expirer les crédits offerts après 90 jours (tâche du système ; d'ici là, des crédits offerts échus comptent encore dans le solde : UC-020 T3) | AUTH-03 | aucun | terminé |
+| UC-025 | Réserver, débiter et rembourser les crédits d'une tâche IA | PAY-03 | aucun | terminé |
 
 ### Autres modules
 
@@ -73,11 +98,11 @@ Les modules ci-dessous restent **à découper par `usecase-writer`**. Les identi
 | Phase PRD | Module | Exigences |
 |---|---|---|
 | 1. Socle | Billing | découpé plus haut (UC-020 à UC-025) ; 5 crédits offerts (décision du user 2026-12-21) |
-| 1. Socle | Cv (CV global) | CVG-01 à CVG-06. Demande du user (2026-12-20) : un **parcours d'accueil après l'inscription** qui mène à la création du CV global (écrans E05 choix de la méthode, E06 question guidée avec barre de progression, E07 vérification d'import), plus d'autres aides de prise en main à préciser. Réutiliser les briques des écrans de connexion (carrousel, progression, barre du haut). |
-| 2. Cœur IA | JobOffers | OFF-01 à OFF-05 |
-| 2. Cœur IA | Cv (CV adaptés, lettres) | CVA-01 à CVA-05 |
-| 2. Cœur IA | Cv (modification, versions) | EDIT-01 à EDIT-05 |
-| 2. Cœur IA | Documents (modèles, PDF) | EXP-01 à EXP-03 |
+| 1. Socle | Cv (CV global) | **terminé** (UC-031 à UC-036, 2026-12-21). CVG-01 à CVG-06. Demande du user (2026-12-20) : un **parcours d'accueil après l'inscription** qui mène à la création du CV global (écrans E05 choix de la méthode, E06 question guidée avec barre de progression, E07 vérification d'import), plus d'autres aides de prise en main à préciser. Réutiliser les briques des écrans de connexion (carrousel, progression, barre du haut). |
+| 2. Cœur IA | JobOffers | découpé (UC-050 à UC-054, fiche UC-050-061) |
+| 2. Cœur IA | Cv (CV adaptés, lettres) | UC-060, UC-061 (fiche UC-050-061), puis UC-062 lettre, UC-063 CV sans CV global |
+| 2. Cœur IA | Cv (modification, versions) | UC-047 (EDIT-02 sur le CV global), puis UC-064 à UC-067 (EDIT-01 à EDIT-05 sur les CV adaptés) |
+| 2. Cœur IA | Documents (modèles, PDF) | **terminé** (UC-040 à UC-046, 2026-12-22), EXP-01 à EXP-03 ; Word, formats par pays et retouche en plus |
 | 3. Bêta | Referral | PAY-04 ; vérifie le code parrain rattaché au compte à l'inscription (UC-003, UC-004) |
 | 3. Bêta | Admin | pays, packs, moyens de paiement, prompts, coûts |
 

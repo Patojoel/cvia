@@ -9,4 +9,5 @@ public sealed record UserSnapshot(
     int Version,
     UserEmail? Email = null,
     GoogleLink? Google = null,
-    EmailConfirmation? EmailConfirmation = null);
+    EmailConfirmation? EmailConfirmation = null,
+    UserDeletion? Deletion = null);

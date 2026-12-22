@@ -16,6 +16,7 @@ public sealed class RenewSessionTests
     private readonly InMemorySessionRepository _sessions = new();
     private readonly FakeRefreshTokenGenerator _refreshTokens = new();
     private readonly SequentialIdGenerator _ids = new();
+    private readonly InMemoryUserRepository _users = new();
 
     [Fact]
     public async Task S1_a_valid_token_gives_a_new_access_and_a_new_refresh_token_for_the_same_user()
@@ -106,15 +107,33 @@ public sealed class RenewSessionTests
         await Renew(other);
     }
 
+    [Fact]
+    public async Task UC010_R5_an_account_being_deleted_cannot_renew_and_its_session_is_revoked()
+    {
+        var userId = _ids.NewId();
+        _users.Seed(User.Restore(userId, "CM", UiLanguage.Fr, null, version: 0, deletion: new UserDeletion(Start, "sms")));
+        var (_, token) = await OpenSession(userId);
+
+        var refusal = await Assert.ThrowsAsync<SessionClosedByDeletion>(() => Renew(token));
+
+        Assert.Equal("ACCOUNT_DELETION_PENDING", refusal.Code);
+        Assert.Equal("revoked", Assert.Single(_sessions.Saved[^1].NewSteps).Step);
+    }
+
     private async Task<(Guid UserId, string Token)> OpenSession(Guid? userId = null)
     {
         var user = userId ?? _ids.NewId();
+        if (userId is null)
+        {
+            _users.Seed(User.Restore(user, "CM", UiLanguage.Fr, null, version: 0));
+        }
+
         var token = _refreshTokens.New();
         await _sessions.Save(Session.Open(_ids.NewId(), user, _ids.NewId(), token.Hash, _time.GetUtcNow(), Policy), CancellationToken.None);
         return (user, token.Value);
     }
 
     private Task<RenewSessionResponse> Renew(string? token) =>
-        new RenewSessionHandler(_sessions, _refreshTokens, new FakeAccessTokenIssuer(), _ids, _time, Policy)
+        new RenewSessionHandler(_sessions, _users, _refreshTokens, new FakeAccessTokenIssuer(), _ids, _time, Policy)
             .Handle(new RenewSessionCommand(token), TestContext.Current.CancellationToken);
 }

@@ -13,7 +13,13 @@ import { navBadgeClassName } from "./navBadge";
 import type { AppShellLink } from "./types";
 
 /** Lien simple de la barre latérale. Un vrai lien : Ctrl/Cmd + clic ouvre un onglet. */
-export function NavLinkItem({ link, isActive }: { link: AppShellLink; isActive: boolean }) {
+export function NavLinkItem({
+  link,
+  isActive,
+}: {
+  link: AppShellLink;
+  isActive: boolean;
+}) {
   const { formatMessage } = useI18n();
   const { setOpenMobile } = useSidebar();
   const title = formatMessage({ id: link.titleId });

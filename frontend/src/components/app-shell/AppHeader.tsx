@@ -14,7 +14,13 @@ import { useActiveEntry } from "./useActiveEntry";
  * ordinateur : sur mobile, la navigation passe par les onglets du bas, et la
  * langue et le thème se règlent dans le profil.
  */
-export function AppHeader({ config, actions }: { config: AppShellConfig; actions?: ReactNode }) {
+export function AppHeader({
+  config,
+  actions,
+}: {
+  config: AppShellConfig;
+  actions?: ReactNode;
+}) {
   const { formatMessage } = useI18n();
   const { activeEntry } = useActiveEntry(config);
 

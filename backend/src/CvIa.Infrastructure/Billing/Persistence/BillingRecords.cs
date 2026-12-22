@@ -12,12 +12,36 @@ internal sealed class CreditEntryRecord
     public DateTimeOffset CreatedAt { get; set; }
 }
 
-/// <summary>Le solde en cache, écrit dans la transaction de chaque mouvement ; jamais négatif (UC-021 R8).</summary>
+/// <summary>Le solde en cache, écrit dans la transaction de chaque mouvement ; jamais négatif (UC-021 R8). <c>offered</c> : sa part offerte (UC-024).</summary>
 internal sealed class CreditBalanceRecord
 {
     public Guid UserId { get; set; }
     public int Available { get; set; }
+    public int Offered { get; set; }
     public int Version { get; set; }
+}
+
+/// <summary>UC-025 : l'intention « réserver des crédits pour une tâche », insérée une fois.</summary>
+internal sealed class CreditReservationRecord
+{
+    public Guid Id { get; set; }
+    public Guid UserId { get; set; }
+
+    /// <summary>La tâche qui consomme (ex. une tâche IA) : une réservation par tâche.</summary>
+    public Guid SourceId { get; set; }
+
+    public int Credits { get; set; }
+    public int OfferedCredits { get; set; }
+    public DateTimeOffset ReservedAt { get; set; }
+}
+
+/// <summary>UC-025 : la fin d'une réservation, débitée ou rendue, insérée une fois.</summary>
+internal sealed class CreditReservationCompletedStepRecord
+{
+    public Guid ReservationId { get; set; }
+    public Guid UserId { get; set; }
+    public string Outcome { get; set; } = "";
+    public DateTimeOffset CompletedAt { get; set; }
 }
 
 /// <summary>Une empreinte de numéro déjà créditée (UC-020 R1). Sans <c>user_id</c> : elle survit à la suppression du compte.</summary>

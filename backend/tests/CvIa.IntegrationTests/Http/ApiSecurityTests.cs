@@ -13,9 +13,13 @@ namespace CvIa.IntegrationTests.Http;
 public sealed class ApiSecurityTests(PostgresFixture postgres) : IAsyncLifetime
 {
     private CvIaApiFactory _factory = null!;
+    private string _connectionString = null!;
 
-    public async ValueTask InitializeAsync() =>
-        _factory = new CvIaApiFactory(await postgres.CreateMigratedDatabase());
+    public async ValueTask InitializeAsync()
+    {
+        _connectionString = await postgres.CreateMigratedDatabase();
+        _factory = new CvIaApiFactory(_connectionString);
+    }
 
     public async ValueTask DisposeAsync() => await _factory.DisposeAsync();
 
@@ -38,9 +42,17 @@ public sealed class ApiSecurityTests(PostgresFixture postgres) : IAsyncLifetime
     [Fact]
     public async Task A_valid_token_gets_past_authentication()
     {
-        using var response = await Get("/api/v1/unknown", CvIaApiFactory.CreateToken(Guid.CreateVersion7()));
+        using var response = await Get("/api/v1/unknown", await AnAccountToken());
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task UC010_R4_a_valid_token_of_an_account_that_no_longer_exists_answers_401()
+    {
+        using var response = await Get("/api/v1/unknown", CvIaApiFactory.CreateToken(Guid.CreateVersion7()));
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
     [Fact]
@@ -76,7 +88,7 @@ public sealed class ApiSecurityTests(PostgresFixture postgres) : IAsyncLifetime
     [Fact]
     public async Task The_access_token_is_read_from_the_cvia_at_cookie_when_there_is_no_header()
     {
-        var cookie = $"cvia_at={CvIaApiFactory.CreateToken(Guid.CreateVersion7())}";
+        var cookie = $"cvia_at={await AnAccountToken()}";
 
         using var response = await Get("/api/v1/unknown", cookie: cookie);
 
@@ -105,7 +117,7 @@ public sealed class ApiSecurityTests(PostgresFixture postgres) : IAsyncLifetime
     [Fact]
     public async Task OpenAPI_is_only_served_in_development()
     {
-        using var response = await Get("/openapi/v1.json", CvIaApiFactory.CreateToken(Guid.CreateVersion7()));
+        using var response = await Get("/openapi/v1.json", await AnAccountToken());
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
@@ -164,6 +176,18 @@ public sealed class ApiSecurityTests(PostgresFixture postgres) : IAsyncLifetime
         Assert.False(options.PropertyNameCaseInsensitive);
         Assert.False(options.AllowDuplicateProperties);
         Assert.Contains(options.Converters, c => c is System.Text.Json.Serialization.JsonStringEnumConverter);
+    }
+
+    /// <summary>Un compte qui existe en base : depuis UC-010, un jeton d'un compte absent est refusé.</summary>
+    private async Task<string> AnAccountToken()
+    {
+        var account = Guid.CreateVersion7();
+        await using var connection = new Npgsql.NpgsqlConnection(_connectionString);
+        await connection.OpenAsync(TestContext.Current.CancellationToken);
+        await using var command = new Npgsql.NpgsqlCommand(
+            $"INSERT INTO users (id, country_code, ui_language, phone_number, version) VALUES ('{account}', 'CM', 'fr', NULL, 0)", connection);
+        await command.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
+        return CvIaApiFactory.CreateToken(account);
     }
 
     private async Task<HttpResponseMessage> Get(string path, string? token = null, string? origin = null, string? cookie = null)

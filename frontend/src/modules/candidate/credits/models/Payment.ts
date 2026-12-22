@@ -1,3 +1,5 @@
+import type { ErrorState } from "@/shared/errors/getErrorState";
+
 import type { CreditPack } from "./CreditPack";
 
 /** Moyen de paiement Mobile Money ; `other` pour un code que ce front ne connaît pas encore. */
@@ -49,3 +51,11 @@ export const payerNumberFrom = (
   dialCode: string,
 ): string =>
   phoneNumber?.startsWith(dialCode) ? phoneNumber.slice(dialCode.length) : "";
+
+/**
+ * UC-023 I1 : un fournisseur en panne termine le paiement en échec côté
+ * serveur. Rejouer la même clé rendrait ce paiement terminé : la tentative
+ * suivante prend une nouvelle clé. Une coupure réseau garde la sienne (R7).
+ */
+export const isPaymentAttemptSpent = (error: ErrorState): boolean =>
+  error.code === "PAYMENT_UNAVAILABLE";

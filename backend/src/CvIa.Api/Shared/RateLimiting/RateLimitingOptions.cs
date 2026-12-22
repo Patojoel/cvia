@@ -34,4 +34,16 @@ public sealed class RateLimitingOptions
     /// <summary>Webhooks de paiement par IP et par minute : filet devant la vérification de signature.</summary>
     [Range(1, 100_000)]
     public int PaymentWebhooksPerIpPerMinute { get; set; } = 120;
+
+    /// <summary>Tâches IA payantes demandées (import, création du CV) par compte et par heure. Un rejeu de clé compte aussi.</summary>
+    [Range(1, 1_000)]
+    public int AiJobsPerUserPerHour { get; set; } = 10;
+
+    /// <summary>Reformulations et transcriptions par compte et par heure : comprises dans le prix du parcours (UC-031 R5), donc bornées.</summary>
+    [Range(1, 10_000)]
+    public int AssistantRequestsPerUserPerHour { get; set; } = 60;
+
+    /// <summary>UC-040 à UC-043 : envois de photo, aperçus et téléchargements par compte et par heure (chaque rendu coûte du calcul).</summary>
+    [Range(1, 10_000)]
+    public int DocumentRequestsPerUserPerHour { get; set; } = 200;
 }

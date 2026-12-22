@@ -9,12 +9,14 @@ namespace CvIa.Domain.Identity;
 /// </summary>
 public sealed class User : AggregateRoot
 {
-    private readonly string _countryCode;
+    private string _countryCode;
     private PhoneNumber? _phoneNumber;
     private readonly UserRegistration? _registration;
     private UserEmail? _email;
     private EmailConfirmation? _emailConfirmation;
-    private readonly GoogleLink? _google;
+    private GoogleLink? _google;
+    private UserDeletion? _deletion;
+    private DateTimeOffset? _lastCountryChangeAt;
 
     private User(
         Guid id,
@@ -41,7 +43,10 @@ public sealed class User : AggregateRoot
         PhoneNumber? phoneNumber,
         int version,
         UserEmail? email,
-        EmailConfirmation? emailConfirmation)
+        EmailConfirmation? emailConfirmation,
+        GoogleLink? google,
+        UserDeletion? deletion,
+        DateTimeOffset? lastCountryChangeAt)
         : base(id, version)
     {
         _countryCode = countryCode;
@@ -49,7 +54,34 @@ public sealed class User : AggregateRoot
         _phoneNumber = phoneNumber;
         _email = email;
         _emailConfirmation = emailConfirmation;
+        _google = google;
+        _deletion = deletion;
+        _lastCountryChangeAt = lastCountryChangeAt;
     }
+
+    /// <summary>UC-011 : un compte dont la suppression est demandée est effacé 30 jours plus tard.</summary>
+    public static readonly TimeSpan DeletionGracePeriod = TimeSpan.FromDays(30);
+
+    /// <summary>UC-007b R4 : un changement de pays au plus tous les 30 jours.</summary>
+    public static readonly TimeSpan CountryChangeInterval = TimeSpan.FromDays(30);
+
+    public string CountryCode => _countryCode;
+
+    public bool HasPhoneNumber => _phoneNumber is not null;
+
+    /// <summary>UC-010 : la suppression est demandée ; le compte est bloqué.</summary>
+    public bool IsBeingDeleted => _deletion is not null;
+
+    public PhoneNumber? PhoneNumber => _phoneNumber;
+
+    /// <summary>Vrai si la suppression vient d'être demandée pendant ce chargement : le repository l'insère.</summary>
+    public bool IsDeletionNewlyRequested { get; private set; }
+
+    /// <summary>Vrai si Google vient d'être lié pendant ce chargement : le repository insère le lien.</summary>
+    public bool IsGoogleNewlyLinked { get; private set; }
+
+    /// <summary>Le changement de pays fait pendant ce chargement, à insérer ; <c>null</c> sinon.</summary>
+    public CountryChange? NewCountryChange { get; private set; }
 
     public UiLanguage Language { get; private set; }
 
@@ -170,6 +202,96 @@ public sealed class User : AggregateRoot
         return true;
     }
 
+    /// <summary>UC-010 R5 : un compte en cours de suppression ne se connecte plus, ne renouvelle plus sa session et n'agit plus.</summary>
+    public void EnsureNotBeingDeleted()
+    {
+        if (_deletion is not null)
+        {
+            throw new AccountDeletionPending();
+        }
+    }
+
+    /// <summary>UC-010 R2 : un compte avec un numéro confirme par un code ; sans numéro, par Google.</summary>
+    public PhoneNumber EnsureCanConfirmDeletionByCode()
+    {
+        EnsureNotBeingDeleted();
+        return _phoneNumber ?? throw new DeletionRequiresGoogle();
+    }
+
+    /// <summary>UC-010 R2 : la confirmation Google doit venir du compte Google lié à ce compte.</summary>
+    public void EnsureGoogleConfirms(GoogleIdentity identity)
+    {
+        ArgumentNullException.ThrowIfNull(identity);
+        EnsureNotBeingDeleted();
+        if (_google is null || _google.GoogleId != identity.GoogleId)
+        {
+            throw new GoogleAccountMismatch();
+        }
+    }
+
+    /// <summary>
+    /// UC-010 : la suppression est demandée, confirmée par <paramref name="confirmedBy"/> (<c>sms</c> ou <c>google</c>). Sans retour (R4) ;
+    /// déjà demandée : <see cref="AccountDeletionPending"/>.
+    /// </summary>
+    public void RequestDeletion(string confirmedBy, DateTimeOffset now)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(confirmedBy);
+        EnsureNotBeingDeleted();
+        _deletion = new UserDeletion(now, confirmedBy);
+        IsDeletionNewlyRequested = true;
+    }
+
+    /// <summary>
+    /// UC-013 : lie le compte Google vérifié (R1). Le même déjà lié ne change rien et renvoie <c>false</c> ; un autre : refusé (R2).
+    /// Qu'un autre compte l'ait déjà se contrôle par le dépôt (R3).
+    /// </summary>
+    public bool LinkGoogle(GoogleIdentity identity, DateTimeOffset now)
+    {
+        ArgumentNullException.ThrowIfNull(identity);
+        EnsureNotBeingDeleted();
+        if (_google is not null)
+        {
+            return _google.GoogleId == identity.GoogleId ? false : throw new GoogleAlreadyLinked();
+        }
+
+        if (!identity.EmailIsVerified)
+        {
+            throw new GoogleEmailNotVerified();
+        }
+
+        _google = new GoogleLink(identity.GoogleId, now);
+        IsGoogleNewlyLinked = true;
+        return true;
+    }
+
+    /// <summary>
+    /// UC-007b : le compte passe au pays <paramref name="country"/>, actif (R1). Le même pays ne change rien et renvoie <c>false</c> (R2).
+    /// Un changement au plus tous les 30 jours (R4). Le numéro et le solde restent (R5) ; packs, prix et moyens de paiement suivent le pays.
+    /// </summary>
+    public bool ChangeCountry(Country country, Guid changeId, DateTimeOffset now)
+    {
+        ArgumentNullException.ThrowIfNull(country);
+        EnsureNotBeingDeleted();
+        country.EnsureAvailable();
+        if (country.Code == _countryCode)
+        {
+            return false;
+        }
+
+        if (_lastCountryChangeAt is { } last && now < last + CountryChangeInterval)
+        {
+            throw new CountryChangeTooSoon();
+        }
+
+        NewCountryChange = new CountryChange(changeId, _countryCode, country.Code, now);
+        _countryCode = country.Code;
+        _lastCountryChangeAt = now;
+        return true;
+    }
+
+    /// <summary>UC-011 R1 : la suppression a été demandée il y a au moins 30 jours.</summary>
+    public bool IsDueForPurge(DateTimeOffset now) => _deletion is { } deletion && now >= deletion.RequestedAt + DeletionGracePeriod;
+
     public static User Restore(
         Guid id,
         string countryCode,
@@ -177,8 +299,12 @@ public sealed class User : AggregateRoot
         PhoneNumber? phoneNumber,
         int version,
         UserEmail? email = null,
-        EmailConfirmation? emailConfirmation = null) =>
-        new(id, countryCode, language, phoneNumber, version, email, emailConfirmation);
+        EmailConfirmation? emailConfirmation = null,
+        GoogleLink? google = null,
+        UserDeletion? deletion = null,
+        DateTimeOffset? lastCountryChangeAt = null) =>
+        new(id, countryCode, language, phoneNumber, version, email, emailConfirmation, google, deletion, lastCountryChangeAt);
 
-    public UserSnapshot ToSnapshot() => new(Id, _countryCode, Language, _phoneNumber, _registration, Version, _email, _google, _emailConfirmation);
+    public UserSnapshot ToSnapshot() =>
+        new(Id, _countryCode, Language, _phoneNumber, _registration, Version, _email, _google, _emailConfirmation, _deletion);
 }

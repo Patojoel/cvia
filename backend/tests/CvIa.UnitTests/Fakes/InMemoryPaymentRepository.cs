@@ -30,7 +30,7 @@ internal sealed class InMemoryPaymentRepository : IPaymentRepository
         Saves++;
         _payments[payment.Id] = new PaymentSnapshot(
             payment.Id, payment.StateId, payment.UserId, payment.Pack, payment.Method, payment.Provider, payment.IdempotencyKey,
-            payment.ProviderRef ?? throw new InvalidOperationException("Un paiement s'enregistre une fois lancé chez le fournisseur."),
+            payment.ProviderRef,
             payment.RequestedAt, payment.Settlement, payment.Version + 1);
         return Task.CompletedTask;
     }

@@ -123,6 +123,44 @@ Cookie: cvia_at=COLLER_LE_COOKIE; cvia_device=COLLER_LE_COOKIE
   "code": "123456"
 }
 
+### UC-013 : lier Google au compte connecté (à ouvrir dans le navigateur, connecté) ; retour sur /app/profile?google=linked
+GET {{baseUrl}}/api/v1/auth/google/start?intent=link
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### UC-010 : demander le code de suppression, envoyé au numéro du compte (un compte sans numéro : DELETION_REQUIRES_GOOGLE)
+POST {{baseUrl}}/api/v1/me/deletion/code
+Content-Type: application/json
+X-CvIa-Request: 1
+Cookie: cvia_at=COLLER_LE_COOKIE; cvia_device=COLLER_LE_COOKIE
+
+{
+  "channel": "sms"
+}
+
+### UC-010 : confirmer la suppression ; { purgeAfter }, cookies de session effacés, compte bloqué tout de suite
+POST {{baseUrl}}/api/v1/me/deletion
+Content-Type: application/json
+X-CvIa-Request: 1
+Cookie: cvia_at=COLLER_LE_COOKIE; cvia_device=COLLER_LE_COOKIE
+
+{
+  "code": "123456"
+}
+
+### UC-010 R2 : un compte Google sans numéro confirme en repassant par Google (dans le navigateur)
+GET {{baseUrl}}/api/v1/auth/google/start?intent=delete
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### UC-007b : changer de pays ; 204 (pays ouvert, pas de paiement en attente, au plus tous les 30 jours)
+PUT {{baseUrl}}/api/v1/me/country
+Content-Type: application/json
+X-CvIa-Request: 1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+{
+  "countryCode": "CM"
+}
+
 ### UC-020 et UC-021 : le solde et les 50 derniers mouvements (5 crédits de bienvenue quelques secondes après la vérification du numéro)
 GET {{baseUrl}}/api/v1/me/credits
 Cookie: cvia_at=COLLER_LE_COOKIE
@@ -150,4 +188,222 @@ Cookie: cvia_at=COLLER_LE_COOKIE
 
 ### UC-023 : le statut du paiement (pending, puis confirmed quelques secondes plus tard en local)
 GET {{baseUrl}}/api/v1/me/payments/COLLER_L_ID
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+
+### UC-035 : son CV global et son score (404 GLOBAL_CV_NOT_FOUND tant qu'il n'existe pas)
+GET {{baseUrl}}/api/v1/me/cv
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### UC-031 : le brouillon du parcours guidé (vide s'il n'a pas commencé)
+GET {{baseUrl}}/api/v1/me/cv/draft
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### UC-031 : enregistrer les réponses et la question atteinte
+PUT {{baseUrl}}/api/v1/me/cv/draft
+Content-Type: application/json
+X-CvIa-Request: 1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+{
+  "document": {
+    "identity": { "fullName": "Awa Ngono", "headline": "Assistante comptable", "city": "Douala", "phone": "", "email": "" },
+    "summary": "",
+    "experiences": [],
+    "educations": [],
+    "skills": ["Sage", "Excel"],
+    "languages": [],
+    "projects": [],
+    "volunteering": [],
+    "interests": []
+  },
+  "step": "skills"
+}
+
+### UC-032 : proposer une reformulation (comprise dans le parcours)
+POST {{baseUrl}}/api/v1/me/cv/rewrites
+Content-Type: application/json
+X-CvIa-Request: 1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+{
+  "text": "je faisais la saisie des factures et je preparais les declarations tva",
+  "kind": "missions",
+  "language": "fr"
+}
+
+### UC-031 : créer le CV global depuis le brouillon (3 crédits) ; 202 et l'id de la tâche
+POST {{baseUrl}}/api/v1/me/cv/draft/complete
+X-CvIa-Request: 1
+Idempotency-Key: demo-cv-1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### La tâche IA : pending, puis succeeded (ou failed et son code)
+GET {{baseUrl}}/api/v1/me/ai-jobs/COLLER_L_ID
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### UC-034 : importer un ancien CV (PDF, Word, photo ; 10 Mo) ; 3 crédits ; 202
+POST {{baseUrl}}/api/v1/me/cv/imports
+X-CvIa-Request: 1
+Idempotency-Key: demo-import-1
+Cookie: cvia_at=COLLER_LE_COOKIE
+Content-Type: multipart/form-data; boundary=cvia
+
+--cvia
+Content-Disposition: form-data; name="file"; filename="cv.pdf"
+Content-Type: application/pdf
+
+< ./cv.pdf
+--cvia--
+
+### UC-034 : ce que l'import a lu (id = celui de la tâche)
+GET {{baseUrl}}/api/v1/me/cv/imports/COLLER_L_ID
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### UC-036 : enregistrer le CV global modifié (version lue par GET /me/cv)
+PUT {{baseUrl}}/api/v1/me/cv
+Content-Type: application/json
+X-CvIa-Request: 1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+{
+  "document": {
+    "identity": { "fullName": "Awa Ngono", "headline": "Assistante comptable", "city": "Douala", "phone": "", "email": "" },
+    "summary": "Assistante comptable rigoureuse.",
+    "experiences": [],
+    "educations": [],
+    "skills": ["Sage", "Excel"],
+    "languages": [],
+    "projects": [],
+    "volunteering": [],
+    "interests": []
+  },
+  "version": 0
+}
+
+### UC-037 : supprimer son CV global, sa photo, son brouillon et sa mise en page (gratuit, crédits non rendus)
+DELETE {{baseUrl}}/api/v1/me/cv
+X-CvIa-Request: 1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### UC-034 R9 : enregistrer l'import vérifié comme CV global (gratuit) ; coller le document lu
+POST {{baseUrl}}/api/v1/me/cv/imports/COLLER_L_ID/confirm
+Content-Type: application/json
+X-CvIa-Request: 1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+{
+  "document": {
+    "identity": { "fullName": "Awa Ngono", "headline": "", "city": "", "phone": "", "email": "" },
+    "summary": "", "experiences": [], "educations": [], "skills": [], "languages": [], "projects": [], "volunteering": [], "interests": []
+  }
+}
+
+### UC-033 : transcrire une réponse vocale (webm, ogg, m4a, wav ou mp3 ; 3 Mo)
+POST {{baseUrl}}/api/v1/me/cv/transcriptions
+X-CvIa-Request: 1
+Cookie: cvia_at=COLLER_LE_COOKIE
+Content-Type: multipart/form-data; boundary=cvia
+
+--cvia
+Content-Disposition: form-data; name="language"
+
+fr
+--cvia
+Content-Disposition: form-data; name="audio"; filename="reponse.webm"
+Content-Type: audio/webm
+
+< ./reponse.webm
+--cvia--
+
+### UC-040 : envoyer ou remplacer la photo du CV (JPEG, PNG ou WebP ; 2 Mo)
+PUT {{baseUrl}}/api/v1/me/cv/photo
+X-CvIa-Request: 1
+Cookie: cvia_at=COLLER_LE_COOKIE
+Content-Type: multipart/form-data; boundary=cvia
+
+--cvia
+Content-Disposition: form-data; name="photo"; filename="photo.jpg"
+Content-Type: image/jpeg
+
+< ./photo.jpg
+--cvia--
+
+### UC-040 : état de la photo
+GET {{baseUrl}}/api/v1/me/cv/photo
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### UC-040 : l'image montrée sur le CV (current, original ou retouched)
+GET {{baseUrl}}/api/v1/me/cv/photo/current
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### UC-040 : retirer la photo
+DELETE {{baseUrl}}/api/v1/me/cv/photo
+X-CvIa-Request: 1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### UC-046 : retoucher la photo (3 crédits)
+POST {{baseUrl}}/api/v1/me/cv/photo/retouches
+Content-Type: application/json
+X-CvIa-Request: 1
+Idempotency-Key: {{$guid}}
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+{ "attire": true }
+
+### UC-046 R7 : montrer la photo retouchée (false : revenir à l'originale)
+PUT {{baseUrl}}/api/v1/me/cv/photo/choice
+Content-Type: application/json
+X-CvIa-Request: 1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+{ "retouched": true }
+
+### UC-041, UC-045 : modèle et format choisis, et ceux du pays
+GET {{baseUrl}}/api/v1/me/cv/layout
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### UC-041, UC-045 : mémoriser le modèle, le format et la photo
+PUT {{baseUrl}}/api/v1/me/cv/layout
+Content-Type: application/json
+X-CvIa-Request: 1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+{ "template": "modern", "format": "africa_fr", "showPhoto": true }
+
+### UC-048 : apparence choisie du CV (réglages des modèles sans choix)
+GET {{baseUrl}}/api/v1/me/cv/style
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### UC-048 : mémoriser l'apparence (texte illisible sur le fond : 422 CV_COLOR_UNREADABLE)
+PUT {{baseUrl}}/api/v1/me/cv/style
+Content-Type: application/json
+X-CvIa-Request: 1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+{ "font": "merriweather", "textSize": "normal", "spacing": "airy", "photoShape": "round", "accent": "#1E3A8A", "textColor": null, "background": "#FFFBEB" }
+
+### UC-041 : aperçu de la première page (PNG)
+GET {{baseUrl}}/api/v1/me/cv/preview?template=modern&format=africa_fr&showPhoto=true&language=fr
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### UC-042 : télécharger le CV en PDF (gratuit)
+GET {{baseUrl}}/api/v1/me/cv/document.pdf?template=classic&format=africa_fr&showPhoto=true&language=fr
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### UC-043 : télécharger le CV en Word (gratuit, sans photo)
+GET {{baseUrl}}/api/v1/me/cv/document.docx?template=classic&format=africa_fr&showPhoto=false&language=en
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### UC-047 : faire améliorer le résumé par l'IA (1 crédit ; plusieurs sections : 2 crédits)
+POST {{baseUrl}}/api/v1/me/cv/improvements
+Content-Type: application/json
+X-CvIa-Request: 1
+Idempotency-Key: improve-demo-1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+{ "sections": ["summary"], "tone": "formal", "instruction": "Mets en avant la clôture mensuelle", "language": "fr" }
+
+### UC-047 : lire les deux propositions (id rendu par la demande, une fois la tâche réussie)
+GET {{baseUrl}}/api/v1/me/cv/improvements/COLLER_L_ID
 Cookie: cvia_at=COLLER_LE_COOKIE

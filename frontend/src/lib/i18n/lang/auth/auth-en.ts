@@ -110,8 +110,10 @@ export const authEnLang: Record<keyof typeof authFrLang, string> = {
     "Two sign-ins arrived at the same time. Start again.",
   "auth.errors.INVALID_REQUEST":
     "The sign-in could not start. Reload the page, then start again.",
-  "auth.errors.EMAIL_INVALID": "This email address is not valid. Please check it.",
-  "auth.errors.EMAIL_ALREADY_VERIFIED": "Your account already has a verified email.",
+  "auth.errors.EMAIL_INVALID":
+    "This email address is not valid. Please check it.",
+  "auth.errors.EMAIL_ALREADY_VERIFIED":
+    "Your account already has a verified email.",
   "auth.errors.EMAIL_TAKEN":
     "This address is already verified on another account. Use another address.",
   "auth.errors.EMAIL_LINK_INVALID":
@@ -120,13 +122,33 @@ export const authEnLang: Record<keyof typeof authFrLang, string> = {
     "This link has expired (24 hours). Request a new link from your profile.",
   "auth.errors.EMAIL_DELIVERY_FAILED":
     "The email could not be sent. Try again in a few minutes.",
-  "auth.errors.PHONE_NUMBER_ALREADY_SET": "Your account already has a phone number.",
+  "auth.errors.PHONE_NUMBER_ALREADY_SET":
+    "Your account already has a phone number.",
   "auth.errors.PHONE_NUMBER_TAKEN":
     "This number is already used by another account. Sign out, then sign in with this number.",
+  "auth.errors.ACCOUNT_DELETED":
+    "Your account is deleted. All its data will be erased within 30 days.",
+  "auth.errors.ACCOUNT_DELETION_PENDING":
+    "This account is being deleted. It can no longer be used.",
+  "auth.errors.SIGN_IN_REQUIRED":
+    "Your session has expired. Sign in, then try again.",
+  "auth.errors.DELETION_REQUIRES_GOOGLE":
+    "Your account has no phone number. Confirm the deletion with Google.",
+  "auth.errors.GOOGLE_ACCOUNT_MISMATCH":
+    "This is not the Google account linked to your account. Try again with the right Google account.",
+  "auth.errors.GOOGLE_ALREADY_LINKED":
+    "A Google account is already linked to your account.",
+  "auth.errors.GOOGLE_ACCOUNT_TAKEN":
+    "This Google account is already linked to another account. Choose another Google account.",
+  "auth.errors.COUNTRY_CHANGE_TOO_SOON":
+    "You changed country less than 30 days ago. Try again later.",
+  "auth.errors.PAYMENT_PENDING":
+    "A payment is still waiting for the operator's answer. Try again in a few minutes.",
 
   "auth.emailConfirm.checking": "Confirming your email…",
   "auth.emailConfirm.successTitle": "Email confirmed",
-  "auth.emailConfirm.successBody": "Your address is now verified on your account.",
+  "auth.emailConfirm.successBody":
+    "Your address is now verified on your account.",
   "auth.emailConfirm.failedTitle": "Email not confirmed",
   "auth.emailConfirm.missingToken":
     "This link is incomplete. Open the link from your email again.",

@@ -8,6 +8,7 @@ import { CreditsFactory } from "../../infra/repo/factory/CreditsFactory";
 import type { CreditPack } from "../../models/CreditPack";
 import {
   findPack,
+  isPaymentAttemptSpent,
   PAYMENT_POLL_MS,
   payerNumberFrom,
   paymentPollingInterval,
@@ -144,5 +145,23 @@ describe("Recharger par Mobile Money (UC-023)", () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
 
     expect(read.calls).toBe(1);
+  });
+
+  it("I1 : après une panne du fournisseur, la tentative est terminée et la suivante prend une nouvelle clé", () => {
+    expect(
+      isPaymentAttemptSpent({
+        kind: "server",
+        status: 503,
+        code: "PAYMENT_UNAVAILABLE",
+      }),
+    ).toBe(true);
+    expect(isPaymentAttemptSpent({ kind: "network" })).toBe(false);
+    expect(
+      isPaymentAttemptSpent({
+        kind: "business",
+        status: 422,
+        code: "PAYER_NUMBER_INVALID",
+      }),
+    ).toBe(false);
   });
 });

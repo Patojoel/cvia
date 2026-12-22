@@ -1,7 +1,11 @@
 import { ChevronRightIcon } from "lucide-react";
 import { NavLink } from "react-router-dom";
 
-import { Collapsible, CollapsiblePanel, CollapsiblePrimitive } from "@/components/ui/collapsible";
+import {
+  Collapsible,
+  CollapsiblePanel,
+  CollapsiblePrimitive,
+} from "@/components/ui/collapsible";
 import {
   SidebarMenuButton,
   SidebarMenuItem,

@@ -1,0 +1,32 @@
+using CvIa.Application.Ai.Commands.CompleteAiJob;
+using CvIa.Application.Shared;
+using CvIa.Domain.Ai.Errors;
+using CvIa.Domain.Cv;
+using CvIa.Domain.Cv.Errors;
+
+namespace CvIa.Application.Cv.Commands.SavePhotoRetouch;
+
+/// <summary>
+/// Garde la retouche à côté de l'originale et termine la tâche (débit des 3 crédits), dans une transaction. Une image qui n'est pas une
+/// photo acceptée est refusée (R7 du PRD) ; une photo remplacée entre-temps aussi (R8).
+/// </summary>
+public sealed class SavePhotoRetouchHandler(ICvPhotoRepository photos, ICommandDispatcher commands, TimeProvider clock)
+    : ICommandHandler<SavePhotoRetouchCommand, SavePhotoRetouchResponse>
+{
+    public async Task<SavePhotoRetouchResponse> Handle(SavePhotoRetouchCommand command, CancellationToken cancellationToken)
+    {
+        var photo = await photos.Find(command.UserId, cancellationToken) ?? throw new CvPhotoNotFound();
+        try
+        {
+            photo.ReceiveRetouch(command.PhotoVersion, command.Content, clock.GetUtcNow());
+        }
+        catch (PhotoNotSupported)
+        {
+            throw new AiOutputRejected();
+        }
+
+        await photos.Save(photo, cancellationToken);
+        await commands.Send(new CompleteAiJobCommand(command.UserId, command.JobId), cancellationToken);
+        return new SavePhotoRetouchResponse(command.JobId);
+    }
+}

@@ -1,3 +1,4 @@
+import { RefreshCwIcon } from "lucide-react";
 import { useRef } from "react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -103,6 +104,7 @@ export function CodeStep({ sent, onChangeNumber, onAdded }: CodeStepProps) {
             onClick={step.resend}
             disabled={step.pending}
           >
+            <RefreshCwIcon aria-hidden="true" />
             {formatMessage({ id: "auth.otp.resend" })}
           </Button>
         )}

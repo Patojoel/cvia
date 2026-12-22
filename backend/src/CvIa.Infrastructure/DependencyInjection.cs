@@ -1,5 +1,7 @@
 using CvIa.Application.Shared;
 using CvIa.Infrastructure.Billing;
+using CvIa.Infrastructure.Cv;
+using CvIa.Infrastructure.Documents;
 using CvIa.Infrastructure.Identity;
 using CvIa.Infrastructure.Shared;
 using CvIa.Infrastructure.Shared.Outbox;
@@ -32,13 +34,16 @@ public static class DependencyInjection
         services.AddScoped<IQueryDispatcher, QueryDispatcher>();
 
         services.AddOptions<OutboxOptions>().BindConfiguration(OutboxOptions.SectionName).ValidateDataAnnotations().ValidateOnStart();
-        services.AddSingleton(BillingIntegrationEvents.Register(IdentityIntegrationEvents.Register(new IntegrationEventTypes())));
+        services.AddSingleton(CvIntegrationEvents.Register(BillingIntegrationEvents.Register(IdentityIntegrationEvents.Register(new IntegrationEventTypes()))));
         services.AddScoped<OutboxWriter>();
         services.AddSingleton<OutboxProcessor>();
         services.AddHostedService<OutboxRelay>();
 
         services.AddIdentityInfrastructure();
         services.AddBillingInfrastructure();
+        services.AddAiInfrastructure();
+        services.AddCvInfrastructure();
+        services.AddDocumentsInfrastructure();
 
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<IIdGenerator, GuidV7IdGenerator>();

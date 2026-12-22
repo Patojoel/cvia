@@ -266,7 +266,7 @@ Vérifié :
 
 | Réf. | Quand | Quoi |
 |---|---|---|
-| I1 | **avant l'agrégateur réel** | l'appel au fournisseur se fait dans la transaction, avant l'enregistrement : si l'enregistrement échoue après un encaissement lancé (course sur la clé), le fournisseur encaisse un paiement que nous ne connaissons pas. Il faudra enregistrer le paiement d'abord, puis lancer l'encaissement, ou rattacher un webhook orphelin. L'appel garde aussi une connexion à la base pendant l'appel réseau. |
+| I1 | **corrigé le 2026-12-21** (paiement enregistré, puis encaissement hors transaction, puis lancement enregistré dans `payment_launches`) | l'appel au fournisseur se fait dans la transaction, avant l'enregistrement : si l'enregistrement échoue après un encaissement lancé (course sur la clé), le fournisseur encaisse un paiement que nous ne connaissons pas. Il faudra enregistrer le paiement d'abord, puis lancer l'encaissement, ou rattacher un webhook orphelin. L'appel garde aussi une connexion à la base pendant l'appel réseau. |
 | m1 | avant la bêta | R6 : deux lancements simultanés avec deux clés différentes peuvent passer tous les deux (pas de verrou par compte) ; ce sont deux paiements réels du même compte |
 | m2 | avant la bêta | limiteurs `payment-user` et `webhook-ip` en mémoire, par instance (à passer sur Redis avec plusieurs instances) |
 | m3 | agrégateur réel | la signature du simulateur n'a pas d'horodatage : un rejeu est sans effet (une seule fin), mais l'agrégateur réel devra être vérifié selon sa propre doc |

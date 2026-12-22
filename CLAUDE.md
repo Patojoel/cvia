@@ -119,9 +119,9 @@ Ce fichier contient les règles communes du projet pour Claude Code : orchestrat
 | Tâches de fond | `BackgroundService` + file PostgreSQL, ou Hangfire | décision au premier cas d'usage IA |
 | Temps réel | **SignalR** | progression des tâches IA |
 | Cache et limites | Redis, `Microsoft.AspNetCore.RateLimiting` | OTP, IA, routes publiques |
-| IA | port `IAiProvider` sur **Microsoft.Extensions.AI** (`IChatClient`) | fournisseur à choisir (question ouverte du PRD) |
+| IA | port `ICvAssistant` sur **Microsoft.Extensions.AI** (`IChatClient`) | **Gemini** par le SDK officiel `Google.GenAI` (2026-12-22, offre gratuite en développement) ; branché seulement si `Ai:Gemini:ApiKey` est réglée (user-secrets) |
 | Fichiers | PdfPig (PDF), Open XML SDK (Word), IA vision (images) ; stockage compatible S3 | URL signées à durée courte |
-| PDF | QuestPDF (vérifier la licence) ou HTML converti en PDF par Playwright | question ouverte du PRD |
+| PDF | **QuestPDF** (PDF et aperçu PNG), Word par Open XML SDK | choisi le 2026-12-22 (UC-042) ; licence Community à revoir avant la production |
 | Tests | **xUnit v3**, Testcontainers (PostgreSQL), `WebApplicationFactory`, `FakeTimeProvider`, ArchUnitNET | **pas de Moq ni de NSubstitute** : fakes écrits à la main |
 | Observabilité | Serilog (JSON, masquage des données personnelles), OpenTelemetry, Sentry, health checks | coût IA enregistré par action |
 | Paquets | **Central Package Management** (`Directory.Packages.props`) | aucune version dans un `.csproj` |

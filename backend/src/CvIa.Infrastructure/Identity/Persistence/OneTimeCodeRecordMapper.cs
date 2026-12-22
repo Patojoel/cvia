@@ -18,7 +18,8 @@ internal static class OneTimeCodeRecordMapper
                     IdentityCodes.ParseChannel(record.Context.Channel),
                     IdentityCodes.ParseLanguage(record.Context.UiLanguage),
                     record.Context.TermsVersion,
-                    record.Context.RequestedByUserId),
+                    record.Context.RequestedByUserId,
+                    IdentityCodes.ParsePurpose(record.Context.Purpose)),
                 record.Version,
                 NewVerifications: []),
             verifications);
@@ -40,6 +41,7 @@ internal static class OneTimeCodeRecordMapper
             UiLanguage = code.Context.Language.Code(),
             TermsVersion = code.Context.TermsVersion,
             RequestedByUserId = code.Context.RequestedBy,
+            Purpose = code.Context.Purpose.Code(),
         },
     };
 }

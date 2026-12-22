@@ -1,12 +1,46 @@
 import type { RouteObject } from "react-router-dom";
 
 import type { AppStore } from "@/app/store/create-store";
+import { crumbs, type AppCrumb } from "@/components/app-shell";
 import { createRequireSessionLoader } from "@/modules/auth/infra/loaders/sessionLoaders";
 import { createGetMyCreditsLoader } from "../credits/infra/loaders/GetMyCreditsLoader";
+import {
+  createCvEditLoader,
+  createCvsLoader,
+  createGuidedLoader,
+  createTailoredCvsLoader,
+} from "../cvs/infra/loaders/CvsLoaders";
+import {
+  createLayoutLoader,
+  createPhotoLoader,
+} from "../documents/infra/loaders/DocumentsLoaders";
 import { createGetApiStatusLoader } from "@/modules/system/status/infra/loaders/GetApiStatusLoader";
 
 import { CandidateLayout } from "../layouts/CandidateLayout";
-import { CANDIDATE_ROUTES } from "./candidateRoutes";
+import { CANDIDATE_ROUTES, candidatePaths } from "./candidateRoutes";
+
+// Maillons parents du fil d'Ariane ; la page courante n'a pas de lien.
+const globalCv: AppCrumb = {
+  titleId: "nav.globalCv",
+  href: candidatePaths.globalCv,
+};
+const layout: AppCrumb = {
+  titleId: "crumb.layout",
+  href: candidatePaths.cvLayout,
+};
+const photo: AppCrumb = {
+  titleId: "crumb.photo",
+  href: candidatePaths.cvPhotoEdit,
+};
+const retouch: AppCrumb = {
+  titleId: "crumb.retouch",
+  href: candidatePaths.cvRetouch,
+};
+const credits: AppCrumb = {
+  titleId: "nav.credits",
+  href: candidatePaths.credits,
+};
+const page = (titleId: AppCrumb["titleId"]): AppCrumb => ({ titleId });
 
 /**
  * Routes de l'espace candidat, toutes paresseuses (un fichier JS par écran).
@@ -30,9 +64,121 @@ export const candidateRoutes = (store: AppStore): RouteObject[] => [
       },
       {
         path: CANDIDATE_ROUTES.cvs,
+        loader: createTailoredCvsLoader(store),
         lazy: {
           Component: async () =>
-            (await import("../cvs/infra/ui/cvs-page/CvsPageView")).CvsPageView,
+            (
+              await import("../cvs/infra/ui/tailored-cvs-page/TailoredCvsPageView")
+            ).TailoredCvsPageView,
+        },
+      },
+      {
+        path: CANDIDATE_ROUTES.globalCv,
+        loader: createCvsLoader(store),
+        lazy: {
+          Component: async () =>
+            (await import("../cvs/infra/ui/global-cv-page/GlobalCvPageView"))
+              .GlobalCvPageView,
+        },
+      },
+      {
+        path: CANDIDATE_ROUTES.cvGuided,
+        handle: crumbs(globalCv, page("crumb.guided")),
+        loader: createGuidedLoader(store),
+        lazy: {
+          Component: async () =>
+            (await import("../cvs/infra/ui/guided-page/GuidedPageView"))
+              .GuidedPageView,
+        },
+      },
+      {
+        path: CANDIDATE_ROUTES.cvImport,
+        handle: crumbs(globalCv, page("crumb.import")),
+        loader: createGetMyCreditsLoader(store),
+        lazy: {
+          Component: async () =>
+            (await import("../cvs/infra/ui/import-page/ImportPageView"))
+              .ImportPageView,
+        },
+      },
+      {
+        path: CANDIDATE_ROUTES.cvImportReview,
+        handle: crumbs(
+          globalCv,
+          { titleId: "crumb.import", href: candidatePaths.cvImport },
+          page("crumb.importReview"),
+        ),
+        lazy: {
+          Component: async () =>
+            (
+              await import("../cvs/infra/ui/import-review-page/ImportReviewPageView")
+            ).ImportReviewPageView,
+        },
+      },
+      {
+        path: CANDIDATE_ROUTES.aiJob,
+        handle: crumbs(globalCv, page("crumb.aiJob")),
+        lazy: {
+          Component: async () =>
+            (await import("../cvs/infra/ui/ai-job-page/AiJobPageView"))
+              .AiJobPageView,
+        },
+      },
+      {
+        path: CANDIDATE_ROUTES.cvPhotoEdit,
+        handle: crumbs(globalCv, layout, page("crumb.photo")),
+        loader: createPhotoLoader(store),
+        lazy: {
+          Component: async () =>
+            (await import("../documents/infra/ui/photo-page/PhotoPageView"))
+              .PhotoPageView,
+        },
+      },
+      {
+        path: CANDIDATE_ROUTES.cvRetouch,
+        handle: crumbs(globalCv, layout, photo, page("crumb.retouch")),
+        loader: createPhotoLoader(store),
+        lazy: {
+          Component: async () =>
+            (await import("../documents/infra/ui/retouch-page/RetouchPageView"))
+              .RetouchPageView,
+        },
+      },
+      {
+        path: CANDIDATE_ROUTES.cvRetouchResult,
+        handle: crumbs(
+          globalCv,
+          layout,
+          photo,
+          retouch,
+          page("crumb.retouchResult"),
+        ),
+        loader: createPhotoLoader(store),
+        lazy: {
+          Component: async () =>
+            (
+              await import("../documents/infra/ui/retouch-result-page/RetouchResultPageView")
+            ).RetouchResultPageView,
+        },
+      },
+      {
+        path: CANDIDATE_ROUTES.cvEdit,
+        handle: crumbs(globalCv, page("crumb.edit")),
+        loader: createCvEditLoader(store),
+        lazy: {
+          Component: async () =>
+            (await import("../cvs/infra/ui/cv-edit-page/CvEditPageView"))
+              .CvEditPageView,
+        },
+      },
+      {
+        path: CANDIDATE_ROUTES.cvLayout,
+        handle: crumbs(globalCv, page("crumb.layout")),
+        loader: createLayoutLoader(store),
+        lazy: {
+          Component: async () =>
+            (await import("../documents/infra/ui/layout-page/LayoutPageView"))
+              .LayoutPageView,
         },
       },
       {
@@ -54,6 +200,7 @@ export const candidateRoutes = (store: AppStore): RouteObject[] => [
       },
       {
         path: CANDIDATE_ROUTES.payPack,
+        handle: crumbs(credits, page("crumb.payPack")),
         lazy: {
           Component: async () =>
             (await import("../credits/infra/ui/pay-pack-page/PayPackPageView"))
@@ -62,6 +209,7 @@ export const candidateRoutes = (store: AppStore): RouteObject[] => [
       },
       {
         path: CANDIDATE_ROUTES.payment,
+        handle: crumbs(credits, page("crumb.payment")),
         lazy: {
           Component: async () =>
             (

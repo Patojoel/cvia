@@ -8,3 +8,5 @@ export { PaperCvPhotoIllustration } from "./PaperCvPhotoIllustration";
 export { TailorCvIllustration } from "./TailorCvIllustration";
 export { TopUpIllustration } from "./TopUpIllustration";
 export { PhoneApprovalIllustration } from "./PhoneApprovalIllustration";
+export { PortraitPhotoIllustration } from "./PortraitPhotoIllustration";
+export { RetouchPhotoIllustration } from "./RetouchPhotoIllustration";

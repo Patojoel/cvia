@@ -1,5 +1,10 @@
-/** La nature d'un mouvement ; `other` pour une nature que ce front ne connaît pas encore. */
-export type CreditEntryKind = "welcome_bonus" | "purchase" | "other";
+/**
+ * La nature d'un mouvement ; `other` pour une nature que ce front ne connaît
+ * pas encore. `expiry` : crédits offerts échus (UC-024) ; `debit` et `refund` :
+ * crédits pris puis rendus par une action IA (UC-025).
+ */
+export type CreditEntryKind =
+  "welcome_bonus" | "purchase" | "expiry" | "debit" | "refund" | "other";
 
 /** Un mouvement du grand livre (UC-021 R9). */
 export interface CreditEntry {
@@ -14,6 +19,8 @@ export interface CreditEntry {
 /** Le solde et les derniers mouvements, du plus récent au plus ancien. */
 export interface MyCredits {
   balance: number;
+  /** La part offerte du solde, dépensée en premier et qui peut expirer (UC-024). */
+  offered: number;
   entries: CreditEntry[];
 }
 
@@ -36,3 +43,20 @@ export const shouldRecheckSoon = (
   credits: MyCredits,
   phoneNumber: string | null,
 ): boolean => phoneNumber !== null && credits.entries.length === 0;
+
+/**
+ * UC-024 : les crédits offerts encore dans le solde et l'échéance la plus
+ * proche, à rappeler sous le solde ; rien s'il n'en reste pas.
+ */
+export const offeredReminder = (
+  credits: MyCredits,
+  now: Date,
+): { count: number; expiresAt: string } | undefined => {
+  if (credits.offered <= 0) return undefined;
+  const next = credits.entries
+    .filter((entry) => entry.kind === "welcome_bonus" && entry.expiresAt)
+    .map((entry) => entry.expiresAt as string)
+    .filter((expiresAt) => new Date(expiresAt) > now)
+    .sort()[0];
+  return next ? { count: credits.offered, expiresAt: next } : undefined;
+};

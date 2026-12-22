@@ -61,7 +61,10 @@ function DropdownMenuItem({ className, ...props }: MenuPrimitive.Item.Props) {
 
 function DropdownMenuRadioGroup({ ...props }: MenuPrimitive.RadioGroup.Props) {
   return (
-    <MenuPrimitive.RadioGroup data-slot="dropdown-menu-radio-group" {...props} />
+    <MenuPrimitive.RadioGroup
+      data-slot="dropdown-menu-radio-group"
+      {...props}
+    />
   );
 }
 

@@ -1,0 +1,128 @@
+import type { components } from "@/shared/api/openapi";
+
+import type { AiJob, AiJobKind, AiJobStatus } from "../../../models/AiJob";
+import { cleanCvDocument, type CvDocument } from "../../../models/CvDocument";
+import {
+  SCORE_TIPS,
+  type CvDraft,
+  type GlobalCv,
+  type ScoreTip,
+} from "../../../models/GlobalCv";
+import {
+  IMPROVABLE_SECTIONS,
+  type CvImprovement,
+  type ImprovableSection,
+} from "../../../models/cvImprovement";
+import type { RequestCvImprovementCommand } from "../../../usecases/request-cv-improvement/RequestCvImprovementCommand";
+import type { EditGlobalCvCommand } from "../../../usecases/edit-global-cv/EditGlobalCvCommand";
+import type { SaveCvDraftCommand } from "../../../usecases/save-cv-draft/SaveCvDraftCommand";
+
+type Schemas = components["schemas"];
+export type CvDocumentApiDto = Schemas["CvDocument"];
+export type GlobalCvApiDto = Schemas["GlobalCvReadModel"];
+export type CvDraftApiDto = Schemas["CvDraftReadModel"];
+export type CvImportApiDto = Schemas["CvImportReadModel"];
+export type AiJobApiDto = Schemas["AiJobReadModel"];
+export type SaveCvDraftApiRequest = Schemas["SaveCvDraftRequest"];
+export type EditGlobalCvApiRequest = Schemas["EditGlobalCvRequest"];
+export type EditGlobalCvApiDto = Schemas["EditGlobalCvResponse"];
+export type ConfirmCvImportApiRequest = Schemas["ConfirmCvImportRequest"];
+export type RewriteTextApiRequest = Schemas["RewriteTextRequest"];
+export type RewriteTextApiDto = Schemas["RewriteTextResponse"];
+export type TranscribeAudioApiDto = Schemas["TranscribeAudioResponse"];
+export type AiJobStartedApiDto = Schemas["CompleteCvDraftResponse"];
+export type RequestCvImprovementApiRequest =
+  Schemas["RequestCvImprovementRequest"];
+export type RequestCvImprovementApiDto =
+  Schemas["RequestCvImprovementResponse"];
+export type CvImprovementApiDto = Schemas["CvImprovementReadModel"];
+
+const KNOWN_STATUSES: readonly AiJobStatus[] = [
+  "pending",
+  "succeeded",
+  "failed",
+];
+const KNOWN_KINDS: readonly AiJobKind[] = [
+  "cv.import",
+  "cv.compose",
+  "cv.improve",
+  "photo.retouch",
+];
+
+/** Toutes les conversions du module CV (CLAUDE.md : la Factory est le seul endroit). */
+export const CvsFactory = {
+  documentFromApi: (dto: CvDocumentApiDto): CvDocument => ({
+    identity: { ...dto.identity },
+    summary: dto.summary,
+    experiences: dto.experiences.map((e) => ({
+      ...e,
+      missions: [...e.missions],
+    })),
+    educations: dto.educations.map((e) => ({ ...e })),
+    skills: [...dto.skills],
+    languages: dto.languages.map((l) => ({ ...l })),
+    projects: dto.projects.map((p) => ({ ...p })),
+    volunteering: dto.volunteering.map((v) => ({ ...v })),
+    interests: [...dto.interests],
+    referees: (dto.referees ?? []).map((r) => ({ ...r })),
+  }),
+
+  toDocumentApi: (document: CvDocument): CvDocumentApiDto =>
+    cleanCvDocument(document),
+
+  globalCvFromApi: (dto: GlobalCvApiDto): GlobalCv => ({
+    id: dto.id,
+    document: CvsFactory.documentFromApi(dto.document),
+    version: dto.version,
+    updatedAt: dto.updatedAt,
+    score: {
+      value: dto.score.value,
+      tips: dto.score.tips.map((tip): ScoreTip =>
+        (SCORE_TIPS as readonly string[]).includes(tip)
+          ? (tip as ScoreTip)
+          : "other",
+      ),
+    },
+  }),
+
+  draftFromApi: (dto: CvDraftApiDto): CvDraft => ({
+    document: CvsFactory.documentFromApi(dto.document),
+    step: dto.step,
+    updatedAt: dto.updatedAt,
+  }),
+
+  aiJobFromApi: (dto: AiJobApiDto): AiJob => ({
+    id: dto.id,
+    kind: KNOWN_KINDS.find((k) => k === dto.kind) ?? "other",
+    status: KNOWN_STATUSES.find((s) => s === dto.status) ?? "pending",
+    errorCode: dto.errorCode ?? null,
+  }),
+
+  toSaveDraftApi: (command: SaveCvDraftCommand): SaveCvDraftApiRequest => ({
+    document: CvsFactory.toDocumentApi(command.document),
+    step: command.step,
+  }),
+
+  toEditApi: (command: EditGlobalCvCommand): EditGlobalCvApiRequest => ({
+    document: CvsFactory.toDocumentApi(command.document),
+    version: command.version,
+  }),
+
+  toImprovementApi: (
+    command: RequestCvImprovementCommand,
+  ): RequestCvImprovementApiRequest => ({
+    sections: command.sections,
+    tone: command.tone,
+    instruction: command.instruction.trim(),
+    language: command.language,
+  }),
+
+  /** Une section inconnue (nouvelle côté API) est ignorée. */
+  improvementFromApi: (dto: CvImprovementApiDto): CvImprovement => ({
+    id: dto.id,
+    sections: dto.sections.filter((s): s is ImprovableSection =>
+      IMPROVABLE_SECTIONS.some((known) => known === s),
+    ),
+    proposals: dto.proposals.map(CvsFactory.documentFromApi),
+  }),
+};

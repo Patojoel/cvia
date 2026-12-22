@@ -1,6 +1,7 @@
 import {
   DownloadIcon,
   GlobeIcon,
+  KeyRoundIcon,
   LanguagesIcon,
   LogOutIcon,
   MailIcon,
@@ -13,11 +14,14 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
 } from "@/components/ui/dropdown-menu";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { LANGUAGE_OPTIONS } from "@/components/ui/language-toggle";
 import { ListGroup, ListRow } from "@/components/ui/list-group";
 import { THEME_OPTIONS } from "@/components/ui/theme-toggle";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
+import { authErrorMessage } from "@/modules/auth/infra/ui/authErrorMessage";
 
+import { DeleteAccountSheet } from "../delete-account-sheet/DeleteAccountSheet";
 import { EmailSheet } from "../email-sheet/EmailSheet";
 import { PhoneNumberSheet } from "../phone-number-sheet/PhoneNumberSheet";
 import { ChoiceRow, RowChevron } from "./components/ChoiceRow";
@@ -25,9 +29,9 @@ import { useProfilePage } from "./useProfilePage";
 
 /**
  * Profil (PRD E20), en listes groupées comme les réglages d'un téléphone.
- * La langue suit le compte (UC-007a) ; le pays reste en lecture seule jusqu'à
- * UC-007b. L'e-mail s'ajoute et se confirme par lien (UC-008, UC-009) ; les
- * données viendront avec UC-010 et UC-011.
+ * La langue suit le compte (UC-007a), le pays se change parmi les pays
+ * ouverts (UC-007b). L'e-mail s'ajoute et se confirme par lien (UC-008,
+ * UC-009), Google se lie (UC-013) et le compte se supprime (UC-010).
  */
 export function ProfilePageView() {
   const { formatMessage } = useI18n();
@@ -39,6 +43,19 @@ export function ProfilePageView() {
   return (
     <section className="mx-auto w-full max-w-2xl space-y-6">
       <h1 className="sr-only">{formatMessage({ id: "nav.profile" })}</h1>
+
+      {page.notice && (
+        <Alert
+          variant={page.notice.tone === "error" ? "destructive" : "default"}
+          role={page.notice.tone === "error" ? "alert" : "status"}
+        >
+          <AlertDescription>
+            {page.notice.tone === "error"
+              ? authErrorMessage(page.notice.error, formatMessage)
+              : formatMessage({ id: page.notice.id })}
+          </AlertDescription>
+        </Alert>
+      )}
 
       <ListGroup title={formatMessage({ id: "pages.profile.preferences" })}>
         <ChoiceRow
@@ -85,12 +102,32 @@ export function ProfilePageView() {
       </ListGroup>
 
       <ListGroup title={formatMessage({ id: "pages.profile.account" })}>
-        <ListRow
-          icon={GlobeIcon}
-          title={formatMessage({ id: "pages.profile.country" })}
-          value={account.country}
-          disabled
-        />
+        {/* UC-007b : un choix seulement s'il existe un autre pays ouvert. */}
+        {account.canChangeCountry ? (
+          <ChoiceRow
+            icon={GlobeIcon}
+            title={formatMessage({ id: "pages.profile.country" })}
+            value={account.country}
+          >
+            <DropdownMenuRadioGroup
+              value={account.countryCode}
+              onValueChange={page.chooseCountry}
+            >
+              {account.countryOptions.map(({ code, label }) => (
+                <DropdownMenuRadioItem key={code} value={code} closeOnClick>
+                  {label}
+                </DropdownMenuRadioItem>
+              ))}
+            </DropdownMenuRadioGroup>
+          </ChoiceRow>
+        ) : (
+          <ListRow
+            icon={GlobeIcon}
+            title={formatMessage({ id: "pages.profile.country" })}
+            value={account.country}
+            disabled
+          />
+        )}
         {/* UC-012 : un compte sans numéro (Google) l'ajoute ici ; changer de numéro est un autre cas d'usage. */}
         <ListRow
           icon={PhoneIcon}
@@ -121,6 +158,23 @@ export function ProfilePageView() {
           onClick={() => page.emailSheet.setOpen(true)}
           disabled={!account.canChangeEmail}
         />
+        {/* UC-013 : lier un compte Google pour s'y connecter aussi. */}
+        <ListRow
+          icon={KeyRoundIcon}
+          title={formatMessage({ id: "pages.profile.google" })}
+          value={
+            account.isLoaded
+              ? formatMessage({
+                  id: account.hasGoogle
+                    ? "pages.profile.googleLinked"
+                    : "pages.profile.googleLink",
+                })
+              : notSet
+          }
+          trailing={account.canLinkGoogle ? <RowChevron /> : undefined}
+          onClick={page.linkGoogle}
+          disabled={!account.canLinkGoogle}
+        />
       </ListGroup>
 
       <ListGroup title={formatMessage({ id: "pages.profile.data" })}>
@@ -135,7 +189,8 @@ export function ProfilePageView() {
           tone="destructive"
           title={formatMessage({ id: "pages.profile.delete" })}
           description={formatMessage({ id: "pages.profile.deleteHint" })}
-          disabled
+          onClick={() => page.deleteSheet.setOpen(true)}
+          disabled={!account.isLoaded}
         />
       </ListGroup>
 
@@ -156,6 +211,12 @@ export function ProfilePageView() {
         open={page.emailSheet.open}
         onOpenChange={page.emailSheet.setOpen}
         pendingEmail={account.pendingEmail}
+      />
+      <DeleteAccountSheet
+        key={page.deleteSheet.open ? "delete-open" : "delete-closed"}
+        open={page.deleteSheet.open}
+        onOpenChange={page.deleteSheet.setOpen}
+        me={page.me}
       />
       <PhoneNumberSheet
         key={page.phoneSheet.open ? "phone-open" : "phone-closed"}

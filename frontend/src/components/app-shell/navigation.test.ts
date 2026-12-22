@@ -4,7 +4,11 @@ import { describe, expect, it } from "vitest";
 import { findActiveEntry, getMobileTabs, isPathActive } from "./navigation";
 import type { AppShellConfig, AppShellLink } from "./types";
 
-const link = (href: string, tab = true, items?: AppShellLink["items"]): AppShellLink => ({
+const link = (
+  href: string,
+  tab = true,
+  items?: AppShellLink["items"],
+): AppShellLink => ({
   titleId: "nav.cvs",
   href,
   icon: FileTextIcon,
@@ -32,20 +36,27 @@ describe("Navigation de l'AppShell", () => {
     ]);
     const shell = config([link("/app"), settings]);
 
-    expect(findActiveEntry(shell, "/app/settings/security/2fa")?.href).toBe("/app/settings/security");
+    expect(findActiveEntry(shell, "/app/settings/security/2fa")?.href).toBe(
+      "/app/settings/security",
+    );
     expect(findActiveEntry(shell, "/app/settings")?.href).toBe("/app/settings");
     expect(findActiveEntry(shell, "/ailleurs")).toBeUndefined();
   });
 
   it("montre 5 onglets quand tous les liens en sont", () => {
-    const shell = config(["/a", "/b", "/c", "/d", "/e"].map((href) => link(href)));
+    const shell = config(
+      ["/a", "/b", "/c", "/d", "/e"].map((href) => link(href)),
+    );
 
     expect(getMobileTabs(shell)).toMatchObject({ hasMore: false });
     expect(getMobileTabs(shell).tabs).toHaveLength(5);
   });
 
   it("garde une place pour « Menu » quand des liens restent hors onglets", () => {
-    const shell = config([...["/a", "/b", "/c", "/d", "/e"].map((href) => link(href)), link("/f", false)]);
+    const shell = config([
+      ...["/a", "/b", "/c", "/d", "/e"].map((href) => link(href)),
+      link("/f", false),
+    ]);
 
     const { tabs, hasMore } = getMobileTabs(shell);
 

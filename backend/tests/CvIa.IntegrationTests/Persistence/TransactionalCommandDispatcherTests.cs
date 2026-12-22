@@ -158,6 +158,18 @@ public sealed class TransactionalCommandDispatcherTests(PostgresFixture postgres
         Assert.Equal(2, await CountProbes(outerId, innerId));
     }
 
+    [Fact]
+    public async Task I1_a_command_in_steps_commits_each_step_on_its_own()
+    {
+        var firstId = Guid.CreateVersion7();
+        var secondId = Guid.CreateVersion7();
+
+        await Assert.ThrowsAsync<ProbeRefused>(() => Send(new AddProbesInSteps(firstId, secondId)));
+
+        Assert.Equal(1, await CountProbes(firstId));
+        Assert.Equal(0, await CountProbes(secondId));
+    }
+
     public async ValueTask InitializeAsync()
     {
         var services = new ServiceCollection();
@@ -178,6 +190,7 @@ public sealed class TransactionalCommandDispatcherTests(PostgresFixture postgres
         services.AddScoped<ICommandHandler<AddProbeThenNestRecordedRefusal, AddProbeResponse>, AddProbeThenNestRecordedRefusalHandler>();
         services.AddScoped<ICommandHandler<AddProbeHangUpThenRefuse, AddProbeResponse>, AddProbeHangUpThenRefuseHandler>();
         services.AddScoped<ICommandHandler<AddProbeThenHangUp, AddProbeResponse>, AddProbeThenHangUpHandler>();
+        services.AddScoped<ICommandHandler<AddProbesInSteps, AddProbeResponse>, AddProbesInStepsHandler>();
         _services = services.BuildServiceProvider();
 
         await using var scope = _services.CreateAsyncScope();
@@ -240,6 +253,18 @@ public sealed class TransactionalCommandDispatcherTests(PostgresFixture postgres
     private sealed record ChangeProbeBehindItsOwnBack(Guid Id) : ICommand<AddProbeResponse>;
 
     private sealed record AddProbeResponse(Guid Id);
+
+    private sealed record AddProbesInSteps(Guid FirstId, Guid SecondId) : ICommand<AddProbeResponse>, ICommandInSteps;
+
+    /// <summary>Première étape validée, puis la seconde échoue : la première reste.</summary>
+    private sealed class AddProbesInStepsHandler(ICommandDispatcher commands) : ICommandHandler<AddProbesInSteps, AddProbeResponse>
+    {
+        public async Task<AddProbeResponse> Handle(AddProbesInSteps command, CancellationToken cancellationToken)
+        {
+            await commands.Send(new AddProbe(command.FirstId), cancellationToken);
+            return await commands.Send(new AddProbeThenFail(command.SecondId), cancellationToken);
+        }
+    }
 
     private sealed class ProbeRefused() : BusinessRuleViolation("PROBE_REFUSED", "La sonde refuse l'action.");
 

@@ -65,7 +65,8 @@ public sealed class MyCreditsTests(PostgresFixture postgres) : IAsyncLifetime
         await SignUp();
         await Relay();
 
-        var other = await Credits(CvIaApiFactory.CreateToken(Guid.CreateVersion7(), now: _time.GetUtcNow()));
+        // Un autre compte, réel (UC-010 R4 : un jeton d'un compte absent est refusé), dont les crédits n'ont pas encore été relayés.
+        var other = await Credits(await SignUp("655555555"));
 
         Assert.Equal(0, other.GetProperty("balance").GetInt32());
         Assert.Empty(other.GetProperty("entries").EnumerateArray());
@@ -83,16 +84,16 @@ public sealed class MyCreditsTests(PostgresFixture postgres) : IAsyncLifetime
 
     // --- Mise en place ---
 
-    private async Task<string> SignUp()
+    private async Task<string> SignUp(string nationalNumber = "612345678")
     {
         using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = false });
         using var request = Json("/api/v1/auth/otp/request",
-            $$"""{"countryCode":"CM","nationalNumber":"612345678","channel":"sms","uiLanguage":"fr","termsVersion":"{{CvIaApiFactory.TermsVersion}}"}""");
+            $$"""{"countryCode":"CM","nationalNumber":"{{nationalNumber}}","channel":"sms","uiLanguage":"fr","termsVersion":"{{CvIaApiFactory.TermsVersion}}"}""");
         using var requested = await client.SendAsync(request, TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.OK, requested.StatusCode);
         var device = requested.Headers.GetValues("Set-Cookie").Single(c => c.StartsWith("cvia_device=", StringComparison.Ordinal)).Split(';')[0];
 
-        using var verify = Json("/api/v1/auth/otp/verify", $$"""{"phoneNumber":"+237612345678","code":"{{_otp.Sent[^1].Code}}"}""");
+        using var verify = Json("/api/v1/auth/otp/verify", $$"""{"phoneNumber":"+237{{nationalNumber}}","code":"{{_otp.Sent[^1].Code}}"}""");
         verify.Headers.Add("Cookie", device);
         using var verified = await client.SendAsync(verify, TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.OK, verified.StatusCode);

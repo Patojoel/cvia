@@ -17,6 +17,7 @@ public sealed class LogOutTests
     private readonly InMemorySessionRepository _sessions = new();
     private readonly FakeRefreshTokenGenerator _refreshTokens = new();
     private readonly SequentialIdGenerator _ids = new();
+    private readonly InMemoryUserRepository _users = new();
 
     [Fact]
     public async Task S3_after_logging_out_the_token_can_no_longer_renew()
@@ -90,7 +91,9 @@ public sealed class LogOutTests
     private async Task<string> OpenSession()
     {
         var token = _refreshTokens.New();
-        await _sessions.Save(Session.Open(_ids.NewId(), _ids.NewId(), _ids.NewId(), token.Hash, _time.GetUtcNow(), Policy), CancellationToken.None);
+        var userId = _ids.NewId();
+        _users.Seed(User.Restore(userId, "CM", UiLanguage.Fr, null, version: 0));
+        await _sessions.Save(Session.Open(_ids.NewId(), userId, _ids.NewId(), token.Hash, _time.GetUtcNow(), Policy), CancellationToken.None);
         return token.Value;
     }
 
@@ -98,6 +101,6 @@ public sealed class LogOutTests
         new LogOutHandler(_sessions, _refreshTokens, _ids, _time).Handle(new LogOutCommand(token), TestContext.Current.CancellationToken);
 
     private Task<RenewSessionResponse> Renew(string token) =>
-        new RenewSessionHandler(_sessions, _refreshTokens, new FakeAccessTokenIssuer(), _ids, _time, Policy)
+        new RenewSessionHandler(_sessions, _users, _refreshTokens, new FakeAccessTokenIssuer(), _ids, _time, Policy)
             .Handle(new RenewSessionCommand(token), TestContext.Current.CancellationToken);
 }

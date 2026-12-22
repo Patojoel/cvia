@@ -4,7 +4,13 @@ import { RadioGroup as RadioGroupPrimitive } from "@base-ui/react/radio-group";
 import { cn } from "@/shared/lib/utils";
 
 function RadioGroup({ className, ...props }: RadioGroupPrimitive.Props) {
-  return <RadioGroupPrimitive data-slot="radio-group" className={cn("grid gap-3", className)} {...props} />;
+  return (
+    <RadioGroupPrimitive
+      data-slot="radio-group"
+      className={cn("grid gap-3", className)}
+      {...props}
+    />
+  );
 }
 
 /** Bouton radio de 24 px ; comme la case à cocher, toujours dans un libellé. */
@@ -18,7 +24,10 @@ function RadioGroupItem({ className, ...props }: RadioPrimitive.Root.Props) {
       )}
       {...props}
     >
-      <RadioPrimitive.Indicator data-slot="radio-group-indicator" className="size-3 rounded-full bg-primary" />
+      <RadioPrimitive.Indicator
+        data-slot="radio-group-indicator"
+        className="size-3 rounded-full bg-primary"
+      />
     </RadioPrimitive.Root>
   );
 }

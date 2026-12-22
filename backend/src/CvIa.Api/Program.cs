@@ -1,6 +1,8 @@
 using System.Text.Json.Serialization;
 
 using CvIa.Api.Billing;
+using CvIa.Api.Cv;
+using CvIa.Api.Documents;
 using CvIa.Api.Identity;
 using CvIa.Api.Identity.Cookies;
 using CvIa.Api.Identity.Google;
@@ -77,6 +79,8 @@ app.MapHealthChecks("/health").AllowAnonymous();
 var api = app.MapGroup("/api/v1");
 api.MapIdentity();
 api.MapBilling();
+api.MapCv();
+api.MapDocuments();
 
 app.Run();
 

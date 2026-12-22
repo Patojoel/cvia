@@ -3,6 +3,7 @@ import { Outlet } from "react-router-dom";
 
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 
+import { AppBreadcrumbs } from "./AppBreadcrumbs";
 import { AppHeader } from "./AppHeader";
 import { AppSidebar } from "./AppSidebar";
 import { MobileTabBar } from "./MobileTabBar";
@@ -26,15 +27,28 @@ export interface AppShellProps {
  * Mobile : en-tête + contenu + onglets du bas (la barre latérale s'ouvre en tiroir
  * par l'onglet « Menu »). Ordinateur : barre latérale + en-tête + contenu.
  */
-export function AppShell({ config, user, accountHref, onLogout, headerActions, children }: AppShellProps) {
+export function AppShell({
+  config,
+  user,
+  accountHref,
+  onLogout,
+  headerActions,
+  children,
+}: AppShellProps) {
   return (
     <SidebarProvider>
-      <AppSidebar config={config} user={user} accountHref={accountHref} onLogout={onLogout} />
+      <AppSidebar
+        config={config}
+        user={user}
+        accountHref={accountHref}
+        onLogout={onLogout}
+      />
 
       <SidebarInset>
         <AppHeader config={config} actions={headerActions} />
 
-        <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-4 pt-6 pb-[calc(5rem+env(safe-area-inset-bottom))] md:px-6 md:pb-6">
+        <div className="mx-auto flex w-full min-w-0 max-w-5xl flex-1 flex-col overflow-x-clip px-3 pt-3 pb-[calc(5rem+env(safe-area-inset-bottom))] md:px-6 md:pt-6 md:pb-6">
+          <AppBreadcrumbs />
           {children ?? <Outlet />}
         </div>
 

@@ -6,7 +6,11 @@ import { cn } from "@/shared/lib/utils";
  * Code à usage unique (Base UI OTPField) : une case par chiffre, collage du
  * code entier, remplissage automatique du SMS (`autoComplete="one-time-code"`).
  */
-function InputOTP({ className, length = 6, ...props }: Partial<OTPField.Root.Props>) {
+function InputOTP({
+  className,
+  length = 6,
+  ...props
+}: Partial<OTPField.Root.Props>) {
   return (
     <OTPField.Root
       data-slot="input-otp"

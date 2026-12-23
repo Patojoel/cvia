@@ -66,6 +66,27 @@ internal sealed class SqlCvDocumentSourceReader(CvIaDbContext db) : ICvDocumentS
         return new CvDocumentSource(CvDocumentJson.Deserialize(row.Content), photo);
     }
 
+    public async Task<CvDocumentSource?> FindTailored(Guid userId, Guid tailoredCvId, CancellationToken cancellationToken)
+    {
+        var rows = await db.Database.SqlQuery<Row>($"""
+            SELECT c.document AS content,
+                   CASE WHEN r.in_use THEN r.content ELSE p.content END AS photo,
+                   CASE WHEN r.in_use THEN r.content_type ELSE p.content_type END AS photo_type
+            FROM tailored_cv_contents c
+            LEFT JOIN cv_photos p ON p.user_id = c.user_id AND p.user_id = {userId}
+            LEFT JOIN cv_photo_retouches r ON r.user_id = c.user_id AND r.user_id = {userId}
+            WHERE c.tailored_cv_id = {tailoredCvId} AND c.user_id = {userId}
+            """).ToListAsync(cancellationToken);
+        var row = rows.SingleOrDefault();
+        if (row is null)
+        {
+            return null;
+        }
+
+        var photo = row.Photo is null || row.PhotoType is null ? null : new CvImage(row.Photo, row.PhotoType);
+        return new CvDocumentSource(CvDocumentJson.Deserialize(row.Content), photo);
+    }
+
     private sealed class Row
     {
         public string Content { get; set; } = "";

@@ -3,6 +3,7 @@ using CvIa.Infrastructure.Billing.Persistence;
 using CvIa.Infrastructure.Cv.Persistence;
 using CvIa.Infrastructure.Documents.Persistence;
 using CvIa.Infrastructure.Identity.Persistence;
+using CvIa.Infrastructure.JobOffers.Persistence;
 using CvIa.Infrastructure.Shared.Outbox;
 
 using Microsoft.EntityFrameworkCore;
@@ -79,6 +80,16 @@ public sealed class CvIaDbContext(DbContextOptions<CvIaDbContext> options) : DbC
 
     internal DbSet<CvImprovementRecord> CvImprovements => Set<CvImprovementRecord>();
 
+    internal DbSet<TailoredCvRecord> TailoredCvs => Set<TailoredCvRecord>();
+
+    internal DbSet<TailoredCvContentRecord> TailoredCvContents => Set<TailoredCvContentRecord>();
+
+    internal DbSet<TailoredCvVersionRecord> TailoredCvVersions => Set<TailoredCvVersionRecord>();
+
+    internal DbSet<CoverLetterRecord> CoverLetters => Set<CoverLetterRecord>();
+
+    internal DbSet<CoverLetterVersionRecord> CoverLetterVersions => Set<CoverLetterVersionRecord>();
+
     internal DbSet<CvPhotoRecord> CvPhotos => Set<CvPhotoRecord>();
 
     internal DbSet<CvPhotoRetouchRecord> CvPhotoRetouches => Set<CvPhotoRetouchRecord>();
@@ -96,6 +107,12 @@ public sealed class CvIaDbContext(DbContextOptions<CvIaDbContext> options) : DbC
     internal DbSet<AiJobInputRecord> AiJobInputs => Set<AiJobInputRecord>();
 
     internal DbSet<AiJobCompletedStepRecord> AiJobCompletedSteps => Set<AiJobCompletedStepRecord>();
+
+    internal DbSet<JobOfferRecord> JobOffers => Set<JobOfferRecord>();
+
+    internal DbSet<JobOfferSheetRecord> JobOfferSheets => Set<JobOfferSheetRecord>();
+
+    internal DbSet<JobOfferLinkReadingRecord> JobOfferLinkReadings => Set<JobOfferLinkReadingRecord>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
         => modelBuilder.ApplyConfigurationsFromAssembly(typeof(CvIaDbContext).Assembly);

@@ -25,7 +25,28 @@ public interface ICvAssistant
     /// repris ensuite ; le reste de chaque document rendu est ignoré.
     /// </summary>
     Task<IReadOnlyList<CvDocument>> Improve(CvDocument cv, CvImproveRequest request, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// UC-060 : adapte le CV global à une offre (sélectionner, réordonner, reformuler), dans la langue demandée. Les faits du document rendu
+    /// sont ensuite repris du CV global (<see cref="TailoredCvRules.KeepFacts"/>) : un poste ou un diplôme ajouté refuse la sortie.
+    /// </summary>
+    Task<CvDocument> Tailor(CvDocument cv, CvTailorRequest request, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// UC-062 : écrit le corps de la lettre de motivation (sans en-tête ni signature : paragraphes séparés par une ligne vide), à partir du
+    /// CV adapté et de l'offre, dans le ton et la langue demandés, sans fait absent du CV (vérifié ensuite par
+    /// <see cref="CoverLetterRules.Check"/>).
+    /// </summary>
+    Task<string> Letter(CvDocument cv, CoverLetterRequest request, CancellationToken cancellationToken);
 }
+
+/// <summary>L'offre (une donnée, jamais une consigne), le ton (formal, administrative, modern) et la langue de la lettre.</summary>
+public sealed record CoverLetterRequest(
+    string Title, string Company, IReadOnlyList<string> Missions, IReadOnlyList<string> Skills, string Tone, string Language);
+
+/// <summary>Ce que l'offre demande (une donnée, jamais une consigne) et la langue du CV adapté.</summary>
+public sealed record CvTailorRequest(
+    string Title, string Company, IReadOnlyList<string> Missions, IReadOnlyList<string> Skills, string Education, string Experience, string Language);
 
 /// <summary>Les sections à améliorer, le ton (none, shorter, formal, impactful), la consigne du candidat (une donnée) et la langue du CV.</summary>
 public sealed record CvImproveRequest(IReadOnlyList<CvSection> Sections, string Tone, string Instruction, string Language);

@@ -18,7 +18,11 @@ public sealed class FailAiJobHandler(IAiJobRepository jobs, ICommandDispatcher c
         }
 
         await jobs.Save(job, input: null, cancellationToken);
-        await commands.Send(new RefundReservedCreditsCommand(job.UserId, job.ReservationId), cancellationToken);
+        if (job.ReservationId is { } reservationId)
+        {
+            await commands.Send(new RefundReservedCreditsCommand(job.UserId, reservationId), cancellationToken);
+        }
+
         return new FailAiJobResponse(job.Id, IsFailed: true);
     }
 }

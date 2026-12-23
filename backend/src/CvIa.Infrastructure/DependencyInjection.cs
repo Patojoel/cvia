@@ -3,6 +3,7 @@ using CvIa.Infrastructure.Billing;
 using CvIa.Infrastructure.Cv;
 using CvIa.Infrastructure.Documents;
 using CvIa.Infrastructure.Identity;
+using CvIa.Infrastructure.JobOffers;
 using CvIa.Infrastructure.Shared;
 using CvIa.Infrastructure.Shared.Outbox;
 using CvIa.Infrastructure.Shared.Persistence;
@@ -44,6 +45,7 @@ public static class DependencyInjection
         services.AddAiInfrastructure();
         services.AddCvInfrastructure();
         services.AddDocumentsInfrastructure();
+        services.AddJobOffersInfrastructure();
 
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<IIdGenerator, GuidV7IdGenerator>();

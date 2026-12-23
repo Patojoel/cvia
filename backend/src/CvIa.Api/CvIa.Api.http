@@ -407,3 +407,184 @@ Cookie: cvia_at=COLLER_LE_COOKIE
 ### UC-047 : lire les deux propositions (id rendu par la demande, une fois la tâche réussie)
 GET {{baseUrl}}/api/v1/me/cv/improvements/COLLER_L_ID
 Cookie: cvia_at=COLLER_LE_COOKIE
+
+### UC-050 : donner une offre par son texte (gratuit, lue en tâche de fond ; id UUID v7 du front)
+POST {{baseUrl}}/api/v1/me/job-offers
+Content-Type: application/json
+X-CvIa-Request: 1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+{ "id": "0194f000-0000-7000-8000-000000000050", "text": "Comptable confirmé\nEntreprise : Sotrac\nLieu : Douala\nLa société recrute un comptable pour son siège.\n- Tenir la comptabilité générale\nCompétences : Sage, Excel, fiscalité\nDiplôme : Licence\nExpérience : 3 ans" }
+
+### UC-051 : donner une offre par sa capture (multipart : image, id)
+POST {{baseUrl}}/api/v1/me/job-offers/images
+X-CvIa-Request: 1
+Cookie: cvia_at=COLLER_LE_COOKIE
+Content-Type: multipart/form-data; boundary=offre
+
+--offre
+Content-Disposition: form-data; name="id"
+
+0194f000-0000-7000-8000-000000000051
+--offre
+Content-Disposition: form-data; name="image"; filename="offre.png"
+Content-Type: image/png
+
+< ./offre.png
+--offre--
+
+### UC-052 : donner une offre par son lien (201 si le lien a été lu il y a moins de 30 jours, sinon 202)
+POST {{baseUrl}}/api/v1/me/job-offers/links
+Content-Type: application/json
+X-CvIa-Request: 1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+{ "id": "0194f000-0000-7000-8000-000000000052", "url": "https://exemple.cm/offres/42" }
+
+### UC-050 : lire l'offre (reading, ready avec sa fiche, ou failed avec son code)
+GET {{baseUrl}}/api/v1/me/job-offers/0194f000-0000-7000-8000-000000000050
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### UC-053 : corriger la fiche (version lue)
+PUT {{baseUrl}}/api/v1/me/job-offers/0194f000-0000-7000-8000-000000000050/sheet
+Content-Type: application/json
+X-CvIa-Request: 1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+{ "version": 1, "title": "Comptable confirmé", "company": "Sotrac", "location": "Douala", "contractType": "cdi", "missions": ["Tenir la comptabilité générale"], "skills": ["Sage", "Excel"], "education": "Licence", "experience": "3 ans", "language": "fr", "deadline": null }
+
+### UC-054 : score de correspondance avec son CV global (gratuit)
+GET {{baseUrl}}/api/v1/me/job-offers/0194f000-0000-7000-8000-000000000050/match
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### UC-060 : générer un CV adapté à une offre prête (3 crédits)
+POST {{baseUrl}}/api/v1/me/tailored-cvs
+Content-Type: application/json
+X-CvIa-Request: 1
+Idempotency-Key: tailor-demo-1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+{ "id": "0194f000-0000-7000-8000-000000000060", "offerId": "0194f000-0000-7000-8000-000000000050", "language": "fr" }
+
+### UC-060 : lire le CV adapté (generating, ready avec scores et écarts, ou failed)
+GET {{baseUrl}}/api/v1/me/tailored-cvs/0194f000-0000-7000-8000-000000000060
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### UC-061 : mes CV adaptés
+GET {{baseUrl}}/api/v1/me/tailored-cvs
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### UC-061 : renommer (version lue)
+PUT {{baseUrl}}/api/v1/me/tailored-cvs/0194f000-0000-7000-8000-000000000060/title
+Content-Type: application/json
+X-CvIa-Request: 1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+{ "version": 1, "title": "Sotrac, comptable" }
+
+### UC-061 : dupliquer (id de la copie généré par le front)
+POST {{baseUrl}}/api/v1/me/tailored-cvs/0194f000-0000-7000-8000-000000000060/copies
+Content-Type: application/json
+X-CvIa-Request: 1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+{ "id": "0194f000-0000-7000-8000-000000000061" }
+
+### UC-060 R8 : télécharger le CV adapté en PDF (gratuit)
+GET {{baseUrl}}/api/v1/me/tailored-cvs/0194f000-0000-7000-8000-000000000060/document.pdf?template=classic&format=africa_fr&showPhoto=true&language=fr
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### UC-061 : supprimer (définitif, sans remboursement)
+DELETE {{baseUrl}}/api/v1/me/tailored-cvs/0194f000-0000-7000-8000-000000000061
+X-CvIa-Request: 1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### UC-062 : le CV adapté avec sa lettre (4 crédits au lieu de 5)
+POST {{baseUrl}}/api/v1/me/tailored-cvs
+Content-Type: application/json
+X-CvIa-Request: 1
+Idempotency-Key: tailor-letter-1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+{ "id": "0194f000-0000-7000-8000-000000000062", "offerId": "0194f000-0000-7000-8000-000000000050", "language": "fr", "letterTone": "formal" }
+
+### UC-062 : écrire ou réécrire la lettre d'un CV adapté prêt (2 crédits)
+POST {{baseUrl}}/api/v1/me/tailored-cvs/0194f000-0000-7000-8000-000000000060/letter
+Content-Type: application/json
+X-CvIa-Request: 1
+Idempotency-Key: letter-1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+{ "tone": "modern" }
+
+### UC-062 : lire la lettre
+GET {{baseUrl}}/api/v1/me/tailored-cvs/0194f000-0000-7000-8000-000000000060/letter
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### UC-062 R7 : modifier la lettre à la main (version lue)
+PUT {{baseUrl}}/api/v1/me/tailored-cvs/0194f000-0000-7000-8000-000000000060/letter
+Content-Type: application/json
+X-CvIa-Request: 1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+{ "version": 1, "body": "Madame, Monsieur,\n\nMon texte." }
+
+### UC-062 R6 : la lettre en PDF (ou document.docx)
+GET {{baseUrl}}/api/v1/me/tailored-cvs/0194f000-0000-7000-8000-000000000060/letter/document.pdf
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### UC-062 R8 : versions de la lettre
+GET {{baseUrl}}/api/v1/me/tailored-cvs/0194f000-0000-7000-8000-000000000060/letter/versions
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### UC-062 R8 : revenir à une version de la lettre
+POST {{baseUrl}}/api/v1/me/tailored-cvs/0194f000-0000-7000-8000-000000000060/letter/versions/0194f000-0000-7000-8000-000000000070/restore
+X-CvIa-Request: 1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### UC-063 : sans CV global, depuis le brouillon des questions ciblées (4 crédits)
+POST {{baseUrl}}/api/v1/me/tailored-cvs/from-draft
+Content-Type: application/json
+X-CvIa-Request: 1
+Idempotency-Key: from-draft-1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+{ "id": "0194f000-0000-7000-8000-000000000063", "offerId": "0194f000-0000-7000-8000-000000000050", "language": "fr" }
+
+### UC-064 : enregistrer le CV adapté modifié (version lue, document complet)
+PUT {{baseUrl}}/api/v1/me/tailored-cvs/0194f000-0000-7000-8000-000000000060/document
+Content-Type: application/json
+X-CvIa-Request: 1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+{ "version": 1, "document": { "identity": { "fullName": "Awa Ngono", "headline": "Comptable", "city": "Douala", "phone": "", "email": "" }, "summary": "", "experiences": [], "educations": [], "skills": [], "languages": [], "projects": [], "volunteering": [], "interests": [] } }
+
+### UC-064 R2 : consigne IA sur un CV adapté (1 crédit)
+POST {{baseUrl}}/api/v1/me/cv/improvements
+Content-Type: application/json
+X-CvIa-Request: 1
+Idempotency-Key: improve-tailored-1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+{ "sections": ["summary"], "tone": "formal", "instruction": "Plus court", "language": "fr", "tailoredCvId": "0194f000-0000-7000-8000-000000000060" }
+
+### UC-065 : versions d'un CV adapté
+GET {{baseUrl}}/api/v1/me/tailored-cvs/0194f000-0000-7000-8000-000000000060/versions
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### UC-065 : revenir à une version (crée une nouvelle version)
+POST {{baseUrl}}/api/v1/me/tailored-cvs/0194f000-0000-7000-8000-000000000060/versions/0194f000-0000-7000-8000-000000000071/restore
+X-CvIa-Request: 1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### UC-067 : CV adaptés à mettre à jour depuis le CV global
+GET {{baseUrl}}/api/v1/me/tailored-cvs/updates
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### UC-067 : mettre à jour les CV choisis (gratuit, sans IA)
+POST {{baseUrl}}/api/v1/me/tailored-cvs/updates
+Content-Type: application/json
+X-CvIa-Request: 1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+{ "ids": ["0194f000-0000-7000-8000-000000000060"] }

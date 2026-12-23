@@ -33,8 +33,10 @@ export interface CvImprovement {
 }
 
 /** R7 : une section, 1 crédit ; plusieurs (« tout le CV »), 2 crédits. */
-export const improvementCost = (sections: readonly ImprovableSection[]) =>
-  new Set(sections).size <= 1 ? 1 : 2;
+export const improvementCost = (
+  sections: readonly ImprovableSection[],
+  onTailoredCv = false,
+) => (onTailoredCv || new Set(sections).size <= 1 ? 1 : 2);
 
 const filled = (value: string) => value.trim().length > 0;
 
@@ -156,7 +158,9 @@ export const applyImprovement = (
 export const canAffordImprovement = (
   balance: number | undefined,
   sections: readonly ImprovableSection[],
-) => balance === undefined || balance >= improvementCost(sections);
+  onTailoredCv = false,
+) =>
+  balance === undefined || balance >= improvementCost(sections, onTailoredCv);
 
 /**
  * La carte « Améliorer mon CV avec l'IA » de l'écran du CV : toutes les

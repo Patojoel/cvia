@@ -1,0 +1,188 @@
+import { describe, expect, it } from "vitest";
+
+import { createTestStore } from "@/shared/test-utils/createTestStore";
+
+import { tailoredCvsApi } from "../../infra/api/tailoredCvsApi";
+import { emptyCvDocument } from "../../models/CvDocument";
+import {
+  canAffordTailor,
+  hasCvForOffer,
+  isTailoredTitleValid,
+  scoreGain,
+  TAILORED_POLL_MS,
+  tailoredPollingInterval,
+  type TailoredCv,
+  type TailoredCvCard,
+} from "../../models/TailoredCv";
+import { deleteTailoredCvAsync } from "../../usecases/delete-tailored-cv/DeleteTailoredCvAsync";
+import { renameTailoredCvAsync } from "../../usecases/rename-tailored-cv/RenameTailoredCvAsync";
+import { requestTailoredCvAsync } from "../../usecases/request-tailored-cv/RequestTailoredCvAsync";
+import {
+  FakeTailoredCvsReadGateway,
+  FakeTailoredCvsWriteGateway,
+} from "./FakeTailoredCvsGateways";
+
+const tailored = (overrides: Partial<TailoredCv> = {}): TailoredCv => ({
+  id: "cv-1",
+  offerId: "offer-1",
+  title: "Comptable · Sotrac",
+  status: "ready",
+  errorCode: null,
+  document: emptyCvDocument(),
+  language: "fr",
+  scoreBefore: 40,
+  scoreAfter: 75,
+  missing: ["fiscalité"],
+  version: 1,
+  createdAt: "2026-12-23T08:00:00Z",
+  ...overrides,
+});
+
+const card = (overrides: Partial<TailoredCvCard> = {}): TailoredCvCard => ({
+  id: "cv-1",
+  offerId: "offer-1",
+  title: "Comptable · Sotrac",
+  status: "ready",
+  scoreAfter: 75,
+  createdAt: "2026-12-23T08:00:00Z",
+  ...overrides,
+});
+
+const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+function setup() {
+  const read = new FakeTailoredCvsReadGateway();
+  const write = new FakeTailoredCvsWriteGateway();
+  const { store, dispatch } = createTestStore({
+    candidate: {
+      cvs: { tailoredCvsReadGateway: read, tailoredCvsWriteGateway: write },
+    },
+  });
+  return { store, dispatch, read, write };
+}
+
+describe("CV adapté : règles (UC-060, UC-061)", () => {
+  it("se relit toutes les 2 s tant qu'il est en génération, plus après", () => {
+    expect(tailoredPollingInterval(undefined)).toBe(TAILORED_POLL_MS);
+    expect(tailoredPollingInterval(tailored({ status: "generating" }))).toBe(
+      TAILORED_POLL_MS,
+    );
+    expect(tailoredPollingInterval(tailored())).toBe(0);
+    expect(tailoredPollingInterval(tailored({ status: "failed" }))).toBe(0);
+  });
+
+  it("R10 : annonce un CV déjà fait pour la même offre", () => {
+    expect(hasCvForOffer([card()], "offer-1")).toBe(true);
+    expect(hasCvForOffer([card()], "offer-2")).toBe(false);
+    expect(hasCvForOffer(undefined, "offer-1")).toBe(false);
+  });
+
+  it("R1 : 3 crédits au moins pour générer", () => {
+    expect(canAffordTailor(3)).toBe(true);
+    expect(canAffordTailor(2)).toBe(false);
+    expect(canAffordTailor(undefined)).toBe(false);
+  });
+
+  it("le gain de score n'est jamais négatif", () => {
+    expect(scoreGain({ scoreBefore: 40, scoreAfter: 75 })).toBe(35);
+    expect(scoreGain({ scoreBefore: 80, scoreAfter: 70 })).toBe(0);
+    expect(scoreGain({ scoreBefore: null, scoreAfter: null })).toBe(0);
+  });
+
+  it("UC-061 R2 : un nom de 1 à 60 caractères, bords ignorés", () => {
+    expect(isTailoredTitleValid("  Comptable  ")).toBe(true);
+    expect(isTailoredTitleValid("   ")).toBe(false);
+    expect(isTailoredTitleValid("a".repeat(60))).toBe(true);
+    expect(isTailoredTitleValid("a".repeat(61))).toBe(false);
+  });
+});
+
+describe("CV adapté : lectures et écritures", () => {
+  it("lit un CV adapté, et refuse celui qui n'existe pas", async () => {
+    const { store, dispatch, read } = setup();
+    read.cvs.set("cv-1", tailored());
+
+    await dispatch(tailoredCvsApi.endpoints.getMyTailoredCv.initiate("cv-1"));
+    await dispatch(tailoredCvsApi.endpoints.getMyTailoredCv.initiate("cv-x"));
+
+    const state = store.getState();
+    expect(
+      tailoredCvsApi.endpoints.getMyTailoredCv.select("cv-1")(state).data
+        ?.title,
+    ).toBe("Comptable · Sotrac");
+    expect(
+      tailoredCvsApi.endpoints.getMyTailoredCv.select("cv-x")(state).error,
+    ).toMatchObject({ kind: "notFound", code: "TAILORED_CV_NOT_FOUND" });
+  });
+
+  it("une demande envoie l'offre, la langue et la clé, puis relit la liste", async () => {
+    const { dispatch, read, write } = setup();
+    const list = dispatch(
+      tailoredCvsApi.endpoints.listMyTailoredCvs.initiate(),
+    );
+    await list;
+    expect(read.calls.list).toBe(1);
+
+    const response = await dispatch(
+      requestTailoredCvAsync({
+        tailoredCvId: "cv-2",
+        offerId: "offer-1",
+        language: "en",
+        idempotencyKey: "key-1",
+      }),
+    ).unwrap();
+    await flush();
+
+    expect(response.tailoredCvId).toBe("cv-2");
+    expect(write.requests[0]).toMatchObject({
+      offerId: "offer-1",
+      language: "en",
+      idempotencyKey: "key-1",
+    });
+    expect(read.calls.list).toBe(2);
+    list.unsubscribe();
+  });
+
+  it("renommer envoie la version lue et relit le CV", async () => {
+    const { dispatch, read, write } = setup();
+    read.cvs.set("cv-1", tailored({ version: 4 }));
+    const sub = dispatch(
+      tailoredCvsApi.endpoints.getMyTailoredCv.initiate("cv-1"),
+    );
+    await sub;
+    const before = read.calls.cv;
+
+    await dispatch(
+      renameTailoredCvAsync({
+        tailoredCvId: "cv-1",
+        version: 4,
+        title: "Banque",
+      }),
+    ).unwrap();
+    await flush();
+
+    expect(write.renames[0]).toEqual({
+      tailoredCvId: "cv-1",
+      version: 4,
+      title: "Banque",
+    });
+    expect(read.calls.cv).toBeGreaterThan(before);
+    sub.unsubscribe();
+  });
+
+  it("supprimer relit la liste de Mes CV", async () => {
+    const { dispatch, read, write } = setup();
+    read.cards = [card()];
+    const list = dispatch(
+      tailoredCvsApi.endpoints.listMyTailoredCvs.initiate(),
+    );
+    await list;
+
+    await dispatch(deleteTailoredCvAsync({ tailoredCvId: "cv-1" })).unwrap();
+    await flush();
+
+    expect(write.deletions).toEqual([{ tailoredCvId: "cv-1" }]);
+    expect(read.calls.list).toBe(2);
+    list.unsubscribe();
+  });
+});

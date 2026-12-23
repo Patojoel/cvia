@@ -1,0 +1,99 @@
+using CvIa.Application.Cv;
+using CvIa.Application.Shared;
+using CvIa.Domain.Cv;
+using CvIa.Infrastructure.Shared.Persistence;
+
+using Microsoft.EntityFrameworkCore;
+
+namespace CvIa.Infrastructure.Cv.Persistence;
+
+/// <summary>
+/// Un CV adapté s'insère (INSERT strict), puis change avec la <c>version</c> lue ; son contenu s'écrit quand il change, et chaque changement
+/// ajoute une version (UC-065, 20 gardées).
+/// </summary>
+internal sealed class EfTailoredCvRepository(CvIaDbContext db, IIdGenerator ids, TimeProvider clock) : ITailoredCvRepository
+{
+    public async Task<TailoredCv?> FindOfOwner(Guid userId, Guid id, CancellationToken cancellationToken)
+    {
+        var record = await db.TailoredCvs.SingleOrDefaultAsync(c => c.Id == id && c.UserId == userId, cancellationToken);
+        if (record is null)
+        {
+            return null;
+        }
+
+        var content = await db.TailoredCvContents.SingleOrDefaultAsync(c => c.TailoredCvId == id && c.UserId == userId, cancellationToken);
+        return TailoredCv.Restore(
+            record.Id, record.UserId, record.OfferId, record.JobId, record.Title, record.CreatedAt,
+            content is null
+                ? null
+                : new TailoredCvContent(CvDocumentJson.Deserialize(content.Document), content.Language, content.ScoreBefore, content.ScoreAfter),
+            record.Version);
+    }
+
+    public async Task Save(TailoredCv cv, CancellationToken cancellationToken)
+    {
+        TailoredCvRecord record;
+        if (cv.IsNew)
+        {
+            record = new TailoredCvRecord { Id = cv.Id, UserId = cv.UserId, OfferId = cv.OfferId, JobId = cv.JobId, CreatedAt = cv.CreatedAt };
+            db.TailoredCvs.Add(record);
+        }
+        else
+        {
+            record = db.TailoredCvs.Local.Single(c => c.Id == cv.Id);
+            db.Entry(record).Property(c => c.Version).OriginalValue = cv.Version;
+            record.Version = cv.Version + 1;
+        }
+
+        record.Title = cv.Title;
+        if (cv.IsContentChanged && cv.Content is { } content)
+        {
+            var row = db.TailoredCvContents.Local.SingleOrDefault(c => c.TailoredCvId == cv.Id);
+            if (row is null)
+            {
+                row = new TailoredCvContentRecord { TailoredCvId = cv.Id, UserId = cv.UserId };
+                db.TailoredCvContents.Add(row);
+            }
+
+            row.Document = CvDocumentJson.Serialize(content.Document);
+            row.SchemaVersion = CvDocument.SchemaVersion;
+            row.Language = content.Language;
+            row.ScoreBefore = content.ScoreBefore;
+            row.ScoreAfter = content.ScoreAfter;
+
+            await CvVersions.KeepRecent(db, "tailored_cv_versions", cv.UserId, cv.Id, cancellationToken);
+            db.TailoredCvVersions.Add(new TailoredCvVersionRecord
+            {
+                Id = ids.NewId(),
+                TailoredCvId = cv.Id,
+                UserId = cv.UserId,
+                Document = row.Document,
+                SchemaVersion = CvDocument.SchemaVersion,
+                Reason = cv.ContentReason!,
+                CreatedAt = clock.GetUtcNow(),
+            });
+        }
+    }
+
+    public async Task<CvDocument?> FindVersion(Guid userId, Guid tailoredCvId, Guid versionId, CancellationToken cancellationToken)
+    {
+        var document = await db.TailoredCvVersions.AsNoTracking()
+            .Where(v => v.Id == versionId && v.TailoredCvId == tailoredCvId && v.UserId == userId)
+            .Select(v => v.Document)
+            .SingleOrDefaultAsync(cancellationToken);
+        return document is null ? null : CvDocumentJson.Deserialize(document);
+    }
+
+    public Task Delete(TailoredCv cv, CancellationToken cancellationToken)
+    {
+        var record = db.TailoredCvs.Local.Single(c => c.Id == cv.Id);
+        db.Entry(record).Property(c => c.Version).OriginalValue = cv.Version;
+        db.TailoredCvs.Remove(record);
+        if (db.TailoredCvContents.Local.SingleOrDefault(c => c.TailoredCvId == cv.Id) is { } content)
+        {
+            db.TailoredCvContents.Remove(content);
+        }
+
+        return Task.CompletedTask;
+    }
+}

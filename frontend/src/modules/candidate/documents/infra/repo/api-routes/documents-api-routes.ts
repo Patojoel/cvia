@@ -9,6 +9,12 @@ const render = (options: CvRenderOptions): string =>
     language: options.language,
   }).toString();
 
+/** Le CV global, ou un CV adapté (UC-060 R8) mis en page de la même façon. */
+const owner = (tailoredCvId?: string): string =>
+  tailoredCvId
+    ? `me/tailored-cvs/${encodeURIComponent(tailoredCvId)}`
+    : "me/cv";
+
 /** URL relatives à `VITE_API_BASE_URL`. */
 export const documentsApiRoutes = {
   myCvLayout: "me/cv/layout",
@@ -17,7 +23,11 @@ export const documentsApiRoutes = {
   myCvPhotoImage: (variant: CvPhotoVariant) => `me/cv/photo/${variant}`,
   myCvPhotoChoice: "me/cv/photo/choice",
   myCvPhotoRetouches: "me/cv/photo/retouches",
-  myCvPreview: (options: CvRenderOptions) => `me/cv/preview?${render(options)}`,
-  myCvDocument: (kind: CvFileKind, options: CvRenderOptions) =>
-    `me/cv/document.${kind}?${render(options)}`,
+  myCvPreview: (options: CvRenderOptions, tailoredCvId?: string) =>
+    `${owner(tailoredCvId)}/preview?${render(options)}`,
+  myCvDocument: (
+    kind: CvFileKind,
+    options: CvRenderOptions,
+    tailoredCvId?: string,
+  ) => `${owner(tailoredCvId)}/document.${kind}?${render(options)}`,
 } as const;

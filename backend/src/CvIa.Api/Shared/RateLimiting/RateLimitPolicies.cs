@@ -9,6 +9,8 @@ internal static class RateLimitPolicies
     public const string PaymentsPerUser = "payment-user";
     public const string WebhooksPerIp = "webhook-ip";
     public const string AiJobsPerUser = "ai-job-user";
+    public const string JobOffersPerUser = "job-offer-user";
     public const string AssistantPerUser = "ai-user";
     public const string DocumentsPerUser = "document-user";
+    public const string CvEditsPerUser = "cv-edit-user";
 }

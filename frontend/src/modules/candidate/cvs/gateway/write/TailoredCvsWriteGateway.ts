@@ -1,0 +1,57 @@
+import type { DeleteTailoredCvCommand } from "../../usecases/delete-tailored-cv/DeleteTailoredCvCommand";
+import type { DuplicateTailoredCvCommand } from "../../usecases/duplicate-tailored-cv/DuplicateTailoredCvCommand";
+import type { RenameTailoredCvCommand } from "../../usecases/rename-tailored-cv/RenameTailoredCvCommand";
+import type { RenameTailoredCvResponse } from "../../usecases/rename-tailored-cv/RenameTailoredCvResponse";
+import type { RequestTailoredCvCommand } from "../../usecases/request-tailored-cv/RequestTailoredCvCommand";
+import type { RequestTailoredCvResponse } from "../../usecases/request-tailored-cv/RequestTailoredCvResponse";
+
+import type { DownloadCoverLetterCommand } from "../../usecases/download-cover-letter/DownloadCoverLetterCommand";
+import type { EditCoverLetterCommand } from "../../usecases/edit-cover-letter/EditCoverLetterCommand";
+import type { EditCoverLetterResponse } from "../../usecases/edit-cover-letter/EditCoverLetterResponse";
+import type { EditTailoredCvCommand } from "../../usecases/edit-tailored-cv/EditTailoredCvCommand";
+import type { EditTailoredCvResponse } from "../../usecases/edit-tailored-cv/EditTailoredCvResponse";
+import type { RequestCoverLetterCommand } from "../../usecases/request-cover-letter/RequestCoverLetterCommand";
+import type { RequestCoverLetterResponse } from "../../usecases/request-cover-letter/RequestCoverLetterResponse";
+import type { RequestTailoredCvFromDraftCommand } from "../../usecases/request-tailored-cv-from-draft/RequestTailoredCvFromDraftCommand";
+import type { RestoreCoverLetterVersionCommand } from "../../usecases/restore-cover-letter-version/RestoreCoverLetterVersionCommand";
+import type { RestoreTailoredCvVersionCommand } from "../../usecases/restore-tailored-cv-version/RestoreTailoredCvVersionCommand";
+import type { UpdateTailoredCvsCommand } from "../../usecases/update-tailored-cvs/UpdateTailoredCvsCommand";
+import type { UpdateTailoredCvsResponse } from "../../usecases/update-tailored-cvs/UpdateTailoredCvsResponse";
+
+/** Port d'écriture des CV adaptés, de leurs versions et de leur lettre. */
+export interface TailoredCvsWriteGateway {
+  /** UC-060 : 3 crédits, `Idempotency-Key`. */
+  requestTailoredCv(
+    command: RequestTailoredCvCommand,
+  ): Promise<RequestTailoredCvResponse>;
+  renameTailoredCv(
+    command: RenameTailoredCvCommand,
+  ): Promise<RenameTailoredCvResponse>;
+  duplicateTailoredCv(command: DuplicateTailoredCvCommand): Promise<void>;
+  deleteTailoredCv(command: DeleteTailoredCvCommand): Promise<void>;
+  /** UC-063 : 4 crédits, `Idempotency-Key`. */
+  requestTailoredCvFromDraft(
+    command: RequestTailoredCvFromDraftCommand,
+  ): Promise<RequestTailoredCvResponse>;
+  editTailoredCv(
+    command: EditTailoredCvCommand,
+  ): Promise<EditTailoredCvResponse>;
+  restoreTailoredCvVersion(
+    command: RestoreTailoredCvVersionCommand,
+  ): Promise<void>;
+  updateTailoredCvs(
+    command: UpdateTailoredCvsCommand,
+  ): Promise<UpdateTailoredCvsResponse>;
+  /** UC-062 : 2 crédits, `Idempotency-Key`. */
+  requestCoverLetter(
+    command: RequestCoverLetterCommand,
+  ): Promise<RequestCoverLetterResponse>;
+  editCoverLetter(
+    command: EditCoverLetterCommand,
+  ): Promise<EditCoverLetterResponse>;
+  restoreCoverLetterVersion(
+    command: RestoreCoverLetterVersionCommand,
+  ): Promise<void>;
+  /** UC-062 R6 : une adresse `blob:` à libérer après usage. */
+  downloadCoverLetter(command: DownloadCoverLetterCommand): Promise<string>;
+}

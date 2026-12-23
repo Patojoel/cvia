@@ -23,7 +23,9 @@ public sealed class GetMyCvDocumentHandler(
     {
         var country = await DocumentCountries.OfUser(query.UserId, queries, countries, cancellationToken);
         CvLayout.Check(query.Template, query.Format, [.. country.Templates]);
-        var source = await sources.Find(query.UserId, cancellationToken) ?? throw new GlobalCvNotFound();
+        var source = query.TailoredCvId is { } tailoredCvId
+            ? await sources.FindTailored(query.UserId, tailoredCvId, cancellationToken) ?? throw new TailoredCvNotFound()
+            : await sources.Find(query.UserId, cancellationToken) ?? throw new GlobalCvNotFound();
 
         var style = await styles.Find(query.UserId, cancellationToken) ?? CvStyleSettings.Default;
         var printable = CvFormats.Apply(source.Document, query.Format, query.ShowPhoto, source.Photo is not null);
@@ -38,7 +40,7 @@ public sealed class GetMyCvDocumentHandler(
     }
 
     /// <summary>« Awa Ngono » devient « Awa_Ngono_CV » : lettres et chiffres sans accents, rien d'autre.</summary>
-    public static string FileName(string fullName)
+    public static string FileName(string fullName, string suffix = "CV")
     {
         var plain = new StringBuilder();
         foreach (var c in fullName.Normalize(NormalizationForm.FormD))
@@ -53,6 +55,6 @@ public sealed class GetMyCvDocumentHandler(
 
         var words = plain.ToString().Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(4);
         var name = string.Join('_', words);
-        return name.Length == 0 ? "CV" : $"{name}_CV";
+        return name.Length == 0 ? suffix : $"{name}_{suffix}";
     }
 }

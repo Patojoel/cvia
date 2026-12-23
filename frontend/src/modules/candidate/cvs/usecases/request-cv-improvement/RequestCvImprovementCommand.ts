@@ -10,4 +10,6 @@ export interface RequestCvImprovementCommand {
   instruction: string;
   language: "fr" | "en";
   idempotencyKey: string;
+  /** UC-064 R2 : la consigne porte sur ce CV adapté (1 crédit, quelle que soit la portée). */
+  tailoredCvId?: string;
 }

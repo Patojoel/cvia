@@ -73,7 +73,11 @@ export function GuidedPageView() {
             {formatMessage({ id: "cvs.guided.finishTitle" })}
           </h1>
           <p className="text-sm text-muted-foreground">
-            {formatMessage({ id: "cvs.guided.finishBody" })}
+            {formatMessage({
+              id: page.forOffer
+                ? "cvs.guided.finishBodyOffer"
+                : "cvs.guided.finishBody",
+            })}
           </p>
         </div>
         <ListGroup>
@@ -145,7 +149,9 @@ export function GuidedPageView() {
           >
             {page.saving && <Spinner />}
             {formatMessage({
-              id: "cvs.guided.create",
+              id: page.forOffer
+                ? "cvs.guided.createForOffer"
+                : "cvs.guided.create",
               values: {
                 cost: formatMessage({
                   id: "cvs.cost",

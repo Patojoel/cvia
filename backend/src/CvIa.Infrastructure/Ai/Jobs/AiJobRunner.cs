@@ -25,15 +25,37 @@ internal sealed partial class AiJobRunner(IServiceScopeFactory scopes, IOptions<
     {
         var pending = await PendingJobs(options.Value.BatchSize, cancellationToken);
         var done = 0;
+        var deferred = new List<(Guid JobId, Guid UserId)>();
         foreach (var (jobId, userId) in pending)
         {
-            done += await Run(jobId, userId, cancellationToken) ? 1 : 0;
+            switch (await Run(jobId, userId, cancellationToken))
+            {
+                case Outcome.Done:
+                    done++;
+                    break;
+                case Outcome.Deferred:
+                    deferred.Add((jobId, userId));
+                    break;
+            }
+        }
+
+        // UC-062 R2 : une tâche qui attendait une autre tâche de ce tour (la lettre et son CV) repasse une fois, tout de suite.
+        foreach (var (jobId, userId) in deferred)
+        {
+            done += await Run(jobId, userId, cancellationToken) == Outcome.Done ? 1 : 0;
         }
 
         return done;
     }
 
-    private async Task<bool> Run(Guid jobId, Guid userId, CancellationToken cancellationToken)
+    private enum Outcome
+    {
+        Done,
+        Skipped,
+        Deferred,
+    }
+
+    private async Task<Outcome> Run(Guid jobId, Guid userId, CancellationToken cancellationToken)
     {
         string errorCode = "AI_FAILED";
         for (var attempt = 1; attempt <= Attempts; attempt++)
@@ -45,7 +67,7 @@ internal sealed partial class AiJobRunner(IServiceScopeFactory scopes, IOptions<
                 var job = await jobs.Find(userId, jobId, cancellationToken);
                 if (job is null || job.Status != AiJobStatus.Pending)
                 {
-                    return false;
+                    return Outcome.Skipped;
                 }
 
                 var input = await jobs.FindInput(userId, jobId, cancellationToken);
@@ -57,7 +79,12 @@ internal sealed partial class AiJobRunner(IServiceScopeFactory scopes, IOptions<
                 }
 
                 await executor.Run(job, input, cancellationToken);
-                return true;
+                return Outcome.Done;
+            }
+            catch (AiJobDeferredException)
+            {
+                // Elle attend une autre tâche (UC-062 R2) : ni échec ni tentative, elle repasse plus tard.
+                return Outcome.Deferred;
             }
             catch (DomainError refusal) when (refusal is BusinessRuleViolation or ConflictError or NotFoundError)
             {
@@ -80,7 +107,7 @@ internal sealed partial class AiJobRunner(IServiceScopeFactory scopes, IOptions<
         await using var failScope = scopes.CreateAsyncScope();
         await failScope.ServiceProvider.GetRequiredService<ICommandDispatcher>()
             .Send(new FailAiJobCommand(userId, jobId, errorCode), cancellationToken);
-        return true;
+        return Outcome.Done;
     }
 
     private async Task<List<(Guid JobId, Guid UserId)>> PendingJobs(int limit, CancellationToken cancellationToken)
@@ -90,7 +117,7 @@ internal sealed partial class AiJobRunner(IServiceScopeFactory scopes, IOptions<
         // Tâche de fond, tous comptes : aucun filtre user_id, rien n'en sort vers un client.
         var rows = await db.AiJobs.AsNoTracking()
             .Where(j => !db.AiJobCompletedSteps.Any(s => s.JobId == j.Id))
-            .OrderBy(j => j.RequestedAt)
+            .OrderBy(j => j.RequestedAt).ThenBy(j => j.Id)
             .Select(j => new { j.Id, j.UserId })
             .Take(limit)
             .ToListAsync(cancellationToken);

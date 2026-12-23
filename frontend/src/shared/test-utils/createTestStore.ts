@@ -15,8 +15,14 @@ import { FakeCreditsReadGateway } from "@/modules/candidate/credits/tests/unit/F
 import { FakeCreditsWriteGateway } from "@/modules/candidate/credits/tests/unit/FakeCreditsWriteGateway";
 import { FakeCvsReadGateway } from "@/modules/candidate/cvs/tests/unit/FakeCvsReadGateway";
 import { FakeCvsWriteGateway } from "@/modules/candidate/cvs/tests/unit/FakeCvsWriteGateway";
+import {
+  FakeTailoredCvsReadGateway,
+  FakeTailoredCvsWriteGateway,
+} from "@/modules/candidate/cvs/tests/unit/FakeTailoredCvsGateways";
 import { FakeDocumentsReadGateway } from "@/modules/candidate/documents/tests/unit/FakeDocumentsReadGateway";
 import { FakeDocumentsWriteGateway } from "@/modules/candidate/documents/tests/unit/FakeDocumentsWriteGateway";
+import { FakeOffersReadGateway } from "@/modules/candidate/offers/tests/unit/FakeOffersReadGateway";
+import { FakeOffersWriteGateway } from "@/modules/candidate/offers/tests/unit/FakeOffersWriteGateway";
 import type { SystemDependencies } from "@/modules/system/config/SystemDependencies";
 import { FakeStatusReadGateway } from "@/modules/system/status/tests/unit/FakeStatusReadGateway";
 
@@ -50,12 +56,19 @@ export function createTestStore(overrides: TestDependencies = {}) {
       cvs: {
         cvsReadGateway: new FakeCvsReadGateway(),
         cvsWriteGateway: new FakeCvsWriteGateway(),
+        tailoredCvsReadGateway: new FakeTailoredCvsReadGateway(),
+        tailoredCvsWriteGateway: new FakeTailoredCvsWriteGateway(),
         ...overrides.candidate?.cvs,
       },
       documents: {
         documentsReadGateway: new FakeDocumentsReadGateway(),
         documentsWriteGateway: new FakeDocumentsWriteGateway(),
         ...overrides.candidate?.documents,
+      },
+      offers: {
+        offersReadGateway: new FakeOffersReadGateway(),
+        offersWriteGateway: new FakeOffersWriteGateway(),
+        ...overrides.candidate?.offers,
       },
     },
     system: {

@@ -19,6 +19,7 @@ import { deleteGlobalCvAsync } from "../../../../usecases/delete-global-cv/Delet
 import { useGetMyGlobalCvQuery } from "../../../api/cvsApi";
 import { cvsLocalStorage } from "../../../storage/cvsLocalStorage";
 import { cvsErrorMessage } from "../../cvsErrorMessage";
+import { useUpdateTailoredCvs } from "../../update-tailored-cvs/useUpdateTailoredCvs";
 
 /** Le message « CV global enregistré » reste 4 s. */
 const SAVED_NOTICE_MS = 4000;
@@ -40,9 +41,12 @@ export function useCvOverview(initial: GlobalCv) {
   const paper = useCvPaperSettings();
 
   // 3. État local
-  const [savedNotice, setSavedNotice] = useState(
+  const [justSaved] = useState(
     (location.state as { saved?: boolean } | null)?.saved === true,
   );
+  const [savedNotice, setSavedNotice] = useState(justSaved);
+  // UC-067 : un CV global enregistré propose de mettre à jour les CV adaptés.
+  const updates = useUpdateTailoredCvs(justSaved);
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<ErrorState | null>(null);
@@ -95,6 +99,7 @@ export function useCvOverview(initial: GlobalCv) {
     rows: cvOverviewRows(cv.document),
     paper,
     savedNotice,
+    updates,
     edit: () => void navigate(candidatePaths.cvEdit),
     openLayout: () => void navigate(candidatePaths.cvLayout),
     improveOffer: offer

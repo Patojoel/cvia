@@ -123,6 +123,64 @@ export const cvsEnLang: Record<keyof typeof cvsFrLang, string> = {
   "cvs.tailored.needGlobalText":
     "Every CV tailored to an offer starts from your main CV.",
   "cvs.tailored.createGlobal": "Create my main CV",
+  "cvs.tailor.title": "Your CV tailored to this offer",
+  "cvs.tailor.text":
+    "Your main CV is rewritten for this offer: nothing is made up, only the order and the wording change. About 30 seconds.",
+  "cvs.tailor.language": "CV language",
+  "cvs.tailor.language.fr": "French",
+  "cvs.tailor.language.en": "English",
+  "cvs.tailor.already":
+    "You already have a CV for this offer. A new one will be created next to it, and paid for.",
+  "cvs.tailor.balance":
+    "Balance: {balance, plural, one {# credit} other {# credits}}. Refunded if the generation fails.",
+  "cvs.tailor.notEnough":
+    "Balance: {balance, plural, one {# credit} other {# credits}}. This CV needs {cost}.",
+  "cvs.tailor.topUp": "Top up my credits",
+  "cvs.tailored.generating.title": "Your CV is being prepared",
+  "cvs.tailored.generating.text":
+    "Less than 30 seconds. You can leave this screen: the CV will wait for you in My CVs.",
+  "cvs.tailored.failed.title": "The CV could not be prepared",
+  "cvs.tailored.failed.refund": "Your credits have been refunded.",
+  "cvs.tailored.failed.back": "Back to the offer",
+  "cvs.tailored.createdOn": "Created on {date}",
+  "cvs.tailored.previewLabel": "Tailored CV preview",
+  "cvs.tailored.scoreTitle": "Match with the offer",
+  "cvs.tailored.scoreBefore": "Main CV",
+  "cvs.tailored.scoreAfter": "Tailored CV",
+  "cvs.tailored.gain": "{gain} points gained by tailoring.",
+  "cvs.tailored.missingTitle": "Asked by the offer, missing from your CV",
+  "cvs.tailored.missingHint":
+    "Do you have these skills? Add them to your main CV: nothing is added for you.",
+  "cvs.tailored.pdf": "Download as PDF",
+  "cvs.tailored.word": "Word",
+  "cvs.tailored.rename": "Rename",
+  "cvs.tailored.duplicate": "Duplicate",
+  "cvs.tailored.delete": "Delete",
+  "cvs.tailored.renameTitle": "Rename this CV",
+  "cvs.tailored.renameText":
+    "The name helps you find it in My CVs. It does not appear on the CV.",
+  "cvs.tailored.titleLabel": "CV name",
+  "cvs.tailored.titleHint": "1 to {max} characters.",
+  "cvs.tailored.renameConfirm": "Save the name",
+  "cvs.tailored.deleteTitle": "Delete this tailored CV?",
+  "cvs.tailored.deleteText":
+    "It disappears from My CVs. Credits spent are not refunded; your main CV does not change.",
+  "cvs.tailored.deleteConfirm": "Delete for good",
+  "cvs.tailored.deleteCancel": "Keep this CV",
+  "cvs.tailored.card.generating": "Being prepared · {date}",
+  "cvs.tailored.card.ready": "Score {score} out of 100 · {date}",
+  "cvs.tailored.card.failed": "Failed, credits refunded · {date}",
+  "cvs.errors.TAILORED_CV_NOT_FOUND":
+    "This tailored CV no longer exists. Find your CVs in My CVs.",
+  "cvs.errors.TAILORED_CV_NOT_READY":
+    "This CV is still being prepared. Wait for it to finish, then try again.",
+  "cvs.errors.TAILORED_CV_TITLE_INVALID":
+    "The name must be 1 to 60 characters.",
+  "cvs.errors.TAILORED_CV_LANGUAGE_INVALID": "Choose French or English.",
+  "cvs.errors.JOB_OFFER_NOT_READY":
+    "The offer is still being read. Wait for its sheet, then try again.",
+  "cvs.errors.JOB_OFFER_NOT_FOUND":
+    "This offer no longer exists. Add it again.",
   "cvs.edit.title": "Edit my CV",
   "cvs.edit.close": "Close",
   "cvs.edit.tabEdit": "Edit",
@@ -367,4 +425,106 @@ export const cvsEnLang: Record<keyof typeof cvsFrLang, string> = {
     "Tap a section to edit it. The preview follows your typing; nothing changes before Save.",
   "cvs.improve.sectionHint":
     "The AI rewrites this text with your information. Nothing changes without your approval.",
+  "cvs.errors.COVER_LETTER_NOT_FOUND":
+    "This letter does not exist yet. Request it from your tailored CV.",
+  "cvs.errors.COVER_LETTER_NOT_READY":
+    "The letter is still being written. Wait for it to finish, then try again.",
+  "cvs.errors.COVER_LETTER_TONE_INVALID":
+    "This tone does not exist. Choose formal, administrative or modern.",
+  "cvs.errors.COVER_LETTER_BODY_INVALID":
+    "The letter must contain text, 5000 characters at most.",
+  "cvs.errors.VERSION_NOT_FOUND":
+    "This version is no longer available. Open the list of versions again.",
+  "cvs.tailor.noGlobal":
+    "You do not have a global CV yet. Answer a few targeted questions about this offer: we create your global CV, then the tailored CV.",
+  "cvs.tailor.guidedCta":
+    "Answer the questions · {count, plural, one {# credit} other {# credits}} at the end",
+  "cvs.tailor.withLetter": "With the cover letter",
+  "cvs.tailor.withLetterHint":
+    "+1 credit: the letter is written with the CV, in the same language.",
+  "cvs.tailored.edit": "Edit",
+  "cvs.tailored.letter": "Letter",
+  "cvs.tailored.versions": "Versions",
+  "cvs.edit.tailoredTitle": "Edit this tailored CV",
+  "cvs.edit.tailoredIntro":
+    "Your changes only affect this CV. Saving creates a new version.",
+  "cvs.edit.tailoredNotReady":
+    "This CV is not ready yet: you can edit it once it is generated.",
+  "cvs.edit.tailoredBack": "Back to the tailored CV",
+  "cvs.guided.finishBodyOffer":
+    "Tap a section to review it. Create saves your global CV, then tailors it to the offer.",
+  "cvs.guided.createForOffer": "Create and tailor my CV · {cost}",
+  "cvs.letter.title": "Cover letter",
+  "cvs.letter.tone": "Tone",
+  "cvs.letter.tone.formal": "Formal",
+  "cvs.letter.tone.administrative": "Administrative",
+  "cvs.letter.tone.modern": "Modern",
+  "cvs.letter.toneHint.formal": "Classic and polite, for most companies.",
+  "cvs.letter.toneHint.administrative":
+    "Plain and by the rules, for a public exam or an administration.",
+  "cvs.letter.toneHint.modern": "Direct and warm, for a start-up or an NGO.",
+  "cvs.letter.write":
+    "Write the letter · {count, plural, one {# credit} other {# credits}}",
+  "cvs.letter.empty.title": "No letter yet",
+  "cvs.letter.empty.text":
+    "The letter uses the facts of this CV and the target offer, without inventing anything.",
+  "cvs.letter.writing.title": "Writing the letter",
+  "cvs.letter.writing.text":
+    "A few seconds. You can leave this screen, the letter will wait for you.",
+  "cvs.letter.failed.refund": "Your credits have been refunded.",
+  "cvs.letter.failed.retry": "Try again",
+  "cvs.letter.failed.kept": "Your tailored CV is kept.",
+  "cvs.letter.meta": "{tone} tone · edited on {date}",
+  "cvs.letter.editLabel": "Letter text",
+  "cvs.letter.editHint":
+    "{count} / {max} characters. Editing the letter is free.",
+  "cvs.letter.editCancel": "Cancel",
+  "cvs.letter.editSave": "Save",
+  "cvs.letter.edit": "Edit",
+  "cvs.letter.copy": "Copy",
+  "cvs.letter.copied": "Letter copied",
+  "cvs.letter.whatsapp": "WhatsApp",
+  "cvs.letter.changeTone": "Change tone",
+  "cvs.letter.versions": "Versions",
+  "cvs.letter.word": "Word",
+  "cvs.letter.pdf": "PDF",
+  "cvs.letter.requestTitle": "Write the letter",
+  "cvs.letter.requestText":
+    "Choose the tone. The letter is written in the CV's language.",
+  "cvs.letter.rewriteTitle": "Change tone",
+  "cvs.letter.rewriteText":
+    "A new letter replaces the current one, which stays in the versions.",
+  "cvs.letter.fileSuffix": "Letter",
+  "cvs.versions.letterTitle": "Letter versions",
+  "cvs.versions.cvTitle": "CV versions",
+  "cvs.versions.text":
+    "The last 20 versions are kept. Going back to a version creates a new one.",
+  "cvs.versions.reason.generated": "Generated",
+  "cvs.versions.reason.copied": "Copied",
+  "cvs.versions.reason.edited": "Edited",
+  "cvs.versions.reason.restored": "Restored",
+  "cvs.versions.reason.updated": "Updated from the global CV",
+  "cvs.versions.current": "Current · {date}",
+  "cvs.versions.restore": "Go back",
+  "cvs.push.title": "Add to your global CV?",
+  "cvs.push.text":
+    "This CV has items your global CV does not. Tick the ones to add.",
+  "cvs.push.section.experiences": "Experience",
+  "cvs.push.section.educations": "Education",
+  "cvs.push.section.skills": "Skill",
+  "cvs.push.section.languages": "Language",
+  "cvs.push.section.projects": "Project",
+  "cvs.push.section.volunteering": "Volunteering",
+  "cvs.push.section.interests": "Interest",
+  "cvs.push.confirm":
+    "{count, plural, =0 {Tick an item} one {Add # item} other {Add # items}}",
+  "cvs.push.skip": "Not now",
+  "cvs.updates.title": "Update your tailored CVs?",
+  "cvs.updates.text":
+    "These tailored CVs do not have your latest changes yet. Free, no AI.",
+  "cvs.updates.note":
+    "Additions and changes are copied; what you deleted stays in the tailored CVs.",
+  "cvs.updates.confirm":
+    "{count, plural, =0 {Tick a CV} one {Update # CV} other {Update # CVs}}",
+  "cvs.updates.skip": "Not now",
 };

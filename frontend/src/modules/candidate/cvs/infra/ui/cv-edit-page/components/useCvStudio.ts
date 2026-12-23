@@ -1,3 +1,4 @@
+import { skipToken } from "@reduxjs/toolkit/query";
 import { useRef, useState } from "react";
 import { useBlocker, useLocation, useNavigate } from "react-router-dom";
 
@@ -16,31 +17,58 @@ import {
   type EditedSection,
 } from "../../../../models/cvEditing";
 import type { GlobalCv } from "../../../../models/GlobalCv";
+import type { TailoredCv } from "../../../../models/TailoredCv";
 import { editGlobalCvAsync } from "../../../../usecases/edit-global-cv/EditGlobalCvAsync";
+import { editTailoredCvAsync } from "../../../../usecases/edit-tailored-cv/EditTailoredCvAsync";
 import { useGetMyGlobalCvQuery } from "../../../api/cvsApi";
+import { useGetMyTailoredCvQuery } from "../../../api/tailoredCvsApi";
 import { cvsLocalStorage } from "../../../storage/cvsLocalStorage";
 import type { ImprovableSection } from "../../../../models/cvImprovement";
 import { cvsErrorMessage } from "../../cvsErrorMessage";
 import { useCvImprove } from "../../cv-improve/useCvImprove";
 
 type Tab = "edit" | "preview";
+
+/** Le CV que l'éditeur modifie : le CV global (UC-036) ou un CV adapté prêt (UC-064). */
+export type StudioTarget =
+  | { kind: "global"; cv: GlobalCv }
+  | { kind: "tailored"; cv: TailoredCv & { document: CvDocument } };
+
+/** Résultat d'un enregistrement : la nouvelle version, ou le refus. */
+type Saved = { ok: true; version: number } | { ok: false; error: ErrorState };
 type SaveState = "idle" | "saving" | "conflict" | "error";
 
 /**
  * UC-036 : le CV se modifie avec son aperçu en direct, puis s'enregistre au
  * toucher d'« Enregistrer », qui ramène au CV. Pendant la saisie, une copie
  * reste sur le téléphone ; quitter avec des changements demande quoi faire.
+ * UC-064 : le même éditeur pour un CV adapté ; l'enregistrement crée une
+ * version (UC-065) et ramène au CV adapté, qui propose de remonter au CV
+ * global ce qui y manque (UC-066).
  */
-export function useCvStudio(initial: GlobalCv) {
+export function useCvStudio(target: StudioTarget) {
+  const initial = target.cv;
+  const isTailored = target.kind === "tailored";
   // 1. Paramètres et outils
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const { formatMessage, language } = useI18n();
   const location = useLocation();
 
-  // 2. Lectures
-  const query = useGetMyGlobalCvQuery();
+  // 2. Lectures : le CV relu après un conflit.
+  const globalQuery = useGetMyGlobalCvQuery(isTailored ? skipToken : undefined);
+  const tailoredQuery = useGetMyTailoredCvQuery(
+    isTailored ? initial.id : skipToken,
+  );
   const paper = useCvPaperSettings();
+  // Un CV adapté s'affiche et s'améliore dans sa langue (UC-060 R7).
+  const cvLanguage =
+    target.kind === "tailored"
+      ? target.cv.language
+      : (paper.options?.language ?? defaultCvLanguage(language));
+  const backHref = isTailored
+    ? candidatePaths.tailoredCv(initial.id)
+    : candidatePaths.globalCv;
 
   // 3. État local : la copie reprise du téléphone, ou le CV enregistré.
   const [restored] = useState(() =>
@@ -78,37 +106,56 @@ export function useCvStudio(initial: GlobalCv) {
   const [request] = useState(() => editorRequestOf(location.state));
   const improve = useCvImprove({
     document,
-    language: paper.options?.language ?? defaultCvLanguage(language),
+    language: cvLanguage,
     onKeep: change,
     initialSections: request.improve,
+    tailoredCvId: isTailored ? initial.id : undefined,
   });
+
+  const send = async (): Promise<Saved> => {
+    if (isTailored) {
+      const result = await dispatch(
+        editTailoredCvAsync({ tailoredCvId: initial.id, document, version }),
+      );
+      return editTailoredCvAsync.fulfilled.match(result)
+        ? { ok: true, version: result.payload.version }
+        : { ok: false, error: result.payload ?? { kind: "unknown" } };
+    }
+    const result = await dispatch(editGlobalCvAsync({ document, version }));
+    return editGlobalCvAsync.fulfilled.match(result)
+      ? { ok: true, version: result.payload.version }
+      : { ok: false, error: result.payload ?? { kind: "unknown" } };
+  };
 
   const save = async (): Promise<boolean> => {
     setState("saving");
     setError(null);
-    const result = await dispatch(editGlobalCvAsync({ document, version }));
-    if (editGlobalCvAsync.fulfilled.match(result)) {
+    const result = await send();
+    if (result.ok) {
       cvsLocalStorage.clearUnsaved(initial.id);
-      setVersion(result.payload.version);
+      setVersion(result.version);
       setBaseline(document);
       setState("idle");
       return true;
     }
-    const refusal = result.payload ?? { kind: "unknown" as const };
-    setError(refusal);
-    setState(refusal.code === "CONCURRENCY_CONFLICT" ? "conflict" : "error");
+    setError(result.error);
+    setState(
+      result.error.code === "CONCURRENCY_CONFLICT" ? "conflict" : "error",
+    );
     return false;
   };
 
   const saveAndClose = async () => {
     if (!(await save())) return;
     leaving.current = true;
-    void navigate(candidatePaths.globalCv, { state: { saved: true } });
+    void navigate(backHref, { state: { saved: true } });
   };
 
   // 7. Contrat rendu à la vue
   return {
+    isTailored,
     document,
+    cvLanguage,
     change,
     openSections: request.open,
     improve,
@@ -126,15 +173,17 @@ export function useCvStudio(initial: GlobalCv) {
     saveState: state,
     errorMessage: error ? cvsErrorMessage(error, formatMessage) : null,
     save: () => void saveAndClose(),
-    close: () => void navigate(candidatePaths.globalCv),
+    close: () => void navigate(backHref),
     /** Conflit : on reprend la version enregistrée par l'autre appareil. */
     reload: async () => {
-      const fresh = await query.refetch();
-      if (fresh.data) {
+      const fresh = isTailored
+        ? (await tailoredQuery.refetch()).data
+        : (await globalQuery.refetch()).data;
+      if (fresh?.document) {
         cvsLocalStorage.clearUnsaved(initial.id);
-        setVersion(fresh.data.version);
-        setBaseline(fresh.data.document);
-        setDocument(fresh.data.document);
+        setVersion(fresh.version);
+        setBaseline(fresh.document);
+        setDocument(fresh.document);
         setError(null);
         setState("idle");
       }

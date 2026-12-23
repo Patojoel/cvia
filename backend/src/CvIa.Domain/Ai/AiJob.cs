@@ -3,12 +3,13 @@ using CvIa.Domain.Shared;
 namespace CvIa.Domain.Ai;
 
 /// <summary>
-/// Une tâche IA payante (backend/CLAUDE.md I.6) : demandée avec ses crédits réservés (<see cref="ReservationId"/>), puis terminée une fois,
+/// Une tâche IA (backend/CLAUDE.md I.6) : demandée avec ses crédits réservés (<see cref="ReservationId"/>, vide pour une tâche gratuite
+/// comme la lecture d'une offre), puis terminée une fois,
 /// réussie ou échouée. Son statut se déduit de <see cref="Completion"/>. Clé d'idempotence unique par compte : un rejeu rend la même tâche.
 /// </summary>
 public sealed class AiJob : AggregateRoot
 {
-    private AiJob(Guid id, Guid userId, string kind, Guid reservationId, string idempotencyKey, DateTimeOffset requestedAt, AiJobCompletion? completion, int? version)
+    private AiJob(Guid id, Guid userId, string kind, Guid? reservationId, string idempotencyKey, DateTimeOffset requestedAt, AiJobCompletion? completion, int? version)
         : base(id, version ?? 0)
     {
         UserId = userId;
@@ -24,7 +25,8 @@ public sealed class AiJob : AggregateRoot
 
     public string Kind { get; }
 
-    public Guid ReservationId { get; }
+    /// <summary>La réservation des crédits ; <c>null</c> pour une tâche gratuite (rien à débiter ni à rendre).</summary>
+    public Guid? ReservationId { get; }
 
     public string IdempotencyKey { get; }
 
@@ -45,16 +47,20 @@ public sealed class AiJob : AggregateRoot
         _ => AiJobStatus.Failed,
     };
 
-    public static AiJob Request(Guid id, Guid userId, string kind, Guid reservationId, string idempotencyKey, DateTimeOffset now)
+    public static AiJob Request(Guid id, Guid userId, string kind, Guid? reservationId, string idempotencyKey, DateTimeOffset now)
     {
         ArgumentOutOfRangeException.ThrowIfEqual(userId, Guid.Empty);
-        ArgumentOutOfRangeException.ThrowIfEqual(reservationId, Guid.Empty);
+        if (reservationId == Guid.Empty)
+        {
+            throw new ArgumentOutOfRangeException(nameof(reservationId));
+        }
+
         ArgumentException.ThrowIfNullOrWhiteSpace(kind);
         ArgumentException.ThrowIfNullOrWhiteSpace(idempotencyKey);
         return new AiJob(id, userId, kind, reservationId, idempotencyKey, now, completion: null, version: null);
     }
 
-    public static AiJob Restore(Guid id, Guid userId, string kind, Guid reservationId, string idempotencyKey, DateTimeOffset requestedAt, AiJobCompletion? completion) =>
+    public static AiJob Restore(Guid id, Guid userId, string kind, Guid? reservationId, string idempotencyKey, DateTimeOffset requestedAt, AiJobCompletion? completion) =>
         new(id, userId, kind, reservationId, idempotencyKey, requestedAt, completion, version: 0);
 
     /// <summary>La tâche a réussi. Déjà terminée : rien, et <c>false</c> (une tâche se rejoue sans double effet).</summary>
@@ -105,4 +111,8 @@ public static class AiJobKinds
     public const string CvCompose = "cv.compose";
     public const string PhotoRetouch = "photo.retouch";
     public const string CvImprove = "cv.improve";
+    public const string OfferRead = "offer.read";
+    public const string CvTailor = "cv.tailor";
+    public const string CvLetter = "cv.letter";
+    public const string CvComposeTailor = "cv.compose_tailor";
 }

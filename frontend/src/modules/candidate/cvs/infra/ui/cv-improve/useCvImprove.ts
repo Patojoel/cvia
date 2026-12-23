@@ -38,6 +38,8 @@ interface Options {
   onKeep: (next: CvDocument) => void;
   /** Sections demandées en arrivant (depuis le CV ou un conseil) : la feuille s'ouvre. */
   initialSections?: ImprovableSection[] | null;
+  /** UC-064 R2 : améliorer ce CV adapté (1 crédit) plutôt que le CV global. */
+  tailoredCvId?: string;
 }
 
 /**
@@ -50,6 +52,7 @@ export function useCvImprove({
   language,
   onKeep,
   initialSections = null,
+  tailoredCvId,
 }: Options) {
   // 1. Paramètres et outils
   const dispatch = useAppDispatch();
@@ -86,7 +89,8 @@ export function useCvImprove({
 
   // 4. Valeurs dérivées
   const requested = sections ?? [];
-  const cost = improvementCost(requested);
+  const onTailoredCv = tailoredCvId !== undefined;
+  const cost = improvementCost(requested, onTailoredCv);
   const phase = improvementPhase({
     opened: sections !== null,
     requested: jobId !== null,
@@ -122,6 +126,7 @@ export function useCvImprove({
         instruction,
         language,
         idempotencyKey,
+        tailoredCvId,
       }),
     );
     setPending(false);
@@ -153,7 +158,7 @@ export function useCvImprove({
     },
     cost,
     balance: balance ?? null,
-    canAfford: canAffordImprovement(balance, requested),
+    canAfford: canAffordImprovement(balance, requested, onTailoredCv),
     pending,
     errorMessage: error ? cvsErrorMessage(error, formatMessage) : null,
     failedMessage:

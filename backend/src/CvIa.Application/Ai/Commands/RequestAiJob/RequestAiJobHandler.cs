@@ -7,7 +7,7 @@ namespace CvIa.Application.Ai.Commands.RequestAiJob;
 
 /// <summary>
 /// backend/CLAUDE.md I.6, étape 1 : réserve les crédits (UC-025, commande imbriquée : même transaction) puis enregistre la tâche.
-/// Solde trop bas : <c>INSUFFICIENT_CREDITS</c>, rien n'est écrit. Même clé : même tâche, sans nouvelle réservation.
+/// Une tâche à 0 crédit ne réserve rien. Solde trop bas : <c>INSUFFICIENT_CREDITS</c>, rien n'est écrit. Même clé : même tâche, sans nouvelle réservation.
 /// </summary>
 public sealed class RequestAiJobHandler(IAiJobRepository jobs, ICommandDispatcher commands, IIdGenerator ids, TimeProvider clock)
     : ICommandHandler<RequestAiJobCommand, RequestAiJobResponse>
@@ -21,8 +21,10 @@ public sealed class RequestAiJobHandler(IAiJobRepository jobs, ICommandDispatche
         }
 
         var jobId = ids.NewId();
-        var reservation = await commands.Send(new ReserveCreditsCommand(command.UserId, jobId, command.Credits), cancellationToken);
-        var job = AiJob.Request(jobId, command.UserId, command.Kind, reservation.ReservationId, command.IdempotencyKey, clock.GetUtcNow());
+        Guid? reservationId = command.Credits == 0
+            ? null
+            : (await commands.Send(new ReserveCreditsCommand(command.UserId, jobId, command.Credits), cancellationToken)).ReservationId;
+        var job = AiJob.Request(jobId, command.UserId, command.Kind, reservationId, command.IdempotencyKey, clock.GetUtcNow());
         await jobs.Save(job, command.Input, cancellationToken);
         return new RequestAiJobResponse(job.Id);
     }

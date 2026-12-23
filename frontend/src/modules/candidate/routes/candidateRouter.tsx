@@ -6,14 +6,17 @@ import { createRequireSessionLoader } from "@/modules/auth/infra/loaders/session
 import { createGetMyCreditsLoader } from "../credits/infra/loaders/GetMyCreditsLoader";
 import {
   createCvEditLoader,
+  createCoverLetterLoader,
   createCvsLoader,
   createGuidedLoader,
+  createTailoredCvLoader,
   createTailoredCvsLoader,
 } from "../cvs/infra/loaders/CvsLoaders";
 import {
   createLayoutLoader,
   createPhotoLoader,
 } from "../documents/infra/loaders/DocumentsLoaders";
+import { createOfferLoader } from "../offers/infra/loaders/OffersLoaders";
 import { createGetApiStatusLoader } from "@/modules/system/status/infra/loaders/GetApiStatusLoader";
 
 import { CandidateLayout } from "../layouts/CandidateLayout";
@@ -40,6 +43,11 @@ const credits: AppCrumb = {
   titleId: "nav.credits",
   href: candidatePaths.credits,
 };
+const newOffer: AppCrumb = {
+  titleId: "nav.newOffer",
+  href: candidatePaths.newOffer,
+};
+const cvs: AppCrumb = { titleId: "nav.cvs", href: candidatePaths.cvs };
 const page = (titleId: AppCrumb["titleId"]): AppCrumb => ({ titleId });
 
 /**
@@ -70,6 +78,38 @@ export const candidateRoutes = (store: AppStore): RouteObject[] => [
             (
               await import("../cvs/infra/ui/tailored-cvs-page/TailoredCvsPageView")
             ).TailoredCvsPageView,
+        },
+      },
+      {
+        path: CANDIDATE_ROUTES.tailoredCv,
+        handle: crumbs(cvs, page("crumb.tailoredCv")),
+        loader: createTailoredCvLoader(store),
+        lazy: {
+          Component: async () =>
+            (
+              await import("../cvs/infra/ui/tailored-cv-page/TailoredCvPageView")
+            ).TailoredCvPageView,
+        },
+      },
+      {
+        path: CANDIDATE_ROUTES.tailoredCvEdit,
+        handle: crumbs(cvs, page("crumb.tailoredEdit")),
+        loader: createTailoredCvLoader(store),
+        lazy: {
+          Component: async () =>
+            (
+              await import("../cvs/infra/ui/cv-edit-page/TailoredCvEditPageView")
+            ).TailoredCvEditPageView,
+        },
+      },
+      {
+        path: CANDIDATE_ROUTES.tailoredCvLetter,
+        handle: crumbs(cvs, page("crumb.letter")),
+        loader: createCoverLetterLoader(store),
+        lazy: {
+          Component: async () =>
+            (await import("../cvs/infra/ui/letter-page/LetterPageView"))
+              .LetterPageView,
         },
       },
       {
@@ -187,6 +227,16 @@ export const candidateRoutes = (store: AppStore): RouteObject[] => [
           Component: async () =>
             (await import("../offers/infra/ui/new-offer-page/NewOfferPageView"))
               .NewOfferPageView,
+        },
+      },
+      {
+        path: CANDIDATE_ROUTES.offer,
+        handle: crumbs(newOffer, page("crumb.offer")),
+        loader: createOfferLoader(store),
+        lazy: {
+          Component: async () =>
+            (await import("../offers/infra/ui/offer-page/OfferPageView"))
+              .OfferPageView,
         },
       },
       {

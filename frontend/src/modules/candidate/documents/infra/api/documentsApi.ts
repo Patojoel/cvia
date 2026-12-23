@@ -57,7 +57,11 @@ export const documentsApi = api.injectEndpoints({
     }),
     getMyCvPreview: build.query<
       string,
-      CvRenderOptions & { version: string; style: string }
+      CvRenderOptions & {
+        version: string;
+        style: string;
+        tailoredCvId?: string;
+      }
     >({
       // `version` (la photo) et `style` (l'apparence enregistrée) ne partent pas à l'API :
       // ils font seulement relire l'aperçu.
@@ -68,6 +72,7 @@ export const documentsApi = api.injectEndpoints({
             format: arg.format,
             showPhoto: arg.showPhoto,
             language: arg.language,
+            tailoredCvId: arg.tailoredCvId,
           },
           signal,
         ),

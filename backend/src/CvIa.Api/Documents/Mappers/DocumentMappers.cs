@@ -14,6 +14,6 @@ internal static class DocumentMappers
     public static SaveCvStyleCommand ToCommand(SaveCvStyleRequest body, ICurrentUser user) =>
         new(user.UserId, body.Font, body.TextSize, body.Spacing, body.PhotoShape, body.Accent, body.TextColor, body.Background);
 
-    public static GetMyCvDocumentQuery ToQuery(CvFileKind kind, CvDocumentRequest query, ICurrentUser user) =>
-        new(user.UserId, kind, query.Template, query.Format, query.ShowPhoto, query.Language);
+    public static GetMyCvDocumentQuery ToQuery(CvFileKind kind, CvDocumentRequest query, ICurrentUser user, Guid? tailoredCvId = null) =>
+        new(user.UserId, kind, query.Template, query.Format, query.ShowPhoto, query.Language, tailoredCvId);
 }

@@ -5,6 +5,7 @@ import { creditsApi } from "@/modules/candidate/credits/infra/api/creditsApi";
 import { documentsApi } from "@/modules/candidate/documents/infra/api/documentsApi";
 
 import { cvsApi } from "../api/cvsApi";
+import { tailoredCvsApi } from "../api/tailoredCvsApi";
 
 /** La mise en page et la photo, pour dessiner l'aperçu du CV. */
 const prefetchPaper = (store: AppStore) => {
@@ -27,6 +28,28 @@ export const createTailoredCvsLoader =
   (store: AppStore): LoaderFunction =>
   () => {
     store.dispatch(cvsApi.util.prefetch("getMyGlobalCv", undefined, {}));
+    store.dispatch(
+      tailoredCvsApi.util.prefetch("listMyTailoredCvs", undefined, {
+        force: true,
+      }),
+    );
+    return null;
+  };
+
+/** UC-060 : le CV adapté ouvert. */
+export const createTailoredCvLoader =
+  (store: AppStore): LoaderFunction =>
+  ({ params }) => {
+    prefetchPaper(store);
+    store.dispatch(
+      tailoredCvsApi.util.prefetch(
+        "getMyTailoredCv",
+        params.tailoredCvId ?? "",
+        {
+          force: true,
+        },
+      ),
+    );
     return null;
   };
 
@@ -49,5 +72,21 @@ export const createGuidedLoader =
       cvsApi.util.prefetch("getMyCvDraft", undefined, { force: true }),
     );
     store.dispatch(creditsApi.util.prefetch("getMyCredits", undefined, {}));
+    return null;
+  };
+
+/** UC-062 : la lettre du CV adapté (404 tant qu'aucune n'a été demandée) et son CV. */
+export const createCoverLetterLoader =
+  (store: AppStore): LoaderFunction =>
+  ({ params }) => {
+    const tailoredCvId = params.tailoredCvId ?? "";
+    store.dispatch(
+      tailoredCvsApi.util.prefetch("getMyTailoredCv", tailoredCvId, {}),
+    );
+    store.dispatch(
+      tailoredCvsApi.util.prefetch("getMyCoverLetter", tailoredCvId, {
+        force: true,
+      }),
+    );
     return null;
   };

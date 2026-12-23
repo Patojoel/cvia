@@ -4,9 +4,21 @@ Un seul cas d'usage « En cours » à la fois (skill `backend-workflow`). L'ordr
 
 ## En cours
 
-Offres et CV adaptés, UC-050 à UC-061 : `docs/use-cases/UC-050-061-offres-cv-adaptes.md`. Le découpage et les maquettes sont validés par le user le 2026-12-22. UC-050 (coller le texte d'une offre) vient en premier.
+Aucun. Le cœur IA (phase 2) est écrit, back et front. Le suivant est à choisir avec le user : bêta Cameroun (Referral, Admin) ou ajouts MVP du 2026-12-22.
+
+- À confirmer par le user : l'exception `job_offer_link_readings` sans `user_id` (`docs/domains.md`).
 
 ## Terminé
+
+UC-062 à UC-067 Lettre, CV sans CV global, modifier, versions, remonter, mettre à jour, terminés le 2026-12-23 en mode light (`docs/use-cases/UC-062-067-lettre-modifier-versions.md`).
+
+- Backend : tables `cover_letters`, `tailored_cv_versions`, `cover_letter_versions` (migration `CoverLettersAndVersions`, avec reprise des contenus existants en version « générée ») ; tâches `cv.compose_tailor` et `cv.cover_letter` ; lettre 2 crédits, CV avec lettre 4, CV sans CV global 4 ; anti-invention de la lettre (chiffres et noms propres) ; 20 versions gardées ; mise à jour des CV adaptés sans IA.
+- Le runner rejoue une seule fois, à la fin du même tour, une tâche qui attend une autre tâche (lettre lancée avant son CV).
+- Audit `backend-security` : 0 critique ; 2 importants et 2 mineurs corrigés (CV global gratuit en supprimant pendant la génération, invention dans la lettre, lettre périmée, limites de débit). Suite complète : 997 tests au vert.
+- Front : lettre (tons, rédaction suivie, retouche, copier, WhatsApp, PDF, Word, versions), case « Avec la lettre » sur l'offre, parcours guidé depuis une offre, éditeur du CV adapté, versions, feuilles UC-066 et UC-067 ; `npm run check` au vert (225 tests). Écrans non vérifiés dans un navigateur.
+- Reste noté : clés étrangères composites (`user_id`, id) en durcissement ; l'échec du CV dans le lot CV et lettre (4 crédits rendus) est vérifié par lecture du code, pas par un E2E.
+
+UC-050 à UC-061 Offres et CV adaptés, terminés le 2026-12-23 en mode light (`docs/use-cases/UC-050-061-offres-cv-adaptes.md`) : texte, capture, lien (garde SSRF), correction de fiche, score, CV adapté à 3 crédits, renommer, dupliquer, supprimer, PDF et Word. Écarts MVP notés dans la fiche.
 
 UC-048 Personnaliser l'apparence du CV, terminé le 2026-12-22 en mode light, sans agents (`docs/use-cases/UC-047-048-ameliorer-ia-personnaliser.md`).
 
@@ -99,12 +111,18 @@ Les modules ci-dessous restent **à découper par `usecase-writer`**. Les identi
 |---|---|---|
 | 1. Socle | Billing | découpé plus haut (UC-020 à UC-025) ; 5 crédits offerts (décision du user 2026-12-21) |
 | 1. Socle | Cv (CV global) | **terminé** (UC-031 à UC-036, 2026-12-21). CVG-01 à CVG-06. Demande du user (2026-12-20) : un **parcours d'accueil après l'inscription** qui mène à la création du CV global (écrans E05 choix de la méthode, E06 question guidée avec barre de progression, E07 vérification d'import), plus d'autres aides de prise en main à préciser. Réutiliser les briques des écrans de connexion (carrousel, progression, barre du haut). |
-| 2. Cœur IA | JobOffers | découpé (UC-050 à UC-054, fiche UC-050-061) |
-| 2. Cœur IA | Cv (CV adaptés, lettres) | UC-060, UC-061 (fiche UC-050-061), puis UC-062 lettre, UC-063 CV sans CV global |
-| 2. Cœur IA | Cv (modification, versions) | UC-047 (EDIT-02 sur le CV global), puis UC-064 à UC-067 (EDIT-01 à EDIT-05 sur les CV adaptés) |
+| 2. Cœur IA | JobOffers | **terminé** (UC-050 à UC-054, 2026-12-23) |
+| 2. Cœur IA | Cv (CV adaptés, lettres) | **terminé** (UC-060 à UC-063, 2026-12-23) |
+| 2. Cœur IA | Cv (modification, versions) | **terminé** (UC-047, UC-064 à UC-067, 2026-12-23) |
 | 2. Cœur IA | Documents (modèles, PDF) | **terminé** (UC-040 à UC-046, 2026-12-22), EXP-01 à EXP-03 ; Word, formats par pays et retouche en plus |
 | 3. Bêta | Referral | PAY-04 ; vérifie le code parrain rattaché au compte à l'inscription (UC-003, UC-004) |
 | 3. Bêta | Admin | pays, packs, moyens de paiement, prompts, coûts |
+| MVP (ajout du 2026-12-22, PRD §3 et §4.8) | Documents | FMT-01 formats Europass et Canada (Canada déjà fait par UC-040 à UC-046) ; SHARE-01 envoi sur WhatsApp ; SHARE-02 lien public et QR code |
+| MVP (ajout du 2026-12-22) | Cv | TRAD-01 traduction FR et EN (2 crédits) ; MSG-01 message de candidature (1 crédit) |
+| MVP (ajout du 2026-12-22) | JobOffers | ALERT-01 alertes d'offres (offres déjà analysées et flux publics autorisés, notification push ou e-mail) ; TRACK-01 suivi des candidatures |
+| MVP (ajout du 2026-12-22) | Portfolio (nouveau module) | PORT-01 portfolio en ligne avec modèles par métier ; PORT-02 description des projets par l'IA (1 crédit) |
+| V2 | WhatsApp, Interview, Concours | bot WhatsApp, simulation d'entretien texte et vocal, préparation aux concours administratifs, titre et résumé LinkedIn |
+| Plus tard | B2B, Recruteurs | espace écoles et ONG, espace recruteurs |
 
 ## Reporté (constats de l'audit sécurité UC-000)
 

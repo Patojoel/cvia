@@ -22,18 +22,21 @@ import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { CvPaper } from "@/modules/candidate/documents/infra/ui/components/CvPaper";
 import { cn } from "@/shared/lib/utils";
 
-import type { GlobalCv } from "../../../../models/GlobalCv";
 import { CvDocumentEditor } from "../../cv-editor/CvDocumentEditor";
 import { CvImproveSheetView } from "../../cv-improve/CvImproveSheetView";
-import { useCvStudio, type CvStudioBehavior } from "./useCvStudio";
+import {
+  useCvStudio,
+  type CvStudioBehavior,
+  type StudioTarget,
+} from "./useCvStudio";
 
 /**
  * L'éditeur avec aperçu. Téléphone : onglets Modifier et Aperçu, vignette du
  * CV dans la barre du bas. Ordinateur : le formulaire et le CV côte à côte.
  */
-export function CvStudioView({ globalCv }: { globalCv: GlobalCv }) {
+export function CvStudioView({ target }: { target: StudioTarget }) {
   const { formatMessage } = useI18n();
-  const studio = useCvStudio(globalCv);
+  const studio = useCvStudio(target);
 
   return (
     <section className="flex flex-1 flex-col gap-3">
@@ -49,7 +52,9 @@ export function CvStudioView({ globalCv }: { globalCv: GlobalCv }) {
           <XIcon className="size-5" aria-hidden="true" />
         </Button>
         <h1 className="flex-1 text-xl">
-          {formatMessage({ id: "cvs.edit.title" })}
+          {formatMessage({
+            id: studio.isTailored ? "cvs.edit.tailoredTitle" : "cvs.edit.title",
+          })}
         </h1>
         <span
           className="flex items-center gap-1 text-xs text-muted-foreground"
@@ -63,7 +68,9 @@ export function CvStudioView({ globalCv }: { globalCv: GlobalCv }) {
       </div>
 
       <p className="text-sm text-muted-foreground">
-        {formatMessage({ id: "cvs.edit.intro" })}
+        {formatMessage({
+          id: studio.isTailored ? "cvs.edit.tailoredIntro" : "cvs.edit.intro",
+        })}
       </p>
 
       <Tabs
@@ -166,7 +173,7 @@ function Paper({
   return (
     <CvPaper
       document={studio.document}
-      options={studio.paper.options}
+      options={{ ...studio.paper.options, language: studio.cvLanguage }}
       style={studio.paper.style}
       photoVersion={studio.paper.photoVersion}
       highlight={highlight ? studio.highlight : null}

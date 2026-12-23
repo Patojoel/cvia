@@ -124,6 +124,65 @@ export const cvsFrLang = {
   "cvs.tailored.needGlobalText":
     "Chaque CV adapté à une offre part de votre CV global.",
   "cvs.tailored.createGlobal": "Créer mon CV global",
+  "cvs.tailor.title": "Votre CV adapté à cette offre",
+  "cvs.tailor.text":
+    "Votre CV global est réécrit pour cette offre : rien n'est inventé, seuls l'ordre et les mots changent. Environ 30 secondes.",
+  "cvs.tailor.language": "Langue du CV",
+  "cvs.tailor.language.fr": "Français",
+  "cvs.tailor.language.en": "Anglais",
+  "cvs.tailor.already":
+    "Vous avez déjà un CV pour cette offre. Un nouveau sera créé à côté, et payé.",
+  "cvs.tailor.balance":
+    "Solde : {balance, plural, one {# crédit} other {# crédits}}. Rendus si la génération échoue.",
+  "cvs.tailor.notEnough":
+    "Solde : {balance, plural, one {# crédit} other {# crédits}}. Il en faut {cost} pour ce CV.",
+  "cvs.tailor.topUp": "Recharger mes crédits",
+  "cvs.tailored.generating.title": "Votre CV est en préparation",
+  "cvs.tailored.generating.text":
+    "Moins de 30 secondes. Vous pouvez quitter cet écran : le CV vous attendra dans Mes CV.",
+  "cvs.tailored.failed.title": "Le CV n'a pas pu être préparé",
+  "cvs.tailored.failed.refund": "Vos crédits vous ont été rendus.",
+  "cvs.tailored.failed.back": "Revenir à l'offre",
+  "cvs.tailored.createdOn": "Créé le {date}",
+  "cvs.tailored.previewLabel": "Aperçu du CV adapté",
+  "cvs.tailored.scoreTitle": "Correspondance avec l'offre",
+  "cvs.tailored.scoreBefore": "CV global",
+  "cvs.tailored.scoreAfter": "CV adapté",
+  "cvs.tailored.gain": "{gain} points gagnés par l'adaptation.",
+  "cvs.tailored.missingTitle": "Demandé par l'offre, absent de votre CV",
+  "cvs.tailored.missingHint":
+    "Vous avez ces compétences ? Ajoutez-les à votre CV global : rien n'est ajouté à votre place.",
+  "cvs.tailored.pdf": "Télécharger en PDF",
+  "cvs.tailored.word": "Word",
+  "cvs.tailored.rename": "Renommer",
+  "cvs.tailored.duplicate": "Dupliquer",
+  "cvs.tailored.delete": "Supprimer",
+  "cvs.tailored.renameTitle": "Renommer ce CV",
+  "cvs.tailored.renameText":
+    "Le nom vous aide à le retrouver dans Mes CV. Il n'apparaît pas sur le CV.",
+  "cvs.tailored.titleLabel": "Nom du CV",
+  "cvs.tailored.titleHint": "De 1 à {max} caractères.",
+  "cvs.tailored.renameConfirm": "Enregistrer le nom",
+  "cvs.tailored.deleteTitle": "Supprimer ce CV adapté ?",
+  "cvs.tailored.deleteText":
+    "Il disparaît de Mes CV. Les crédits dépensés ne sont pas rendus ; votre CV global ne change pas.",
+  "cvs.tailored.deleteConfirm": "Supprimer définitivement",
+  "cvs.tailored.deleteCancel": "Garder ce CV",
+  "cvs.tailored.card.generating": "En préparation · {date}",
+  "cvs.tailored.card.ready": "Score {score} sur 100 · {date}",
+  "cvs.tailored.card.failed": "Échec, crédits rendus · {date}",
+  "cvs.errors.TAILORED_CV_NOT_FOUND":
+    "Ce CV adapté n'existe plus. Retrouvez vos CV dans Mes CV.",
+  "cvs.errors.TAILORED_CV_NOT_READY":
+    "Ce CV est encore en préparation. Attendez la fin, puis réessayez.",
+  "cvs.errors.TAILORED_CV_TITLE_INVALID":
+    "Le nom doit faire de 1 à 60 caractères.",
+  "cvs.errors.TAILORED_CV_LANGUAGE_INVALID":
+    "Choisissez le français ou l'anglais.",
+  "cvs.errors.JOB_OFFER_NOT_READY":
+    "L'offre est encore en lecture. Attendez sa fiche, puis réessayez.",
+  "cvs.errors.JOB_OFFER_NOT_FOUND":
+    "Cette offre n'existe plus. Ajoutez-la de nouveau.",
   "cvs.edit.title": "Modifier mon CV",
   "cvs.edit.close": "Fermer",
   "cvs.edit.tabEdit": "Modifier",
@@ -376,4 +435,108 @@ export const cvsFrLang = {
     "Touchez une section pour la modifier. L'aperçu suit la saisie ; rien ne change avant Enregistrer.",
   "cvs.improve.sectionHint":
     "L'IA réécrit ce texte avec vos informations. Rien ne change sans votre accord.",
+  "cvs.errors.COVER_LETTER_NOT_FOUND":
+    "Cette lettre n'existe pas encore. Demandez-la depuis votre CV adapté.",
+  "cvs.errors.COVER_LETTER_NOT_READY":
+    "La lettre est encore en rédaction. Attendez la fin, puis réessayez.",
+  "cvs.errors.COVER_LETTER_TONE_INVALID":
+    "Ce ton n'existe pas. Choisissez soutenu, administratif ou moderne.",
+  "cvs.errors.COVER_LETTER_BODY_INVALID":
+    "La lettre doit contenir du texte, 5000 caractères au plus.",
+  "cvs.errors.VERSION_NOT_FOUND":
+    "Cette version n'est plus disponible. Rouvrez la liste des versions.",
+  "cvs.tailor.noGlobal":
+    "Vous n'avez pas encore de CV global. Répondez à quelques questions ciblées sur cette offre : nous créons votre CV global, puis le CV adapté.",
+  "cvs.tailor.guidedCta":
+    "Répondre aux questions · {count, plural, one {# crédit} other {# crédits}} à la fin",
+  "cvs.tailor.withLetter": "Avec la lettre de motivation",
+  "cvs.tailor.withLetterHint":
+    "+1 crédit : la lettre est rédigée avec le CV, dans la même langue.",
+  "cvs.tailored.edit": "Modifier",
+  "cvs.tailored.letter": "Lettre",
+  "cvs.tailored.versions": "Versions",
+  "cvs.edit.tailoredTitle": "Modifier ce CV adapté",
+  "cvs.edit.tailoredIntro":
+    "Vos changements ne touchent que ce CV. Enregistrer crée une nouvelle version.",
+  "cvs.edit.tailoredNotReady":
+    "Ce CV n'est pas encore prêt : il se modifie une fois généré.",
+  "cvs.edit.tailoredBack": "Revenir au CV adapté",
+  "cvs.guided.finishBodyOffer":
+    "Touchez une section pour la revoir. Créer enregistre votre CV global, puis l'adapte à l'offre.",
+  "cvs.guided.createForOffer": "Créer et adapter mon CV · {cost}",
+  "cvs.letter.title": "Lettre de motivation",
+  "cvs.letter.tone": "Ton",
+  "cvs.letter.tone.formal": "Soutenu",
+  "cvs.letter.tone.administrative": "Administratif",
+  "cvs.letter.tone.modern": "Moderne",
+  "cvs.letter.toneHint.formal":
+    "Classique et poli, pour la plupart des entreprises.",
+  "cvs.letter.toneHint.administrative":
+    "Sobre et réglementaire, pour un concours ou une administration.",
+  "cvs.letter.toneHint.modern":
+    "Direct et chaleureux, pour une start-up ou une ONG.",
+  "cvs.letter.write":
+    "Rédiger la lettre · {count, plural, one {# crédit} other {# crédits}}",
+  "cvs.letter.empty.title": "Pas encore de lettre",
+  "cvs.letter.empty.text":
+    "La lettre reprend les faits de ce CV et l'offre visée, sans rien inventer.",
+  "cvs.letter.writing.title": "Rédaction de la lettre",
+  "cvs.letter.writing.text":
+    "Quelques secondes. Vous pouvez quitter l'écran, la lettre vous attendra.",
+  "cvs.letter.failed.refund": "Vos crédits ont été remboursés.",
+  "cvs.letter.failed.retry": "Réessayer",
+  "cvs.letter.failed.kept": "Votre CV adapté, lui, est conservé.",
+  "cvs.letter.meta": "Ton {tone} · modifiée le {date}",
+  "cvs.letter.editLabel": "Texte de la lettre",
+  "cvs.letter.editHint":
+    "{count} / {max} caractères. Modifier la lettre est gratuit.",
+  "cvs.letter.editCancel": "Annuler",
+  "cvs.letter.editSave": "Enregistrer",
+  "cvs.letter.edit": "Modifier",
+  "cvs.letter.copy": "Copier",
+  "cvs.letter.copied": "Lettre copiée",
+  "cvs.letter.whatsapp": "WhatsApp",
+  "cvs.letter.changeTone": "Changer de ton",
+  "cvs.letter.versions": "Versions",
+  "cvs.letter.word": "Word",
+  "cvs.letter.pdf": "PDF",
+  "cvs.letter.requestTitle": "Rédiger la lettre",
+  "cvs.letter.requestText":
+    "Choisissez le ton. La lettre est écrite dans la langue du CV.",
+  "cvs.letter.rewriteTitle": "Changer de ton",
+  "cvs.letter.rewriteText":
+    "Une nouvelle lettre remplace l'actuelle, qui reste dans les versions.",
+  "cvs.letter.fileSuffix": "Lettre",
+  "cvs.versions.letterTitle": "Versions de la lettre",
+  "cvs.versions.cvTitle": "Versions du CV",
+  "cvs.versions.text":
+    "Les 20 dernières versions sont gardées. Revenir à une version en crée une nouvelle.",
+  "cvs.versions.reason.generated": "Générée",
+  "cvs.versions.reason.copied": "Copiée",
+  "cvs.versions.reason.edited": "Modifiée",
+  "cvs.versions.reason.restored": "Restaurée",
+  "cvs.versions.reason.updated": "Mise à jour depuis le CV global",
+  "cvs.versions.current": "Actuelle · {date}",
+  "cvs.versions.restore": "Revenir",
+  "cvs.push.title": "Ajouter à votre CV global ?",
+  "cvs.push.text":
+    "Ce CV contient des éléments absents de votre CV global. Cochez ceux à y ajouter.",
+  "cvs.push.section.experiences": "Expérience",
+  "cvs.push.section.educations": "Formation",
+  "cvs.push.section.skills": "Compétence",
+  "cvs.push.section.languages": "Langue",
+  "cvs.push.section.projects": "Projet",
+  "cvs.push.section.volunteering": "Bénévolat",
+  "cvs.push.section.interests": "Centre d'intérêt",
+  "cvs.push.confirm":
+    "{count, plural, =0 {Cochez un élément} one {Ajouter # élément} other {Ajouter # éléments}}",
+  "cvs.push.skip": "Pas maintenant",
+  "cvs.updates.title": "Mettre à jour vos CV adaptés ?",
+  "cvs.updates.text":
+    "Ces CV adaptés n'ont pas encore vos derniers changements. Gratuit, sans IA.",
+  "cvs.updates.note":
+    "Les ajouts et les changements sont copiés ; ce que vous avez supprimé reste dans les CV adaptés.",
+  "cvs.updates.confirm":
+    "{count, plural, =0 {Cochez un CV} one {Mettre à jour # CV} other {Mettre à jour # CV}}",
+  "cvs.updates.skip": "Pas maintenant",
 } as const;

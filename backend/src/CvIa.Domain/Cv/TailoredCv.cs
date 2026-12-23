@@ -1,0 +1,143 @@
+using CvIa.Domain.Shared;
+
+namespace CvIa.Domain.Cv;
+
+/// <summary>
+/// UC-060 : un CV adapté à une offre, copie complète et indépendante du CV global (R2), écrite par une tâche IA (<see cref="JobId"/>), puis
+/// renommée, dupliquée ou supprimée (UC-061). Son statut se déduit : contenu présent = prêt ; tâche échouée = échec ; sinon en génération.
+/// Son id vient du front.
+/// </summary>
+public sealed class TailoredCv : AggregateRoot
+{
+    private TailoredCv(Guid id, Guid userId, Guid offerId, Guid? jobId, string title, DateTimeOffset createdAt, TailoredCvContent? content)
+        : base(id)
+    {
+        UserId = userId;
+        OfferId = offerId;
+        JobId = jobId;
+        Title = title;
+        CreatedAt = createdAt;
+        Content = content;
+    }
+
+    private TailoredCv(
+        Guid id, Guid userId, Guid offerId, Guid? jobId, string title, DateTimeOffset createdAt, TailoredCvContent? content, int version)
+        : base(id, version)
+    {
+        UserId = userId;
+        OfferId = offerId;
+        JobId = jobId;
+        Title = title;
+        CreatedAt = createdAt;
+        Content = content;
+    }
+
+    public const int MaxTitle = 60;
+
+    public Guid UserId { get; }
+
+    public Guid OfferId { get; }
+
+    /// <summary>La tâche de génération ; <c>null</c> pour une copie (UC-061).</summary>
+    public Guid? JobId { get; }
+
+    public string Title { get; private set; }
+
+    public DateTimeOffset CreatedAt { get; }
+
+    public TailoredCvContent? Content { get; private set; }
+
+    /// <summary>Vrai si le contenu a changé pendant ce chargement (à écrire).</summary>
+    public bool IsContentChanged => ContentReason is not null;
+
+    /// <summary>UC-065 : pourquoi le contenu a changé ; chaque changement devient une version (<see cref="TailoredCvVersionReasons"/>).</summary>
+    public string? ContentReason { get; private set; }
+
+    /// <summary>R9 : le titre par défaut est « Poste · Entreprise ».</summary>
+    public static TailoredCv Request(Guid id, Guid userId, Guid offerId, Guid jobId, string title, DateTimeOffset now)
+    {
+        ArgumentOutOfRangeException.ThrowIfEqual(userId, Guid.Empty);
+        ArgumentOutOfRangeException.ThrowIfEqual(offerId, Guid.Empty);
+        ArgumentOutOfRangeException.ThrowIfEqual(jobId, Guid.Empty);
+        return new TailoredCv(id, userId, offerId, jobId, TitleOf(title), now, null);
+    }
+
+    public static TailoredCv Restore(
+        Guid id, Guid userId, Guid offerId, Guid? jobId, string title, DateTimeOffset createdAt, TailoredCvContent? content, int version) =>
+        new(id, userId, offerId, jobId, title, createdAt, content, version);
+
+    /// <summary>La génération a réussi : le contenu, déjà vérifié contre le CV global (R3), est gardé.</summary>
+    public void Fill(TailoredCvContent content) => SetContent(content, TailoredCvVersionReasons.Generated);
+
+    /// <summary>UC-064 : le candidat a modifié le document (à la main, ou en gardant une consigne à l'IA). Score « après » recalculé.</summary>
+    public void Edit(CvDocument document, int scoreAfter) => Change(document, scoreAfter, TailoredCvVersionReasons.Edited);
+
+    /// <summary>UC-065 R3 : revenir à une version en crée une nouvelle, copie de celle-ci.</summary>
+    public void Revert(CvDocument document, int scoreAfter) => Change(document, scoreAfter, TailoredCvVersionReasons.Restored);
+
+    /// <summary>UC-067 : les ajouts et changements du CV global recopiés (<see cref="TailoredCvRules.Refresh"/>).</summary>
+    public void Refresh(CvDocument document, int scoreAfter) => Change(document, scoreAfter, TailoredCvVersionReasons.Updated);
+
+    private void Change(CvDocument document, int scoreAfter, string reason)
+    {
+        var content = Content ?? throw new Errors.TailoredCvNotReady();
+        SetContent(content with { Document = document, ScoreAfter = scoreAfter }, reason);
+    }
+
+    private void SetContent(TailoredCvContent content, string reason)
+    {
+        Content = content with { Document = CvDocumentRules.Validate(content.Document) };
+        ContentReason = reason;
+    }
+
+    /// <summary>UC-061 R2 : 60 caractères au plus, jamais vide.</summary>
+    public void Rename(string title) => Title = TitleOf(title, rename: true);
+
+    /// <summary>UC-061 R2 : une copie gratuite et indépendante d'un CV prêt.</summary>
+    public TailoredCv Duplicate(Guid copyId, DateTimeOffset now)
+    {
+        var content = Content ?? throw new Errors.TailoredCvNotReady();
+        var copy = new TailoredCv(copyId, UserId, OfferId, null, Title, now, null);
+        copy.SetContent(content, TailoredCvVersionReasons.Copied);
+        return copy;
+    }
+
+    private static string TitleOf(string title, bool rename = false)
+    {
+        var trimmed = title.Trim();
+        if (rename && (trimmed.Length == 0 || trimmed.Length > MaxTitle))
+        {
+            throw new Errors.TailoredCvTitleInvalid();
+        }
+
+        return trimmed.Length > MaxTitle ? trimmed[..MaxTitle].TrimEnd() : trimmed;
+    }
+}
+
+/// <summary>Le contenu d'un CV adapté : le document, sa langue, et le score sur l'offre avant (CV global) et après (CVA-03).</summary>
+public sealed record TailoredCvContent(CvDocument Document, string Language, int ScoreBefore, int ScoreAfter);
+
+/// <summary>UC-065 : pourquoi une version existe. Stocké en base : un contrat qui ne se renomme pas.</summary>
+public static class TailoredCvVersionReasons
+{
+    public const string Generated = "generated";
+    public const string Copied = "copied";
+    public const string Edited = "edited";
+    public const string Restored = "restored";
+    public const string Updated = "updated";
+
+    /// <summary>UC-065 R2 : les 20 dernières versions sont gardées.</summary>
+    public const int Kept = 20;
+}
+
+public interface ITailoredCvRepository
+{
+    Task<TailoredCv?> FindOfOwner(Guid userId, Guid id, CancellationToken cancellationToken);
+
+    Task Save(TailoredCv cv, CancellationToken cancellationToken);
+
+    Task Delete(TailoredCv cv, CancellationToken cancellationToken);
+
+    /// <summary>UC-065 : le document d'une version gardée, ou <c>null</c>.</summary>
+    Task<CvDocument?> FindVersion(Guid userId, Guid tailoredCvId, Guid versionId, CancellationToken cancellationToken);
+}

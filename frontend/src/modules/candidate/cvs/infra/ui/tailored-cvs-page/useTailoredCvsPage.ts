@@ -1,27 +1,47 @@
+import { useI18n } from "@/lib/i18n/hooks/useI18n";
+
 import { candidatePaths } from "../../../../routes/candidateRoutes";
 import { useGetMyGlobalCvQuery } from "../../api/cvsApi";
+import { useListMyTailoredCvsQuery } from "../../api/tailoredCvsApi";
 
 /**
- * Mes CV : les CV adaptés, un par offre, en cartes. Ils naîtront avec le
- * module des offres ; d'ici là, l'écran dit quoi faire ensuite. Sans CV
+ * E15 (UC-061) : les CV adaptés, un par offre, en cartes, du plus récent au
+ * plus ancien. Sans CV adapté, l'écran dit quoi faire ensuite ; sans CV
  * global, il faut d'abord le créer : chaque CV adapté part de lui.
  */
 export function useTailoredCvsPage() {
+  // 1. Paramètres et outils
+  const { formatDate } = useI18n();
+
   // 2. Lectures
   const globalCvQuery = useGetMyGlobalCvQuery();
+  const listQuery = useListMyTailoredCvsQuery();
 
   // 4. Valeurs dérivées
-  const error = globalCvQuery.error;
-  const hasNoGlobalCv = !!error && "kind" in error && error.kind === "notFound";
+  const globalError = globalCvQuery.error;
+  const hasNoGlobalCv =
+    !!globalError && "kind" in globalError && globalError.kind === "notFound";
+  const cards = (listQuery.data ?? []).map((card) => ({
+    id: card.id,
+    title: card.title,
+    status: card.status,
+    score: card.scoreAfter,
+    createdOn: formatDate(card.createdAt, { dateStyle: "short" }),
+    href: candidatePaths.tailoredCv(card.id),
+  }));
 
   // 7. Contrat rendu à la vue
   return {
-    isInitialLoading: globalCvQuery.isLoading,
-    isError: globalCvQuery.isError && !hasNoGlobalCv,
-    error,
-    isRetrying: globalCvQuery.isFetching,
-    retry: () => void globalCvQuery.refetch(),
+    isInitialLoading: globalCvQuery.isLoading || listQuery.isLoading,
+    isError: (globalCvQuery.isError && !hasNoGlobalCv) || listQuery.isError,
+    error: listQuery.error ?? globalError,
+    isRetrying: globalCvQuery.isFetching || listQuery.isFetching,
+    retry: () => {
+      void globalCvQuery.refetch();
+      void listQuery.refetch();
+    },
     hasGlobalCv: !!globalCvQuery.data && !hasNoGlobalCv,
+    cards,
     globalCvHref: candidatePaths.globalCv,
     newOfferHref: candidatePaths.newOffer,
   };

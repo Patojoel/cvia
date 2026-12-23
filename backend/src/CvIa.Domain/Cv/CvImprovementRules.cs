@@ -19,6 +19,9 @@ public enum CvSection
 /// </summary>
 public static class CvImprovementRules
 {
+    /// <summary>UC-064 R2 (EDIT-02) : une consigne sur un CV adapté coûte 1 crédit, quelle que soit la portée.</summary>
+    public const int TailoredCredits = 1;
+
     public const int MaxInstruction = 200;
 
     /// <summary>Le nombre de propositions demandées en un appel : la deuxième est l'« autre proposition » offerte (R9).</summary>

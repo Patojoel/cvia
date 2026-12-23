@@ -56,7 +56,14 @@ internal sealed class EfCreditAccountRepository(CvIaDbContext db) : ICreditAccou
             var record = db.CreditBalances.Local.Single(b => b.UserId == account.Id);
             record.Available = account.Available;
             record.Offered = account.Offered;
-            db.Entry(record).Property(b => b.Version).OriginalValue = account.Version;
+            // Deux débits dans la même transaction (UC-062 R2 : CV et lettre) : le compte relu porte déjà la version d'avance ; la
+            // valeur d'origine reste celle lue en base, sinon le verrou optimiste refuserait le second.
+            var version = db.Entry(record).Property(b => b.Version);
+            if (!version.IsModified)
+            {
+                version.OriginalValue = account.Version;
+            }
+
             record.Version = account.Version + 1;
         }
 

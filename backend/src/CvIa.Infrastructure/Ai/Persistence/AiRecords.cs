@@ -6,7 +6,7 @@ internal sealed class AiJobRecord
     public Guid Id { get; set; }
     public Guid UserId { get; set; }
     public string Kind { get; set; } = "";
-    public Guid ReservationId { get; set; }
+    public Guid? ReservationId { get; set; }
     public string IdempotencyKey { get; set; } = "";
     public DateTimeOffset RequestedAt { get; set; }
 }

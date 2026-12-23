@@ -9,25 +9,43 @@ using CvIa.Application.Cv.Commands.ConfirmCvImport;
 using CvIa.Application.Cv.Commands.CreateGlobalCvFromDraft;
 using CvIa.Application.Cv.Commands.DeleteCvPhoto;
 using CvIa.Application.Cv.Commands.DeleteGlobalCv;
+using CvIa.Application.Cv.Commands.DeleteTailoredCv;
+using CvIa.Application.Cv.Commands.DuplicateTailoredCv;
+using CvIa.Application.Cv.Commands.EditCoverLetter;
 using CvIa.Application.Cv.Commands.EditGlobalCv;
+using CvIa.Application.Cv.Commands.EditTailoredCv;
+using CvIa.Application.Cv.Commands.RenameTailoredCv;
+using CvIa.Application.Cv.Commands.RequestCoverLetter;
 using CvIa.Application.Cv.Commands.RequestCvImprovement;
 using CvIa.Application.Cv.Commands.RequestPhotoRetouch;
+using CvIa.Application.Cv.Commands.RequestTailoredCv;
+using CvIa.Application.Cv.Commands.RequestTailoredCvFromDraft;
+using CvIa.Application.Cv.Commands.RestoreCoverLetterVersion;
+using CvIa.Application.Cv.Commands.RestoreTailoredCvVersion;
 using CvIa.Application.Cv.Commands.RewriteText;
+using CvIa.Application.Cv.Commands.SaveCoverLetter;
 using CvIa.Application.Cv.Commands.SaveCvDraft;
 using CvIa.Application.Cv.Commands.SaveCvImport;
 using CvIa.Application.Cv.Commands.SaveCvImprovement;
 using CvIa.Application.Cv.Commands.SavePhotoRetouch;
+using CvIa.Application.Cv.Commands.SaveTailoredCv;
 using CvIa.Application.Cv.Commands.StartCvImport;
 using CvIa.Application.Cv.Commands.TranscribeAudio;
+using CvIa.Application.Cv.Commands.UpdateTailoredCvs;
 using CvIa.Application.Cv.Commands.UploadCvPhoto;
 using CvIa.Application.Cv.Jobs;
 using CvIa.Application.Cv.Ports;
+using CvIa.Application.Cv.Queries.GetMyCoverLetter;
 using CvIa.Application.Cv.Queries.GetMyCvDraft;
 using CvIa.Application.Cv.Queries.GetMyCvImport;
 using CvIa.Application.Cv.Queries.GetMyCvImprovement;
 using CvIa.Application.Cv.Queries.GetMyCvPhoto;
 using CvIa.Application.Cv.Queries.GetMyCvPhotoImage;
 using CvIa.Application.Cv.Queries.GetMyGlobalCv;
+using CvIa.Application.Cv.Queries.GetMyTailoredCv;
+using CvIa.Application.Cv.Queries.ListMyCvVersions;
+using CvIa.Application.Cv.Queries.ListMyTailoredCvs;
+using CvIa.Application.Cv.Queries.ListMyTailoredCvUpdates;
 using CvIa.Application.Shared;
 using CvIa.Domain.Ai;
 using CvIa.Domain.Cv;
@@ -104,7 +122,44 @@ internal static class CvServiceCollectionExtensions
         services.AddScoped<IQueryHandler<GetMyCvImportQuery, CvImportReadModel>, GetMyCvImportHandler>();
         services.AddScoped<IMyCvImprovementReader, EfMyCvImprovementReader>();
         services.AddScoped<IQueryHandler<GetMyCvImprovementQuery, CvImprovementReadModel>, GetMyCvImprovementHandler>();
-        return services.AddCvPhoto();
+        return services.AddCvPhoto().AddTailoredCvs();
+    }
+
+    /// <summary>UC-060 à UC-067 : les CV adaptés à une offre, leurs versions et leur lettre.</summary>
+    private static IServiceCollection AddTailoredCvs(this IServiceCollection services)
+    {
+        services.AddScoped<ITailoredCvRepository, EfTailoredCvRepository>();
+        services.AddScoped<ICommandHandler<RequestTailoredCvCommand, RequestTailoredCvResponse>, RequestTailoredCvHandler>();
+        services.AddScoped<ICommandHandler<SaveTailoredCvCommand, SaveTailoredCvResponse>, SaveTailoredCvHandler>();
+        services.AddScoped<ICommandHandler<RenameTailoredCvCommand, RenameTailoredCvResponse>, RenameTailoredCvHandler>();
+        services.AddScoped<ICommandHandler<DuplicateTailoredCvCommand, DuplicateTailoredCvResponse>, DuplicateTailoredCvHandler>();
+        services.AddScoped<ICommandHandler<DeleteTailoredCvCommand, DeleteTailoredCvResponse>, DeleteTailoredCvHandler>();
+        services.AddScoped<ICommandHandler<RequestTailoredCvFromDraftCommand, RequestTailoredCvFromDraftResponse>, RequestTailoredCvFromDraftHandler>();
+        services.AddScoped<ICommandHandler<EditTailoredCvCommand, EditTailoredCvResponse>, EditTailoredCvHandler>();
+        services.AddScoped<ICommandHandler<RestoreTailoredCvVersionCommand, RestoreTailoredCvVersionResponse>, RestoreTailoredCvVersionHandler>();
+        services.AddScoped<ICommandHandler<UpdateTailoredCvsCommand, UpdateTailoredCvsResponse>, UpdateTailoredCvsHandler>();
+        services.AddScoped<CvTailoring>();
+        services.AddScoped<IAiJobExecutor, CvTailorExecutor>();
+        services.AddScoped<IAiJobExecutor, CvComposeTailorExecutor>();
+
+        services.AddScoped<ICoverLetterRepository, EfCoverLetterRepository>();
+        services.AddScoped<ICommandHandler<RequestCoverLetterCommand, RequestCoverLetterResponse>, RequestCoverLetterHandler>();
+        services.AddScoped<ICommandHandler<SaveCoverLetterCommand, SaveCoverLetterResponse>, SaveCoverLetterHandler>();
+        services.AddScoped<ICommandHandler<EditCoverLetterCommand, EditCoverLetterResponse>, EditCoverLetterHandler>();
+        services.AddScoped<ICommandHandler<RestoreCoverLetterVersionCommand, RestoreCoverLetterVersionResponse>, RestoreCoverLetterVersionHandler>();
+        services.AddScoped<IAiJobExecutor, CoverLetterExecutor>();
+
+        services.AddScoped<IMyTailoredCvReader, SqlMyTailoredCvReader>();
+        services.AddScoped<IMyTailoredCvsReader, SqlMyTailoredCvsReader>();
+        services.AddScoped<IQueryHandler<GetMyTailoredCvQuery, TailoredCvReadModel>, GetMyTailoredCvHandler>();
+        services.AddScoped<IQueryHandler<ListMyTailoredCvsQuery, IReadOnlyList<TailoredCvSummary>>, ListMyTailoredCvsHandler>();
+        services.AddScoped<IMyCoverLetterReader, SqlMyCoverLetterReader>();
+        services.AddScoped<IMyCvVersionsReader, SqlMyCvVersionsReader>();
+        services.AddScoped<IMyTailoredCvDocumentsReader, SqlMyTailoredCvDocumentsReader>();
+        services.AddScoped<IQueryHandler<GetMyCoverLetterQuery, CoverLetterReadModel>, GetMyCoverLetterHandler>();
+        services.AddScoped<IQueryHandler<ListMyCvVersionsQuery, IReadOnlyList<CvVersionSummary>>, ListMyCvVersionsHandler>();
+        services.AddScoped<IQueryHandler<ListMyTailoredCvUpdatesQuery, IReadOnlyList<TailoredCvSummary>>, ListMyTailoredCvUpdatesHandler>();
+        return services;
     }
 
     /// <summary>UC-040 et UC-046 : la photo du CV et sa retouche.</summary>
@@ -156,7 +211,7 @@ internal static class CvServiceCollectionExtensions
             : provider.GetRequiredService<UnavailablePhotoRetoucher>();
     }
 
-    private static Client? GeminiClient(GeminiOptions gemini) =>
+    internal static Client? GeminiClient(GeminiOptions gemini) =>
         string.IsNullOrWhiteSpace(gemini.ApiKey)
             ? null
             : new Client(vertexAI: false, apiKey: gemini.ApiKey, httpOptions: new HttpOptions { Timeout = gemini.TimeoutSeconds * 1000 });

@@ -91,4 +91,7 @@ public sealed record RequestCvImprovementRequest
     [Required]
     [RegularExpression("^(fr|en)$")]
     public required string Language { get; init; }
+
+    /// <summary>UC-064 R2 : un CV adapté prêt à améliorer à la place du CV global (1 crédit, quelle que soit la portée).</summary>
+    public Guid? TailoredCvId { get; init; }
 }

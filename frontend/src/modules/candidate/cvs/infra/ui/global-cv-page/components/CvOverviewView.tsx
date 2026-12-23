@@ -35,6 +35,7 @@ import { CvPaper } from "@/modules/candidate/documents/infra/ui/components/CvPap
 
 import type { GlobalCv } from "../../../../models/GlobalCv";
 import { useCvOverview, type CvOverviewBehavior } from "./useCvOverview";
+import { UpdateTailoredCvsSheetView } from "../../update-tailored-cvs/UpdateTailoredCvsSheetView";
 
 /**
  * E08 : le CV global enregistré. L'aperçu, le nom, la date et le score, avec
@@ -207,6 +208,7 @@ export function CvOverviewView({ globalCv }: { globalCv: GlobalCv }) {
       </AppShellActionBar>
 
       <DeleteSheet remove={cv.remove} />
+      <UpdateTailoredCvsSheetView update={cv.updates} />
     </section>
   );
 }

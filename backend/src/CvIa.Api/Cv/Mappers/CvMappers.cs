@@ -32,7 +32,7 @@ internal static class CvMappers
         new(user.UserId, idempotencyKey, body.Attire);
 
     public static RequestCvImprovementCommand ToCommand(RequestCvImprovementRequest body, string idempotencyKey, ICurrentUser user) =>
-        new(user.UserId, idempotencyKey, body.Sections, body.Tone, body.Instruction, body.Language);
+        new(user.UserId, idempotencyKey, body.Sections, body.Tone, body.Instruction, body.Language, body.TailoredCvId);
 
     /// <summary>current, original ou retouched ; la contrainte de la route n'en laisse passer aucun autre.</summary>
     public static GetMyCvPhotoImageQuery ToPhotoQuery(string variant, ICurrentUser user) =>

@@ -1,0 +1,245 @@
+import { skipToken } from "@reduxjs/toolkit/query";
+import { useState } from "react";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
+
+import { useAppDispatch } from "@/app/store/hooks";
+import { useI18n } from "@/lib/i18n/hooks/useI18n";
+import {
+  cvFileName,
+  type CvFileKind,
+  type CvRenderOptions,
+} from "@/modules/candidate/documents/models/CvLayout";
+import { useCvPaperSettings } from "@/modules/candidate/documents/infra/ui/components/useCvPaperSettings";
+import { downloadCvDocumentAsync } from "@/modules/candidate/documents/usecases/download-cv-document/DownloadCvDocumentAsync";
+import type { ErrorState } from "@/shared/errors/getErrorState";
+import { generateUuid } from "@/shared/utils/generateUuid";
+
+import { candidatePaths } from "../../../../routes/candidateRoutes";
+import { canRestoreVersion } from "../../../models/CvVersion";
+import {
+  isTailoredTitleValid,
+  scoreGain,
+  TAILORED_TITLE_MAX,
+  tailoredPollingInterval,
+} from "../../../models/TailoredCv";
+import { deleteTailoredCvAsync } from "../../../usecases/delete-tailored-cv/DeleteTailoredCvAsync";
+import { duplicateTailoredCvAsync } from "../../../usecases/duplicate-tailored-cv/DuplicateTailoredCvAsync";
+import { renameTailoredCvAsync } from "../../../usecases/rename-tailored-cv/RenameTailoredCvAsync";
+import { restoreTailoredCvVersionAsync } from "../../../usecases/restore-tailored-cv-version/RestoreTailoredCvVersionAsync";
+import {
+  tailoredCvsApi,
+  useGetMyTailoredCvQuery,
+  useListMyVersionsQuery,
+} from "../../api/tailoredCvsApi";
+import { cvsErrorMessage, failedJobMessage } from "../cvsErrorMessage";
+import { usePushToGlobal } from "../push-to-global/usePushToGlobal";
+
+type Sheet = "rename" | "delete" | "versions" | null;
+
+/** Enregistre le fichier sur l'appareil par un lien temporaire, libéré après 1 min. */
+const saveFile = (url: string, name: string) => {
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  link.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+};
+
+/**
+ * E11, E12 (UC-060, UC-061) : le CV adapté se relit toutes les 2 s pendant sa
+ * génération ; prêt, son aperçu, le score avant et après, les compétences
+ * encore absentes, le PDF et le Word, et Renommer, Dupliquer, Supprimer.
+ */
+export function useTailoredCvPage() {
+  // 1. Paramètres et outils
+  const { tailoredCvId = "" } = useParams();
+  const dispatch = useAppDispatch();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { formatMessage, formatDate } = useI18n();
+
+  // 2. Lectures
+  const cached =
+    tailoredCvsApi.endpoints.getMyTailoredCv.useQueryState(tailoredCvId);
+  const query = useGetMyTailoredCvQuery(tailoredCvId, {
+    pollingInterval: tailoredPollingInterval(cached.data),
+  });
+  const cv = query.data;
+  const paper = useCvPaperSettings();
+  const isReady = cv?.status === "ready" && !!cv.document;
+
+  // 3. État local
+  const [sheet, setSheet] = useState<Sheet>(null);
+  // UC-066 : un CV adapté qu'on vient d'enregistrer propose ses ajouts au CV global.
+  const [justSaved] = useState(
+    (location.state as { saved?: boolean } | null)?.saved === true,
+  );
+  const versionsQuery = useListMyVersionsQuery(
+    isReady && sheet === "versions"
+      ? { tailoredCvId, letter: false }
+      : skipToken,
+  );
+  const push = usePushToGlobal(cv?.document ?? null, justSaved && isReady);
+  const [title, setTitle] = useState("");
+  const [pending, setPending] = useState<
+    CvFileKind | "rename" | "duplicate" | "delete" | "restore" | null
+  >(null);
+  const [error, setError] = useState<ErrorState | null>(null);
+
+  // 4. Valeurs dérivées : les titres du CV dans sa langue (R7).
+  const options: CvRenderOptions | null =
+    paper.options && cv ? { ...paper.options, language: cv.language } : null;
+  const fullName = cv?.document?.identity.fullName ?? "";
+
+  // 5. Actions
+  const run = async <T>(
+    kind: NonNullable<typeof pending>,
+    action: () => Promise<
+      { ok: true; value: T } | { ok: false; error?: ErrorState }
+    >,
+  ): Promise<T | null> => {
+    setPending(kind);
+    setError(null);
+    const result = await action();
+    setPending(null);
+    if (result.ok) return result.value;
+    setError(result.error ?? { kind: "unknown" });
+    return null;
+  };
+
+  const download = async (kind: CvFileKind) => {
+    if (!options) return;
+    const url = await run(kind, async () => {
+      const result = await dispatch(
+        downloadCvDocumentAsync({ kind, ...options, tailoredCvId }),
+      );
+      return downloadCvDocumentAsync.fulfilled.match(result)
+        ? { ok: true, value: result.payload.url }
+        : { ok: false, error: result.payload };
+    });
+    if (url) saveFile(url, cvFileName(fullName, kind));
+  };
+
+  const rename = async () => {
+    if (!cv || !isTailoredTitleValid(title)) return;
+    const done = await run("rename", async () => {
+      const result = await dispatch(
+        renameTailoredCvAsync({
+          tailoredCvId,
+          version: cv.version,
+          title: title.trim(),
+        }),
+      );
+      return renameTailoredCvAsync.fulfilled.match(result)
+        ? { ok: true, value: true }
+        : { ok: false, error: result.payload };
+    });
+    if (done) setSheet(null);
+  };
+
+  const duplicate = async () => {
+    const copyId = generateUuid();
+    const done = await run("duplicate", async () => {
+      const result = await dispatch(
+        duplicateTailoredCvAsync({ tailoredCvId, copyId }),
+      );
+      return duplicateTailoredCvAsync.fulfilled.match(result)
+        ? { ok: true, value: true }
+        : { ok: false, error: result.payload };
+    });
+    if (done) void navigate(candidatePaths.tailoredCv(copyId));
+  };
+
+  const remove = async () => {
+    const done = await run("delete", async () => {
+      const result = await dispatch(deleteTailoredCvAsync({ tailoredCvId }));
+      return deleteTailoredCvAsync.fulfilled.match(result)
+        ? { ok: true, value: true }
+        : { ok: false, error: result.payload };
+    });
+    if (done) void navigate(candidatePaths.cvs, { replace: true });
+  };
+
+  const restore = async (versionId: string) => {
+    const done = await run("restore", async () => {
+      const result = await dispatch(
+        restoreTailoredCvVersionAsync({ tailoredCvId, versionId }),
+      );
+      return restoreTailoredCvVersionAsync.fulfilled.match(result)
+        ? { ok: true, value: true }
+        : { ok: false, error: result.payload };
+    });
+    if (done) setSheet(null);
+  };
+
+  const openSheet = (next: Sheet) => {
+    setError(null);
+    if (next === "rename") setTitle(cv?.title ?? "");
+    setSheet(next);
+  };
+
+  // 7. Contrat rendu à la vue
+  return {
+    isLoading: query.isLoading,
+    isError: query.isError && !cv,
+    error: query.error,
+    isRetrying: query.isFetching,
+    retry: () => void query.refetch(),
+    isGenerating: cv?.status === "generating",
+    failure:
+      cv?.status === "failed"
+        ? failedJobMessage(cv.errorCode, formatMessage)
+        : null,
+    offerHref: cv ? candidatePaths.offer(cv.offerId) : candidatePaths.cvs,
+    cv: isReady ? cv : null,
+    editHref: candidatePaths.tailoredCvEdit(tailoredCvId),
+    letterHref: candidatePaths.tailoredCvLetter(tailoredCvId),
+    push,
+    document: cv?.document ?? null,
+    createdOn: cv ? formatDate(cv.createdAt, { dateStyle: "short" }) : "",
+    scoreBefore: cv?.scoreBefore ?? null,
+    scoreAfter: cv?.scoreAfter ?? null,
+    gain: cv ? scoreGain(cv) : 0,
+    missing: cv?.missing ?? [],
+    paper: { options, style: paper.style, photoVersion: paper.photoVersion },
+    pending,
+    errorMessage: error ? cvsErrorMessage(error, formatMessage) : null,
+    downloadPdf: () => void download("pdf"),
+    downloadWord: () => void download("docx"),
+    duplicate: () => void duplicate(),
+    rename: {
+      isOpen: sheet === "rename",
+      open: () => openSheet("rename"),
+      setOpen: (open: boolean) => setSheet(open ? "rename" : null),
+      title,
+      setTitle,
+      max: TAILORED_TITLE_MAX,
+      isValid: isTailoredTitleValid(title),
+      confirm: () => void rename(),
+    },
+    versions: {
+      isOpen: sheet === "versions",
+      open: () => openSheet("versions"),
+      setOpen: (open: boolean) => setSheet(open ? "versions" : null),
+      isLoading: versionsQuery.isLoading,
+      rows: (versionsQuery.data ?? []).map((version) => ({
+        id: version.id,
+        reason: version.reason,
+        date: formatDate(version.createdAt, {
+          dateStyle: "short",
+          timeStyle: "short",
+        }),
+        canRestore: canRestoreVersion(versionsQuery.data ?? [], version.id),
+      })),
+      restore: (versionId: string) => void restore(versionId),
+    },
+    remove: {
+      isOpen: sheet === "delete",
+      open: () => openSheet("delete"),
+      setOpen: (open: boolean) => setSheet(open ? "delete" : null),
+      confirm: () => void remove(),
+    },
+  };
+}
+
+export type TailoredCvPageBehavior = ReturnType<typeof useTailoredCvPage>;

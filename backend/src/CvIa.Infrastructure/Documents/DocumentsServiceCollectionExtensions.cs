@@ -2,6 +2,7 @@ using CvIa.Application.Documents.Commands.ForgetCvLayout;
 using CvIa.Application.Documents.Commands.SaveCvLayout;
 using CvIa.Application.Documents.Commands.SaveCvStyle;
 using CvIa.Application.Documents.Ports;
+using CvIa.Application.Documents.Queries.GetMyCoverLetterDocument;
 using CvIa.Application.Documents.Queries.GetMyCvDocument;
 using CvIa.Application.Documents.Queries.GetMyCvLayout;
 using CvIa.Application.Documents.Queries.GetMyCvStyle;
@@ -25,6 +26,7 @@ internal static class DocumentsServiceCollectionExtensions
         services.AddScoped<ICvLayoutRepository, EfCvLayoutRepository>();
         services.AddScoped<ICvStyleRepository, EfCvStyleRepository>();
         services.AddSingleton<ICvRenderer, QuestPdfCvRenderer>();
+        services.AddSingleton<ICoverLetterRenderer, CoverLetterRenderer>();
         services.AddScoped<ICommandHandler<SaveCvLayoutCommand, SaveCvLayoutResponse>, SaveCvLayoutHandler>();
         services.AddScoped<ICommandHandler<SaveCvStyleCommand, SaveCvStyleResponse>, SaveCvStyleHandler>();
         services.AddScoped<ICommandHandler<ForgetCvLayoutCommand, ForgetCvLayoutResponse>, ForgetCvLayoutHandler>();
@@ -37,6 +39,7 @@ internal static class DocumentsServiceCollectionExtensions
         services.AddScoped<IQueryHandler<GetMyCvStyleQuery, CvStyleReadModel>, GetMyCvStyleHandler>();
         services.AddScoped<IQueryHandler<GetMyCvLayoutQuery, CvLayoutReadModel>, GetMyCvLayoutHandler>();
         services.AddScoped<IQueryHandler<GetMyCvDocumentQuery, CvFileReadModel>, GetMyCvDocumentHandler>();
+        services.AddScoped<IQueryHandler<GetMyCoverLetterDocumentQuery, CvFileReadModel>, GetMyCoverLetterDocumentHandler>();
         return services;
     }
 }

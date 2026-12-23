@@ -5,6 +5,7 @@ export { OfferCaptureIllustration } from "./OfferCaptureIllustration";
 export { OfferLinkIllustration } from "./OfferLinkIllustration";
 export { OfferTextIllustration } from "./OfferTextIllustration";
 export { PaperCvPhotoIllustration } from "./PaperCvPhotoIllustration";
+export { CoverLetterIllustration } from "./CoverLetterIllustration";
 export { TailorCvIllustration } from "./TailorCvIllustration";
 export { TopUpIllustration } from "./TopUpIllustration";
 export { PhoneApprovalIllustration } from "./PhoneApprovalIllustration";

@@ -75,6 +75,26 @@ internal sealed partial class ChatClientCvAssistant(IChatClient chat, ILogger<Ch
         }).ToList();
     }
 
+    public async Task<CvDocument> Tailor(CvDocument cv, CvTailorRequest request, CancellationToken cancellationToken)
+    {
+        var offer = JsonSerializer.Serialize(
+            new { request.Title, request.Company, request.Missions, request.Skills, request.Education, request.Experience }, Json);
+        var offerData = new TextContent($"<offre>\n{offer.Replace("</offre>", "", StringComparison.OrdinalIgnoreCase)}\n</offre>");
+        var document = Parse<CvDocument>(await Ask(
+            "tailor", CvAssistantPrompts.Tailor(request.Language), [Data(CvDocumentJson.Serialize(cv)), offerData], DocumentFormat,
+            cancellationToken));
+        return document with { Referees = document.Referees ?? [] };
+    }
+
+    public async Task<string> Letter(CvDocument cv, CoverLetterRequest request, CancellationToken cancellationToken)
+    {
+        var offer = JsonSerializer.Serialize(new { request.Title, request.Company, request.Missions, request.Skills }, Json);
+        var offerData = new TextContent($"<offre>\n{offer.Replace("</offre>", "", StringComparison.OrdinalIgnoreCase)}\n</offre>");
+        return await Ask(
+            "letter", CvAssistantPrompts.Letter(request.Tone, request.Language), [Data(CvDocumentJson.Serialize(cv)), offerData], format: null,
+            cancellationToken);
+    }
+
     // Une description par élément d'origine ; un autre nombre rend une liste vide, que CvImprovementRules.Keep ignore.
     private static List<T> Describe<T>(IReadOnlyList<T> original, IReadOnlyList<string>? descriptions, Func<T, string, T> with) =>
         descriptions is not null && descriptions.Count == original.Count ? original.Select((item, i) => with(item, descriptions[i])).ToList() : [];

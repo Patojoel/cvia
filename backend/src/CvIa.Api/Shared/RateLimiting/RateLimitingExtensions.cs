@@ -36,8 +36,10 @@ internal static class RateLimitingExtensions
             limiter.AddPolicy(RateLimitPolicies.EmailPerUser, context => PerUser(context, settings.Value.EmailConfirmationsPerUserPerHour, TimeSpan.FromHours(1)));
             limiter.AddPolicy(RateLimitPolicies.PaymentsPerUser, context => PerUser(context, settings.Value.PaymentsPerUserPerHour, TimeSpan.FromHours(1)));
             limiter.AddPolicy(RateLimitPolicies.AiJobsPerUser, context => PerUser(context, settings.Value.AiJobsPerUserPerHour, TimeSpan.FromHours(1)));
+            limiter.AddPolicy(RateLimitPolicies.JobOffersPerUser, context => PerUser(context, settings.Value.JobOffersPerUserPerHour, TimeSpan.FromHours(1)));
             limiter.AddPolicy(RateLimitPolicies.AssistantPerUser, context => PerUser(context, settings.Value.AssistantRequestsPerUserPerHour, TimeSpan.FromHours(1)));
             limiter.AddPolicy(RateLimitPolicies.DocumentsPerUser, context => PerUser(context, settings.Value.DocumentRequestsPerUserPerHour, TimeSpan.FromHours(1)));
+            limiter.AddPolicy(RateLimitPolicies.CvEditsPerUser, context => PerUser(context, settings.Value.CvEditsPerUserPerHour, TimeSpan.FromHours(1)));
             limiter.AddPolicy(RateLimitPolicies.WebhooksPerIp, context =>
                 SlidingPerIp(context, settings.Value.PaymentWebhooksPerIpPerMinute, TimeSpan.FromMinutes(1)));
             limiter.AddPolicy(RateLimitPolicies.Session, context => PerRefreshToken(context, settings.Value.SessionRequestsPerTokenPerMinute));
@@ -108,7 +110,8 @@ internal static class RateLimitingExtensions
     // Une fenêtre glissante ne donne pas son délai : on annonce la fenêtre entière, la borne haute sûre.
     private static TimeSpan WindowOf(HttpContext context) =>
         context.GetEndpoint()?.Metadata.GetMetadata<EnableRateLimitingAttribute>()?.PolicyName is RateLimitPolicies.OtpPerIp or RateLimitPolicies.EmailPerUser or RateLimitPolicies.PaymentsPerUser
-                or RateLimitPolicies.AiJobsPerUser or RateLimitPolicies.AssistantPerUser or RateLimitPolicies.DocumentsPerUser
+                or RateLimitPolicies.AiJobsPerUser or RateLimitPolicies.JobOffersPerUser or RateLimitPolicies.AssistantPerUser or RateLimitPolicies.DocumentsPerUser
+                or RateLimitPolicies.CvEditsPerUser
             ? TimeSpan.FromHours(1)
             : TimeSpan.FromMinutes(1);
 

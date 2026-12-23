@@ -87,7 +87,7 @@ internal static class OpenXmlCvWriter
         return stream.ToArray();
     }
 
-    private static Paragraph Line(string text, string font, int size, bool bold, bool italic, string color, int spaceBefore, int indent)
+    internal static Paragraph Line(string text, string font, int size, bool bold, bool italic, string color, int spaceBefore, int indent)
     {
         // L'ordre des propriétés suit le schéma OOXML (polices, gras, italique, couleur, taille), sinon Word signale un fichier abîmé.
         var runProperties = new RunProperties(new RunFonts { Ascii = font, HighAnsi = font });

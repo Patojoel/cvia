@@ -80,9 +80,9 @@ export class HttpDocumentsWriteGateway
   async downloadCvDocument(
     command: DownloadCvDocumentCommand,
   ): Promise<DownloadCvDocumentResponse> {
-    const { kind, ...options } = command;
+    const { kind, tailoredCvId, ...options } = command;
     const blob = await this.download(
-      documentsApiRoutes.myCvDocument(kind, options),
+      documentsApiRoutes.myCvDocument(kind, options, tailoredCvId),
     );
     return { url: URL.createObjectURL(blob) };
   }

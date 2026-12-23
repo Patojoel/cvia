@@ -1,0 +1,68 @@
+import { invalidateWhen } from "@/app/store/invalidate-when";
+
+import type { CoverLetter } from "../../models/CoverLetter";
+import type { TailoredCv } from "../../models/TailoredCv";
+import { deleteTailoredCvAsync } from "../../usecases/delete-tailored-cv/DeleteTailoredCvAsync";
+import { duplicateTailoredCvAsync } from "../../usecases/duplicate-tailored-cv/DuplicateTailoredCvAsync";
+import { editCoverLetterAsync } from "../../usecases/edit-cover-letter/EditCoverLetterAsync";
+import { editGlobalCvAsync } from "../../usecases/edit-global-cv/EditGlobalCvAsync";
+import { editTailoredCvAsync } from "../../usecases/edit-tailored-cv/EditTailoredCvAsync";
+import { renameTailoredCvAsync } from "../../usecases/rename-tailored-cv/RenameTailoredCvAsync";
+import { requestCoverLetterAsync } from "../../usecases/request-cover-letter/RequestCoverLetterAsync";
+import { requestTailoredCvAsync } from "../../usecases/request-tailored-cv/RequestTailoredCvAsync";
+import { requestTailoredCvFromDraftAsync } from "../../usecases/request-tailored-cv-from-draft/RequestTailoredCvFromDraftAsync";
+import { restoreCoverLetterVersionAsync } from "../../usecases/restore-cover-letter-version/RestoreCoverLetterVersionAsync";
+import { restoreTailoredCvVersionAsync } from "../../usecases/restore-tailored-cv-version/RestoreTailoredCvVersionAsync";
+import { updateTailoredCvsAsync } from "../../usecases/update-tailored-cvs/UpdateTailoredCvsAsync";
+import { tailoredCvsApi } from "./tailoredCvsApi";
+
+const MY_CREDITS = { type: "Credits" as const, id: "MINE" };
+const MY_GLOBAL_CV = { type: "GlobalCv" as const, id: "MINE" };
+const LIST = { type: "TailoredCvs" as const, id: "LIST" };
+const UPDATES = { type: "TailoredCvs" as const, id: "UPDATES" };
+
+/**
+ * Ce que chaque écriture des CV adaptés et des lettres change. Une génération
+ * (ou une écriture de lettre) lue terminée tient lieu de commande : le solde
+ * (débit ou crédits rendus), la liste, les versions.
+ */
+export const tailoredCvsCacheInvalidations = [
+  // Les crédits sont réservés : le solde baisse tout de suite.
+  invalidateWhen(requestTailoredCvAsync, [MY_CREDITS, LIST, "CoverLetters"]),
+  invalidateWhen(requestTailoredCvFromDraftAsync, [MY_CREDITS, LIST]),
+  invalidateWhen(renameTailoredCvAsync, ["TailoredCvs"]),
+  invalidateWhen(duplicateTailoredCvAsync, [LIST, UPDATES]),
+  invalidateWhen(deleteTailoredCvAsync, [LIST, UPDATES]),
+  // UC-064, UC-065, UC-067 : le contenu, le score et l'historique changent.
+  invalidateWhen(editTailoredCvAsync, ["TailoredCvs", "CvVersions"]),
+  invalidateWhen(restoreTailoredCvVersionAsync, ["TailoredCvs", "CvVersions"]),
+  invalidateWhen(updateTailoredCvsAsync, ["TailoredCvs", "CvVersions"]),
+  // UC-067 R1 : un CV global enregistré peut rendre des CV adaptés à mettre à jour.
+  invalidateWhen(editGlobalCvAsync, [UPDATES]),
+  // UC-062.
+  invalidateWhen(requestCoverLetterAsync, [MY_CREDITS, "CoverLetters"]),
+  invalidateWhen(editCoverLetterAsync, ["CoverLetters", "CvVersions"]),
+  invalidateWhen(restoreCoverLetterVersionAsync, [
+    "CoverLetters",
+    "CvVersions",
+  ]),
+  invalidateWhen<CoverLetter>(
+    {
+      fulfilled: {
+        match: tailoredCvsApi.endpoints.getMyCoverLetter.matchFulfilled,
+      },
+    },
+    [MY_CREDITS, "CvVersions"],
+    (letter) => letter.status !== "writing",
+  ),
+  // UC-063 : la génération depuis le brouillon crée aussi le CV global.
+  invalidateWhen<TailoredCv>(
+    {
+      fulfilled: {
+        match: tailoredCvsApi.endpoints.getMyTailoredCv.matchFulfilled,
+      },
+    },
+    [MY_CREDITS, LIST, UPDATES, MY_GLOBAL_CV, "CvVersions"],
+    (cv) => cv.status !== "generating",
+  ),
+];

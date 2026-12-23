@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 import { useAppDispatch } from "@/app/store/hooks";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
@@ -24,7 +24,9 @@ import {
   sectionSummaries,
   type GuidedStep,
 } from "../../../models/guidedFlow";
+import { TAILOR_WITH_LETTER_COST } from "../../../models/CoverLetter";
 import { completeCvDraftAsync } from "../../../usecases/complete-cv-draft/CompleteCvDraftAsync";
+import { requestTailoredCvFromDraftAsync } from "../../../usecases/request-tailored-cv-from-draft/RequestTailoredCvFromDraftAsync";
 import { saveCvDraftAsync } from "../../../usecases/save-cv-draft/SaveCvDraftAsync";
 import { useGetMyCvDraftQuery } from "../../api/cvsApi";
 import { cvsErrorMessage } from "../cvsErrorMessage";
@@ -33,12 +35,17 @@ import { cvsErrorMessage } from "../cvsErrorMessage";
  * UC-031 (E06) : une question par écran ; chaque « Suivant » ou « Passer »
  * garde les réponses (R2). À la fin, « Créer mon CV » réserve 3 crédits (R4) ;
  * solde trop bas : recharger, les réponses restent (R7).
+ * UC-063 : venu d'une offre (`?offer=`), la fin crée le CV global puis le CV
+ * adapté à cette offre, pour 4 crédits débités à la fin seulement.
  */
 export function useGuidedPage() {
   // 1. Paramètres et outils
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const { formatMessage } = useI18n();
+  const [params] = useSearchParams();
+  const offerId = params.get("offer");
+  const offerLanguage = params.get("language") === "en" ? "en" : "fr";
 
   // 2. Lectures
   const draftQuery = useGetMyCvDraftQuery();
@@ -52,6 +59,7 @@ export function useGuidedPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<ErrorState | null>(null);
   const [idempotencyKey] = useState(generateUuid);
+  const [tailoredCvId] = useState(generateUuid);
 
   if (local === null && draftQuery.data) {
     setLocal({
@@ -64,6 +72,7 @@ export function useGuidedPage() {
   const document = local?.document;
   const step = local?.step ?? FINISH_STEP;
   const balance = creditsQuery.data?.balance;
+  const cost = offerId ? TAILOR_WITH_LETTER_COST : CV_CREATION_COST;
 
   // 5. Actions
   const goTo = async (target: GuidedStep) => {
@@ -87,18 +96,38 @@ export function useGuidedPage() {
     const saved = await dispatch(
       saveCvDraftAsync({ document: local.document, step: FINISH_STEP }),
     );
-    const result = saveCvDraftAsync.fulfilled.match(saved)
-      ? await dispatch(completeCvDraftAsync({ idempotencyKey }))
-      : null;
+    if (!saveCvDraftAsync.fulfilled.match(saved)) {
+      setSaving(false);
+      setError(saved.payload ?? { kind: "unknown" });
+      return;
+    }
+
+    if (offerId) {
+      const result = await dispatch(
+        requestTailoredCvFromDraftAsync({
+          tailoredCvId,
+          offerId,
+          language: offerLanguage,
+          idempotencyKey,
+        }),
+      );
+      setSaving(false);
+      if (requestTailoredCvFromDraftAsync.fulfilled.match(result))
+        void navigate(candidatePaths.tailoredCv(result.payload.tailoredCvId), {
+          replace: true,
+        });
+      else setError(result.payload ?? { kind: "unknown" });
+      return;
+    }
+
+    const result = await dispatch(completeCvDraftAsync({ idempotencyKey }));
     setSaving(false);
-    if (result && completeCvDraftAsync.fulfilled.match(result)) {
+    if (completeCvDraftAsync.fulfilled.match(result)) {
       void navigate(candidatePaths.aiJob(result.payload.jobId), {
         replace: true,
       });
     } else {
-      setError(
-        (result ? result.payload : saved.payload) ?? { kind: "unknown" },
-      );
+      setError(result.payload ?? { kind: "unknown" });
     }
   };
 
@@ -127,10 +156,11 @@ export function useGuidedPage() {
     next: () => void goTo(nextStep(step)),
     skip: () => void goTo(nextStep(step)),
     openSection: (section: CvSection) => void goTo(firstQuestionOf(section)),
-    cost: CV_CREATION_COST,
+    forOffer: offerId !== null,
+    cost,
     balance,
-    balanceAfter: balanceAfter(balance, CV_CREATION_COST),
-    canAfford: canAfford(balance, CV_CREATION_COST),
+    balanceAfter: balanceAfter(balance, cost),
+    canAfford: canAfford(balance, cost),
     canCreate: !!document && canCompose(document),
     create: () => void create(),
   };

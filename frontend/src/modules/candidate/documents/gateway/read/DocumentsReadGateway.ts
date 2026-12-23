@@ -17,7 +17,7 @@ export interface DocumentsReadGateway {
   ): Promise<string>;
   /** UC-041 : l'aperçu de la première page, en adresse locale (`blob:`). */
   getMyCvPreview(
-    options: CvRenderOptions,
+    options: CvRenderOptions & { tailoredCvId?: string },
     signal?: AbortSignal,
   ): Promise<string>;
 }

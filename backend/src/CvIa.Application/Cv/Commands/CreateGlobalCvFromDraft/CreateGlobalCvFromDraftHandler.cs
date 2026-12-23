@@ -20,7 +20,10 @@ public sealed class CreateGlobalCvFromDraftHandler(
         var cv = GlobalCv.Create(ids.NewId(), command.UserId, command.Document, clock.GetUtcNow());
         await globalCvs.Save(cv, cancellationToken);
         await drafts.Delete(command.UserId, cancellationToken);
-        await commands.Send(new CompleteAiJobCommand(command.UserId, command.JobId), cancellationToken);
+        if (command.JobId is { } jobId)
+        {
+            await commands.Send(new CompleteAiJobCommand(command.UserId, jobId), cancellationToken);
+        }
         return new CreateGlobalCvFromDraftResponse(cv.Id);
     }
 }

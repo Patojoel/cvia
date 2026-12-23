@@ -27,5 +27,10 @@ export function CvEditPageView() {
     );
   }
 
-  return <CvStudioView key={query.data.id} globalCv={query.data} />;
+  return (
+    <CvStudioView
+      key={query.data.id}
+      target={{ kind: "global", cv: query.data }}
+    />
+  );
 }

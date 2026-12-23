@@ -115,6 +115,7 @@ export const CvsFactory = {
     tone: command.tone,
     instruction: command.instruction.trim(),
     language: command.language,
+    tailoredCvId: command.tailoredCvId ?? null,
   }),
 
   /** Une section inconnue (nouvelle côté API) est ignorée. */

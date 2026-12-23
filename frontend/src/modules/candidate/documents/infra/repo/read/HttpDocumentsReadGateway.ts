@@ -60,11 +60,12 @@ export class HttpDocumentsReadGateway
   }
 
   async getMyCvPreview(
-    options: CvRenderOptions,
+    options: CvRenderOptions & { tailoredCvId?: string },
     signal?: AbortSignal,
   ): Promise<string> {
+    const { tailoredCvId, ...render } = options;
     const blob = await this.download(
-      documentsApiRoutes.myCvPreview(options),
+      documentsApiRoutes.myCvPreview(render, tailoredCvId),
       signal,
     );
     return URL.createObjectURL(blob);

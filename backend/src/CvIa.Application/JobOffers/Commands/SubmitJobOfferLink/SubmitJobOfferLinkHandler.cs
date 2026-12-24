@@ -30,7 +30,8 @@ public sealed class SubmitJobOfferLinkHandler(
 
         if (await readings.Find(JobOfferLinks.Hash(url), cancellationToken) is { } reading && reading.IsFresh(now))
         {
-            var reused = JobOffer.Submit(command.OfferId, command.UserId, JobOfferSource.Link, jobId: null, now, reading.Sheet);
+            var sheet = reading.Sheet with { Contact = (reading.Sheet.Contact ?? JobOfferContact.None) with { Url = url } };
+            var reused = JobOffer.Submit(command.OfferId, command.UserId, JobOfferSource.Link, jobId: null, now, sheet);
             await offers.Save(reused, cancellationToken);
             return new SubmitJobOfferResponse(reused.Id, JobId: null);
         }

@@ -11,7 +11,7 @@ internal static partial class PageText
 {
     public static string FromHtml(string html)
     {
-        var withoutCode = HiddenBlocks().Replace(html, " ");
+        var withoutCode = HiddenBlocks().Replace(Comments().Replace(html, " "), " ");
         var withBreaks = BlockTags().Replace(withoutCode, "\n");
         var text = WebUtility.HtmlDecode(AnyTag().Replace(withBreaks, " "));
         var lines = text.Split('\n')
@@ -31,6 +31,9 @@ internal static partial class PageText
 
         return text.ToString().Trim();
     }
+
+    [GeneratedRegex(@"<!--[\s\S]*?-->", RegexOptions.None, matchTimeoutMilliseconds: 2000)]
+    private static partial Regex Comments();
 
     [GeneratedRegex(@"<(script|style|noscript|svg|template|head)\b[\s\S]*?</\1\s*>", RegexOptions.IgnoreCase, matchTimeoutMilliseconds: 2000)]
     private static partial Regex HiddenBlocks();

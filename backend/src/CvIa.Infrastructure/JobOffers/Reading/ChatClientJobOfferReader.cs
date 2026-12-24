@@ -43,7 +43,8 @@ internal sealed partial class ChatClientJobOfferReader(IChatClient chat, ILogger
             output.Education ?? "",
             output.Experience ?? "",
             output.Language is "en" ? "en" : "fr",
-            DateOnly.TryParseExact(output.Deadline, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var deadline) ? deadline : null);
+            DateOnly.TryParseExact(output.Deadline, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var deadline) ? deadline : null,
+            new JobOfferContact(output.ContactEmail ?? "", output.ContactPhone ?? "", ""));
     }
 
     private async Task<string> Ask(IList<AIContent> contents, CancellationToken cancellationToken)
@@ -91,7 +92,9 @@ internal sealed partial class ChatClientJobOfferReader(IChatClient chat, ILogger
         string? Education,
         string? Experience,
         string? Language,
-        string? Deadline);
+        string? Deadline,
+        string? ContactEmail = null,
+        string? ContactPhone = null);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Lecteur d'offres ({PromptVersion}) : {InputTokens} jetons lus, {OutputTokens} écrits")]
     private static partial void LogCall(ILogger logger, string promptVersion, long? inputTokens, long? outputTokens);

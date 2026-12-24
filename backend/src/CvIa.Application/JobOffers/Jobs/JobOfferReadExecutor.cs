@@ -26,7 +26,7 @@ public sealed class JobOfferReadExecutor(IJobOfferReader reader, IJobOfferPageFe
         var sheet = await reader.Read(new JobOfferContent(text, request.Image, request.ImageContentType), cancellationToken);
         try
         {
-            sheet = JobOfferSheetRules.Validate(sheet);
+            sheet = JobOfferSheetRules.Validate(sheet) with { Contact = JobOfferContacts.Keep(sheet.Contact, text, request.Url) };
         }
         catch (JobOfferSheetInvalid)
         {

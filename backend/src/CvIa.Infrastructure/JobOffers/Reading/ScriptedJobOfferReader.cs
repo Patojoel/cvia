@@ -8,7 +8,7 @@ namespace CvIa.Infrastructure.JobOffers.Reading;
 
 /// <summary>
 /// Le lecteur de Development et Test : déterministe, sans réseau. La première ligne est le poste ; « Entreprise : », « Lieu : »,
-/// « Compétences : », « Diplôme : », « Expérience : » et « Date limite : AAAA-MM-JJ » remplissent leur champ ; une ligne qui commence par
+/// « Compétences : », « Diplôme : », « Expérience : », « Date limite : AAAA-MM-JJ », « Contact : » et « WhatsApp : » remplissent leur champ ; une ligne qui commence par
 /// un tiret est une mission. Sans mot d'offre (poste, recrute, emploi, stage, job, hiring…) : <c>NOT_A_JOB_OFFER</c>. Une image rend une
 /// fiche d'exemple. Jamais branché en production.
 /// </summary>
@@ -44,7 +44,8 @@ internal sealed partial class ScriptedJobOfferReader : IJobOfferReader
             Clip(Field(lines, "Diplôme", "Education")),
             Clip(Field(lines, "Expérience", "Experience")),
             english ? "en" : "fr",
-            DateOnly.TryParse(Field(lines, "Date limite", "Deadline"), out var deadline) ? deadline : null));
+            DateOnly.TryParse(Field(lines, "Date limite", "Deadline"), out var deadline) ? deadline : null,
+            new JobOfferContact(Field(lines, "Contact", "E-mail", "Email"), Field(lines, "WhatsApp", "Téléphone", "Phone"), "")));
     }
 
     private static string Field(IEnumerable<string> lines, params string[] labels) =>

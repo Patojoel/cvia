@@ -66,7 +66,7 @@ public sealed class JobOffer : AggregateRoot
         IsSheetChanged = true;
     }
 
-    /// <summary>UC-053 : seule une offre déjà lue se corrige.</summary>
+    /// <summary>UC-053 : seule une offre déjà lue se corrige. Le contact lu dans l'annonce (UC-090) n'est pas dans la correction : il reste.</summary>
     public void Correct(JobOfferSheet sheet)
     {
         if (Sheet is null)
@@ -74,7 +74,7 @@ public sealed class JobOffer : AggregateRoot
             throw new Errors.JobOfferNotReady();
         }
 
-        Fill(sheet);
+        Fill(sheet with { Contact = Sheet.Contact });
     }
 }
 

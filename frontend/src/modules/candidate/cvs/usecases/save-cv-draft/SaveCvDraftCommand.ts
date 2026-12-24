@@ -1,8 +1,8 @@
 import type { CvDocument } from "../../models/CvDocument";
-import type { GuidedStep } from "../../models/guidedFlow";
+import type { FirstCvStep } from "../../models/firstCvFlow";
 
-/** UC-031 R2 : les réponses et la question atteinte, gardées à chaque réponse. */
+/** UC-038 R3 : les réponses et l'étape atteinte, gardées à chaque réponse. */
 export interface SaveCvDraftCommand {
   document: CvDocument;
-  step: GuidedStep;
+  step: FirstCvStep;
 }

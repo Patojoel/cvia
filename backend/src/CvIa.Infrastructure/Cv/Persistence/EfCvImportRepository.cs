@@ -28,4 +28,10 @@ internal sealed class EfCvImportRepository(CvIaDbContext db) : ICvImportReposito
         });
         return Task.CompletedTask;
     }
+
+    public async Task DeleteOfOwner(Guid userId, CancellationToken cancellationToken)
+    {
+        var records = await db.CvImports.Where(i => i.UserId == userId).ToListAsync(cancellationToken);
+        db.CvImports.RemoveRange(records);
+    }
 }

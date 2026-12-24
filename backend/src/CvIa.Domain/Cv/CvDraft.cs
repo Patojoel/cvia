@@ -27,6 +27,9 @@ public sealed partial class CvDraft : AggregateRoot
         UpdatedAt = updatedAt;
     }
 
+    /// <summary>UC-038 : l'identité est connue ; il reste à choisir entre créer son CV et l'importer.</summary>
+    public const string AfterIdentity = "identity.next";
+
     public Guid UserId => Id;
 
     public CvDocument Document { get; private set; }
@@ -38,6 +41,10 @@ public sealed partial class CvDraft : AggregateRoot
     public static CvDraft Start(Guid userId, CvDocument document, string step, DateTimeOffset now) =>
         new(userId, CvDocumentRules.Validate(document), ValidStep(step), now);
 
+    /// <summary>UC-038 R12 : le CV est supprimé, son identité attend le prochain.</summary>
+    public static CvDraft OfIdentity(Guid userId, CvIdentity identity, DateTimeOffset now) =>
+        Start(userId, OnlyContact(identity), AfterIdentity, now);
+
     public static CvDraft Restore(Guid userId, CvDocument document, string step, DateTimeOffset updatedAt, int version) =>
         new(userId, document, step, updatedAt, version);
 
@@ -47,6 +54,14 @@ public sealed partial class CvDraft : AggregateRoot
         Step = ValidStep(step);
         UpdatedAt = now;
     }
+
+    /// <summary>UC-038 R12 : oublie toutes les réponses, sauf l'identité.</summary>
+    public void KeepOnly(CvIdentity identity, DateTimeOffset now) =>
+        Save(OnlyContact(identity), AfterIdentity, now);
+
+    /// <summary>Nom, métier, ville, téléphone et e-mail ; la date de naissance, la nationalité et la situation familiale s'effacent.</summary>
+    private static CvDocument OnlyContact(CvIdentity identity) =>
+        CvDocument.Empty with { Identity = identity with { BirthDate = "", Nationality = "", MaritalStatus = "" } };
 
     private static string ValidStep(string step) =>
         step is not null && StepPattern().IsMatch(step) ? step : throw new CvDocumentInvalid();

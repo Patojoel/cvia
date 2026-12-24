@@ -77,9 +77,10 @@ public static partial class CvDocumentRules
 
     private static void Long(string? value) => Bounded(value, LongText);
 
+    /// <summary>Le caractère nul est refusé ici : PostgreSQL ne sait pas l'enregistrer.</summary>
     private static void Bounded(string? value, int max)
     {
-        if (value is null || value.Length > max)
+        if (value is null || value.Length > max || value.Contains('\0', StringComparison.Ordinal))
         {
             throw new CvDocumentInvalid();
         }

@@ -2,6 +2,8 @@
 
 > Mode **light**, sans agents. Écrans validés par le user le 2026-12-21 (maquettes E05, E06, E07, E08), ainsi que les réponses aux 4 questions ouvertes. PRD : CVG-01 à CVG-06, EDIT-01, §5 (coûts), R1, R5, R7, R8.
 
+> **Depuis le 2026-12-24** : UC-031 (12 questions, 3 crédits) est remplacé dans l'application par la création gratuite étape par étape (UC-038 et UC-039), et la vérification d'un import (UC-034) passe par les mêmes étapes. UC-032 et UC-033 ne sont plus sur aucun écran. Les routes restent en place.
+
 ## Partie 1 : métier
 
 | N° | En tant que candidat, je veux… | Coût |

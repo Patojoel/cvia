@@ -1,131 +1,138 @@
-import { CameraIcon, FileUpIcon, WalletIcon } from "lucide-react";
+import { CheckIcon, WalletIcon } from "lucide-react";
 import { useRef } from "react";
 import { Link } from "react-router-dom";
 
-import { AppShellActionBar } from "@/components/app-shell";
 import {
   ImportFileIllustration,
   PaperCvPhotoIllustration,
 } from "@/components/illustrations";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Spinner } from "@/components/ui/spinner";
+import { buttonVariants } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
 import { candidatePaths } from "../../../../routes/candidateRoutes";
+import { OptionCard } from "../first-cv/components/OptionCard";
+import { StepActions } from "../first-cv/components/StepActions";
 import { useImportPage } from "./useImportPage";
 
-/** UC-034 : importer un ancien CV (fichier ou photo) ; 3 crédits rendus si la lecture échoue. */
+/** UC-034 : montrer son ancien CV, en photo ou en fichier ; 3 crédits rendus si la lecture échoue. */
 export function ImportPageView() {
   const { formatMessage } = useI18n();
   const page = useImportPage();
-  const input = useRef<HTMLInputElement>(null);
-  const Illustration = page.isPhoto
-    ? PaperCvPhotoIllustration
-    : ImportFileIllustration;
+  const camera = useRef<HTMLInputElement>(null);
+  const files = useRef<HTMLInputElement>(null);
+  const cost = formatMessage({ id: "cvs.cost", values: { count: page.cost } });
+  // La photo d'abord : beaucoup de CV n'existent que sur papier.
+  const sources = [
+    {
+      key: "photo",
+      input: camera,
+      accept: page.photoAccept,
+      capture: "environment",
+      Illustration: PaperCvPhotoIllustration,
+      title: formatMessage({ id: "cvs.import.takePhoto" }),
+      hint: formatMessage({ id: "cvs.import.photoHint" }),
+    },
+    {
+      key: "file",
+      input: files,
+      accept: page.fileAccept,
+      capture: undefined,
+      Illustration: ImportFileIllustration,
+      title: formatMessage({ id: "cvs.import.choose" }),
+      hint: formatMessage({ id: "cvs.import.fileHint" }),
+    },
+  ] as const;
 
   return (
-    <section className="flex flex-col gap-4">
-      <div className="flex flex-col items-center gap-3 text-center">
-        <Illustration />
-        <h1 className="text-xl">
-          {formatMessage({
-            id: page.isPhoto ? "cvs.import.photoTitle" : "cvs.import.title",
-          })}
-        </h1>
-        <p className="text-sm text-muted-foreground">
+    <section className="flex flex-1 flex-col gap-3">
+      <div className="flex flex-col gap-1">
+        <h2 className="text-[1.375rem] leading-tight">
+          {formatMessage({ id: "cvs.import.title" })}
+        </h2>
+        <p className="text-[0.9375rem] text-muted-foreground">
           {formatMessage({ id: "cvs.import.body" })}
         </p>
       </div>
 
-      <input
-        ref={input}
-        type="file"
-        className="sr-only"
-        accept={page.accept}
-        capture={page.isPhoto ? "environment" : undefined}
-        aria-label={formatMessage({ id: "cvs.import.choose" })}
-        onChange={(event) => page.choose(event.target.files?.[0] ?? null)}
-      />
-      <Button
-        type="button"
-        variant="outline"
-        size="lg"
-        onClick={() => input.current?.click()}
-      >
-        {page.isPhoto ? <CameraIcon /> : <FileUpIcon />}
-        {formatMessage({
-          id: page.isPhoto ? "cvs.import.takePhoto" : "cvs.import.choose",
-        })}
-      </Button>
-      <p className="text-center text-xs text-muted-foreground">
-        {formatMessage({
-          id: page.isPhoto ? "cvs.import.photoHint" : "cvs.import.fileHint",
-        })}
-      </p>
+      <div className="grid gap-3 md:grid-cols-2">
+        {sources.map(({ key, input, accept, capture, ...card }) => (
+          <div key={key}>
+            <input
+              ref={input}
+              type="file"
+              className="sr-only"
+              tabIndex={-1}
+              accept={accept}
+              capture={capture}
+              aria-label={card.title}
+              onChange={(event) => {
+                page.choose(event.target.files?.[0] ?? null);
+                event.target.value = "";
+              }}
+            />
+            <OptionCard {...card} onClick={() => input.current?.click()} />
+          </div>
+        ))}
+      </div>
 
       {page.file && (
-        <div className="rounded-xl border bg-card px-4 py-3">
-          <p className="truncate text-sm font-medium">{page.file.name}</p>
-          <p
-            className={
-              page.problem
-                ? "text-xs text-destructive"
-                : "text-xs text-muted-foreground"
-            }
-          >
-            {page.problem
-              ? formatMessage({ id: `cvs.import.problems.${page.problem}` })
-              : formatMessage({
-                  id: "cvs.import.ready",
-                  values: { size: page.fileSize },
-                })}
-          </p>
+        <div className="surface flex items-center gap-3 p-3" role="status">
+          {!page.problem && (
+            <CheckIcon
+              className="size-6 shrink-0 text-success"
+              aria-hidden="true"
+            />
+          )}
+          <div className="min-w-0">
+            <p className="truncate text-sm font-medium">{page.file.name}</p>
+            <p
+              className={
+                page.problem
+                  ? "text-sm text-destructive"
+                  : "text-sm text-muted-foreground"
+              }
+            >
+              {page.problem
+                ? formatMessage({ id: `cvs.import.problems.${page.problem}` })
+                : formatMessage({
+                    id: "cvs.import.ready",
+                    values: { size: page.fileSize },
+                  })}
+            </p>
+          </div>
         </div>
       )}
 
-      <Link
-        to={page.isPhoto ? candidatePaths.cvImport : candidatePaths.cvPhoto}
-        className={buttonVariants({
-          variant: "link",
-          className: "self-center",
-        })}
-      >
-        <CameraIcon aria-hidden="true" />
-        {formatMessage({
-          id: page.isPhoto ? "cvs.import.useFile" : "cvs.import.usePhoto",
-        })}
-      </Link>
-
-      <p className="text-sm text-muted-foreground">
-        {formatMessage({ id: "cvs.import.refund" })}
-      </p>
-      {page.balance !== undefined && (
-        <p className="flex justify-between rounded-xl border bg-card px-4 py-3 text-sm">
-          <span>
+      <p className="px-1 text-sm text-muted-foreground">
+        {cost}. {formatMessage({ id: "cvs.import.refund" })}
+        {page.balance !== undefined && (
+          <>
+            {" "}
             {formatMessage({
               id: "cvs.balance",
               values: { count: page.balance },
             })}
-          </span>
-          <span className="text-muted-foreground">
-            {formatMessage({
-              id: "cvs.balanceAfter",
-              values: { count: page.balanceAfter ?? 0 },
-            })}
-          </span>
-        </p>
-      )}
+            .
+          </>
+        )}
+      </p>
       {!page.canAfford && page.balance !== undefined && (
         <Alert>
           <AlertDescription className="flex flex-col gap-3">
-            {formatMessage({ id: "cvs.guided.notEnough" })}
+            {formatMessage({ id: "cvs.import.notEnough" })}
             <Link
               to={candidatePaths.credits}
               className={buttonVariants({ variant: "outline" })}
             >
               <WalletIcon aria-hidden="true" />
               {formatMessage({ id: "cvs.topUp" })}
+            </Link>
+            <Link
+              to={candidatePaths.cvGuided}
+              className={buttonVariants({ variant: "secondary" })}
+            >
+              {formatMessage({ id: "cvs.tailor.guidedCta" })}
             </Link>
           </AlertDescription>
         </Alert>
@@ -136,25 +143,13 @@ export function ImportPageView() {
         </Alert>
       )}
 
-      <AppShellActionBar>
-        <Button
-          size="lg"
-          className="w-full md:w-auto md:px-8"
-          disabled={!page.canStart}
-          onClick={page.start}
-        >
-          {page.pending && <Spinner />}
-          {formatMessage({
-            id: "cvs.import.start",
-            values: {
-              cost: formatMessage({
-                id: "cvs.cost",
-                values: { count: page.cost },
-              }),
-            },
-          })}
-        </Button>
-      </AppShellActionBar>
+      <StepActions
+        label={formatMessage({ id: "cvs.import.start", values: { cost } })}
+        missing={page.file ? null : formatMessage({ id: "cvs.import.missing" })}
+        isBlocked={!page.canStart}
+        pending={page.pending}
+        onContinue={page.start}
+      />
     </section>
   );
 }

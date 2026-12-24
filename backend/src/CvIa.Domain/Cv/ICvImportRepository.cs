@@ -6,4 +6,7 @@ public interface ICvImportRepository
     Task<CvImport?> Find(Guid userId, Guid importId, CancellationToken cancellationToken);
 
     Task Add(CvImport import, CancellationToken cancellationToken);
+
+    /// <summary>UC-037 : supprimer son CV efface aussi les copies lues dans ses fichiers.</summary>
+    Task DeleteOfOwner(Guid userId, CancellationToken cancellationToken);
 }

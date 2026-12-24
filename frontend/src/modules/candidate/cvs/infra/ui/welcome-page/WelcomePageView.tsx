@@ -1,0 +1,220 @@
+import {
+  GuidedQuestionsIllustration,
+  ImportFileIllustration,
+} from "@/components/illustrations";
+import { Button } from "@/components/ui/button";
+import { QueryError } from "@/components/ui/query-error";
+import { useI18n } from "@/lib/i18n/hooks/useI18n";
+
+import { CV_IMPORT_COST } from "../../../models/cvCosts";
+import { TextField } from "../cv-editor/fields";
+import { DrawnTick } from "../first-cv/components/DrawnTick";
+import {
+  FirstCvLayout,
+  FirstCvSkeleton,
+} from "../first-cv/components/FirstCvLayout";
+import { OptionCard } from "../first-cv/components/OptionCard";
+import { PickOrWrite } from "../first-cv/components/PickOrWrite";
+import { QuestionFrame } from "../first-cv/components/QuestionFrame";
+import { StepActions } from "../first-cv/components/StepActions";
+import { PhotoStep } from "./components/PhotoStep";
+import { useWelcomePage, type WelcomePageBehavior } from "./useWelcomePage";
+
+/** UC-038 : la bienvenue, une question par écran, l'identité une fois pour toutes. */
+export function WelcomePageView() {
+  const { formatMessage } = useI18n();
+  const page = useWelcomePage();
+
+  if (page.isError)
+    return (
+      <QueryError
+        error={page.error}
+        onRetry={page.retry}
+        isRetrying={page.isRetrying}
+      />
+    );
+  if (page.isLoading || !page.document) return <FirstCvSkeleton />;
+
+  return (
+    <FirstCvLayout
+      title={formatMessage({ id: "firstCv.welcomeTitle" })}
+      stages={page.stages}
+      stage={page.stage}
+      isUnsaved={page.isUnsaved}
+      paper={{
+        document: page.document,
+        focus: page.paperFocus,
+        pending: page.pendingSections,
+      }}
+      actions={<Actions page={page} />}
+    >
+      <Question key={page.step} page={page} />
+    </FirstCvLayout>
+  );
+}
+
+function Question({ page }: { page: WelcomePageBehavior }) {
+  const { formatMessage } = useI18n();
+  const { identity } = page.document!;
+  const frame = { isFirst: page.isFirst, isBack: page.isBack };
+
+  switch (page.step) {
+    case "identity.name":
+      return (
+        <QuestionFrame
+          {...frame}
+          title={formatMessage({ id: "firstCv.name.title" })}
+          hint={formatMessage({ id: "firstCv.name.hint" })}
+        >
+          <TextField
+            label={formatMessage({ id: "firstCv.name.label" })}
+            placeholder={formatMessage({ id: "firstCv.name.placeholder" })}
+            value={identity.fullName}
+            onChange={(fullName) => page.change({ fullName })}
+          />
+        </QuestionFrame>
+      );
+    case "identity.job":
+      return (
+        <QuestionFrame
+          {...frame}
+          title={formatMessage({
+            id: "firstCv.job.title",
+            values: { name: page.firstName },
+          })}
+          hint={formatMessage({ id: "firstCv.job.hint" })}
+        >
+          <PickOrWrite
+            groupLabel={formatMessage({ id: "firstCv.stage.job" })}
+            fieldLabel={formatMessage({ id: "firstCv.job.label" })}
+            placeholder={formatMessage({ id: "firstCv.job.placeholder" })}
+            value={identity.headline}
+            choices={page.occupations}
+            onChange={(headline) => page.change({ headline })}
+          />
+        </QuestionFrame>
+      );
+    case "identity.contact":
+      return (
+        <QuestionFrame
+          {...frame}
+          title={formatMessage({ id: "firstCv.contact.title" })}
+          hint={formatMessage({ id: "firstCv.contact.hint" })}
+        >
+          <PickOrWrite
+            groupLabel={formatMessage({ id: "firstCv.contact.city" })}
+            fieldLabel={formatMessage({ id: "firstCv.contact.city" })}
+            placeholder={formatMessage({
+              id: "firstCv.contact.cityPlaceholder",
+            })}
+            value={identity.city}
+            choices={page.cities}
+            limit={5}
+            onChange={(city) => page.change({ city })}
+          />
+          <TextField
+            label={formatMessage({ id: "firstCv.contact.phone" })}
+            inputMode="tel"
+            value={identity.phone}
+            onChange={(phone) => page.change({ phone })}
+          />
+          <TextField
+            label={formatMessage({ id: "firstCv.contact.email" })}
+            inputMode="email"
+            placeholder={formatMessage({
+              id: "firstCv.contact.emailPlaceholder",
+            })}
+            value={identity.email}
+            onChange={(email) => page.change({ email })}
+          />
+        </QuestionFrame>
+      );
+    case "identity.photo":
+      return <PhotoStep frame={frame} photo={page.photo} />;
+    case "identity.next":
+      return (
+        <QuestionFrame
+          {...frame}
+          before={<DrawnTick />}
+          title={formatMessage({
+            id: "firstCv.next.title",
+            values: { name: page.firstName },
+          })}
+          hint={formatMessage({ id: "firstCv.next.hint" })}
+        >
+          <h3 className="mt-1 text-lg">
+            {formatMessage({ id: "firstCv.next.question" })}
+          </h3>
+          <OptionCard
+            Illustration={GuidedQuestionsIllustration}
+            title={formatMessage({ id: "firstCv.next.no" })}
+            hint={formatMessage({ id: "firstCv.next.noHint" })}
+            price={{
+              label: formatMessage({ id: "firstCv.free" }),
+              isFree: true,
+            }}
+            onClick={page.create}
+          />
+          <OptionCard
+            Illustration={ImportFileIllustration}
+            title={formatMessage({ id: "firstCv.next.yes" })}
+            hint={formatMessage({ id: "firstCv.next.yesHint" })}
+            price={{
+              label: formatMessage({
+                id: "cvs.cost",
+                values: { count: CV_IMPORT_COST },
+              }),
+              isFree: false,
+            }}
+            onClick={page.importCv}
+          />
+        </QuestionFrame>
+      );
+  }
+}
+
+/** Les actions restent en place pendant que la question glisse. */
+function Actions({ page }: { page: WelcomePageBehavior }) {
+  const { formatMessage } = useI18n();
+  const { photo } = page;
+
+  if (page.step === "identity.next")
+    return (
+      <StepActions onBack={page.back}>
+        <Button
+          type="button"
+          variant="outline"
+          size="lg"
+          className="flex-1 md:flex-none md:px-10"
+          onClick={page.later}
+        >
+          {formatMessage({ id: "firstCv.next.later" })}
+        </Button>
+      </StepActions>
+    );
+
+  if (page.step === "identity.photo" && photo.cropper)
+    return (
+      <StepActions
+        label={formatMessage({ id: "firstCv.photo.keep" })}
+        pending={photo.pending}
+        onContinue={photo.save}
+        onBack={photo.cropper.cancel}
+        backLabel={formatMessage({ id: "firstCv.photo.cancel" })}
+      />
+    );
+
+  return (
+    <StepActions
+      label={formatMessage({
+        id:
+          page.step === "identity.photo" && !photo.photo
+            ? "firstCv.photo.without"
+            : "firstCv.continue",
+      })}
+      missing={page.missing}
+      onContinue={page.next}
+      onBack={page.back}
+    />
+  );
+}

@@ -2,6 +2,8 @@
 
 Validé par le user le 2026-12-22 (maquettes de l'étape 4 du canevas « CV IA : maquettes du module CV », avec les propositions de l'étape 3). Mode light, sans agents.
 
+> **Depuis le 2026-12-24** (UC-038 R12) : le nom, le métier, la ville, le téléphone et l'e-mail sont gardés pour le prochain CV ; tout le reste du brouillon et les CV importés sont effacés. La création à la main de R3 existe : c'est UC-038.
+
 ## Partie 1 : métier
 
 **En tant que** candidat, **je veux** supprimer mon CV global **pour** repartir de zéro.

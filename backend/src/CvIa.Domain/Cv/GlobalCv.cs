@@ -1,9 +1,10 @@
+using CvIa.Domain.Cv.Errors;
 using CvIa.Domain.Shared;
 
 namespace CvIa.Domain.Cv;
 
 /// <summary>
-/// Le CV global d'un candidat, un seul par compte (R1). Il naît d'un parcours guidé terminé (UC-031) ou d'un import vérifié (UC-034),
+/// Le CV global d'un candidat, un seul par compte (R1). Il naît des réponses du candidat (UC-038), d'un parcours guidé terminé (UC-031) ou d'un import vérifié (UC-034),
 /// puis se modifie à la main (UC-036). Son contenu est toujours dans les bornes de <see cref="CvDocumentRules"/>.
 /// </summary>
 public sealed class GlobalCv : AggregateRoot
@@ -35,6 +36,10 @@ public sealed class GlobalCv : AggregateRoot
         ArgumentOutOfRangeException.ThrowIfEqual(userId, Guid.Empty);
         return new GlobalCv(id, userId, document, now);
     }
+
+    /// <summary>UC-038 : le candidat écrit son CV lui-même ; un CV sans nom est refusé (R5).</summary>
+    public static GlobalCv CreateByHand(Guid id, Guid userId, CvDocument document, DateTimeOffset now) =>
+        string.IsNullOrWhiteSpace(document.Identity?.FullName) ? throw new CvDraftIncomplete() : Create(id, userId, document, now);
 
     public static GlobalCv Restore(Guid id, Guid userId, CvDocument document, DateTimeOffset updatedAt, int version) =>
         new(id, userId, document, updatedAt, version);

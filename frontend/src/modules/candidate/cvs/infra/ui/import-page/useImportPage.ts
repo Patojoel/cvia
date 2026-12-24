@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 import { useAppDispatch } from "@/app/store/hooks";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
@@ -16,8 +16,8 @@ import {
 import {
   balanceAfter,
   canAfford,
-  CV_CREATION_COST,
-} from "../../../models/guidedFlow";
+  CV_IMPORT_COST,
+} from "../../../models/cvCosts";
 import { startCvImportAsync } from "../../../usecases/start-cv-import/StartCvImportAsync";
 import { cvsErrorMessage } from "../cvsErrorMessage";
 
@@ -30,8 +30,6 @@ export function useImportPage() {
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const { formatMessage, formatNumber } = useI18n();
-  const [params] = useSearchParams();
-  const isPhoto = params.get("photo") === "1";
 
   // 2. Lectures
   const creditsQuery = useGetMyCreditsQuery();
@@ -64,8 +62,8 @@ export function useImportPage() {
 
   // 7. Contrat rendu à la vue
   return {
-    isPhoto,
-    accept: isPhoto ? CV_PHOTO_ACCEPT : CV_FILE_ACCEPT,
+    photoAccept: CV_PHOTO_ACCEPT,
+    fileAccept: CV_FILE_ACCEPT,
     file,
     fileSize: file
       ? formatNumber(Math.max(1, Math.round(file.size / 1024)))
@@ -76,13 +74,13 @@ export function useImportPage() {
       setError(null);
       setIdempotencyKey(generateUuid());
     },
-    cost: CV_CREATION_COST,
+    cost: CV_IMPORT_COST,
     balance,
-    balanceAfter: balanceAfter(balance, CV_CREATION_COST),
-    canAfford: canAfford(balance, CV_CREATION_COST),
+    balanceAfter: balanceAfter(balance, CV_IMPORT_COST),
+    canAfford: canAfford(balance, CV_IMPORT_COST),
     pending,
     canStart:
-      !!file && !problem && !pending && canAfford(balance, CV_CREATION_COST),
+      !!file && !problem && !pending && canAfford(balance, CV_IMPORT_COST),
     errorMessage: error ? cvsErrorMessage(error, formatMessage) : null,
     start: () => void start(),
   };

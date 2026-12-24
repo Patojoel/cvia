@@ -6,14 +6,18 @@ import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import type { ErrorState } from "@/shared/errors/getErrorState";
 
 import { candidatePaths } from "../../../../routes/candidateRoutes";
-import type { CvDocument } from "../../../models/CvDocument";
-import type { CvSection } from "../../../models/CvSections";
-import { pointsToCheck } from "../../../models/cvReview";
-import { confirmCvImportAsync } from "../../../usecases/confirm-cv-import/ConfirmCvImportAsync";
-import { useGetMyCvImportQuery } from "../../api/cvsApi";
+import {
+  resumeCreationStep,
+  withKnownIdentity,
+} from "../../../models/firstCvFlow";
+import { saveCvDraftAsync } from "../../../usecases/save-cv-draft/SaveCvDraftAsync";
+import { useGetMyCvDraftQuery, useGetMyCvImportQuery } from "../../api/cvsApi";
 import { cvsErrorMessage } from "../cvsErrorMessage";
 
-/** UC-034 (E07) : vérifier et corriger ce qui a été lu, puis l'enregistrer comme CV global (gratuit, R9). */
+/**
+ * UC-034, UC-038 R2 et R10 : ce que l'import a lu, avec l'identité déjà donnée,
+ * puis les mêmes étapes que la création, déjà remplies, à vérifier.
+ */
 export function useImportReviewPage() {
   // 1. Paramètres et outils
   const { importId = "" } = useParams();
@@ -22,57 +26,45 @@ export function useImportReviewPage() {
   const { formatMessage } = useI18n();
 
   // 2. Lectures
-  const query = useGetMyCvImportQuery(importId);
+  const importQuery = useGetMyCvImportQuery(importId);
+  const draftQuery = useGetMyCvDraftQuery();
 
-  // 3. État local : la lecture se copie une fois, puis le candidat la corrige.
-  const [document, setDocument] = useState<CvDocument | null>(null);
+  // 3. État local
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<ErrorState | null>(null);
-  if (document === null && query.data) setDocument(query.data.document);
 
   // 4. Valeurs dérivées
-  const points = document ? pointsToCheck(document) : [];
-  const flagged: CvSection[] = [
-    ...new Set(
-      points.map((p): CvSection =>
-        p.kind === "identity"
-          ? "identity"
-          : p.kind === "summary"
-            ? "summary"
-            : "experiences",
-      ),
-    ),
-  ];
+  const read = importQuery.data?.document;
+  const known = draftQuery.data?.document.identity;
+  const document = read && known ? withKnownIdentity(read, known) : undefined;
 
   // 5. Actions
-  const save = async () => {
+  const check = async () => {
     if (!document) return;
-    setError(null);
     setPending(true);
-    const result = await dispatch(confirmCvImportAsync({ importId, document }));
+    setError(null);
+    const result = await dispatch(
+      saveCvDraftAsync({ document, step: resumeCreationStep("", document) }),
+    );
     setPending(false);
-    if (confirmCvImportAsync.fulfilled.match(result))
-      void navigate(candidatePaths.globalCv, {
-        replace: true,
-        state: { saved: true },
-      });
+    if (saveCvDraftAsync.fulfilled.match(result))
+      void navigate(candidatePaths.cvGuidedCheck, { replace: true });
     else setError(result.payload ?? { kind: "unknown" });
   };
 
   // 7. Contrat rendu à la vue
   return {
-    isInitialLoading: query.isLoading,
-    isError: query.isError,
-    loadError: query.error,
-    isRetrying: query.isFetching,
-    retry: () => void query.refetch(),
+    isError: importQuery.isError || draftQuery.isError,
+    loadError: importQuery.error ?? draftQuery.error,
+    isRetrying: importQuery.isFetching || draftQuery.isFetching,
+    retry: () => {
+      void importQuery.refetch();
+      void draftQuery.refetch();
+    },
     document,
-    change: setDocument,
-    pointsCount: points.length,
-    flagged,
     pending,
     errorMessage: error ? cvsErrorMessage(error, formatMessage) : null,
-    save: () => void save(),
+    check: () => void check(),
   };
 }
 

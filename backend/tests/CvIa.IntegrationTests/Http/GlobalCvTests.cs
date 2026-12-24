@@ -163,6 +163,46 @@ public sealed class GlobalCvTests(PostgresFixture postgres) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task UC037_deleting_the_cv_also_erases_what_was_read_in_the_imported_file()
+    {
+        var access = await SignUp();
+        await Relay();
+        using var started = await Upload(access, "/api/v1/me/cv/imports", "file", Pdf("Awa Ngono", "Assistante comptable", "awa@example.cm"), key: "import-1");
+        var jobId = (await Body(started)).GetProperty("jobId").GetString()!;
+        Assert.Equal(1, await RunJobs());
+        using var read = await Send(access, HttpMethod.Get, $"/api/v1/me/cv/imports/{jobId}");
+        Assert.Equal(HttpStatusCode.OK, read.StatusCode);
+        var document = (await Body(read)).GetProperty("document").GetRawText();
+        using var created = await Send(access, HttpMethod.Post, "/api/v1/me/cv", $$"""{"id":"{{Guid.CreateVersion7()}}","document":{{document}}}""");
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+
+        using var deleted = await Send(access, HttpMethod.Delete, "/api/v1/me/cv");
+
+        Assert.Equal(HttpStatusCode.OK, deleted.StatusCode);
+        using var forgotten = await Send(access, HttpMethod.Get, $"/api/v1/me/cv/imports/{jobId}");
+        Assert.Equal(HttpStatusCode.NotFound, forgotten.StatusCode);
+    }
+
+    [Fact]
+    public async Task UC038_a_cv_written_by_hand_while_the_ai_waits_stops_the_job_and_gives_the_credits_back()
+    {
+        var access = await SignUp();
+        await Relay();
+        using var saved = await Send(access, HttpMethod.Put, "/api/v1/me/cv/draft", DraftJson);
+        using var asked = await Send(access, HttpMethod.Post, "/api/v1/me/cv/draft/complete", key: "compose-1");
+        var jobId = (await Body(asked)).GetProperty("jobId").GetString()!;
+        using var draft = await Send(access, HttpMethod.Get, "/api/v1/me/cv/draft");
+        var document = (await Body(draft)).GetProperty("document").GetRawText();
+        using var created = await Send(access, HttpMethod.Post, "/api/v1/me/cv", $$"""{"id":"{{Guid.CreateVersion7()}}","document":{{document}}}""");
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+
+        await RunJobs();
+
+        Assert.Equal("failed", (await Job(access, jobId)).GetProperty("status").GetString());
+        Assert.Equal(5, await Balance(access));
+    }
+
+    [Fact]
     public async Task UC034_R8_a_file_that_is_not_a_cv_is_refused_before_any_credit_is_reserved()
     {
         var access = await SignUp();

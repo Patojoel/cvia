@@ -100,6 +100,19 @@ internal sealed class UserDeletionRecordConfiguration : IEntityTypeConfiguration
     }
 }
 
+internal sealed class UserAdminRoleRecordConfiguration : IEntityTypeConfiguration<UserAdminRoleRecord>
+{
+    public void Configure(EntityTypeBuilder<UserAdminRoleRecord> builder)
+    {
+        builder.ToTable("user_admin_roles");
+        builder.HasKey(r => r.UserId);
+        builder.Property(r => r.UserId).HasColumnType("uuid").ValueGeneratedNever();
+        builder.Property(r => r.GrantedAt).HasColumnType("timestamptz");
+
+        builder.HasOne<UserRecord>().WithOne().HasForeignKey<UserAdminRoleRecord>(r => r.UserId).OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
 internal sealed class UserCountryChangeRecordConfiguration : IEntityTypeConfiguration<UserCountryChangeRecord>
 {
     public void Configure(EntityTypeBuilder<UserCountryChangeRecord> builder)

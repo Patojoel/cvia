@@ -10,7 +10,7 @@ public sealed class GetMeTests
     [Fact]
     public async Task The_profile_of_the_asked_user_is_returned_as_read()
     {
-        var profile = new MeReadModel(UserId, "CM", "fr", "+237612345678", null, false, false);
+        var profile = new MeReadModel(UserId, "CM", "fr", "+237612345678", null, false, false, false);
 
         var found = await new GetMeHandler(new FakeMeReader(profile)).Handle(new GetMeQuery(UserId), CancellationToken.None);
 

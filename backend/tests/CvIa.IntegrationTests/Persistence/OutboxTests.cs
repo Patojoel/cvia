@@ -2,6 +2,7 @@ using CvIa.Application.Shared;
 using CvIa.Domain.Shared;
 using CvIa.Domain.Shared.Errors;
 using CvIa.Infrastructure;
+using CvIa.Infrastructure.Shared.DomainEvents;
 using CvIa.Infrastructure.Shared.Outbox;
 using CvIa.Infrastructure.Shared.Persistence;
 using CvIa.IntegrationTests.Infrastructure;
@@ -265,6 +266,33 @@ public sealed class OutboxTests(PostgresFixture postgres) : IAsyncLifetime
         Assert.Equal(1, _inbox.FirstDeliveryCount);
     }
 
+    // --- Événements synchrones (UC-073) ---
+
+    [Fact]
+    public async Task UC073_an_administrative_action_that_is_also_an_integration_event_is_published_and_journaled()
+    {
+        await Send(new RecordEvents([new ProbeAdministered(Start)], FailAtTheEnd: false));
+
+        Assert.Equal("probe.administered", Assert.Single(await Messages()).Type);
+        await using var scope = _services.CreateAsyncScope();
+        var journaled = await scope.ServiceProvider.GetRequiredService<CvIaDbContext>().Database
+            .SqlQuery<int>($"SELECT count(*)::int AS \"Value\" FROM admin_audit_entries WHERE action = 'credits.adjusted'")
+            .SingleAsync(TestContext.Current.CancellationToken);
+        Assert.Equal(1, journaled);
+    }
+
+    [Fact]
+    public async Task A_consumer_that_leaves_a_synchronous_event_unpublished_fails_and_leaves_no_trace()
+    {
+        var probeId = Guid.CreateVersion7();
+        await Send(new RecordEvents([new ForgetfulHappened(probeId, Start)], FailAtTheEnd: false));
+
+        await Relay().ProcessBatch(TestContext.Current.CancellationToken);
+
+        Assert.Null(Assert.Single(await Messages()).ProcessedAt);
+        Assert.Equal(0, await CountEffects(probeId));
+    }
+
     // --- Mise en place ---
 
     private async Task<ServiceProvider> BuildServices(Dictionary<string, string?> settings, bool useFakeTime)
@@ -287,12 +315,14 @@ public sealed class OutboxTests(PostgresFixture postgres) : IAsyncLifetime
         services.AddSingleton(_inbox);
         services.AddScoped<IIntegrationEventConsumer<ProbeHappened>, FirstConsumer>();
         services.AddScoped<IIntegrationEventConsumer<ProbeHappened>, SecondConsumer>();
+        services.AddScoped<IIntegrationEventConsumer<ForgetfulHappened>, ForgetfulConsumer>();
         services.AddScoped<ICommandHandler<RecordEvents, Unit>, RecordEventsHandler>();
         services.AddScoped<ICommandHandler<ApplyProbe, Unit>, ApplyProbeHandler>();
         var provider = services.BuildServiceProvider();
 
         var types = provider.GetRequiredService<IntegrationEventTypes>();
-        types.Add<ProbeHappened>("probe.happened").Add<LonelyHappened>("probe.lonely");
+        types.Add<ProbeHappened>("probe.happened").Add<LonelyHappened>("probe.lonely")
+            .Add<ProbeAdministered>("probe.administered").Add<ForgetfulHappened>("probe.forgetful");
 
         await using var scope = provider.CreateAsyncScope();
         await scope.ServiceProvider.GetRequiredService<CvIaDbContext>().Database
@@ -383,6 +413,38 @@ public sealed class OutboxTests(PostgresFixture postgres) : IAsyncLifetime
     }
 
     private sealed record LocalOnlyHappened(DateTimeOffset OccurredAt) : IDomainEvent;
+
+    private sealed record ProbeAdministered(DateTimeOffset OccurredAt) : IIntegrationEvent, IAdministrativeAction
+    {
+        public string Type => "probe.administered";
+
+        public Guid? ActorId => null;
+
+        public string Action => "credits.adjusted";
+
+        public string TargetId => "probe";
+
+        public IReadOnlyList<AuditedChange> Changes => [];
+
+        public string? Reason => null;
+    }
+
+    private sealed record ForgetfulHappened(Guid ProbeId, DateTimeOffset OccurredAt) : IIntegrationEvent
+    {
+        public string Type => "probe.forgetful";
+    }
+
+    /// <summary>Écrit sans passer par le dispatcher et met un fait en attente que personne ne distribuera.</summary>
+    private sealed class ForgetfulConsumer(CvIaDbContext db, DomainEventBuffer events) : IIntegrationEventConsumer<ForgetfulHappened>
+    {
+        public string Name => "probe-forgetful";
+
+        public async Task Handle(ForgetfulHappened integrationEvent, CancellationToken cancellationToken)
+        {
+            await db.Database.ExecuteSqlAsync($"INSERT INTO probe_effects (probe_id) VALUES ({integrationEvent.ProbeId})", cancellationToken);
+            events.Add(new LocalOnlyHappened(integrationEvent.OccurredAt));
+        }
+    }
 
     private sealed record Unit;
 

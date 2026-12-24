@@ -10,4 +10,5 @@ public sealed record UserSnapshot(
     UserEmail? Email = null,
     GoogleLink? Google = null,
     EmailConfirmation? EmailConfirmation = null,
-    UserDeletion? Deletion = null);
+    UserDeletion? Deletion = null,
+    AdminRole? AdminRole = null);

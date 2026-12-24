@@ -134,6 +134,19 @@ public sealed class AccountLifecycleTests
     }
 
     [Fact]
+    public async Task UC071_R4_an_admin_account_loses_the_role_as_a_recorded_fact_when_it_is_erased()
+    {
+        var admin = Guid.Parse("0193d5a0-0000-7000-8000-0000000000ad");
+        _users.Seed(User.Restore(
+            admin, "CM", UiLanguage.Fr, PhoneNumber.FromE164("+237699999999"), version: 0,
+            deletion: new UserDeletion(Start.AddDays(-31), "sms"), adminRole: new AdminRole(Start.AddDays(-60))));
+
+        Assert.True((await Purge(admin)).IsPurged);
+
+        Assert.Equal(new AdminRoleRevoked(admin, null, _time.GetUtcNow()), Assert.Single(_users.Events));
+    }
+
+    [Fact]
     public async Task UC011_an_account_never_deleted_is_never_purged()
     {
         _time.Advance(TimeSpan.FromDays(365));

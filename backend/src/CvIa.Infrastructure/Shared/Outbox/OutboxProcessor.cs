@@ -2,6 +2,7 @@ using System.Text.Json;
 
 using CvIa.Application.Shared;
 using CvIa.Domain.Shared;
+using CvIa.Infrastructure.Shared.DomainEvents;
 using CvIa.Infrastructure.Shared.Persistence;
 
 using Microsoft.EntityFrameworkCore;
@@ -129,13 +130,14 @@ internal sealed partial class OutboxProcessor(
         await using var scope = scopes.CreateAsyncScope();
         var consumers = scope.ServiceProvider.GetServices<IIntegrationEventConsumer<TEvent>>().ToList();
         var db = scope.ServiceProvider.GetRequiredService<CvIaDbContext>();
+        var events = scope.ServiceProvider.GetRequiredService<DomainEventBuffer>();
         var allDelivered = true;
 
         foreach (var consumer in consumers)
         {
             try
             {
-                await DeliverTo(db, consumer, message.Id, integrationEvent, cancellationToken);
+                await DeliverTo(db, events, consumer, message.Id, integrationEvent, cancellationToken);
             }
             catch (Exception error) when (error is not OperationCanceledException)
             {
@@ -149,12 +151,13 @@ internal sealed partial class OutboxProcessor(
     }
 
     private async Task DeliverTo<TEvent>(
-        CvIaDbContext db, IIntegrationEventConsumer<TEvent> consumer, Guid eventId, TEvent integrationEvent, CancellationToken cancellationToken)
+        CvIaDbContext db, DomainEventBuffer events, IIntegrationEventConsumer<TEvent> consumer, Guid eventId, TEvent integrationEvent, CancellationToken cancellationToken)
         where TEvent : IIntegrationEvent
     {
         await db.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
         {
             db.ChangeTracker.Clear();
+            events.Clear();
             await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
             var name = consumer.Name;
             if (await db.ProcessedEvents.AnyAsync(p => p.Consumer == name && p.EventId == eventId, cancellationToken))
@@ -163,6 +166,8 @@ internal sealed partial class OutboxProcessor(
             }
 
             await consumer.Handle(integrationEvent, cancellationToken);
+            // Un consommateur passe par le dispatcher pour ce qui a des abonnés synchrones : sinon tout est annulé.
+            events.EnsureEmpty();
             db.ProcessedEvents.Add(new ProcessedEventRecord { Consumer = name, EventId = eventId, ProcessedAt = clock.GetUtcNow() });
             await db.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);

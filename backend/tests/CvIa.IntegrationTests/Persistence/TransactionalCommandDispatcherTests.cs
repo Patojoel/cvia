@@ -1,5 +1,7 @@
 using CvIa.Application.Shared;
+using CvIa.Domain.Shared;
 using CvIa.Domain.Shared.Errors;
+using CvIa.Infrastructure.Shared.DomainEvents;
 using CvIa.Infrastructure.Shared.Persistence;
 using CvIa.IntegrationTests.Infrastructure;
 
@@ -170,6 +172,81 @@ public sealed class TransactionalCommandDispatcherTests(PostgresFixture postgres
         Assert.Equal(0, await CountProbes(secondId));
     }
 
+    // --- Abonnés synchrones (le premier : le journal d'administration, UC-073) ---
+
+    [Fact]
+    public async Task A_subscriber_of_an_interface_writes_in_the_transaction_of_the_command()
+    {
+        var (id, followUp) = (Guid.CreateVersion7(), Guid.CreateVersion7());
+
+        await Send(new AddProbeAndAnnounce(id, followUp));
+
+        Assert.Equal(2, await CountProbes(id, followUp));
+    }
+
+    [Fact]
+    public async Task UC073_RC3_a_failing_subscriber_cancels_everything_the_command_wrote()
+    {
+        var (id, taken) = (Guid.CreateVersion7(), Guid.CreateVersion7());
+        await Send(new AddProbe(taken));
+
+        await Assert.ThrowsAsync<UniqueConstraintConflict>(() => Send(new AddProbeAndAnnounce(id, taken)));
+
+        Assert.Equal(0, await CountProbes(id));
+    }
+
+    [Fact]
+    public async Task A_fact_announced_by_a_nested_command_reaches_its_subscriber()
+    {
+        var (id, followUp) = (Guid.CreateVersion7(), Guid.CreateVersion7());
+
+        await Send(new AnnounceFromANestedCommand(id, followUp));
+
+        Assert.Equal(2, await CountProbes(id, followUp));
+    }
+
+    [Fact]
+    public async Task A_fact_announced_inside_a_transaction_opened_by_the_outbox_relay_reaches_its_subscriber()
+    {
+        var (id, followUp) = (Guid.CreateVersion7(), Guid.CreateVersion7());
+        var cancellationToken = TestContext.Current.CancellationToken;
+        await using var scope = _services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<ProbeDbContext>();
+        var dispatcher = scope.ServiceProvider.GetRequiredService<ICommandDispatcher>();
+
+        await db.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
+        {
+            await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+            await dispatcher.Send(new AddProbeAndAnnounce(id, followUp), cancellationToken);
+            await db.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+        });
+
+        Assert.Equal(2, await CountProbes(id, followUp));
+    }
+
+    [Fact]
+    public async Task A_fact_that_nobody_subscribes_to_is_an_error_and_writes_nothing()
+    {
+        var id = Guid.CreateVersion7();
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => Send(new AnnounceWithoutSubscriber(id)));
+
+        Assert.Equal(0, await CountProbes(id));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_command_in_steps_that_leaves_a_fact_unpublished_is_an_error(bool thenSendsAStep)
+    {
+        var id = Guid.CreateVersion7();
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => Send(new AnnounceInSteps(id, thenSendsAStep)));
+
+        Assert.Equal(0, await CountProbes(id));
+    }
+
     public async ValueTask InitializeAsync()
     {
         var services = new ServiceCollection();
@@ -181,6 +258,7 @@ public sealed class TransactionalCommandDispatcherTests(PostgresFixture postgres
             new TransactionalCommandDispatcher(
                 provider.GetRequiredService<ProbeDbContext>(),
                 provider,
+                provider.GetRequiredService<DomainEventBuffer>(),
                 provider.GetRequiredService<ILogger<TransactionalCommandDispatcher>>()));
         services.AddScoped<ICommandHandler<AddProbe, AddProbeResponse>, AddProbeHandler>();
         services.AddScoped<ICommandHandler<AddProbeThenFail, AddProbeResponse>, AddProbeThenFailHandler>();
@@ -191,6 +269,12 @@ public sealed class TransactionalCommandDispatcherTests(PostgresFixture postgres
         services.AddScoped<ICommandHandler<AddProbeHangUpThenRefuse, AddProbeResponse>, AddProbeHangUpThenRefuseHandler>();
         services.AddScoped<ICommandHandler<AddProbeThenHangUp, AddProbeResponse>, AddProbeThenHangUpHandler>();
         services.AddScoped<ICommandHandler<AddProbesInSteps, AddProbeResponse>, AddProbesInStepsHandler>();
+        services.AddScoped<DomainEventBuffer>();
+        services.AddScoped<ICommandHandler<AddProbeAndAnnounce, AddProbeResponse>, AddProbeAndAnnounceHandler>();
+        services.AddScoped<ICommandHandler<AnnounceFromANestedCommand, AddProbeResponse>, AnnounceFromANestedCommandHandler>();
+        services.AddScoped<ICommandHandler<AnnounceWithoutSubscriber, AddProbeResponse>, AnnounceWithoutSubscriberHandler>();
+        services.AddScoped<IDomainEventSubscriber<IProbeFact>, WhenProbeFactHappened>();
+        services.AddScoped<ICommandHandler<AnnounceInSteps, AddProbeResponse>, AnnounceInStepsHandler>();
         _services = services.BuildServiceProvider();
 
         await using var scope = _services.CreateAsyncScope();
@@ -263,6 +347,77 @@ public sealed class TransactionalCommandDispatcherTests(PostgresFixture postgres
         {
             await commands.Send(new AddProbe(command.FirstId), cancellationToken);
             return await commands.Send(new AddProbeThenFail(command.SecondId), cancellationToken);
+        }
+    }
+
+    private interface IProbeFact : IDomainEvent
+    {
+        Guid FollowUpId { get; }
+    }
+
+    private sealed record ProbeFactHappened(Guid FollowUpId) : IProbeFact
+    {
+        public DateTimeOffset OccurredAt => DateTimeOffset.UnixEpoch;
+    }
+
+    private sealed record UnheardFact : IDomainEvent
+    {
+        public DateTimeOffset OccurredAt => DateTimeOffset.UnixEpoch;
+    }
+
+    private sealed record AddProbeAndAnnounce(Guid Id, Guid FollowUpId) : ICommand<AddProbeResponse>;
+
+    private sealed record AnnounceFromANestedCommand(Guid Id, Guid FollowUpId) : ICommand<AddProbeResponse>;
+
+    private sealed record AnnounceWithoutSubscriber(Guid Id) : ICommand<AddProbeResponse>;
+
+    private sealed class AddProbeAndAnnounceHandler(ProbeDbContext db, DomainEventBuffer events)
+        : ICommandHandler<AddProbeAndAnnounce, AddProbeResponse>
+    {
+        public Task<AddProbeResponse> Handle(AddProbeAndAnnounce command, CancellationToken cancellationToken)
+        {
+            db.Probes.Add(new Probe { Id = command.Id });
+            events.Add(new ProbeFactHappened(command.FollowUpId));
+            return Task.FromResult(new AddProbeResponse(command.Id));
+        }
+    }
+
+    private sealed class AnnounceFromANestedCommandHandler(ICommandDispatcher commands)
+        : ICommandHandler<AnnounceFromANestedCommand, AddProbeResponse>
+    {
+        public Task<AddProbeResponse> Handle(AnnounceFromANestedCommand command, CancellationToken cancellationToken) =>
+            commands.Send(new AddProbeAndAnnounce(command.Id, command.FollowUpId), cancellationToken);
+    }
+
+    private sealed class AnnounceWithoutSubscriberHandler(ProbeDbContext db, DomainEventBuffer events)
+        : ICommandHandler<AnnounceWithoutSubscriber, AddProbeResponse>
+    {
+        public Task<AddProbeResponse> Handle(AnnounceWithoutSubscriber command, CancellationToken cancellationToken)
+        {
+            db.Probes.Add(new Probe { Id = command.Id });
+            events.Add(new UnheardFact());
+            return Task.FromResult(new AddProbeResponse(command.Id));
+        }
+    }
+
+    private sealed class WhenProbeFactHappened(ICommandDispatcher commands) : IDomainEventSubscriber<IProbeFact>
+    {
+        public Task Handle(IProbeFact domainEvent, CancellationToken cancellationToken) =>
+            commands.Send(new AddProbe(domainEvent.FollowUpId), cancellationToken);
+    }
+
+    private sealed record AnnounceInSteps(Guid Id, bool ThenSendsAStep) : ICommand<AddProbeResponse>, ICommandInSteps;
+
+    /// <summary>Contraire au contrat d'une commande en étapes : un fait mis en attente hors de ses commandes.</summary>
+    private sealed class AnnounceInStepsHandler(ICommandDispatcher commands, DomainEventBuffer events)
+        : ICommandHandler<AnnounceInSteps, AddProbeResponse>
+    {
+        public async Task<AddProbeResponse> Handle(AnnounceInSteps command, CancellationToken cancellationToken)
+        {
+            events.Add(new ProbeFactHappened(Guid.CreateVersion7()));
+            return command.ThenSendsAStep
+                ? await commands.Send(new AddProbe(command.Id), cancellationToken)
+                : new AddProbeResponse(command.Id);
         }
     }
 

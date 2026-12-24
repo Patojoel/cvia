@@ -53,6 +53,12 @@
 - [ ] Le module est inscrit dans `docs/domains.md`, ses termes dans `docs/glossaire.md`
 - [ ] Les données de démo sont dans le seed
 
+## Compte admin de démo (Development)
+
+1. Se connecter dans l'application avec un numéro de démo (code reçu dans Mailpit, http://localhost:8026). Un compte Google de démo n'a pas de numéro : il est refusé.
+2. Reprendre le `id` de `GET /api/v1/me`, puis depuis `backend/` : `dotnet run --project src/CvIa.Api -- admin grant-role --user <uuid>`. La sortie finit par `granted` ou `already_admin`. Préférer `--user` à `--phone` : le numéro ne reste pas dans l'historique du shell.
+3. `GET /api/v1/me` rend `isAdmin: true` à la requête suivante, sans se reconnecter. Retrait : `admin revoke-role --user <uuid>`.
+
 ## Socle frontend (même architecture que social-commerce)
 
 - [x] Vite 8 + React 19 + TypeScript strict, alias `@/`, PWA (`vite-plugin-pwa`, icônes générées par `npm run pwa:assets`)

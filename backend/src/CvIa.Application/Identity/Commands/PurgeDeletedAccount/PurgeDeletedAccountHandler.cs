@@ -18,6 +18,8 @@ public sealed class PurgeDeletedAccountHandler(IUserRepository users, TimeProvid
             return new PurgeDeletedAccountResponse(command.UserId, IsPurged: false);
         }
 
+        // Le journal garde la fin du rôle : la base efface la ligne en cascade, sans rien en dire (UC-071 R4).
+        user.RevokeAdminRole(actorId: null, clock.GetUtcNow());
         await users.Remove(user, cancellationToken);
         return new PurgeDeletedAccountResponse(command.UserId, IsPurged: true);
     }

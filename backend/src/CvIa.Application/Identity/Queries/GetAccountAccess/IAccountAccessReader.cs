@@ -2,5 +2,5 @@ namespace CvIa.Application.Identity.Queries.GetAccountAccess;
 
 public interface IAccountAccessReader
 {
-    Task<bool> IsOpen(Guid userId, CancellationToken cancellationToken);
+    Task<AccountAccessReadModel> Read(Guid userId, CancellationToken cancellationToken);
 }

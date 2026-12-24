@@ -41,6 +41,13 @@ internal sealed class UserDeletionRecord
     public string ConfirmedBy { get; set; } = "";
 }
 
+/// <summary>UC-070 : la présence de la ligne fait l'admin ; le retrait la supprime (l'historique est au journal).</summary>
+internal sealed class UserAdminRoleRecord
+{
+    public Guid UserId { get; set; }
+    public DateTimeOffset GrantedAt { get; set; }
+}
+
 /// <summary>UC-007b : un changement de pays, inséré une fois.</summary>
 internal sealed class UserCountryChangeRecord
 {

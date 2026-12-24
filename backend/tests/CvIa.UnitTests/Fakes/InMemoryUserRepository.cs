@@ -56,6 +56,7 @@ internal sealed class InMemoryUserRepository : IUserRepository
     {
         _saved.RemoveAll(saved => saved.Id == user.Id);
         Removed.Add(user.Id);
+        Events.AddRange(user.PullEvents());
         return Task.CompletedTask;
     }
 
@@ -86,6 +87,7 @@ internal sealed class InMemoryUserRepository : IUserRepository
                 || before.CountryCode != current.CountryCode
                 || before.Deletion != current.Deletion
                 || before.Google != current.Google
+                || before.AdminRole != current.AdminRole
                 || !Same(before.EmailConfirmation, current.EmailConfirmation);
             if (changed)
             {
@@ -98,6 +100,7 @@ internal sealed class InMemoryUserRepository : IUserRepository
                     CountryCode = current.CountryCode,
                     Deletion = current.Deletion,
                     Google = current.Google,
+                    AdminRole = current.AdminRole,
                     Version = before.Version + 1,
                 };
                 WriteCount++;
@@ -119,7 +122,8 @@ internal sealed class InMemoryUserRepository : IUserRepository
             found.EmailConfirmation,
             found.Google,
             found.Deletion,
-            _lastCountryChanges.TryGetValue(found.Id, out var last) ? last : null);
+            _lastCountryChanges.TryGetValue(found.Id, out var last) ? last : null,
+            found.AdminRole);
 
     private static bool Same(EmailConfirmation? a, EmailConfirmation? b) =>
         a is null || b is null

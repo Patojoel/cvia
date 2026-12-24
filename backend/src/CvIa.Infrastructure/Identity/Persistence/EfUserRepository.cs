@@ -122,6 +122,9 @@ internal sealed class EfUserRepository(CvIaDbContext db, OutboxWriter outbox) : 
                 changed = true;
             }
 
+            // UC-070, UC-071 : le rôle admin est une ligne présente ou absente.
+            changed |= SyncAdminRole(user.Id, snapshot.AdminRole);
+
             if (changed)
             {
                 db.Entry(record).Property(r => r.Version).OriginalValue = user.Version;
@@ -165,6 +168,7 @@ internal sealed class EfUserRepository(CvIaDbContext db, OutboxWriter outbox) : 
             dependent.State = EntityState.Detached;
         }
 
+        outbox.Add(user.PullEvents());
         return Task.CompletedTask;
     }
 
@@ -178,6 +182,7 @@ internal sealed class EfUserRepository(CvIaDbContext db, OutboxWriter outbox) : 
             .OrderByDescending(c => c.ChangedAt)
             .Select(c => (DateTimeOffset?)c.ChangedAt)
             .FirstOrDefaultAsync(cancellationToken);
+        var adminRole = await db.UserAdminRoles.SingleOrDefaultAsync(r => r.UserId == record.Id, cancellationToken);
         return User.Restore(
             record.Id,
             record.CountryCode,
@@ -188,13 +193,32 @@ internal sealed class EfUserRepository(CvIaDbContext db, OutboxWriter outbox) : 
             confirmation is null ? null : new EmailConfirmation(confirmation.TokenHash, confirmation.SentAt, confirmation.ExpiresAt),
             google is null ? null : new GoogleLink(google.GoogleId, google.LinkedAt),
             await DeletionOf(record.Id, cancellationToken),
-            lastCountryChange);
+            lastCountryChange,
+            adminRole is null ? null : new AdminRole(adminRole.GrantedAt));
     }
 
     private async Task<UserDeletion?> DeletionOf(Guid userId, CancellationToken cancellationToken)
     {
         var deletion = await db.UserDeletions.AsNoTracking().SingleOrDefaultAsync(d => d.UserId == userId, cancellationToken);
         return deletion is null ? null : new UserDeletion(deletion.RequestedAt, deletion.ConfirmedBy);
+    }
+
+    private bool SyncAdminRole(Guid userId, AdminRole? adminRole)
+    {
+        var record = db.UserAdminRoles.Local.SingleOrDefault(r => r.UserId == userId);
+        if (adminRole is not null && record is null)
+        {
+            db.UserAdminRoles.Add(new UserAdminRoleRecord { UserId = userId, GrantedAt = adminRole.GrantedAt });
+            return true;
+        }
+
+        if (adminRole is null && record is not null)
+        {
+            db.UserAdminRoles.Remove(record);
+            return true;
+        }
+
+        return false;
     }
 
     /// <summary>Aligne l'adresse et le lien en attente suivis sur l'agrégat ; renvoie <c>true</c> si l'un des deux a changé.</summary>

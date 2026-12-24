@@ -17,6 +17,7 @@ public sealed class User : AggregateRoot
     private GoogleLink? _google;
     private UserDeletion? _deletion;
     private DateTimeOffset? _lastCountryChangeAt;
+    private AdminRole? _adminRole;
 
     private User(
         Guid id,
@@ -46,7 +47,8 @@ public sealed class User : AggregateRoot
         EmailConfirmation? emailConfirmation,
         GoogleLink? google,
         UserDeletion? deletion,
-        DateTimeOffset? lastCountryChangeAt)
+        DateTimeOffset? lastCountryChangeAt,
+        AdminRole? adminRole)
         : base(id, version)
     {
         _countryCode = countryCode;
@@ -57,6 +59,7 @@ public sealed class User : AggregateRoot
         _google = google;
         _deletion = deletion;
         _lastCountryChangeAt = lastCountryChangeAt;
+        _adminRole = adminRole;
     }
 
     /// <summary>UC-011 : un compte dont la suppression est demandée est effacé 30 jours plus tard.</summary>
@@ -73,6 +76,8 @@ public sealed class User : AggregateRoot
     public bool IsBeingDeleted => _deletion is not null;
 
     public PhoneNumber? PhoneNumber => _phoneNumber;
+
+    public bool IsAdmin => _adminRole is not null;
 
     /// <summary>Vrai si la suppression vient d'être demandée pendant ce chargement : le repository l'insère.</summary>
     public bool IsDeletionNewlyRequested { get; private set; }
@@ -289,6 +294,41 @@ public sealed class User : AggregateRoot
         return true;
     }
 
+    /// <summary>
+    /// UC-070 : accorde le rôle à un compte au numéro vérifié (R2 : un numéro n'est gardé qu'après son code) qui n'est pas en cours de
+    /// suppression (R3). Déjà admin : rien, <c>false</c> (R4).
+    /// </summary>
+    public bool GrantAdminRole(Guid? actorId, DateTimeOffset now)
+    {
+        EnsureNotBeingDeleted();
+        if (_phoneNumber is null)
+        {
+            throw new AdminRequiresVerifiedPhone();
+        }
+
+        if (_adminRole is not null)
+        {
+            return false;
+        }
+
+        _adminRole = new AdminRole(now);
+        Record(new AdminRoleGranted(Id, actorId, now));
+        return true;
+    }
+
+    /// <summary>UC-071 : retire le rôle ; le compte reste un compte candidat (R2). Sans rôle : rien, <c>false</c> (R3).</summary>
+    public bool RevokeAdminRole(Guid? actorId, DateTimeOffset now)
+    {
+        if (_adminRole is null)
+        {
+            return false;
+        }
+
+        _adminRole = null;
+        Record(new AdminRoleRevoked(Id, actorId, now));
+        return true;
+    }
+
     /// <summary>UC-011 R1 : la suppression a été demandée il y a au moins 30 jours.</summary>
     public bool IsDueForPurge(DateTimeOffset now) => _deletion is { } deletion && now >= deletion.RequestedAt + DeletionGracePeriod;
 
@@ -302,9 +342,10 @@ public sealed class User : AggregateRoot
         EmailConfirmation? emailConfirmation = null,
         GoogleLink? google = null,
         UserDeletion? deletion = null,
-        DateTimeOffset? lastCountryChangeAt = null) =>
-        new(id, countryCode, language, phoneNumber, version, email, emailConfirmation, google, deletion, lastCountryChangeAt);
+        DateTimeOffset? lastCountryChangeAt = null,
+        AdminRole? adminRole = null) =>
+        new(id, countryCode, language, phoneNumber, version, email, emailConfirmation, google, deletion, lastCountryChangeAt, adminRole);
 
     public UserSnapshot ToSnapshot() =>
-        new(Id, _countryCode, Language, _phoneNumber, _registration, Version, _email, _google, _emailConfirmation, _deletion);
+        new(Id, _countryCode, Language, _phoneNumber, _registration, Version, _email, _google, _emailConfirmation, _deletion, _adminRole);
 }

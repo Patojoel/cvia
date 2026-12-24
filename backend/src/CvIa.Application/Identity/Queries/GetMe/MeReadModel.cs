@@ -8,4 +8,5 @@ namespace CvIa.Application.Identity.Queries.GetMe;
 /// <param name="Email">E-mail (en minuscules), ou null.</param>
 /// <param name="EmailVerified">Vrai si l'e-mail est vérifié ; faux s'il est seulement en attente de confirmation (ou absent).</param>
 /// <param name="HasGoogleSignIn">Vrai si un compte Google est lié.</param>
-public sealed record MeReadModel(Guid Id, string CountryCode, string UiLanguage, string? PhoneNumber, string? Email, bool EmailVerified, bool HasGoogleSignIn);
+/// <param name="IsAdmin">Vrai si le compte a le rôle admin : le front propose alors l'espace d'administration.</param>
+public sealed record MeReadModel(Guid Id, string CountryCode, string UiLanguage, string? PhoneNumber, string? Email, bool EmailVerified, bool HasGoogleSignIn, bool IsAdmin);

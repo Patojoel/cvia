@@ -1,3 +1,5 @@
+using System.Security.Claims;
+
 using CvIa.Application.Identity.Queries.GetAccountAccess;
 using CvIa.Application.Shared;
 using CvIa.Infrastructure.Identity.Tokens;
@@ -64,6 +66,7 @@ internal static class AuthenticationExtensions
                         return Task.CompletedTask;
                     },
                     // UC-010 R4 : un compte supprimé ou effacé ne sert plus, même avec un jeton encore valide.
+                    // UC-072 RC2 : le rôle admin est relu à chaque requête ; un claim reçu dans le jeton est d'abord retiré.
                     OnTokenValidated = async context =>
                     {
                         if (!Guid.TryParse(context.Principal?.FindFirst("sub")?.Value, out var userId))
@@ -77,14 +80,37 @@ internal static class AuthenticationExtensions
                         if (!access.IsOpen)
                         {
                             context.Fail("Compte fermé.");
+                            return;
                         }
+
+                        ApplyAdminRole(context.Principal!, access.IsAdmin);
                     },
                 };
             });
 
         services.AddAuthorizationBuilder()
-            .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
+            .SetFallbackPolicy(new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build())
+            .AddPolicy(AdminAccess.PolicyName, policy => policy
+                .RequireAuthenticatedUser()
+                .RequireClaim(AdminAccess.ClaimType, AdminAccess.ClaimValue));
+        services.AddSingleton<IAuthorizationMiddlewareResultHandler, AdminAuthorizationResultHandler>();
 
         return services;
+    }
+
+    private static void ApplyAdminRole(ClaimsPrincipal principal, bool isAdmin)
+    {
+        foreach (var identity in principal.Identities)
+        {
+            foreach (var received in identity.FindAll(AdminAccess.ClaimType).ToList())
+            {
+                identity.RemoveClaim(received);
+            }
+        }
+
+        if (isAdmin)
+        {
+            principal.AddIdentity(new ClaimsIdentity([new Claim(AdminAccess.ClaimType, AdminAccess.ClaimValue)]));
+        }
     }
 }

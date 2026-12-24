@@ -1,4 +1,5 @@
 import {
+  CoinsIcon,
   DownloadIcon,
   GlobeIcon,
   KeyRoundIcon,
@@ -9,6 +10,7 @@ import {
   PhoneIcon,
   Trash2Icon,
 } from "lucide-react";
+import { Link } from "react-router-dom";
 
 import {
   DropdownMenuRadioGroup,
@@ -16,11 +18,17 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { LANGUAGE_OPTIONS } from "@/components/ui/language-toggle";
-import { ListGroup, ListRow } from "@/components/ui/list-group";
+import {
+  ListGroup,
+  ListRow,
+  ListRowBody,
+  listRowClassName,
+} from "@/components/ui/list-group";
 import { THEME_OPTIONS } from "@/components/ui/theme-toggle";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { authErrorMessage } from "@/modules/auth/infra/ui/authErrorMessage";
 
+import { candidatePaths } from "../../../../routes/candidateRoutes";
 import { DeleteAccountSheet } from "../delete-account-sheet/DeleteAccountSheet";
 import { EmailSheet } from "../email-sheet/EmailSheet";
 import { PhoneNumberSheet } from "../phone-number-sheet/PhoneNumberSheet";
@@ -41,9 +49,7 @@ export function ProfilePageView() {
   const notSet = formatMessage({ id: "pages.profile.notSet" });
 
   return (
-    <section className="mx-auto w-full max-w-2xl space-y-6">
-      <h1 className="sr-only">{formatMessage({ id: "nav.profile" })}</h1>
-
+    <section className="mx-auto w-full max-w-2xl space-y-3">
       {page.notice && (
         <Alert
           variant={page.notice.tone === "error" ? "destructive" : "default"}
@@ -57,9 +63,26 @@ export function ProfilePageView() {
         </Alert>
       )}
 
+      {/* Sur mobile, les crédits n'ont pas d'onglet : ils s'ouvrent d'ici et depuis l'accueil. */}
+      <ListGroup>
+        <li>
+          <Link to={candidatePaths.credits} className={listRowClassName}>
+            <ListRowBody
+              icon={CoinsIcon}
+              iconTone="gold"
+              title={formatMessage({ id: "nav.credits" })}
+              description={formatMessage({ id: "pages.profile.creditsHint" })}
+              value={page.balance}
+              trailing={<RowChevron />}
+            />
+          </Link>
+        </li>
+      </ListGroup>
+
       <ListGroup title={formatMessage({ id: "pages.profile.preferences" })}>
         <ChoiceRow
           icon={LanguagesIcon}
+          iconTone="blue"
           title={formatMessage({ id: "pages.profile.language" })}
           value={page.languageLabel}
         >
@@ -82,6 +105,7 @@ export function ProfilePageView() {
 
         <ChoiceRow
           icon={PaletteIcon}
+          iconTone="orange"
           title={formatMessage({ id: "pages.profile.theme" })}
           value={
             page.themeLabelId ? formatMessage({ id: page.themeLabelId }) : ""
@@ -106,6 +130,7 @@ export function ProfilePageView() {
         {account.canChangeCountry ? (
           <ChoiceRow
             icon={GlobeIcon}
+            iconTone="teal"
             title={formatMessage({ id: "pages.profile.country" })}
             value={account.country}
           >
@@ -123,6 +148,7 @@ export function ProfilePageView() {
         ) : (
           <ListRow
             icon={GlobeIcon}
+            iconTone="teal"
             title={formatMessage({ id: "pages.profile.country" })}
             value={account.country}
             disabled
@@ -131,6 +157,7 @@ export function ProfilePageView() {
         {/* UC-012 : un compte sans numéro (Google) l'ajoute ici ; changer de numéro est un autre cas d'usage. */}
         <ListRow
           icon={PhoneIcon}
+          iconTone="green"
           title={formatMessage({ id: "pages.profile.phone" })}
           value={
             account.phoneNumber ??
@@ -145,6 +172,7 @@ export function ProfilePageView() {
         {/* UC-008 : ajouter un e-mail, ou renvoyer le lien tant qu'il n'est pas confirmé. */}
         <ListRow
           icon={MailIcon}
+          iconTone="purple"
           title={formatMessage({ id: "pages.profile.email" })}
           description={
             account.isEmailPending
@@ -161,6 +189,7 @@ export function ProfilePageView() {
         {/* UC-013 : lier un compte Google pour s'y connecter aussi. */}
         <ListRow
           icon={KeyRoundIcon}
+          iconTone="gold"
           title={formatMessage({ id: "pages.profile.google" })}
           value={
             account.isLoaded
@@ -180,6 +209,7 @@ export function ProfilePageView() {
       <ListGroup title={formatMessage({ id: "pages.profile.data" })}>
         <ListRow
           icon={DownloadIcon}
+          iconTone="blue"
           title={formatMessage({ id: "pages.profile.export" })}
           description={comingSoon}
           disabled
@@ -192,9 +222,6 @@ export function ProfilePageView() {
           onClick={() => page.deleteSheet.setOpen(true)}
           disabled={!account.isLoaded}
         />
-      </ListGroup>
-
-      <ListGroup>
         <ListRow
           icon={LogOutIcon}
           tone="destructive"

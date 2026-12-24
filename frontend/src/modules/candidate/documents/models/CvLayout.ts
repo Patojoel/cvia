@@ -1,3 +1,5 @@
+import type { LanguageType } from "@/lib/i18n/type/LanguageType";
+
 /** UC-041 : les modèles de mise en page ; ceux d'un pays sont réglés en base. */
 export const CV_TEMPLATES = [
   "classic",
@@ -50,8 +52,8 @@ export const photoShown = (
 ): boolean => hasPhoto && layout.showPhoto && formatAllowsPhoto(layout.format);
 
 /** La langue des titres par défaut : celle de l'application (R6). */
-export const defaultCvLanguage = (appLanguage: string): CvLanguage =>
-  appLanguage === "en" ? "en" : "fr";
+export const defaultCvLanguage = (appLanguage: LanguageType): CvLanguage =>
+  appLanguage === "En" ? "en" : "fr";
 
 /**
  * Le nom du fichier, comme l'API le donne : « Awa Ngono » devient

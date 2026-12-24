@@ -1,14 +1,13 @@
 import type { LoaderFunction } from "react-router-dom";
 
 import type { AppStore } from "@/app/store/create-store";
-import { creditsApi } from "@/modules/candidate/credits/infra/api/creditsApi";
 import { documentsApi } from "@/modules/candidate/documents/infra/api/documentsApi";
 
 import { cvsApi } from "../api/cvsApi";
 import { tailoredCvsApi } from "../api/tailoredCvsApi";
 
 /** La mise en page et la photo, pour dessiner l'aperçu du CV. */
-const prefetchPaper = (store: AppStore) => {
+export const prefetchPaper = (store: AppStore) => {
   store.dispatch(documentsApi.util.prefetch("getMyCvLayout", undefined, {}));
   store.dispatch(documentsApi.util.prefetch("getMyCvPhoto", undefined, {}));
 };
@@ -61,17 +60,6 @@ export const createCvEditLoader =
       cvsApi.util.prefetch("getMyGlobalCv", undefined, { force: true }),
     );
     prefetchPaper(store);
-    return null;
-  };
-
-/** Parcours guidé : le brouillon et le solde (coût affiché à la fin). */
-export const createGuidedLoader =
-  (store: AppStore): LoaderFunction =>
-  () => {
-    store.dispatch(
-      cvsApi.util.prefetch("getMyCvDraft", undefined, { force: true }),
-    );
-    store.dispatch(creditsApi.util.prefetch("getMyCredits", undefined, {}));
     return null;
   };
 

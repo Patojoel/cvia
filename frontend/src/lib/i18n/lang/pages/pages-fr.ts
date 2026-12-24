@@ -8,17 +8,12 @@ export const pagesFrLang = {
   "pages.home.phoneReminder.body":
     "Il sera nécessaire pour recevoir vos crédits offerts et pour payer.",
   "pages.home.phoneReminder.action": "Ajouter mon numéro",
-  "pages.home.balance.label": "Mes crédits",
   "pages.home.balance.value":
     "{count, plural, one {# crédit} other {# crédits}}",
-  "pages.home.balance.loading": "Lecture du solde…",
-  "pages.home.balance.unavailable": "Indisponible, touchez pour réessayer",
   "pages.home.welcomeBonus.title":
     "{count, plural, one {# crédit offert pour commencer} other {# crédits offerts pour commencer}}",
   "pages.home.welcomeBonus.body":
     "Ils sont valables jusqu'au {date}. Utilisez-les pour votre premier CV adapté.",
-  "pages.home.heroDescription":
-    "Vous créez votre CV une seule fois. Pour chaque offre, CV IA en tire une version qui met en avant ce que le recruteur cherche.",
   "pages.home.stepsTitle": "Comment ça marche",
   "pages.home.step1.title": "Créez votre CV global",
   "pages.home.step1.body":
@@ -29,17 +24,12 @@ export const pagesFrLang = {
   "pages.home.step3.title": "Recevez votre CV adapté",
   "pages.home.step3.body":
     "CV IA choisit et reformule vos expériences selon l'offre. Votre CV global ne change pas.",
-  "pages.home.cta": "Adapter mon CV à une offre",
 
   "pages.cvs.title": "Créez votre CV global",
   "pages.cvs.description":
     "C'est la base de tous vos CV adaptés. Choisissez la façon de commencer.",
-  "pages.cvs.guided.title": "Répondre à des questions",
-  "pages.cvs.guided.body": "Une question par écran, à l'écrit ou à la voix.",
-  "pages.cvs.import.title": "Importer un ancien CV",
-  "pages.cvs.import.body": "Fichier PDF ou Word, jusqu'à 10 Mo.",
-  "pages.cvs.photo.title": "Photographier un CV papier",
-  "pages.cvs.photo.body": "Vous vérifiez ensuite ce qui a été lu.",
+  "pages.cvs.guided.title": "Créer mon CV",
+  "pages.cvs.import.title": "J'ai déjà un CV",
 
   "pages.offer.intro": "Comment voulez-vous ajouter l'offre ?",
   "pages.offer.link.tab": "Lien",
@@ -63,7 +53,6 @@ export const pagesFrLang = {
   "pages.credits.packs.names.pro": "Pro",
   "pages.credits.packs.credits":
     "{count, plural, one {# crédit} other {# crédits}}",
-  "pages.credits.packs.featured": "Le plus choisi",
   "pages.credits.packs.closed":
     "La recharge n'est pas encore ouverte dans votre pays.",
   "pages.credits.historyTitle": "Historique",
@@ -90,7 +79,6 @@ export const pagesFrLang = {
   "pages.credits.faq.topUp.q": "Comment recharger ?",
   "pages.credits.faq.topUp.a":
     "Par Mobile Money ou par carte, avec des packs au prix de votre pays.",
-  "pages.credits.cta": "Recharger mes crédits",
   "pages.credits.kinds.purchase": "Achat de crédits",
   "pages.credits.payment.title": "Votre recharge",
   "pages.credits.payment.method": "Opérateur",
@@ -128,6 +116,7 @@ export const pagesFrLang = {
   "pages.credits.payment.seeCredits": "Voir mes crédits",
   "pages.credits.payment.retry": "Réessayer",
 
+  "pages.profile.creditsHint": "Recharger, voir mes dépenses",
   "pages.profile.preferences": "Préférences",
   "pages.profile.language": "Langue",
   "pages.profile.theme": "Thème",
@@ -184,4 +173,21 @@ export const pagesFrLang = {
   "pages.notFound.title": "Page introuvable",
   "pages.notFound.description": "Ce lien ne mène à aucune page.",
   "pages.notFound.cta": "Retour à l'accueil",
+  "pages.home.link.placeholder": "Collez le lien d'une offre",
+  "pages.home.link.submit": "Analyser l'offre, gratuit",
+  "pages.home.link.empty": "Collez d'abord le lien d'une offre.",
+  "pages.home.link.invalid":
+    "Ce lien ne semble pas valide. Il commence par http:// ou https://.",
+  "pages.home.tiles.globalCv.none": "À créer",
+  "pages.home.tiles.globalCv.score": "Score {score}",
+  "pages.home.tiles.cvs.count":
+    "{count, plural, =0 {Aucun CV adapté} one {# CV adapté} other {# CV adaptés}}",
+  "pages.home.tiles.capture": "Photo d'offre",
+  "pages.home.tiles.text": "Coller l'offre",
+  "pages.home.latest.title": "Derniers CV adaptés",
+  "pages.home.latest.all": "Tout voir",
+  "pages.home.globalCvTitle": "Mon CV global",
+  "pages.credits.packs.unit": "{count, plural, one {crédit} other {crédits}}",
+  "pages.credits.packs.featuredHint": "{name} est le plus choisi.",
+  "pages.credits.payment.packName": "Pack {name}",
 } as const;

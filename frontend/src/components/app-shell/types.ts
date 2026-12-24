@@ -17,6 +17,8 @@ export interface AppShellLink {
   items?: AppShellSubLink[];
   /** Affiché dans les onglets du bas sur mobile (5 onglets au plus). */
   tab?: boolean;
+  /** Nom court pour l'onglet, quand le titre n'y tient pas à 360 px. */
+  tabTitleId?: LocalMessage;
   /** Action principale de l'espace : bouton rond mis en avant au centre des onglets. */
   featured?: boolean;
   /** Charge le code de la page au survol ou au focus du lien. */
@@ -32,6 +34,13 @@ export interface AppShellGroup {
 export interface AppShellConfig {
   brandId: LocalMessage;
   homeHref: string;
+  /**
+   * `false` : pas d'onglet « Menu » sur mobile, car les liens hors onglets
+   * s'ouvrent aussi depuis une page (ex. « CV global » depuis l'accueil).
+   */
+  mobileMenu?: boolean;
+  /** Pages sans « Retour » : on y arrive d'office et rien ne les précède (ex. la bienvenue). */
+  entryHrefs?: readonly string[];
   navigation: AppShellGroup[];
 }
 

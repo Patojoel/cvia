@@ -64,11 +64,14 @@ export const isoDay = (date: Date): string => {
   return `${date.getFullYear()}-${month}-${day}`;
 };
 
-/** Le titre d'une offre : « Poste · Entreprise », ce qui est connu seulement. */
-export const offerTitle = (
-  sheet: Pick<JobOfferSheet, "title" | "company">,
+/** Sous le titre d'une offre : « Entreprise, lieu », ce qui est connu seulement. */
+export const offerEmployer = (
+  sheet: Pick<JobOfferSheet, "company" | "location">,
 ): string =>
-  [sheet.title, sheet.company].filter((part) => part.trim() !== "").join(" · ");
+  [sheet.company, sheet.location]
+    .map((part) => part.trim())
+    .filter((part) => part !== "")
+    .join(", ");
 
 export type MatchLevel = "high" | "medium" | "low";
 

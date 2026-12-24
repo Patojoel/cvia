@@ -1,4 +1,10 @@
-import type { AppShellConfig, AppShellLink, AppShellSubLink } from "./types";
+import type { AppCrumb } from "./breadcrumbs";
+import type {
+  AppShellConfig,
+  AppShellGroup,
+  AppShellLink,
+  AppShellSubLink,
+} from "./types";
 
 /** Toutes les entrées de la navigation (liens et sous-liens), à plat. */
 const allEntries = (
@@ -31,14 +37,55 @@ const MAX_TABS = 5;
 
 /**
  * Onglets du bas sur mobile. S'il reste des liens hors onglets, le dernier
- * onglet devient « Menu » (il ouvre la barre latérale en tiroir).
+ * onglet devient « Menu » (il ouvre la barre latérale en tiroir), sauf si
+ * l'espace s'en passe (`mobileMenu: false`).
  */
 export const getMobileTabs = (config: AppShellConfig) => {
   const links = config.navigation.flatMap(({ links }) => links);
-  const hasMore = links.some((link) => !link.tab);
+  const hasMore =
+    config.mobileMenu !== false && links.some((link) => !link.tab);
   const tabs = links
     .filter((link) => link.tab)
     .slice(0, hasMore ? MAX_TABS - 1 : MAX_TABS);
 
   return { tabs, hasMore };
+};
+
+/**
+ * Barre latérale : l'action principale de l'espace passe en bouton au-dessus
+ * des liens, elle ne se répète donc pas dans les groupes.
+ */
+export const splitFeatured = (
+  config: AppShellConfig,
+): { featured?: AppShellLink; groups: AppShellGroup[] } => ({
+  featured: config.navigation
+    .flatMap(({ links }) => links)
+    .find((link) => link.featured),
+  groups: config.navigation
+    .map((group) => ({
+      ...group,
+      links: group.links.filter((link) => !link.featured),
+    }))
+    .filter(({ links }) => links.length > 0),
+});
+
+/**
+ * Où mène « Retour » : au parent du fil d'Ariane ; sans fil, à l'accueil de
+ * l'espace. L'accueil, les onglets ordinaires et les pages d'entrée n'en ont pas.
+ */
+export const headerBackHref = (
+  config: AppShellConfig,
+  pathname: string,
+  trail: readonly AppCrumb[],
+): string | undefined => {
+  if (config.entryHrefs?.includes(pathname)) return undefined;
+  const parent = trail.slice(0, -1).findLast(({ href }) => href);
+  if (parent) return parent.href;
+  if (isPathActive(config.homeHref, pathname, config.homeHref))
+    return undefined;
+
+  const link = config.navigation
+    .flatMap(({ links }) => links)
+    .find(({ href }) => href === pathname);
+  return link?.tab && !link.featured ? undefined : config.homeHref;
 };

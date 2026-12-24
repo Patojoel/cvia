@@ -40,7 +40,7 @@ export function LayoutPageView() {
   }
 
   return (
-    <section className="flex flex-col gap-3 md:grid md:grid-cols-[minmax(0,1fr)_22rem] md:items-start md:gap-4">
+    <section className="flex flex-1 flex-col gap-3 md:grid md:grid-cols-[minmax(0,1fr)_22rem] md:content-start md:items-start md:gap-4">
       <div className="-mx-3 bg-muted/60 px-3 py-3 md:sticky md:top-18 md:mx-0 md:rounded-xl">
         <div className="mx-auto w-full max-w-72 md:max-w-md">
           {page.isLoading || page.preview.isLoading ? (
@@ -64,9 +64,9 @@ export function LayoutPageView() {
       </div>
 
       <div className="flex flex-col gap-3">
-        <h1 className="sr-only">
+        <h2 className="sr-only">
           {formatMessage({ id: "documents.actions.title" })}
-        </h1>
+        </h2>
         <Tabs
           value={page.panel}
           onValueChange={(value) => page.choosePanel(String(value))}
@@ -172,7 +172,7 @@ function FormatPanel({ page }: { page: LayoutPageBehavior }) {
         value={page.format ?? undefined}
         onValueChange={(value) => page.chooseFormat(String(value))}
         aria-label={formatMessage({ id: "documents.format.heading" })}
-        className="gap-0 overflow-hidden rounded-xl border bg-card"
+        className="gap-0 overflow-hidden surface"
       >
         {page.formats.map((format) => (
           <label
@@ -212,7 +212,7 @@ function PhotoPanel({ page }: { page: LayoutPageBehavior }) {
   const { formatMessage } = useI18n();
   const { photo } = page;
   return (
-    <div className="overflow-hidden rounded-xl border bg-card">
+    <div className="overflow-hidden surface">
       <button
         type="button"
         className="flex min-h-14 w-full items-center gap-3 px-3 py-2 text-left"

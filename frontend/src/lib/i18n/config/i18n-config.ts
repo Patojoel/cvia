@@ -1,5 +1,6 @@
 import { EN_LOCALE_MESSAGE } from "../lang/en";
 import { FR_LOCALE_MESSAGE } from "../lang/fr";
+import { withFrenchSpacing } from "../french-spacing";
 import type { LanguageType, LocaleType } from "../type/LanguageType";
 
 export const SUPPORTED_LANG = {
@@ -9,7 +10,7 @@ export const SUPPORTED_LANG = {
 
 export const LOCALE_MESSAGES: Record<LocaleType, Record<string, string>> = {
   [SUPPORTED_LANG.en]: EN_LOCALE_MESSAGE,
-  [SUPPORTED_LANG.fr]: FR_LOCALE_MESSAGE,
+  [SUPPORTED_LANG.fr]: withFrenchSpacing(FR_LOCALE_MESSAGE),
 };
 
 export const DEFAULT_LOCALE: LocaleType = SUPPORTED_LANG.fr;

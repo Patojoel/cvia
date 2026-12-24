@@ -15,6 +15,7 @@ import type { CvSection } from "../../../../models/CvSections";
 import { needsAdvice, scoreAdvice } from "../../../../models/cvScore";
 import { cvOverviewRows } from "../../../../models/cvOverview";
 import type { GlobalCv } from "../../../../models/GlobalCv";
+import { scoreTone } from "../../../../models/TailoredCv";
 import { deleteGlobalCvAsync } from "../../../../usecases/delete-global-cv/DeleteGlobalCvAsync";
 import { useGetMyGlobalCvQuery } from "../../../api/cvsApi";
 import { cvsLocalStorage } from "../../../storage/cvsLocalStorage";
@@ -50,9 +51,6 @@ export function useCvOverview(initial: GlobalCv) {
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<ErrorState | null>(null);
-  const [improveLater, setImproveLater] = useState(() =>
-    cvsLocalStorage.isImproveLater(initial.id),
-  );
 
   // 6. Effet : le message d'enregistrement s'efface seul.
   useEffect(() => {
@@ -80,7 +78,7 @@ export function useCvOverview(initial: GlobalCv) {
   };
 
   // 4. Valeurs dérivées
-  const offer = improvementOffer(cv.document, improveLater);
+  const offer = improvementOffer(cv.document);
 
   // 5. Navigation vers l'éditeur : une section à ouvrir, ou une amélioration (UC-047).
   const improveIn = (sections: ImprovableSection[]) =>
@@ -96,21 +94,18 @@ export function useCvOverview(initial: GlobalCv) {
     savedOn: formatDate(cv.updatedAt, { dateStyle: "short" }),
     score: cv.score,
     isRescoring: query.isFetching,
-    rows: cvOverviewRows(cv.document),
+    scoreTone: scoreTone(cv.score.value),
+    rows: cvOverviewRows(cv.document).map((row) => ({
+      ...row,
+      open: () => editIn(row.section),
+    })),
     paper,
     savedNotice,
     updates,
     edit: () => void navigate(candidatePaths.cvEdit),
     openLayout: () => void navigate(candidatePaths.cvLayout),
-    improveOffer: offer
-      ? {
-          credits: offer.credits,
-          start: () => improveIn(offer.sections),
-          later: () => {
-            cvsLocalStorage.setImproveLater(cv.id);
-            setImproveLater(true);
-          },
-        }
+    improve: offer
+      ? { credits: offer.credits, start: () => improveIn(offer.sections) }
       : null,
     /** Le bouton « Conseils » à côté du score, tant que le CV n'est pas à 100. */
     advice: needsAdvice(cv.score)

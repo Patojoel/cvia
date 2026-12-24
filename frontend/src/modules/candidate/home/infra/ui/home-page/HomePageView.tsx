@@ -1,103 +1,196 @@
-import { PlusIcon } from "lucide-react";
+import {
+  CameraIcon,
+  FilesIcon,
+  FileTextIcon,
+  LayoutTemplateIcon,
+  SendIcon,
+  TextIcon,
+} from "lucide-react";
+import { lazy, Suspense } from "react";
 import { Link } from "react-router-dom";
 
-import { AppShellActionBar } from "@/components/app-shell";
-import {
-  GuidedQuestionsIllustration,
-  OfferLinkIllustration,
-  TailorCvIllustration,
-} from "@/components/illustrations";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
-import { buttonVariants } from "@/components/ui/button";
+import { AppShellHeaderAction, AppShellHero } from "@/components/app-shell";
+import { QueryError } from "@/components/ui/query-error";
+import { useSidebar } from "@/components/ui/sidebar";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Tile, TileGrid } from "@/components/ui/tile-grid";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { ServiceStatusNotice } from "@/modules/system/status/infra/ui/service-status/ServiceStatusNotice";
 
-import { CANDIDATE_ROUTES } from "../../../../routes/candidateRoutes";
-import { HomeCredits } from "./components/HomeCredits";
+import { TailoredCvPill } from "../../../../cvs/infra/ui/components/TailoredCvPill";
+import { candidatePaths } from "../../../../routes/candidateRoutes";
+import { FirstCvCard } from "./components/FirstCvCard";
+import { HomeCreditsPill, WelcomeBonus } from "./components/HomeCredits";
+import { HomeOfferLink } from "./components/HomeOfferLink";
+import { HomeSteps } from "./components/HomeSteps";
 import { PhoneReminder } from "./components/PhoneReminder";
+import { useHomePage, type HomePageBehavior } from "./useHomePage";
 
-const STEPS = [
-  {
-    value: "cv",
-    titleId: "pages.home.step1.title",
-    bodyId: "pages.home.step1.body",
-    Illustration: GuidedQuestionsIllustration,
-  },
-  {
-    value: "offer",
-    titleId: "pages.home.step2.title",
-    bodyId: "pages.home.step2.body",
-    Illustration: OfferLinkIllustration,
-  },
-  {
-    value: "tailored",
-    titleId: "pages.home.step3.title",
-    bodyId: "pages.home.step3.body",
-    Illustration: TailorCvIllustration,
-  },
-] as const;
+// L'aperçu du CV ne se charge que sur ordinateur, seul écran à le montrer.
+const HomeGlobalCvCard = lazy(async () => ({
+  default: (await import("./components/HomeGlobalCvCard")).HomeGlobalCvCard,
+}));
 
-/** Accueil (PRD E04) : la promesse, les 3 étapes repliées, l'action principale en bas. */
+/**
+ * Accueil (PRD E04) : l'offre à coller, les actions en tuiles, les derniers CV
+ * adaptés, puis le mode d'emploi.
+ */
 export function HomePageView() {
   const { formatMessage } = useI18n();
+  const { isMobile } = useSidebar();
+  const home = useHomePage();
+  const showCvCard = !isMobile && home.globalCv !== null;
 
   return (
-    <section className="flex flex-1 flex-col gap-6">
+    <section className="flex flex-1 flex-col gap-3 md:gap-4">
+      <AppShellHeaderAction>
+        <HomeCreditsPill />
+      </AppShellHeaderAction>
+      <AppShellHero className="md:flex-row md:items-center md:justify-between">
+        <h1 className="text-xl font-semibold md:text-2xl">
+          {formatMessage({ id: "pages.home.heroTitle" })}
+        </h1>
+        <HomeOfferLink />
+      </AppShellHero>
+
       <ServiceStatusNotice />
       <PhoneReminder />
-      <HomeCredits />
+      <WelcomeBonus />
 
-      <div className="flex items-center gap-3 rounded-2xl bg-primary/10 p-4">
-        <TailorCvIllustration className="h-16 sm:h-24" />
-        <div className="space-y-1">
-          <h1 className="text-lg sm:text-2xl">
-            {formatMessage({ id: "pages.home.heroTitle" })}
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            {formatMessage({ id: "pages.home.heroDescription" })}
-          </p>
-        </div>
+      {home.firstCvProgress !== null && (
+        <FirstCvCard progress={home.firstCvProgress} />
+      )}
+
+      <Tiles home={home} />
+
+      <div
+        className={
+          showCvCard ? "grid items-start gap-4 lg:grid-cols-2" : "contents"
+        }
+      >
+        <LatestCvs latest={home.latest} />
+        {showCvCard && home.globalCv && (
+          <Suspense fallback={<Skeleton className="h-56 rounded-2xl" />}>
+            <HomeGlobalCvCard globalCv={home.globalCv} />
+          </Suspense>
+        )}
       </div>
 
-      <section className="space-y-3">
-        <h2 className="text-lg">
-          {formatMessage({ id: "pages.home.stepsTitle" })}
-        </h2>
-        <Accordion defaultValue={["cv"]}>
-          {STEPS.map(({ value, titleId, bodyId, Illustration }, index) => (
-            <AccordionItem key={value} value={value}>
-              <AccordionTrigger>
-                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/15 text-sm font-semibold text-primary">
-                  {index + 1}
-                </span>
-                {formatMessage({ id: titleId })}
-              </AccordionTrigger>
-              <AccordionContent className="flex items-center gap-4">
-                <Illustration className="h-20" />
-                <p>{formatMessage({ id: bodyId })}</p>
-              </AccordionContent>
-            </AccordionItem>
-          ))}
-        </Accordion>
-      </section>
+      {!home.latest.isLoading && <HomeSteps defaultOpen={home.isNewcomer} />}
+    </section>
+  );
+}
 
-      <AppShellActionBar>
+/** Une grille compacte sur téléphone ; une carte par action sur ordinateur. */
+const tileClassName =
+  "min-h-28 md:min-h-40 md:surface md:items-start md:justify-end md:p-4 md:text-left md:text-base md:hover:bg-muted md:[&_svg]:mb-auto md:[&_svg]:size-9.5";
+
+function Tiles({ home }: { home: HomePageBehavior }) {
+  const { formatMessage } = useI18n();
+  return (
+    <TileGrid className="md:gap-3 md:bg-transparent md:p-0 md:shadow-none lg:grid-cols-6">
+      <Tile
+        icon={FileTextIcon}
+        tone="blue"
+        className={tileClassName}
+        label={formatMessage({ id: "nav.globalCv" })}
+        detail={home.globalCvDetail}
+        render={<Link to={candidatePaths.globalCv} />}
+      />
+      <Tile
+        icon={FilesIcon}
+        tone="orange"
+        className={tileClassName}
+        label={formatMessage({ id: "nav.cvs" })}
+        detail={home.cvsDetail}
+        render={<Link to={candidatePaths.cvs} />}
+      />
+      <Tile
+        icon={LayoutTemplateIcon}
+        tone="pink"
+        className={tileClassName}
+        label={formatMessage({ id: "cvs.overview.tile.layout" })}
+        detail={formatMessage({ id: "cvs.overview.tile.layoutHint" })}
+        render={<Link to={home.layoutHref} />}
+      />
+      <Tile
+        icon={CameraIcon}
+        tone="teal"
+        className={tileClassName}
+        label={formatMessage({ id: "pages.offer.capture.tab" })}
+        detail={formatMessage({ id: "pages.home.tiles.capture" })}
+        render={<Link to={candidatePaths.newOfferFrom("capture")} />}
+      />
+      <Tile
+        icon={TextIcon}
+        tone="purple"
+        className={tileClassName}
+        label={formatMessage({ id: "pages.offer.text.tab" })}
+        detail={formatMessage({ id: "pages.home.tiles.text" })}
+        render={<Link to={candidatePaths.newOfferFrom("text")} />}
+      />
+      <Tile
+        icon={SendIcon}
+        tone="green"
+        className={tileClassName}
+        label={formatMessage({ id: "nav.applications" })}
+        detail={home.applicationsDetail}
+        render={<Link to={candidatePaths.applications} />}
+      />
+    </TileGrid>
+  );
+}
+
+function LatestCvs({ latest }: { latest: HomePageBehavior["latest"] }) {
+  const { formatMessage } = useI18n();
+
+  if (latest.isLoading) return <Skeleton className="h-40 rounded-2xl" />;
+  if (latest.isError)
+    return (
+      <QueryError
+        error={latest.error}
+        onRetry={latest.retry}
+        isRetrying={latest.isRetrying}
+      />
+    );
+  if (latest.rows.length === 0) return null;
+
+  return (
+    <section
+      aria-labelledby="latest-cvs-title"
+      className="flex flex-col gap-1 md:surface md:p-4 md:pb-1"
+    >
+      <div className="flex items-center justify-between">
+        <h2 id="latest-cvs-title" className="text-base font-semibold">
+          {formatMessage({ id: "pages.home.latest.title" })}
+        </h2>
         <Link
-          to={`${CANDIDATE_ROUTES.base}/${CANDIDATE_ROUTES.newOffer}`}
-          className={buttonVariants({
-            size: "lg",
-            className: "w-full md:w-auto md:px-8",
-          })}
+          to={candidatePaths.cvs}
+          className="-mr-2 inline-flex min-h-11 items-center px-2 text-sm font-medium text-primary"
         >
-          <PlusIcon aria-hidden="true" />
-          {formatMessage({ id: "pages.home.cta" })}
+          {formatMessage({ id: "pages.home.latest.all" })}
         </Link>
-      </AppShellActionBar>
+      </div>
+      <ul className="max-md:surface">
+        {latest.rows.map((row) => (
+          <li key={row.id} className="not-last:border-b">
+            <Link
+              to={row.href}
+              className="flex min-h-13 items-center gap-3 px-3 py-2 md:px-0"
+            >
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="truncate text-[0.9375rem] font-medium">
+                  {row.title}
+                </span>
+                <span className="text-[0.8125rem] text-muted-foreground">
+                  {row.createdOn}
+                </span>
+              </span>
+              <TailoredCvPill badge={row.badge} />
+            </Link>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

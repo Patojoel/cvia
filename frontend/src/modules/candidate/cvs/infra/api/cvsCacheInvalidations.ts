@@ -1,8 +1,7 @@
 import { invalidateWhen } from "@/app/store/invalidate-when";
 
 import type { AiJob } from "../../models/AiJob";
-import { completeCvDraftAsync } from "../../usecases/complete-cv-draft/CompleteCvDraftAsync";
-import { confirmCvImportAsync } from "../../usecases/confirm-cv-import/ConfirmCvImportAsync";
+import { createGlobalCvAsync } from "../../usecases/create-global-cv/CreateGlobalCvAsync";
 import { deleteGlobalCvAsync } from "../../usecases/delete-global-cv/DeleteGlobalCvAsync";
 import { editGlobalCvAsync } from "../../usecases/edit-global-cv/EditGlobalCvAsync";
 import { saveCvDraftAsync } from "../../usecases/save-cv-draft/SaveCvDraftAsync";
@@ -21,14 +20,14 @@ const MY_DRAFT = { type: "CvDraft" as const, id: "MINE" };
  */
 export const cvsCacheInvalidations = [
   invalidateWhen(saveCvDraftAsync, [MY_DRAFT]),
+  // UC-038 : le CV existe, son brouillon est effacé.
+  invalidateWhen(createGlobalCvAsync, [MY_GLOBAL_CV, MY_DRAFT]),
   // Les crédits sont réservés : le solde baisse tout de suite.
-  invalidateWhen(completeCvDraftAsync, [MY_CREDITS]),
   invalidateWhen(startCvImportAsync, [MY_CREDITS]),
   invalidateWhen(requestCvImprovementAsync, [MY_CREDITS]),
-  invalidateWhen(confirmCvImportAsync, [MY_GLOBAL_CV, MY_DRAFT]),
   // UC-035 R10 : le score se recalcule après chaque enregistrement.
   invalidateWhen(editGlobalCvAsync, [MY_GLOBAL_CV]),
-  // UC-037 : le CV, sa photo, son brouillon et sa mise en page partent ensemble.
+  // UC-037 : le CV, sa photo et sa mise en page partent ensemble ; le brouillon garde l'identité.
   invalidateWhen(deleteGlobalCvAsync, [
     MY_GLOBAL_CV,
     MY_DRAFT,

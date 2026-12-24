@@ -3,10 +3,13 @@ import {
   RefreshCwIcon,
   RotateCwIcon,
   Trash2Icon,
-  XIcon,
 } from "lucide-react";
 
-import { AppShellActionBar } from "@/components/app-shell";
+import {
+  AppShellActionBar,
+  AppShellHeaderTitle,
+  AppShellHero,
+} from "@/components/app-shell";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -30,9 +33,13 @@ import {
   type StudioTarget,
 } from "./useCvStudio";
 
+/** Sur téléphone, les onglets sont posés sur le bleu de l'en-tête. */
+const tabClassName =
+  "max-md:text-header-foreground max-md:data-active:text-sidebar-primary-foreground dark:max-md:data-active:text-foreground";
+
 /**
- * L'éditeur avec aperçu. Téléphone : onglets Modifier et Aperçu, vignette du
- * CV dans la barre du bas. Ordinateur : le formulaire et le CV côte à côte.
+ * L'éditeur avec aperçu. Téléphone : onglets Modifier et Aperçu dans
+ * l'en-tête. Ordinateur : le formulaire et le CV côte à côte.
  */
 export function CvStudioView({ target }: { target: StudioTarget }) {
   const { formatMessage } = useI18n();
@@ -40,53 +47,32 @@ export function CvStudioView({ target }: { target: StudioTarget }) {
 
   return (
     <section className="flex flex-1 flex-col gap-3">
-      <div className="flex items-center gap-1">
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          className="-ml-2 size-11"
-          aria-label={formatMessage({ id: "cvs.edit.close" })}
-          onClick={studio.close}
+      <AppShellHeaderTitle>
+        {formatMessage({
+          id: studio.isTailored ? "cvs.edit.tailoredTitle" : "cvs.edit.title",
+        })}
+      </AppShellHeaderTitle>
+      <AppShellHero className="lg:hidden">
+        <Tabs
+          value={studio.tab}
+          onValueChange={(value) => studio.chooseTab(String(value))}
         >
-          <XIcon className="size-5" aria-hidden="true" />
-        </Button>
-        <h1 className="flex-1 text-xl">
-          {formatMessage({
-            id: studio.isTailored ? "cvs.edit.tailoredTitle" : "cvs.edit.title",
-          })}
-        </h1>
-        <span
-          className="flex items-center gap-1 text-xs text-muted-foreground"
-          aria-live="polite"
-        >
-          {!studio.dirty && <CheckIcon className="size-4" aria-hidden="true" />}
-          {formatMessage({
-            id: studio.dirty ? "cvs.edit.unsaved" : "cvs.edit.upToDate",
-          })}
-        </span>
-      </div>
+          <TabsList className="bg-header-muted md:bg-muted">
+            <TabsTrigger value="edit" className={tabClassName}>
+              {formatMessage({ id: "cvs.edit.tabEdit" })}
+            </TabsTrigger>
+            <TabsTrigger value="preview" className={tabClassName}>
+              {formatMessage({ id: "cvs.edit.tabPreview" })}
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
+      </AppShellHero>
 
-      <p className="text-sm text-muted-foreground">
+      <p className="text-[0.8125rem] text-muted-foreground">
         {formatMessage({
           id: studio.isTailored ? "cvs.edit.tailoredIntro" : "cvs.edit.intro",
         })}
       </p>
-
-      <Tabs
-        value={studio.tab}
-        onValueChange={(value) => studio.chooseTab(String(value))}
-        className="lg:hidden"
-      >
-        <TabsList className="w-full">
-          <TabsTrigger value="edit">
-            {formatMessage({ id: "cvs.edit.tabEdit" })}
-          </TabsTrigger>
-          <TabsTrigger value="preview">
-            {formatMessage({ id: "cvs.edit.tabPreview" })}
-          </TabsTrigger>
-        </TabsList>
-      </Tabs>
 
       {studio.restored && (
         <p role="status" className="text-sm text-muted-foreground">
@@ -120,31 +106,22 @@ export function CvStudioView({ target }: { target: StudioTarget }) {
       </div>
 
       <AppShellActionBar>
-        <div className="flex w-full items-center gap-2 md:w-auto">
-          {studio.tab === "edit" && (
-            <button
-              type="button"
-              className="flex h-14 shrink-0 items-center gap-2 rounded-xl border bg-card px-1 pr-2 text-left text-xs lg:hidden"
-              aria-label={formatMessage({ id: "cvs.edit.openPreview" })}
-              onClick={studio.showPreview}
-            >
-              <span className="w-9">
-                <Paper studio={studio} />
-              </span>
-              <span className="flex flex-col leading-tight">
-                <span className="font-medium">
-                  {formatMessage({ id: "cvs.edit.tabPreview" })}
-                </span>
-                <span className="text-muted-foreground">
-                  {formatMessage({ id: "cvs.edit.live" })}
-                </span>
-              </span>
-            </button>
-          )}
+        <div className="flex w-full items-center gap-3 md:w-auto">
+          <span
+            className="flex flex-1 items-center gap-1 text-[0.8125rem] text-muted-foreground"
+            aria-live="polite"
+          >
+            {!studio.dirty && (
+              <CheckIcon className="size-4" aria-hidden="true" />
+            )}
+            {formatMessage({
+              id: studio.dirty ? "cvs.edit.unsaved" : "cvs.edit.upToDate",
+            })}
+          </span>
           <Button
             type="button"
             size="lg"
-            className="flex-1 md:flex-none md:px-8"
+            className="px-7"
             disabled={!studio.dirty || studio.saving}
             onClick={studio.save}
           >

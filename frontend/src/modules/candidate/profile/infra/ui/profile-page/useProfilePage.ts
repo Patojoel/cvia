@@ -28,6 +28,7 @@ import { changeCountryAsync } from "@/modules/auth/usecases/change-country/Chang
 import { changeUiLanguageAsync } from "@/modules/auth/usecases/change-ui-language/ChangeUiLanguageAsync";
 import { logOutAsync } from "@/modules/auth/usecases/log-out/LogOutAsync";
 
+import { useGetMyCreditsQuery } from "../../../../credits/infra/api/creditsApi";
 import {
   profileNoticeFrom,
   type ProfileNotice,
@@ -38,11 +39,12 @@ import {
  * numéro, e-mail) et déconnexion de ce téléphone.
  */
 export function useProfilePage() {
-  const { language, setLanguage } = useI18n();
+  const { language, setLanguage, formatNumber } = useI18n();
   const { theme, setTheme } = useTheme();
   const countryName = useCountryName();
   const { data: me } = useGetMeQuery();
   const { data: countries } = useListCountriesQuery();
+  const credits = useGetMyCreditsQuery();
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
@@ -101,6 +103,10 @@ export function useProfilePage() {
       if (isSupportedTheme(value)) setTheme(value);
     },
     notice,
+    balance:
+      credits.data && !credits.isError
+        ? formatNumber(credits.data.balance)
+        : undefined,
     me,
     account: {
       isLoaded: !!me,

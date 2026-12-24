@@ -1,8 +1,13 @@
-import { ChevronLeftIcon } from "lucide-react";
+import { ChevronLeftIcon, SmartphoneIcon } from "lucide-react";
 import { useId } from "react";
 import { Link } from "react-router-dom";
 
-import { AppShellActionBar } from "@/components/app-shell";
+import {
+  AppShellActionBar,
+  AppShellHeaderTitle,
+  AppShellHero,
+} from "@/components/app-shell";
+import { TopUpIllustration } from "@/components/illustrations";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -22,7 +27,7 @@ import {
 import { QueryError } from "@/components/ui/query-error";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tile } from "@/components/ui/tile-grid";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
 import { candidatePaths } from "../../../../routes/candidateRoutes";
@@ -49,7 +54,7 @@ export function PayPackPageView() {
 
   if (page.isInitialLoading) {
     return (
-      <section className="flex flex-col gap-4" aria-busy="true">
+      <section className="flex flex-1 flex-col gap-4" aria-busy="true">
         <Skeleton className="h-24 rounded-2xl" />
         <Skeleton className="h-12 rounded-xl" />
         <Skeleton className="h-12 rounded-xl" />
@@ -79,7 +84,7 @@ export function PayPackPageView() {
 
   if (blocked || !page.pack) {
     return (
-      <section className="flex flex-col items-start gap-3 rounded-2xl border px-4 py-5">
+      <section className="surface flex flex-col items-start gap-3 p-4">
         <p className="text-sm">
           {formatMessage({
             id: blocked?.message ?? "pages.credits.payment.packNotFound",
@@ -99,37 +104,42 @@ export function PayPackPageView() {
   }
 
   return (
-    <section className="flex flex-1 flex-col gap-6">
-      <h1 className="text-xl">
+    <section className="flex flex-1 flex-col gap-3">
+      <AppShellHeaderTitle>
         {formatMessage({ id: "pages.credits.payment.title" })}
-      </h1>
+      </AppShellHeaderTitle>
+      <AppShellHero overlap />
 
-      <div className="flex items-center justify-between gap-3 rounded-2xl border border-primary bg-card p-4">
-        <span className="flex flex-col">
+      <div className="surface flex min-h-27 items-center gap-3 p-3">
+        <TopUpIllustration className="h-20" />
+        <div className="flex flex-col gap-0.5">
           {page.pack.code !== "other" && (
-            <span className="text-sm text-muted-foreground">
+            <span className="text-[0.8125rem] text-muted-foreground">
               {formatMessage({
-                id: `pages.credits.packs.names.${page.pack.code}`,
+                id: "pages.credits.payment.packName",
+                values: {
+                  name: formatMessage({
+                    id: `pages.credits.packs.names.${page.pack.code}`,
+                  }),
+                },
               })}
             </span>
           )}
-          <span className="text-xl font-semibold">
+          <span className="text-[1.375rem] leading-tight font-semibold">
             {formatMessage({
               id: "pages.credits.packs.credits",
               values: { count: page.pack.credits },
             })}
           </span>
-        </span>
-        <span className="text-lg font-semibold tabular-nums">
-          {page.priceLabel}
-        </span>
+          <span className="font-medium tabular-nums">{page.priceLabel}</span>
+        </div>
       </div>
 
       <form
         id={FORM_ID}
         noValidate
         onSubmit={page.submit}
-        className="flex flex-col gap-4"
+        className="flex flex-col gap-3"
       >
         {page.error && (
           <Alert variant="destructive">
@@ -139,25 +149,29 @@ export function PayPackPageView() {
           </Alert>
         )}
 
-        <FieldGroup>
+        <FieldGroup className="gap-3">
           <FieldSet>
             <FieldLegend>
               {formatMessage({ id: "pages.credits.payment.method" })}
             </FieldLegend>
-            <Tabs value={page.method} onValueChange={page.selectMethod}>
-              <TabsList>
-                {page.methods.map((method) => (
-                  <TabsTrigger key={method} value={method}>
-                    {formatMessage({
-                      id: `pages.credits.payment.methods.${method}`,
-                    })}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-            </Tabs>
+            <div className="grid grid-cols-2 gap-3">
+              {page.methods.map((method, index) => (
+                <Tile
+                  key={method}
+                  icon={SmartphoneIcon}
+                  tone={index === 0 ? "gold" : "orange"}
+                  label={formatMessage({
+                    id: `pages.credits.payment.methods.${method}`,
+                  })}
+                  aria-pressed={method === page.method}
+                  onClick={() => page.selectMethod(method)}
+                  className="surface min-h-24 border-2 border-transparent aria-pressed:border-primary aria-pressed:bg-card"
+                />
+              ))}
+            </div>
           </FieldSet>
 
-          <Field invalid={page.payerInvalid}>
+          <Field invalid={page.payerInvalid} className="surface p-3">
             <FieldLabel htmlFor={ids.payer}>
               {formatMessage({ id: "pages.credits.payment.payer" })}
             </FieldLabel>

@@ -33,7 +33,7 @@ export function AssistedTextView(props: {
 
   if (voice.recording) {
     return (
-      <div className="flex flex-col items-center gap-4 rounded-xl border bg-card p-4 text-center">
+      <div className="flex flex-col items-center gap-4 surface p-4 text-center">
         <p className="text-3xl font-semibold tabular-nums" aria-live="polite">
           {clock(voice.seconds)}
         </p>

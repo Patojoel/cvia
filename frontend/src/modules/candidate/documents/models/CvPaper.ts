@@ -189,6 +189,8 @@ export interface PaperOptions {
   showPhoto: boolean;
   hasPhoto: boolean;
   language: CvLanguage;
+  /** UC-038 : les sections montrées même vides (premier CV), pour voir ce qui reste à remplir. */
+  pending?: readonly string[];
 }
 
 const hasText = (value: string) => value.trim().length > 0;
@@ -250,7 +252,11 @@ export const paperContent = (
     side = false,
   ) => {
     const shown = items.filter(hasText);
-    if (entries.length > 0 || shown.length > 0)
+    if (
+      entries.length > 0 ||
+      shown.length > 0 ||
+      options.pending?.includes(key)
+    )
       sections.push({ key, title, entries, items: shown, side });
   };
   const entry = (

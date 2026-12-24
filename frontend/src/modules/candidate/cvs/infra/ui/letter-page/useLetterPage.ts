@@ -192,9 +192,11 @@ export function useLetterPage() {
         ? failedJobMessage(letter.errorCode, formatMessage)
         : null,
     body: letter?.body ?? null,
+    /** La lettre se lit : ni absente, ni en cours, ni en échec. */
+    isReady: !!letter?.body && letter.status !== "writing",
     letterTone: letter?.tone ?? "formal",
     updatedOn: letter
-      ? formatDate(letter.updatedAt, { dateStyle: "short" })
+      ? formatDate(letter.updatedAt, { dateStyle: "long" })
       : "",
     pending,
     errorMessage: error ? cvsErrorMessage(error, formatMessage) : null,

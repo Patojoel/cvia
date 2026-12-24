@@ -13,6 +13,8 @@ import {
   type CvImprovement,
   type ImprovableSection,
 } from "../../../models/cvImprovement";
+import type { CvChoices } from "../../../models/CvChoices";
+import type { CreateGlobalCvCommand } from "../../../usecases/create-global-cv/CreateGlobalCvCommand";
 import type { RequestCvImprovementCommand } from "../../../usecases/request-cv-improvement/RequestCvImprovementCommand";
 import type { EditGlobalCvCommand } from "../../../usecases/edit-global-cv/EditGlobalCvCommand";
 import type { SaveCvDraftCommand } from "../../../usecases/save-cv-draft/SaveCvDraftCommand";
@@ -26,11 +28,12 @@ export type AiJobApiDto = Schemas["AiJobReadModel"];
 export type SaveCvDraftApiRequest = Schemas["SaveCvDraftRequest"];
 export type EditGlobalCvApiRequest = Schemas["EditGlobalCvRequest"];
 export type EditGlobalCvApiDto = Schemas["EditGlobalCvResponse"];
-export type ConfirmCvImportApiRequest = Schemas["ConfirmCvImportRequest"];
+export type CreateGlobalCvApiRequest = Schemas["CreateGlobalCvRequest"];
+export type CvChoicesApiDto = Schemas["CvChoicesReadModel"];
 export type RewriteTextApiRequest = Schemas["RewriteTextRequest"];
 export type RewriteTextApiDto = Schemas["RewriteTextResponse"];
 export type TranscribeAudioApiDto = Schemas["TranscribeAudioResponse"];
-export type AiJobStartedApiDto = Schemas["CompleteCvDraftResponse"];
+export type AiJobStartedApiDto = Schemas["StartCvImportResponse"];
 export type RequestCvImprovementApiRequest =
   Schemas["RequestCvImprovementRequest"];
 export type RequestCvImprovementApiDto =
@@ -101,6 +104,23 @@ export const CvsFactory = {
   toSaveDraftApi: (command: SaveCvDraftCommand): SaveCvDraftApiRequest => ({
     document: CvsFactory.toDocumentApi(command.document),
     step: command.step,
+  }),
+
+  toCreateApi: (command: CreateGlobalCvCommand): CreateGlobalCvApiRequest => ({
+    id: command.id,
+    document: CvsFactory.toDocumentApi(command.document),
+  }),
+
+  choicesFromApi: (dto: CvChoicesApiDto): CvChoices => ({
+    occupations: dto.occupations.map((occupation) => ({
+      title: occupation.title,
+      feminineTitle: occupation.feminineTitle ?? null,
+      tasks: [...occupation.tasks],
+      skills: [...occupation.skills],
+    })),
+    cities: [...dto.cities],
+    degrees: [...dto.degrees],
+    languages: [...dto.languages],
   }),
 
   toEditApi: (command: EditGlobalCvCommand): EditGlobalCvApiRequest => ({

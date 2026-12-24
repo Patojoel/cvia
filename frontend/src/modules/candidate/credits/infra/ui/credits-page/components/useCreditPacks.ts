@@ -15,9 +15,12 @@ export function useCreditPacks() {
   const query = useGetMyCreditPacksQuery();
   const data = query.isError ? undefined : query.data;
   const currency = data?.currency ?? null;
+  const featured = data?.packs.find((pack) => pack.isFeatured);
 
   return {
     packs: data?.packs ?? NO_PACK,
+    /** R3 : le nom du pack « le plus choisi », s'il est connu. */
+    featuredCode: featured && featured.code !== "other" ? featured.code : null,
     currency,
     priceOf: (pack: CreditPack) =>
       currency ? priceInMajorUnits(pack.priceMinor, currency) : 0,

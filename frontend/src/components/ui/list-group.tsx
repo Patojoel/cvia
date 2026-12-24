@@ -3,9 +3,11 @@ import type { ComponentProps, ReactNode } from "react";
 
 import { cn } from "@/shared/lib/utils";
 
+import { tileToneClassName, type TileTone } from "./tile-tone";
+
 /**
  * Liste groupée, comme les réglages d'un téléphone : un titre de section,
- * puis des lignes de 56 px dans une carte.
+ * puis des lignes de 52 px dans une carte.
  */
 function ListGroup({
   title,
@@ -18,19 +20,15 @@ function ListGroup({
 }) {
   return (
     <section className={cn("space-y-2", className)}>
-      {title ? (
-        <h2 className="px-1 font-sans text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-          {title}
-        </h2>
-      ) : null}
-      <ul className="overflow-hidden rounded-xl border bg-card">{children}</ul>
+      {title ? <h2 className="px-1 text-base font-semibold">{title}</h2> : null}
+      <ul className="surface overflow-hidden">{children}</ul>
     </section>
   );
 }
 
 /** Classe d'une ligne cliquable, pour un `<button>` ou un déclencheur de menu. */
 const listRowClassName =
-  "flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left outline-none focus-visible:bg-muted enabled:hover:bg-muted/60 disabled:cursor-not-allowed";
+  "flex min-h-13 w-full items-center gap-3 px-3 py-2 text-left outline-none focus-visible:bg-muted enabled:hover:bg-muted/60 disabled:cursor-not-allowed";
 
 interface ListRowBodyProps {
   icon: LucideIcon;
@@ -42,6 +40,8 @@ interface ListRowBodyProps {
   /** Élément à droite (chevron…). */
   trailing?: ReactNode;
   tone?: "default" | "destructive";
+  /** Couleur de l'icône, pour repérer la ligne d'un coup d'œil. */
+  iconTone?: TileTone;
 }
 
 /** Contenu d'une ligne : icône, titre, explication, valeur. */
@@ -52,6 +52,7 @@ function ListRowBody({
   value,
   trailing,
   tone = "default",
+  iconTone,
 }: ListRowBodyProps) {
   return (
     <>
@@ -59,7 +60,11 @@ function ListRowBody({
         aria-hidden="true"
         className={cn(
           "size-5 shrink-0",
-          tone === "destructive" ? "text-destructive" : "text-muted-foreground",
+          tone === "destructive"
+            ? "text-destructive"
+            : iconTone
+              ? tileToneClassName[iconTone]
+              : "text-muted-foreground",
         )}
       />
       <span className="flex min-w-0 flex-1 flex-col">
@@ -94,6 +99,7 @@ function ListRow({
   value,
   trailing,
   tone,
+  iconTone,
   className,
   ...props
 }: ListRowProps) {
@@ -111,6 +117,7 @@ function ListRow({
           value={value}
           trailing={trailing}
           tone={tone}
+          iconTone={iconTone}
         />
       </button>
     </li>

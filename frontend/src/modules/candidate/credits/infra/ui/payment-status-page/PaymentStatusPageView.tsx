@@ -23,7 +23,7 @@ export function PaymentStatusPageView() {
 
   if (page.isNotFound) {
     return (
-      <section className="flex flex-col items-start gap-3 rounded-2xl border px-4 py-5">
+      <section className="surface flex flex-col items-start gap-3 p-4">
         <p className="text-sm">
           {creditsErrorMessage(
             { kind: "notFound", code: "PAYMENT_NOT_FOUND" },
@@ -74,11 +74,11 @@ export function PaymentStatusPageView() {
       {status === "confirmed" ? (
         <TopUpIllustration />
       ) : (
-        <PhoneApprovalIllustration />
+        <PhoneApprovalIllustration refused={status !== "pending"} />
       )}
-      <h1 className="text-xl">
+      <h2 className="text-xl">
         {formatMessage({ id: `pages.credits.payment.${status}.title` })}
-      </h1>
+      </h2>
       <p className="max-w-sm text-sm text-muted-foreground">
         {formatMessage({
           id: `pages.credits.payment.${status}.body`,

@@ -8,10 +8,7 @@ function Accordion({ className, ...props }: AccordionPrimitive.Root.Props) {
   return (
     <AccordionPrimitive.Root
       data-slot="accordion"
-      className={cn(
-        "flex w-full flex-col overflow-hidden rounded-xl border bg-card",
-        className,
-      )}
+      className={cn("surface flex w-full flex-col overflow-hidden", className)}
       {...props}
     />
   );
@@ -37,7 +34,7 @@ function AccordionTrigger({
       <AccordionPrimitive.Trigger
         data-slot="accordion-trigger"
         className={cn(
-          "group/accordion-trigger flex min-h-12 flex-1 items-center gap-3 px-3 py-2 text-left text-sm font-medium outline-none focus-visible:bg-muted aria-disabled:pointer-events-none aria-disabled:opacity-50",
+          "group/accordion-trigger flex min-h-13 flex-1 items-center gap-3 px-3 py-2 text-left text-sm font-medium outline-none focus-visible:bg-muted aria-disabled:pointer-events-none aria-disabled:opacity-50",
           className,
         )}
         {...props}

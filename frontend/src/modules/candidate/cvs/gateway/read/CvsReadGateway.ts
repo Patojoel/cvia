@@ -1,4 +1,5 @@
 import type { AiJob } from "../../models/AiJob";
+import type { CvChoices } from "../../models/CvChoices";
 import type { CvDocument } from "../../models/CvDocument";
 import type { CvImprovement } from "../../models/cvImprovement";
 import type { CvDraft, GlobalCv } from "../../models/GlobalCv";
@@ -9,6 +10,11 @@ export interface CvsReadGateway {
   getMyGlobalCv(signal?: AbortSignal): Promise<GlobalCv>;
   /** UC-031 : jamais `notFound`, un parcours pas commencé est vide. */
   getMyCvDraft(signal?: AbortSignal): Promise<CvDraft>;
+  /** UC-039 : les réponses proposées dans le pays du compte. */
+  getMyCvChoices(
+    language: "fr" | "en",
+    signal?: AbortSignal,
+  ): Promise<CvChoices>;
   /** UC-034 : ce que l'import a lu. */
   getMyCvImport(
     importId: string,

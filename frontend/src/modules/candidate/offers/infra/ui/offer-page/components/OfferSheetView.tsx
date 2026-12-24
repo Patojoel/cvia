@@ -2,6 +2,7 @@ import { CalendarX2Icon, PencilIcon } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { PillList } from "@/components/ui/pill";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import type { LocalMessage } from "@/lib/i18n/lang/fr";
 
@@ -33,19 +34,23 @@ export function OfferSheetView({
         : raw;
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl border bg-card px-4 py-4">
-      <div className="flex items-start justify-between gap-3">
-        <h2 className="text-base font-medium">
+    <section className="surface px-3 pb-3 md:px-4">
+      <div className="flex min-h-13 items-center justify-between gap-3">
+        <h2 className="text-base font-semibold">
           {formatMessage({ id: "offers.sheet.title" })}
         </h2>
-        <Button variant="outline" onClick={form.open}>
+        <Button
+          variant="ghost"
+          className="-mr-3 text-primary"
+          onClick={form.open}
+        >
           <PencilIcon aria-hidden="true" />
           {formatMessage({ id: "offers.sheet.edit" })}
         </Button>
       </div>
 
       {deadlinePassed && (
-        <Alert>
+        <Alert className="mb-3">
           <CalendarX2Icon aria-hidden="true" />
           <AlertDescription>
             {formatMessage({ id: "offers.sheet.deadlinePassed" })}
@@ -53,40 +58,33 @@ export function OfferSheetView({
         </Alert>
       )}
 
-      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+      <dl>
         {filledSheetRows(sheet).map((row) => (
-          <div key={row.field} className="contents">
-            <dt className="text-muted-foreground">
-              {formatMessage({ id: `offers.sheet.fields.${row.field}` })}
-            </dt>
-            <dd>{value(row.field, row.value)}</dd>
-          </div>
+          <SheetRow
+            key={row.field}
+            label={formatMessage({ id: `offers.sheet.fields.${row.field}` })}
+            value={value(row.field, row.value)}
+          />
         ))}
-        <dt className="text-muted-foreground">
-          {formatMessage({ id: "offers.sheet.fields.language" })}
-        </dt>
-        <dd>
-          {formatMessage({ id: `offers.sheet.language.${sheet.language}` })}
-        </dd>
+        <SheetRow
+          label={formatMessage({ id: "offers.sheet.fields.language" })}
+          value={formatMessage({
+            id: `offers.sheet.language.${sheet.language}`,
+          })}
+        />
       </dl>
 
       {sheet.skills.length > 0 && (
-        <div className="flex flex-col gap-1">
-          <h3 className="text-sm font-medium">
+        <div className="flex flex-col gap-1.5 border-t pt-3">
+          <h3 className="text-[0.8125rem] font-semibold">
             {formatMessage({ id: "offers.sheet.fields.skills" })}
           </h3>
-          <ul className="flex flex-wrap gap-2">
-            {sheet.skills.map((skill) => (
-              <li key={skill} className="rounded-full border px-3 py-1 text-sm">
-                {skill}
-              </li>
-            ))}
-          </ul>
+          <PillList items={sheet.skills} />
         </div>
       )}
       {sheet.missions.length > 0 && (
-        <div className="flex flex-col gap-1">
-          <h3 className="text-sm font-medium">
+        <div className="flex flex-col gap-1 pt-3">
+          <h3 className="text-[0.8125rem] font-semibold">
             {formatMessage({ id: "offers.sheet.fields.missions" })}
           </h3>
           <ul className="list-disc space-y-1 pl-5 text-sm">
@@ -98,6 +96,15 @@ export function OfferSheetView({
       )}
 
       <OfferSheetFormView form={form} />
+    </section>
+  );
+}
+
+function SheetRow({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex min-h-11 items-center justify-between gap-4 border-t py-2 text-sm">
+      <dt className="shrink-0 text-muted-foreground">{label}</dt>
+      <dd className="min-w-0 text-right font-medium break-words">{value}</dd>
     </div>
   );
 }

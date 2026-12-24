@@ -59,7 +59,7 @@ export function StylePanelView() {
           value={panel.style.font}
           onValueChange={(value) => panel.chooseFont(String(value))}
           aria-label={formatMessage({ id: "documents.style.font" })}
-          className="gap-0 overflow-hidden rounded-xl border bg-card"
+          className="gap-0 overflow-hidden surface"
         >
           {panel.fonts.map((font) => (
             <label

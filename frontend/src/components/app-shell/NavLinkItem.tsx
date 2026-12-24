@@ -29,6 +29,7 @@ export function NavLinkItem({
       <SidebarMenuButton
         tooltip={title}
         isActive={isActive}
+        className="h-11 gap-3 rounded-full px-3 text-[0.9375rem] font-medium data-active:bg-sidebar-primary data-active:text-sidebar-primary-foreground [&_svg]:size-5"
         render={
           <NavLink
             to={link.href}
@@ -46,7 +47,7 @@ export function NavLinkItem({
         <SidebarMenuBadge
           className={cn(
             navBadgeClassName,
-            "right-2 peer-hover/menu-button:text-primary-foreground peer-data-active/menu-button:text-primary-foreground",
+            "top-3! right-3 bg-highlight text-highlight-foreground peer-hover/menu-button:text-highlight-foreground peer-data-active/menu-button:text-highlight-foreground",
           )}
         >
           {link.badge}

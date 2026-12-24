@@ -30,7 +30,7 @@ export function RetouchResultPageView() {
 
   if (page.isLoading) {
     return (
-      <section className="flex flex-col gap-3">
+      <section className="flex flex-1 flex-col gap-3">
         <Skeleton className="h-10 w-full rounded-xl" />
         <Skeleton className="aspect-[595/842] w-full" />
       </section>
@@ -39,7 +39,7 @@ export function RetouchResultPageView() {
 
   if (!page.version) {
     return (
-      <section className="flex flex-col items-center gap-3 rounded-xl border bg-card px-4 py-4 text-center">
+      <section className="flex flex-1 flex-col items-center gap-3 surface px-4 py-4 text-center">
         <RetouchPhotoIllustration />
         <p className="text-sm text-muted-foreground">
           {formatMessage({ id: "documents.retouchResult.missing" })}
@@ -53,10 +53,10 @@ export function RetouchResultPageView() {
   }
 
   return (
-    <section className="flex flex-col gap-3">
-      <h1 className="text-xl">
+    <section className="flex flex-1 flex-col gap-3">
+      <h2 className="text-xl">
         {formatMessage({ id: "documents.retouchResult.title" })}
-      </h1>
+      </h2>
       <Tabs value={page.shown} onValueChange={(v) => page.show(String(v))}>
         <TabsList className="w-full">
           <TabsTrigger value="original">

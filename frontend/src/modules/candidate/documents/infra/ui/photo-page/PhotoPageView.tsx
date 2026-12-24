@@ -1,13 +1,4 @@
-import {
-  BrushIcon,
-  CameraIcon,
-  CheckIcon,
-  ImagesIcon,
-  Trash2Icon,
-  XIcon,
-} from "lucide-react";
-import { useRef } from "react";
-
+import { BrushIcon, CheckIcon, Trash2Icon, XIcon } from "lucide-react";
 import { AppShellActionBar } from "@/components/app-shell";
 import { PortraitPhotoIllustration } from "@/components/illustrations";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -19,16 +10,13 @@ import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
 import { CvPhotoImage } from "../components/CvPhotoImage";
 import { PhotoCropper } from "./components/PhotoCropper";
+import { PhotoPickers } from "./components/PhotoPickers";
 import { usePhotoPage } from "./usePhotoPage";
-
-const ACCEPT = "image/jpeg,image/png,image/webp";
 
 /** UC-040 : la photo du CV, recadrée sur le téléphone ; la retouche (UC-046) part d'ici. */
 export function PhotoPageView() {
   const { formatMessage } = useI18n();
   const page = usePhotoPage();
-  const camera = useRef<HTMLInputElement>(null);
-  const gallery = useRef<HTMLInputElement>(null);
 
   if (page.isError) {
     return (
@@ -40,53 +28,7 @@ export function PhotoPageView() {
     );
   }
 
-  const pickers = (
-    <>
-      <input
-        ref={camera}
-        type="file"
-        accept={ACCEPT}
-        capture="user"
-        className="sr-only"
-        tabIndex={-1}
-        onChange={(event) => {
-          page.pick(event.target.files?.[0]);
-          event.target.value = "";
-        }}
-      />
-      <input
-        ref={gallery}
-        type="file"
-        accept={ACCEPT}
-        className="sr-only"
-        tabIndex={-1}
-        onChange={(event) => {
-          page.pick(event.target.files?.[0]);
-          event.target.value = "";
-        }}
-      />
-      <div className="grid grid-cols-2 gap-3">
-        <Button
-          type="button"
-          variant="outline"
-          size="lg"
-          onClick={() => camera.current?.click()}
-        >
-          <CameraIcon aria-hidden="true" />
-          {formatMessage({ id: "documents.photo.camera" })}
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          size="lg"
-          onClick={() => gallery.current?.click()}
-        >
-          <ImagesIcon aria-hidden="true" />
-          {formatMessage({ id: "documents.photo.gallery" })}
-        </Button>
-      </div>
-    </>
-  );
+  const pickers = <PhotoPickers onPick={page.pick} />;
 
   const error = page.errorMessage && (
     <Alert variant="destructive">
@@ -96,11 +38,11 @@ export function PhotoPageView() {
 
   if (page.cropper) {
     return (
-      <section className="flex flex-col gap-4">
+      <section className="flex flex-1 flex-col gap-4">
         <div className="flex flex-col gap-2">
-          <h1 className="text-xl">
+          <h2 className="text-xl">
             {formatMessage({ id: "documents.photo.heading" })}
-          </h1>
+          </h2>
           <p className="text-sm text-muted-foreground">
             {formatMessage({ id: "documents.photo.intro" })}
           </p>
@@ -143,11 +85,7 @@ export function PhotoPageView() {
   }
 
   return (
-    <section className="flex flex-col gap-4">
-      <h1 className="text-xl">
-        {formatMessage({ id: "documents.photo.title" })}
-      </h1>
-
+    <section className="flex flex-1 flex-col gap-4">
       {page.isLoading ? (
         <Skeleton className="mx-auto aspect-square w-full max-w-xs rounded-2xl" />
       ) : page.photo && page.photoVersion ? (
@@ -179,7 +117,7 @@ export function PhotoPageView() {
           </ListGroup>
         </>
       ) : (
-        <div className="flex flex-col items-center gap-3 rounded-xl border bg-card px-4 py-4 text-center">
+        <div className="flex flex-col items-center gap-3 surface px-4 py-4 text-center">
           <PortraitPhotoIllustration />
           <h2 className="text-lg font-medium">
             {formatMessage({ id: "documents.photo.emptyTitle" })}

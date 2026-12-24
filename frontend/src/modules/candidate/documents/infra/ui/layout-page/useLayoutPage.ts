@@ -30,6 +30,7 @@ import {
   useGetMyCvStyleQuery,
 } from "../../api/documentsApi";
 import { documentsErrorMessage } from "../documentsErrorMessage";
+import { releaseFile, saveFile } from "../saveFile";
 
 type Panel = "template" | "style" | "format" | "photo" | "titles";
 type Done = "downloaded" | "shared" | null;
@@ -38,17 +39,6 @@ const MIME: Record<CvFileKind, string> = {
   pdf: "application/pdf",
   docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 };
-
-/** Enregistre le fichier sur l'appareil par un lien temporaire. */
-const saveFile = (url: string, name: string) => {
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = name;
-  link.click();
-};
-
-const release = (url: string) =>
-  window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
 
 /**
  * UC-041 à UC-045 sur un seul écran : l'aperçu exact de la première page en
@@ -140,7 +130,7 @@ export function useLayoutPage() {
     if (!url) return;
     saveFile(url, cvFileName(fullName, kind));
     setDone("downloaded");
-    release(url);
+    releaseFile(url);
   };
 
   const share = async () => {
@@ -166,7 +156,7 @@ export function useLayoutPage() {
         setDone("downloaded");
       }
     } finally {
-      release(url);
+      releaseFile(url);
     }
   };
 

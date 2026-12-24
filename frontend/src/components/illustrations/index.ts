@@ -1,3 +1,4 @@
+export { SendApplicationIllustration } from "./SendApplicationIllustration";
 export { GuidedQuestionsIllustration } from "./GuidedQuestionsIllustration";
 export { ImportFileIllustration } from "./ImportFileIllustration";
 export { NotFoundIllustration } from "./NotFoundIllustration";
@@ -11,3 +12,5 @@ export { TopUpIllustration } from "./TopUpIllustration";
 export { PhoneApprovalIllustration } from "./PhoneApprovalIllustration";
 export { PortraitPhotoIllustration } from "./PortraitPhotoIllustration";
 export { RetouchPhotoIllustration } from "./RetouchPhotoIllustration";
+export { WorkBagIllustration } from "./WorkBagIllustration";
+export { GraduationIllustration } from "./GraduationIllustration";

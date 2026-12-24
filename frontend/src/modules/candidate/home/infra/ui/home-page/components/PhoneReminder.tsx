@@ -18,7 +18,7 @@ export function PhoneReminder() {
   return (
     <section
       aria-labelledby="phone-reminder-title"
-      className="flex flex-col gap-3 rounded-2xl border p-4 sm:flex-row sm:items-center"
+      className="surface flex flex-col gap-3 p-3 sm:flex-row sm:items-center"
     >
       <PhoneIcon aria-hidden="true" className="size-5 shrink-0 text-primary" />
       <div className="flex-1 space-y-1">

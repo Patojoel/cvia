@@ -3,8 +3,11 @@ import { Illustration, TextLines } from "./Illustration";
 /** Valider un paiement Mobile Money sur son téléphone (code secret). */
 export function PhoneApprovalIllustration({
   className,
+  refused = false,
 }: {
   className?: string;
+  /** Paiement refusé ou sans réponse : une croix à la place de la coche. */
+  refused?: boolean;
 }) {
   return (
     <Illustration className={className}>
@@ -44,7 +47,7 @@ export function PhoneApprovalIllustration({
       />
       <circle cx="122" cy="34" r="14" className="fill-highlight" />
       <path
-        d="M115 34l5 5 9-10"
+        d={refused ? "M117 29l10 10M127 29l-10 10" : "M115 34l5 5 9-10"}
         strokeWidth="3"
         strokeLinecap="round"
         strokeLinejoin="round"

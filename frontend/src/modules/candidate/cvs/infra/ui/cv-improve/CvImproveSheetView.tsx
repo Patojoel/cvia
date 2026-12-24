@@ -204,7 +204,7 @@ function Result({ improve }: { improve: CvImproveBehavior }) {
     <>
       <ul className="flex flex-col gap-4">
         {improve.rows.map((row) => (
-          <li key={row.section} className="rounded-xl border bg-card p-3">
+          <li key={row.section} className="surface p-3">
             <div className="flex min-h-11 items-center justify-between gap-3">
               <span className="font-medium">
                 {formatMessage({ id: `cvs.improve.rows.${row.section}` })}

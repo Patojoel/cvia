@@ -15,7 +15,7 @@ const tabClassName =
 
 function Tab({ link, isActive }: { link: AppShellLink; isActive: boolean }) {
   const { formatMessage } = useI18n();
-  const title = formatMessage({ id: link.titleId });
+  const title = formatMessage({ id: link.tabTitleId ?? link.titleId });
 
   if (link.featured) {
     return (
@@ -24,7 +24,7 @@ function Tab({ link, isActive }: { link: AppShellLink; isActive: boolean }) {
         aria-current={isActive ? "page" : undefined}
         className="group flex h-full flex-col items-center justify-end gap-1 pb-1.5 text-[0.6875rem] font-medium text-foreground outline-none"
       >
-        <span className="-mt-6 flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md ring-4 ring-background group-focus-visible:ring-ring">
+        <span className="-mt-8 flex size-12.5 items-center justify-center rounded-full bg-primary text-primary-foreground ring-4 ring-card group-focus-visible:ring-ring">
           <link.icon className="size-6" aria-hidden="true" />
         </span>
         <span className="whitespace-nowrap">{title}</span>
@@ -46,7 +46,7 @@ function Tab({ link, isActive }: { link: AppShellLink; isActive: boolean }) {
           <span
             className={cn(
               navBadgeClassName,
-              "absolute -top-2 left-3.5 ring-2 ring-background",
+              "absolute -top-2 left-3.5 ring-2 ring-card",
             )}
           >
             {link.badge}
@@ -68,7 +68,7 @@ export function MobileTabBar({ config }: { config: AppShellConfig }) {
   return (
     <nav
       aria-label={formatMessage({ id: "nav.main" })}
-      className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t bg-background md:hidden"
+      className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t bg-card group-has-data-[slot=app-shell-action-bar]/shell:hidden md:hidden"
     >
       <ul
         className="grid h-16"

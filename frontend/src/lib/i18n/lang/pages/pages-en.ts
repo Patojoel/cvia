@@ -10,17 +10,12 @@ export const pagesEnLang: Record<keyof typeof pagesFrLang, string> = {
   "pages.home.phoneReminder.body":
     "You will need it to receive your free credits and to pay.",
   "pages.home.phoneReminder.action": "Add my number",
-  "pages.home.balance.label": "My credits",
   "pages.home.balance.value":
     "{count, plural, one {# credit} other {# credits}}",
-  "pages.home.balance.loading": "Reading your balance…",
-  "pages.home.balance.unavailable": "Unavailable, tap to retry",
   "pages.home.welcomeBonus.title":
     "{count, plural, one {# free credit to get started} other {# free credits to get started}}",
   "pages.home.welcomeBonus.body":
     "They are valid until {date}. Use them for your first tailored CV.",
-  "pages.home.heroDescription":
-    "You create your CV once. For each offer, CV IA builds a version that highlights what the recruiter is looking for.",
   "pages.home.stepsTitle": "How it works",
   "pages.home.step1.title": "Create your master CV",
   "pages.home.step1.body":
@@ -31,17 +26,12 @@ export const pagesEnLang: Record<keyof typeof pagesFrLang, string> = {
   "pages.home.step3.title": "Get your tailored CV",
   "pages.home.step3.body":
     "CV IA picks and rewords your experience to fit the offer. Your master CV stays unchanged.",
-  "pages.home.cta": "Tailor my CV to an offer",
 
   "pages.cvs.title": "Create your master CV",
   "pages.cvs.description":
     "It is the base of all your tailored CVs. Choose how to start.",
-  "pages.cvs.guided.title": "Answer questions",
-  "pages.cvs.guided.body": "One question per screen, typed or spoken.",
-  "pages.cvs.import.title": "Import an old CV",
-  "pages.cvs.import.body": "PDF or Word file, up to 10 MB.",
-  "pages.cvs.photo.title": "Take a photo of a paper CV",
-  "pages.cvs.photo.body": "You then check what was read.",
+  "pages.cvs.guided.title": "Create my CV",
+  "pages.cvs.import.title": "I already have a CV",
 
   "pages.offer.intro": "How do you want to add the offer?",
   "pages.offer.link.tab": "Link",
@@ -65,7 +55,6 @@ export const pagesEnLang: Record<keyof typeof pagesFrLang, string> = {
   "pages.credits.packs.names.pro": "Pro",
   "pages.credits.packs.credits":
     "{count, plural, one {# credit} other {# credits}}",
-  "pages.credits.packs.featured": "Most popular",
   "pages.credits.packs.closed": "Top-up is not open in your country yet.",
   "pages.credits.historyTitle": "History",
   "pages.credits.historyEmpty":
@@ -91,7 +80,6 @@ export const pagesEnLang: Record<keyof typeof pagesFrLang, string> = {
   "pages.credits.faq.topUp.q": "How do I top up?",
   "pages.credits.faq.topUp.a":
     "With Mobile Money or by card, with packs priced for your country.",
-  "pages.credits.cta": "Top up my credits",
   "pages.credits.kinds.purchase": "Credit purchase",
   "pages.credits.payment.title": "Your top-up",
   "pages.credits.payment.method": "Operator",
@@ -127,6 +115,7 @@ export const pagesEnLang: Record<keyof typeof pagesFrLang, string> = {
   "pages.credits.payment.seeCredits": "See my credits",
   "pages.credits.payment.retry": "Try again",
 
+  "pages.profile.creditsHint": "Top up, see what I spent",
   "pages.profile.preferences": "Preferences",
   "pages.profile.language": "Language",
   "pages.profile.theme": "Theme",
@@ -183,4 +172,21 @@ export const pagesEnLang: Record<keyof typeof pagesFrLang, string> = {
   "pages.notFound.title": "Page not found",
   "pages.notFound.description": "This link does not lead to any page.",
   "pages.notFound.cta": "Back to home",
+  "pages.home.link.placeholder": "Paste a job offer link",
+  "pages.home.link.submit": "Analyse the offer, free",
+  "pages.home.link.empty": "Paste a job offer link first.",
+  "pages.home.link.invalid":
+    "This link does not look valid. It starts with http:// or https://.",
+  "pages.home.tiles.globalCv.none": "To create",
+  "pages.home.tiles.globalCv.score": "Score {score}",
+  "pages.home.tiles.cvs.count":
+    "{count, plural, =0 {No tailored CV} one {# tailored CV} other {# tailored CVs}}",
+  "pages.home.tiles.capture": "Photo of an offer",
+  "pages.home.tiles.text": "Paste the offer",
+  "pages.home.latest.title": "Latest tailored CVs",
+  "pages.home.latest.all": "See all",
+  "pages.home.globalCvTitle": "My main CV",
+  "pages.credits.packs.unit": "{count, plural, one {credit} other {credits}}",
+  "pages.credits.packs.featuredHint": "{name} is the most popular.",
+  "pages.credits.payment.packName": "{name} pack",
 };

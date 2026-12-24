@@ -16,10 +16,7 @@ export function ServiceStatusNotice() {
   if (!status.notice) return null;
 
   return (
-    <div
-      role="alert"
-      className="flex items-center gap-3 rounded-xl border bg-card p-3"
-    >
+    <div role="alert" className="flex items-center gap-3 surface p-3">
       <WifiOffIcon
         className="size-5 shrink-0 text-muted-foreground"
         aria-hidden="true"

@@ -8,6 +8,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
+import { Pill } from "@/components/ui/pill";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import {
   CV_SECTIONS,
@@ -47,6 +48,10 @@ const EDITORS: Record<CvSection, ComponentType<SectionProps>> = {
   interests: InterestsEditor,
 };
 
+/** Vert : rempli ; orange : à compléter ou à vérifier. */
+const statusTone = (isFlagged: boolean, count: number) =>
+  isFlagged || count === 0 ? "warning" : "success";
+
 /**
  * Le CV complet, section par section, repliées (E07, E08). Chaque section dit
  * combien elle a d'entrées, ou « À compléter » ; `flagged` marque celles à vérifier.
@@ -65,23 +70,25 @@ export function CvDocumentEditor({
 }) {
   const { formatMessage } = useI18n();
   return (
-    <Accordion defaultValue={defaultOpen} multiple>
+    <Accordion
+      defaultValue={defaultOpen}
+      multiple
+      className="gap-3 overflow-visible rounded-none bg-transparent shadow-none"
+    >
       {CV_SECTIONS.map((section) => {
         const Editor = EDITORS[section];
         const count = sectionCount(document, section);
         const improvable = onImprove ? improvableOf(section) : null;
         return (
-          <AccordionItem key={section} value={section}>
+          <AccordionItem
+            key={section}
+            value={section}
+            className="surface overflow-hidden not-last:border-b-0"
+          >
             <AccordionTrigger>
               <span className="flex flex-1 items-center justify-between gap-3 pr-2">
                 <span>{formatMessage({ id: `cvs.sections.${section}` })}</span>
-                <span
-                  className={
-                    flagged.includes(section)
-                      ? "text-xs font-medium text-warning"
-                      : "text-xs text-muted-foreground"
-                  }
-                >
+                <Pill tone={statusTone(flagged.includes(section), count)}>
                   {flagged.includes(section)
                     ? formatMessage({ id: "cvs.editor.toCheck" })
                     : count === 0
@@ -89,7 +96,7 @@ export function CvDocumentEditor({
                       : section === "identity" || section === "summary"
                         ? formatMessage({ id: "cvs.editor.filled" })
                         : count}
-                </span>
+                </Pill>
               </span>
             </AccordionTrigger>
             <AccordionContent>
@@ -107,15 +114,15 @@ export function CvDocumentEditor({
           </AccordionItem>
         );
       })}
-      <AccordionItem value="extras">
+      <AccordionItem value="extras" className="surface overflow-hidden">
         <AccordionTrigger>
           <span className="flex flex-1 items-center justify-between gap-3 pr-2">
             <span>{formatMessage({ id: "cvs.sections.extras" })}</span>
-            <span className="text-xs text-muted-foreground">
+            <Pill>
               {extrasCount(document) === 0
                 ? formatMessage({ id: "cvs.editor.optional" })
                 : extrasCount(document)}
-            </span>
+            </Pill>
           </span>
         </AccordionTrigger>
         <AccordionContent>

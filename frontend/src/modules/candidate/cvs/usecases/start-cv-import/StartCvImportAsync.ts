@@ -3,7 +3,7 @@ import {
   createAppAsyncThunk,
 } from "@/app/store/create-app-thunk";
 
-import type { AiJobStartedResponse } from "../complete-cv-draft/AiJobStartedResponse";
+import type { AiJobStartedResponse } from "./AiJobStartedResponse";
 import type { StartCvImportCommand } from "./StartCvImportCommand";
 
 /** UC-034 : réserve les 3 crédits et lance la lecture du fichier. */

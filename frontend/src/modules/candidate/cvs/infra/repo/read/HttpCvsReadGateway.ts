@@ -2,6 +2,7 @@ import { HttpProvider } from "@/infrastructure/http/HttpProvider";
 
 import type { CvsReadGateway } from "../../../gateway/read/CvsReadGateway";
 import type { AiJob } from "../../../models/AiJob";
+import type { CvChoices } from "../../../models/CvChoices";
 import type { CvDocument } from "../../../models/CvDocument";
 import type { CvImprovement } from "../../../models/cvImprovement";
 import type { CvDraft, GlobalCv } from "../../../models/GlobalCv";
@@ -9,6 +10,7 @@ import { cvsApiRoutes } from "../api-routes/cvs-api-routes";
 import {
   CvsFactory,
   type AiJobApiDto,
+  type CvChoicesApiDto,
   type CvDraftApiDto,
   type CvImportApiDto,
   type CvImprovementApiDto,
@@ -30,6 +32,17 @@ export class HttpCvsReadGateway extends HttpProvider implements CvsReadGateway {
       signal,
     });
     return CvsFactory.draftFromApi(body);
+  }
+
+  async getMyCvChoices(
+    language: "fr" | "en",
+    signal?: AbortSignal,
+  ): Promise<CvChoices> {
+    const body = await this.getWithResult<CvChoicesApiDto>({
+      url: cvsApiRoutes.myCvChoices(language),
+      signal,
+    });
+    return CvsFactory.choicesFromApi(body);
   }
 
   async getMyCvImport(

@@ -4,6 +4,7 @@ import {
   FileTextIcon,
   HouseIcon,
   PlusIcon,
+  SendIcon,
   UserIcon,
 } from "lucide-react";
 
@@ -15,12 +16,17 @@ const at = (path: string) => `${CANDIDATE_ROUTES.base}/${path}`;
 
 /**
  * Navigation de l'espace candidat (PRD §11) : Accueil, Mes CV (les CV adaptés),
- * + Nouvelle offre, Crédits, Profil en onglets ; « CV global » dans la barre
- * latérale (et le menu sur mobile). « Nouvelle offre » est l'action principale.
+ * + Nouvelle offre, Candidatures, Profil en onglets. « CV global » et
+ * « Crédits » sont dans la barre latérale sur ordinateur ; sur mobile, le CV
+ * global s'ouvre depuis l'accueil et « Mes CV », les crédits depuis le solde de
+ * l'accueil et le profil.
+ * « Nouvelle offre » est l'action principale.
  */
 export const candidateNavigation: AppShellConfig = {
   brandId: "app.name",
   homeHref: CANDIDATE_ROUTES.base,
+  mobileMenu: false,
+  entryHrefs: [at(CANDIDATE_ROUTES.welcome), at(CANDIDATE_ROUTES.cvGuided)],
   navigation: [
     {
       links: [
@@ -31,11 +37,6 @@ export const candidateNavigation: AppShellConfig = {
           tab: true,
           preload: () => import("../home/infra/ui/home-page/HomePageView"),
         },
-      ],
-    },
-    {
-      labelId: "nav.group.applications",
-      links: [
         {
           titleId: "nav.globalCv",
           href: at(CANDIDATE_ROUTES.globalCv),
@@ -60,16 +61,19 @@ export const candidateNavigation: AppShellConfig = {
           preload: () =>
             import("../offers/infra/ui/new-offer-page/NewOfferPageView"),
         },
-      ],
-    },
-    {
-      labelId: "nav.group.account",
-      links: [
+        {
+          titleId: "nav.applications",
+          tabTitleId: "nav.applicationsTab",
+          href: at(CANDIDATE_ROUTES.applications),
+          icon: SendIcon,
+          tab: true,
+          preload: () =>
+            import("../applications/infra/ui/applications-page/ApplicationsPageView"),
+        },
         {
           titleId: "nav.credits",
           href: at(CANDIDATE_ROUTES.credits),
           icon: CoinsIcon,
-          tab: true,
           preload: () =>
             import("../credits/infra/ui/credits-page/CreditsPageView"),
         },

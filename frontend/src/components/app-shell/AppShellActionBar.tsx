@@ -5,8 +5,8 @@ import { cn } from "@/shared/lib/utils";
 /**
  * Barre de l'action principale d'un écran (gros bouton en bas, CLAUDE.md).
  * Mobile : bouton pleine largeur. Ordinateur : aligné à droite.
- * Collée au-dessus des onglets sur mobile, en bas de la zone de contenu sur
- * ordinateur : elle ne passe jamais sous la barre latérale.
+ * Collée en bas d'écran : sur mobile, elle prend la place des onglets ; sur
+ * ordinateur, elle ne passe jamais sous la barre latérale.
  */
 export function AppShellActionBar({
   children,
@@ -17,8 +17,9 @@ export function AppShellActionBar({
 }) {
   return (
     <div
+      data-slot="app-shell-action-bar"
       className={cn(
-        "sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-10 -mx-3 mt-auto border-t bg-background px-3 py-2 md:bottom-0 md:-mx-6 md:flex md:flex-col md:items-end md:px-6",
+        "sticky bottom-0 z-10 -mx-3 mt-auto self-stretch border-t bg-card px-3 pt-2 pb-[calc(0.75rem+env(safe-area-inset-bottom))] md:-mx-4 md:-mb-4 md:flex md:flex-col md:items-end md:px-4",
         className,
       )}
     >

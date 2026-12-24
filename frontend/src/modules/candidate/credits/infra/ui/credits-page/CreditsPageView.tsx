@@ -1,16 +1,11 @@
-import { WalletIcon } from "lucide-react";
-import { Link } from "react-router-dom";
-
-import { AppShellActionBar } from "@/components/app-shell";
+import { AppShellHero } from "@/components/app-shell";
 import { Busy } from "@/components/feedback/Busy";
-import { TopUpIllustration } from "@/components/illustrations";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { buttonVariants } from "@/components/ui/button";
 import { ListGroup } from "@/components/ui/list-group";
 import { QueryError } from "@/components/ui/query-error";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -30,7 +25,7 @@ export function CreditsPageView() {
   const data = page.credits;
 
   return (
-    <section className="flex flex-1 flex-col gap-6">
+    <section className="flex flex-col gap-3 md:gap-4">
       {page.isError ? (
         <QueryError
           error={page.error}
@@ -38,24 +33,27 @@ export function CreditsPageView() {
           isRetrying={page.isRetrying}
         />
       ) : (
-        <Busy busy={page.isRefetching} className="flex flex-col gap-6">
-          <div className="flex flex-col items-center gap-3 rounded-2xl border bg-card px-4 py-4 text-center">
-            <TopUpIllustration />
-            <p className="text-sm text-muted-foreground">
-              {formatMessage({ id: "pages.credits.balanceLabel" })}
-            </p>
+        <Busy busy={page.isRefetching} className="flex flex-col gap-3 md:gap-4">
+          <AppShellHero
+            overlap
+            className="items-center gap-0.5 text-center text-sm md:surface md:p-4"
+          >
+            <p>{formatMessage({ id: "pages.credits.balanceLabel" })}</p>
             {page.isInitialLoading || !data ? (
-              <Skeleton className="h-8 w-32" />
+              <Skeleton className="my-1 h-10 w-40 bg-header-muted md:bg-muted" />
             ) : (
-              <h1 className="text-3xl font-semibold" aria-live="polite">
+              <p
+                className="text-[2rem] leading-tight font-semibold"
+                aria-live="polite"
+              >
                 {formatMessage({
                   id: "pages.credits.balanceValue",
                   values: { count: data.balance },
                 })}
-              </h1>
+              </p>
             )}
             {page.offered && (
-              <p className="text-sm text-muted-foreground">
+              <p>
                 {formatMessage({
                   id: "pages.credits.offeredReminder",
                   values: {
@@ -69,7 +67,7 @@ export function CreditsPageView() {
                 })}
               </p>
             )}
-          </div>
+          </AppShellHero>
 
           <CreditPacksSection />
 
@@ -78,7 +76,7 @@ export function CreditsPageView() {
               title={formatMessage({ id: "pages.credits.historyTitle" })}
             >
               {page.isEmpty ? (
-                <li className="px-4 py-4 text-sm text-muted-foreground">
+                <li className="p-3 text-sm text-muted-foreground">
                   {formatMessage({ id: "pages.credits.historyEmpty" })}
                 </li>
               ) : (
@@ -91,38 +89,27 @@ export function CreditsPageView() {
         </Busy>
       )}
 
-      <section className="space-y-3">
-        <h2 className="text-lg">
-          {formatMessage({ id: "pages.credits.faqTitle" })}
-        </h2>
-        <Accordion>
-          {FAQ.map((key) => (
-            <AccordionItem key={key} value={key}>
-              <AccordionTrigger>
-                {formatMessage({ id: `pages.credits.faq.${key}.q` })}
-              </AccordionTrigger>
-              <AccordionContent>
-                {formatMessage({ id: `pages.credits.faq.${key}.a` })}
-              </AccordionContent>
-            </AccordionItem>
-          ))}
-        </Accordion>
-      </section>
-
-      {page.topUpPath && (
-        <AppShellActionBar>
-          <Link
-            to={page.topUpPath}
-            className={buttonVariants({
-              size: "lg",
-              className: "w-full md:w-auto md:px-8",
-            })}
-          >
-            <WalletIcon aria-hidden="true" />
-            {formatMessage({ id: "pages.credits.cta" })}
-          </Link>
-        </AppShellActionBar>
-      )}
+      <Accordion>
+        <AccordionItem value="faq">
+          <AccordionTrigger className="text-[0.9375rem]">
+            {formatMessage({ id: "pages.credits.faqTitle" })}
+          </AccordionTrigger>
+          <AccordionContent className="px-0 pb-0">
+            <Accordion className="rounded-none border-t shadow-none">
+              {FAQ.map((key) => (
+                <AccordionItem key={key} value={key}>
+                  <AccordionTrigger>
+                    {formatMessage({ id: `pages.credits.faq.${key}.q` })}
+                  </AccordionTrigger>
+                  <AccordionContent>
+                    {formatMessage({ id: `pages.credits.faq.${key}.a` })}
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </AccordionContent>
+        </AccordionItem>
+      </Accordion>
     </section>
   );
 }

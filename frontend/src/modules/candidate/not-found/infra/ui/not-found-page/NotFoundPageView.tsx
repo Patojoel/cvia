@@ -14,9 +14,9 @@ export function NotFoundPageView() {
   return (
     <section className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
       <NotFoundIllustration />
-      <h1 className="text-xl">
+      <h2 className="text-xl">
         {formatMessage({ id: "pages.notFound.title" })}
-      </h1>
+      </h2>
       <p className="text-sm text-muted-foreground">
         {formatMessage({ id: "pages.notFound.description" })}
       </p>

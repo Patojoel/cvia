@@ -2,11 +2,10 @@ import { ChevronLeftIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { AppShellActionBar } from "@/components/app-shell";
-import { GuidedQuestionsIllustration } from "@/components/illustrations";
+import { ImportFileIllustration } from "@/components/illustrations";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
 import { QueryError } from "@/components/ui/query-error";
-import { Spinner } from "@/components/ui/spinner";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
 import { candidatePaths } from "../../../../routes/candidateRoutes";
@@ -28,13 +27,23 @@ export function AiJobPageView() {
   }
 
   return (
-    <section className="flex flex-col items-center gap-4 py-6 text-center">
-      <GuidedQuestionsIllustration />
+    <section className="flex flex-1 flex-col items-center gap-4 pt-6 text-center">
+      {page.isFailed ? (
+        <ImportFileIllustration />
+      ) : (
+        <div className="relative overflow-hidden rounded-2xl">
+          <ImportFileIllustration className="h-44" />
+          <span
+            aria-hidden="true"
+            className="absolute inset-x-6 top-0 h-1 animate-scan rounded-full bg-highlight motion-reduce:hidden"
+          />
+        </div>
+      )}
       {page.isFailed ? (
         <>
-          <h1 className="text-xl">
+          <h2 className="text-xl">
             {formatMessage({ id: "cvs.job.failedTitle" })}
-          </h1>
+          </h2>
           <Alert variant="destructive" className="text-left">
             <AlertDescription>{page.failure}</AlertDescription>
           </Alert>
@@ -56,8 +65,7 @@ export function AiJobPageView() {
         </>
       ) : (
         <>
-          <Spinner className="size-8" />
-          <h1 className="text-xl" aria-live="polite">
+          <h2 className="text-xl" aria-live="polite">
             {formatMessage({
               id:
                 page.kind === "cv.import"
@@ -66,7 +74,7 @@ export function AiJobPageView() {
                     ? "cvs.job.retouchingTitle"
                     : "cvs.job.composingTitle",
             })}
-          </h1>
+          </h2>
           <p className="text-sm text-muted-foreground">
             {formatMessage({ id: "cvs.job.wait" })}
           </p>

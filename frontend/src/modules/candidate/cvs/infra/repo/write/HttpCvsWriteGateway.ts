@@ -1,22 +1,21 @@
 import { HttpProvider } from "@/infrastructure/http/HttpProvider";
 
 import type { CvsWriteGateway } from "../../../gateway/write/CvsWriteGateway";
-import type { AiJobStartedResponse } from "../../../usecases/complete-cv-draft/AiJobStartedResponse";
-import type { CompleteCvDraftCommand } from "../../../usecases/complete-cv-draft/CompleteCvDraftCommand";
-import type { ConfirmCvImportCommand } from "../../../usecases/confirm-cv-import/ConfirmCvImportCommand";
+import type { CreateGlobalCvCommand } from "../../../usecases/create-global-cv/CreateGlobalCvCommand";
 import type { EditGlobalCvCommand } from "../../../usecases/edit-global-cv/EditGlobalCvCommand";
 import type { EditGlobalCvResponse } from "../../../usecases/edit-global-cv/EditGlobalCvResponse";
 import type { RequestCvImprovementCommand } from "../../../usecases/request-cv-improvement/RequestCvImprovementCommand";
 import type { RequestCvImprovementResponse } from "../../../usecases/request-cv-improvement/RequestCvImprovementResponse";
 import type { RewriteTextCommand } from "../../../usecases/rewrite-text/RewriteTextCommand";
 import type { SaveCvDraftCommand } from "../../../usecases/save-cv-draft/SaveCvDraftCommand";
+import type { AiJobStartedResponse } from "../../../usecases/start-cv-import/AiJobStartedResponse";
 import type { StartCvImportCommand } from "../../../usecases/start-cv-import/StartCvImportCommand";
 import type { TranscribeAudioCommand } from "../../../usecases/transcribe-audio/TranscribeAudioCommand";
 import { cvsApiRoutes } from "../api-routes/cvs-api-routes";
 import {
   CvsFactory,
   type AiJobStartedApiDto,
-  type ConfirmCvImportApiRequest,
+  type CreateGlobalCvApiRequest,
   type EditGlobalCvApiDto,
   type EditGlobalCvApiRequest,
   type RequestCvImprovementApiDto,
@@ -38,15 +37,11 @@ export class HttpCvsWriteGateway
     });
   }
 
-  async completeCvDraft(
-    command: CompleteCvDraftCommand,
-  ): Promise<AiJobStartedResponse> {
-    const body = await this.postWithResult<AiJobStartedApiDto>({
-      url: cvsApiRoutes.completeDraft,
-      command: {},
-      idempotencyKey: command.idempotencyKey,
+  async createGlobalCv(command: CreateGlobalCvCommand): Promise<void> {
+    await this.postWithResult<unknown, CreateGlobalCvApiRequest>({
+      url: cvsApiRoutes.myCv,
+      command: CvsFactory.toCreateApi(command),
     });
-    return { jobId: body.jobId };
   }
 
   async rewriteText(command: RewriteTextCommand): Promise<string[]> {
@@ -82,13 +77,6 @@ export class HttpCvsWriteGateway
       idempotencyKey: command.idempotencyKey,
     });
     return { jobId: body.jobId };
-  }
-
-  async confirmCvImport(command: ConfirmCvImportCommand): Promise<void> {
-    await this.postWithResult<unknown, ConfirmCvImportApiRequest>({
-      url: cvsApiRoutes.confirmImport(command.importId),
-      command: { document: CvsFactory.toDocumentApi(command.document) },
-    });
   }
 
   async editGlobalCv(

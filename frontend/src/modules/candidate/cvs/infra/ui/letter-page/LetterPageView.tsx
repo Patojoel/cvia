@@ -3,6 +3,7 @@ import {
   CoinsIcon,
   CopyIcon,
   DownloadIcon,
+  FileTextIcon,
   HistoryIcon,
   MailIcon,
   PencilLineIcon,
@@ -14,7 +15,11 @@ import {
 import { useId } from "react";
 import { Link } from "react-router-dom";
 
-import { AppShellActionBar } from "@/components/app-shell";
+import {
+  AppShellActionBar,
+  AppShellHeaderTitle,
+  AppShellHero,
+} from "@/components/app-shell";
 import { CoverLetterIllustration } from "@/components/illustrations";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -31,6 +36,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/ui/spinner";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
+import { Tile, TileGrid } from "@/components/ui/tile-grid";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
 import { LETTER_TONES } from "../../../models/CoverLetter";
@@ -43,7 +49,7 @@ export function LetterPageView() {
 
   if (page.isLoading)
     return (
-      <section className="flex flex-col gap-4">
+      <section className="flex flex-1 flex-col gap-4">
         <Skeleton className="h-8 w-2/3" />
         <Skeleton className="h-80 w-full rounded-xl" />
       </section>
@@ -59,16 +65,25 @@ export function LetterPageView() {
     );
 
   return (
-    <section className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-xl">{formatMessage({ id: "cvs.letter.title" })}</h1>
-        <Link
-          to={page.cvHref}
-          className="text-sm text-muted-foreground underline"
-        >
-          {page.cvTitle}
-        </Link>
-      </div>
+    <section className="flex flex-1 flex-col gap-3">
+      <AppShellHeaderTitle>
+        {formatMessage({ id: "cvs.letter.title" })}
+      </AppShellHeaderTitle>
+      <AppShellHero overlap={page.isReady && !page.edit.isEditing}>
+        <p className="text-center text-sm md:text-left md:text-muted-foreground">
+          {page.isReady
+            ? formatMessage({
+                id: "cvs.letter.meta",
+                values: {
+                  tone: formatMessage({
+                    id: `cvs.letter.tone.${page.letterTone}`,
+                  }),
+                  date: page.updatedOn,
+                },
+              })
+            : page.cvTitle}
+        </p>
+      </AppShellHero>
 
       {page.hasNoLetter ? (
         <NoLetter page={page} />
@@ -89,7 +104,7 @@ export function LetterPageView() {
 function NoLetter({ page }: { page: LetterPageBehavior }) {
   const { formatMessage } = useI18n();
   return (
-    <div className="flex flex-col items-center gap-3 py-4 text-center">
+    <div className="flex flex-1 flex-col items-center gap-3 py-4 text-center">
       <CoverLetterIllustration />
       <h2 className="text-base font-medium">
         {formatMessage({ id: "cvs.letter.empty.title" })}
@@ -134,7 +149,7 @@ function Writing() {
 function Failed({ page }: { page: LetterPageBehavior }) {
   const { formatMessage } = useI18n();
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-1 flex-col gap-3">
       <Alert variant="destructive">
         <AlertDescription>{page.failure}</AlertDescription>
       </Alert>
@@ -161,7 +176,7 @@ function Ready({ page, body }: { page: LetterPageBehavior; body: string }) {
   const busy = page.pending !== null;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-1 flex-col gap-3">
       {page.failure && (
         <Alert variant="destructive">
           <AlertDescription>
@@ -169,16 +184,6 @@ function Ready({ page, body }: { page: LetterPageBehavior; body: string }) {
           </AlertDescription>
         </Alert>
       )}
-
-      <p className="text-sm text-muted-foreground">
-        {formatMessage({
-          id: "cvs.letter.meta",
-          values: {
-            tone: formatMessage({ id: `cvs.letter.tone.${page.letterTone}` }),
-            date: page.updatedOn,
-          },
-        })}
-      </p>
 
       {page.edit.isEditing ? (
         <form
@@ -234,25 +239,21 @@ function Ready({ page, body }: { page: LetterPageBehavior; body: string }) {
         </form>
       ) : (
         <>
-          <article className="rounded-xl border bg-card p-4 text-sm leading-relaxed whitespace-pre-line">
+          <article className="surface p-4 text-sm leading-relaxed break-words whitespace-pre-line">
             {body}
           </article>
 
-          <div className="grid grid-cols-3 gap-2">
-            <ActionButton
-              icon={<PencilLineIcon aria-hidden="true" />}
+          <TileGrid>
+            <Tile
+              icon={PencilLineIcon}
+              tone="blue"
               label={formatMessage({ id: "cvs.letter.edit" })}
               onClick={page.edit.start}
               disabled={busy}
             />
-            <ActionButton
-              icon={
-                page.copied ? (
-                  <CheckIcon aria-hidden="true" />
-                ) : (
-                  <CopyIcon aria-hidden="true" />
-                )
-              }
+            <Tile
+              icon={page.copied ? CheckIcon : CopyIcon}
+              tone="teal"
               label={formatMessage({
                 id: page.copied ? "cvs.letter.copied" : "cvs.letter.copy",
               })}
@@ -260,33 +261,44 @@ function Ready({ page, body }: { page: LetterPageBehavior; body: string }) {
               disabled={busy}
             />
             {page.shareHref && (
-              <a
-                href={page.shareHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={buttonVariants({
-                  variant: "outline",
-                  size: "lg",
-                  className: "h-auto flex-col py-2",
-                })}
-              >
-                <Share2Icon aria-hidden="true" />
-                {formatMessage({ id: "cvs.letter.whatsapp" })}
-              </a>
+              <Tile
+                icon={Share2Icon}
+                tone="green"
+                label={formatMessage({ id: "cvs.letter.whatsapp" })}
+                render={
+                  <a
+                    href={page.shareHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  />
+                }
+              />
             )}
-            <ActionButton
-              icon={<SlidersHorizontalIcon aria-hidden="true" />}
+            <Tile
+              icon={SlidersHorizontalIcon}
+              tone="orange"
               label={formatMessage({ id: "cvs.letter.changeTone" })}
+              detail={formatMessage({
+                id: "cvs.cost",
+                values: { count: page.requestSheet.cost },
+              })}
               onClick={page.requestSheet.open}
               disabled={busy}
             />
-            <ActionButton
-              icon={<HistoryIcon aria-hidden="true" />}
+            <Tile
+              icon={HistoryIcon}
+              tone="purple"
               label={formatMessage({ id: "cvs.letter.versions" })}
               onClick={page.versionsSheet.open}
               disabled={busy}
             />
-          </div>
+            <Tile
+              icon={FileTextIcon}
+              tone="pink"
+              label={formatMessage({ id: "cvs.letter.seeCv" })}
+              render={<Link to={page.cvHref} />}
+            />
+          </TileGrid>
 
           {page.errorMessage && (
             <Alert variant="destructive">
@@ -295,17 +307,22 @@ function Ready({ page, body }: { page: LetterPageBehavior; body: string }) {
           )}
 
           <AppShellActionBar>
-            <div className="flex w-full flex-col gap-2 md:flex-row md:justify-end">
+            <div className="flex w-full gap-2 md:justify-end">
               <Button
                 size="lg"
                 variant="outline"
+                className="w-24 md:w-auto"
                 disabled={busy}
                 onClick={page.downloadWord}
               >
-                <DownloadIcon aria-hidden="true" />
                 {formatMessage({ id: "cvs.letter.word" })}
               </Button>
-              <Button size="lg" disabled={busy} onClick={page.downloadPdf}>
+              <Button
+                className="min-w-0 flex-1 px-3 md:flex-none md:px-6"
+                size="lg"
+                disabled={busy}
+                onClick={page.downloadPdf}
+              >
                 <DownloadIcon aria-hidden="true" />
                 {formatMessage({ id: "cvs.letter.pdf" })}
               </Button>
@@ -314,31 +331,6 @@ function Ready({ page, body }: { page: LetterPageBehavior; body: string }) {
         </>
       )}
     </div>
-  );
-}
-
-function ActionButton({
-  icon,
-  label,
-  onClick,
-  disabled,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  onClick: () => void;
-  disabled: boolean;
-}) {
-  return (
-    <Button
-      variant="outline"
-      size="lg"
-      className="h-auto flex-col py-2"
-      onClick={onClick}
-      disabled={disabled}
-    >
-      {icon}
-      {label}
-    </Button>
   );
 }
 

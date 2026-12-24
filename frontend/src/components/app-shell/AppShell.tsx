@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { Outlet } from "react-router-dom";
 
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
@@ -6,6 +6,7 @@ import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { AppBreadcrumbs } from "./AppBreadcrumbs";
 import { AppHeader } from "./AppHeader";
 import { AppSidebar } from "./AppSidebar";
+import { HeaderSlotsContext } from "./headerSlots";
 import { MobileTabBar } from "./MobileTabBar";
 import type { AppShellConfig, AppShellUser } from "./types";
 
@@ -24,8 +25,10 @@ export interface AppShellProps {
 
 /**
  * Mise en page de base de tout espace « tableau de bord ».
- * Mobile : en-tête + contenu + onglets du bas (la barre latérale s'ouvre en tiroir
- * par l'onglet « Menu »). Ordinateur : barre latérale + en-tête + contenu.
+ * Mobile : en-tête bleu + contenu + onglets du bas (la barre latérale s'ouvre en
+ * tiroir par l'onglet « Menu »). Un écran qui a une `AppShellActionBar` la montre à
+ * la place des onglets : le Retour de l'en-tête suffit à en sortir.
+ * Ordinateur : barre latérale bleue + en-tête clair + contenu.
  */
 export function AppShell({
   config,
@@ -35,8 +38,15 @@ export function AppShell({
   headerActions,
   children,
 }: AppShellProps) {
+  const [title, setTitle] = useState<HTMLElement | null>(null);
+  const [action, setAction] = useState<HTMLElement | null>(null);
+  const slots = useMemo(() => ({ title, action }), [title, action]);
+
   return (
-    <SidebarProvider>
+    <SidebarProvider
+      className="md:bg-sidebar"
+      style={{ "--sidebar-width": "13rem" } as CSSProperties}
+    >
       <AppSidebar
         config={config}
         user={user}
@@ -44,12 +54,19 @@ export function AppShell({
         onLogout={onLogout}
       />
 
-      <SidebarInset>
-        <AppHeader config={config} actions={headerActions} />
+      <SidebarInset className="group/shell min-w-0 md:rounded-l-3xl">
+        <AppHeader
+          config={config}
+          actions={headerActions}
+          titleRef={setTitle}
+          actionRef={setAction}
+        />
 
-        <div className="mx-auto flex w-full min-w-0 max-w-5xl flex-1 flex-col overflow-x-clip px-3 pt-3 pb-[calc(5rem+env(safe-area-inset-bottom))] md:px-6 md:pt-6 md:pb-6">
+        <div className="mx-auto flex w-full min-w-0 max-w-5xl flex-1 flex-col overflow-x-clip px-3 pt-3 pb-[calc(6rem+env(safe-area-inset-bottom))] has-data-[slot=app-shell-action-bar]:pb-0 md:px-4 md:pb-4">
           <AppBreadcrumbs />
-          {children ?? <Outlet />}
+          <HeaderSlotsContext value={slots}>
+            {children ?? <Outlet />}
+          </HeaderSlotsContext>
         </div>
 
         <MobileTabBar config={config} />

@@ -1,31 +1,26 @@
 import type { CvsWriteGateway } from "../../gateway/write/CvsWriteGateway";
-import type { AiJobStartedResponse } from "../../usecases/complete-cv-draft/AiJobStartedResponse";
-import type { CompleteCvDraftCommand } from "../../usecases/complete-cv-draft/CompleteCvDraftCommand";
-import type { ConfirmCvImportCommand } from "../../usecases/confirm-cv-import/ConfirmCvImportCommand";
+import type { CreateGlobalCvCommand } from "../../usecases/create-global-cv/CreateGlobalCvCommand";
 import type { EditGlobalCvCommand } from "../../usecases/edit-global-cv/EditGlobalCvCommand";
 import type { EditGlobalCvResponse } from "../../usecases/edit-global-cv/EditGlobalCvResponse";
 import type { RequestCvImprovementCommand } from "../../usecases/request-cv-improvement/RequestCvImprovementCommand";
 import type { RequestCvImprovementResponse } from "../../usecases/request-cv-improvement/RequestCvImprovementResponse";
 import type { RewriteTextCommand } from "../../usecases/rewrite-text/RewriteTextCommand";
 import type { SaveCvDraftCommand } from "../../usecases/save-cv-draft/SaveCvDraftCommand";
+import type { AiJobStartedResponse } from "../../usecases/start-cv-import/AiJobStartedResponse";
 import type { StartCvImportCommand } from "../../usecases/start-cv-import/StartCvImportCommand";
 import type { TranscribeAudioCommand } from "../../usecases/transcribe-audio/TranscribeAudioCommand";
 
 /** Fake écrit à la main : garde les commandes reçues, réponses réglables. */
 export class FakeCvsWriteGateway implements CvsWriteGateway {
   savedDrafts: SaveCvDraftCommand[] = [];
-  completed: CompleteCvDraftCommand[] = [];
+  created: CreateGlobalCvCommand[] = [];
   imports: StartCvImportCommand[] = [];
-  confirmed: ConfirmCvImportCommand[] = [];
   edits: EditGlobalCvCommand[] = [];
   deletions = 0;
   rewrites: RewriteTextCommand[] = [];
   transcriptions: TranscribeAudioCommand[] = [];
   improvements: RequestCvImprovementCommand[] = [];
 
-  completeAnswer: () => Promise<AiJobStartedResponse> = async () => ({
-    jobId: "job-1",
-  });
   editAnswer: (command: EditGlobalCvCommand) => Promise<EditGlobalCvResponse> =
     async (command) => ({
       version: command.version + 1,
@@ -37,11 +32,8 @@ export class FakeCvsWriteGateway implements CvsWriteGateway {
     this.savedDrafts.push(command);
   }
 
-  async completeCvDraft(
-    command: CompleteCvDraftCommand,
-  ): Promise<AiJobStartedResponse> {
-    this.completed.push(command);
-    return this.completeAnswer();
+  async createGlobalCv(command: CreateGlobalCvCommand): Promise<void> {
+    this.created.push(command);
   }
 
   async rewriteText(command: RewriteTextCommand): Promise<string[]> {
@@ -59,10 +51,6 @@ export class FakeCvsWriteGateway implements CvsWriteGateway {
   ): Promise<AiJobStartedResponse> {
     this.imports.push(command);
     return { jobId: "job-import-1" };
-  }
-
-  async confirmCvImport(command: ConfirmCvImportCommand): Promise<void> {
-    this.confirmed.push(command);
   }
 
   async editGlobalCv(

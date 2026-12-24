@@ -37,9 +37,3 @@ export const priceInMajorUnits = (
 /** R6 : la recharge est ouverte dans le pays du compte. */
 export const isTopUpOpen = (packs: CreditPacks): boolean =>
   packs.currency !== null && packs.packs.length > 0;
-
-/** UC-023 : « Recharger » mène au pack mis en avant, sinon au premier du pays. */
-export const packToSuggest = (packs: CreditPacks): CreditPack | undefined =>
-  isTopUpOpen(packs)
-    ? (packs.packs.find((pack) => pack.isFeatured) ?? packs.packs[0])
-    : undefined;

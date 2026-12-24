@@ -1,7 +1,13 @@
 import { FileTextIcon } from "lucide-react";
 import { describe, expect, it } from "vitest";
 
-import { findActiveEntry, getMobileTabs, isPathActive } from "./navigation";
+import {
+  findActiveEntry,
+  getMobileTabs,
+  headerBackHref,
+  isPathActive,
+  splitFeatured,
+} from "./navigation";
 import type { AppShellConfig, AppShellLink } from "./types";
 
 const link = (
@@ -62,5 +68,73 @@ describe("Navigation de l'AppShell", () => {
 
     expect(hasMore).toBe(true);
     expect(tabs.map(({ href }) => href)).toEqual(["/a", "/b", "/c", "/d"]);
+  });
+
+  it("n'ajoute pas « Menu » quand l'espace s'en passe sur mobile", () => {
+    const shell = {
+      ...config([
+        ...["/a", "/b", "/c", "/d", "/e"].map((href) => link(href)),
+        link("/f", false),
+      ]),
+      mobileMenu: false,
+    };
+
+    const { tabs, hasMore } = getMobileTabs(shell);
+
+    expect(hasMore).toBe(false);
+    expect(tabs).toHaveLength(5);
+  });
+
+  it("sort l'action principale des groupes de la barre latérale", () => {
+    const shell = config([
+      link("/a"),
+      { ...link("/new"), featured: true },
+      link("/b"),
+    ]);
+
+    const { featured, groups } = splitFeatured(shell);
+
+    expect(featured?.href).toBe("/new");
+    expect(
+      groups.flatMap(({ links }) => links.map(({ href }) => href)),
+    ).toEqual(["/a", "/b"]);
+  });
+
+  describe("bouton Retour de l'en-tête", () => {
+    const shell = config([
+      link("/app"),
+      link("/app/cvs"),
+      link("/app/cv", false),
+      { ...link("/app/offers/new"), featured: true },
+    ]);
+
+    it("mène au parent du fil d'Ariane", () => {
+      const trail = [
+        { titleId: "nav.home", href: "/app/cv" },
+        { titleId: "nav.home", href: "/app/cv/layout" },
+        { titleId: "nav.home" },
+      ] as const;
+
+      expect(headerBackHref(shell, "/app/cv/photo", trail)).toBe(
+        "/app/cv/layout",
+      );
+    });
+
+    it("mène à l'accueil depuis un écran qui n'est pas un onglet ordinaire", () => {
+      expect(headerBackHref(shell, "/app/cv", [])).toBe("/app");
+      expect(headerBackHref(shell, "/app/offers/new", [])).toBe("/app");
+      expect(headerBackHref(shell, "/app/inconnue", [])).toBe("/app");
+    });
+
+    it("n'existe ni sur l'accueil ni sur un onglet", () => {
+      expect(headerBackHref(shell, "/app", [])).toBeUndefined();
+      expect(headerBackHref(shell, "/app/cvs", [])).toBeUndefined();
+    });
+
+    it("n'existe pas sur une page d'entrée, comme la bienvenue", () => {
+      const withEntry = { ...shell, entryHrefs: ["/app/welcome"] };
+      expect(headerBackHref(withEntry, "/app/welcome", [])).toBeUndefined();
+      expect(headerBackHref(withEntry, "/app/cv", [])).toBe("/app");
+    });
   });
 });

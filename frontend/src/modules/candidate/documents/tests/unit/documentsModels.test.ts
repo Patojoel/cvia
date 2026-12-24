@@ -47,8 +47,8 @@ describe("Formats (UC-045 R2)", () => {
   });
 
   it("R6 : la langue des titres suit celle de l'application", () => {
-    expect(defaultCvLanguage("en")).toBe("en");
-    expect(defaultCvLanguage("fr")).toBe("fr");
+    expect(defaultCvLanguage("En")).toBe("en");
+    expect(defaultCvLanguage("Fr")).toBe("fr");
   });
 });
 

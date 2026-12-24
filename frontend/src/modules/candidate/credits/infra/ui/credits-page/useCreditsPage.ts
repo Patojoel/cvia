@@ -1,10 +1,5 @@
-import { candidatePaths } from "../../../../routes/candidateRoutes";
-import { packToSuggest } from "../../../models/CreditPack";
 import { offeredReminder } from "../../../models/MyCredits";
-import {
-  useGetMyCreditPacksQuery,
-  useGetMyCreditsQuery,
-} from "../../api/creditsApi";
+import { useGetMyCreditsQuery } from "../../api/creditsApi";
 
 /**
  * Crédits (PRD E17, UC-021) : le solde et l'historique, relus à chaque
@@ -15,8 +10,6 @@ export function useCreditsPage() {
     refetchOnMountOrArgChange: true,
   });
   const credits = query.isError ? undefined : query.data;
-  const packsQuery = useGetMyCreditPacksQuery();
-  const suggested = packsQuery.data && packToSuggest(packsQuery.data);
 
   return {
     credits,
@@ -29,8 +22,6 @@ export function useCreditsPage() {
     retry: () => void query.refetch(),
     /** UC-024 : les crédits offerts restants et leur échéance, ou rien. */
     offered: credits && offeredReminder(credits, new Date()),
-    /** UC-023 : le lien du bouton « Recharger » ; `null` si la recharge n'est pas ouverte. */
-    topUpPath: suggested ? candidatePaths.payPack(suggested.id) : null,
   };
 }
 

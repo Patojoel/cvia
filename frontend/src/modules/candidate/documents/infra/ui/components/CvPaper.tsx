@@ -32,6 +32,8 @@ export interface CvPaperProps {
   photoVariant?: CvPhotoVariant;
   /** La section en cours de saisie, encadrée dans l'aperçu. */
   highlight?: string | null;
+  /** UC-038 : les sections encore vides, dessinées en gris ; absent hors du premier CV. */
+  pending?: readonly string[];
   label: string;
   className?: string;
 }
@@ -48,6 +50,7 @@ export function CvPaper({
   photoVersion,
   photoVariant = "current",
   highlight = null,
+  pending,
   label,
   className,
 }: CvPaperProps) {
@@ -61,6 +64,7 @@ export function CvPaper({
         showPhoto: options.showPhoto,
         hasPhoto: photoVersion !== null,
         language: options.language,
+        pending,
       }),
     [
       document,
@@ -68,6 +72,7 @@ export function CvPaper({
       options.showPhoto,
       options.language,
       photoVersion,
+      pending,
     ],
   );
   const photo =
@@ -96,9 +101,10 @@ export function CvPaper({
     <div
       ref={frame}
       role="img"
+      data-live={pending ? "" : undefined}
       aria-label={label}
       className={cn(
-        "relative aspect-[595/842] w-full overflow-hidden border bg-white shadow-sm",
+        "relative aspect-[595/842] w-full overflow-hidden border bg-white text-left shadow-sm",
         className,
       )}
     >
@@ -126,11 +132,18 @@ export function CvPaper({
                     {photo}
                   </div>
                 )}
-                {content.contact.length > 0 && (
-                  <div className="flex flex-col" style={{ gap: 3 }}>
+                {(content.contact.length > 0 || pending) && (
+                  <div
+                    data-section="contact"
+                    className="flex flex-col"
+                    style={{ gap: 3 }}
+                  >
                     {content.contact.map((line) => (
-                      <span key={line}>{line}</span>
+                      <span key={line} className={NEW_LINE}>
+                        {line}
+                      </span>
                     ))}
+                    {content.contact.length === 0 && <EmptyLines count={2} />}
                   </div>
                 )}
                 <Sections
@@ -144,11 +157,14 @@ export function CvPaper({
                 className="flex flex-1 flex-col"
                 style={{ padding: "32px 28px", gap: theme.spacing }}
               >
-                <Name
-                  name={content.fullName}
-                  headline={content.headline}
-                  theme={theme}
-                />
+                <div data-section="header" className="flex flex-col">
+                  <Name
+                    name={content.fullName}
+                    headline={content.headline}
+                    theme={theme}
+                    pending={!!pending}
+                  />
+                </div>
                 <Sections
                   sections={content.sections.filter((s) => !s.side)}
                   theme={theme}
@@ -165,6 +181,7 @@ export function CvPaper({
               }}
             >
               <div
+                data-section="header"
                 className="flex items-start"
                 style={{
                   gap: 16,
@@ -188,9 +205,10 @@ export function CvPaper({
                     name={content.fullName}
                     headline={content.headline}
                     theme={theme}
+                    pending={!!pending}
                   />
                   {content.contact.length > 0 && (
-                    <span style={{ color: theme.muted }}>
+                    <span data-section="contact" style={{ color: theme.muted }}>
                       {content.contact.join("  |  ")}
                     </span>
                   )}
@@ -214,14 +232,31 @@ export function CvPaper({
   );
 }
 
+/** Premier CV (`data-live`) : une ligne qui vient d'apparaître s'éclaire un instant : on voit où va sa réponse. */
+const NEW_LINE =
+  "in-data-live:rounded-xs in-data-live:transition-colors in-data-live:duration-1000 in-data-live:starting:bg-highlight motion-reduce:transition-none";
+
+/** Des barres grises à la place d'une réponse pas encore donnée. */
+function EmptyLines({ count, height = 6 }: { count: number; height?: number }) {
+  return Array.from({ length: count }, (_, index) => (
+    <span
+      key={index}
+      className="block rounded-full bg-current opacity-20"
+      style={{ height, marginTop: 4, width: `${[78, 92, 60][index]}%` }}
+    />
+  ));
+}
+
 function Name({
   name,
   headline,
   theme,
+  pending,
 }: {
   name: string;
   headline: string;
   theme: PaperTheme;
+  pending: boolean;
 }) {
   return (
     <>
@@ -230,7 +265,9 @@ function Name({
         style={{ fontSize: theme.bodySize + 12, color: theme.accent }}
       >
         {name}
+        {!name && pending && <EmptyLines count={1} height={16} />}
       </span>
+      {!headline && pending && <EmptyLines count={1} />}
       {headline && (
         <span style={{ fontSize: theme.bodySize + 2, color: theme.muted }}>
           {headline}
@@ -258,6 +295,7 @@ function Sections({
       {sections.map((section) => (
         <div
           key={section.key}
+          data-section={section.key}
           className="flex flex-col"
           style={{
             gap: theme.spacing / 2,
@@ -286,18 +324,26 @@ function Sections({
           >
             {section.title}
           </span>
+          {section.entries.length === 0 && section.items.length === 0 && (
+            <EmptyLines count={3} />
+          )}
           {section.entries.map((entry, index) => (
             <Entry key={index} entry={entry} theme={theme} />
           ))}
           {section.items.length > 0 &&
             (inline ? (
-              <span className={cn(theme.centered && "text-center")}>
+              <span
+                key={section.items.length}
+                className={cn(theme.centered && "text-center", NEW_LINE)}
+              >
                 {section.items.join("  ·  ")}
               </span>
             ) : (
               <div className="flex flex-col" style={{ gap: 2 }}>
                 {section.items.map((item, index) => (
-                  <span key={index}>{item}</span>
+                  <span key={index} className={NEW_LINE}>
+                    {item}
+                  </span>
                 ))}
               </div>
             ))}
@@ -329,7 +375,7 @@ function Entry({ entry, theme }: { entry: PaperEntry; theme: PaperTheme }) {
       {entry.bullets.map((bullet, index) => (
         <div
           key={index}
-          className="flex"
+          className={cn("flex", NEW_LINE)}
           style={{ paddingLeft: theme.spacing }}
         >
           <span style={{ width: 10 }}>•</span>

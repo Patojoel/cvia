@@ -49,22 +49,8 @@ import {
   tipEditorSection,
 } from "../../models/cvScore";
 import { cvOverviewRows } from "../../models/cvOverview";
-import { pointsToCheck } from "../../models/cvReview";
-import {
-  balanceAfter,
-  canAfford,
-  canCompose,
-  FINISH_STEP,
-  firstQuestionOf,
-  GUIDED_QUESTIONS,
-  nextStep,
-  previousStep,
-  progressOf,
-  resumeStep,
-  sectionSummaries,
-} from "../../models/guidedFlow";
+import { balanceAfter, canAfford } from "../../models/cvCosts";
 import type { GlobalCv } from "../../models/GlobalCv";
-import { completeCvDraftAsync } from "../../usecases/complete-cv-draft/CompleteCvDraftAsync";
 import { deleteGlobalCvAsync } from "../../usecases/delete-global-cv/DeleteGlobalCvAsync";
 import { editGlobalCvAsync } from "../../usecases/edit-global-cv/EditGlobalCvAsync";
 import { requestCvImprovementAsync } from "../../usecases/request-cv-improvement/RequestCvImprovementAsync";
@@ -97,66 +83,14 @@ function setup() {
   return { store, dispatch, read, write };
 }
 
-describe("Parcours guidé (UC-031)", () => {
-  it("l'identité a 4 questions, chaque autre section 1, puis l'écran de fin", () => {
-    expect(GUIDED_QUESTIONS).toHaveLength(12);
-    expect(progressOf("identity.headline")).toMatchObject({
-      sectionNumber: 1,
-      sectionCount: 9,
-      questionNumber: 2,
-      questionCount: 4,
-    });
-    expect(progressOf("experiences.list")).toMatchObject({
-      sectionNumber: 3,
-      questionNumber: 1,
-      questionCount: 1,
-    });
-    expect(nextStep("interests.list")).toBe(FINISH_STEP);
-    expect(previousStep(FINISH_STEP)).toBe("interests.list");
-    expect(previousStep("identity.fullName")).toBeNull();
-  });
-
-  it("R2 : le parcours reprend à la question enregistrée, ou au début si elle est inconnue", () => {
-    expect(resumeStep("skills.list")).toBe("skills.list");
-    expect(resumeStep("finish")).toBe(FINISH_STEP);
-    expect(resumeStep("")).toBe("identity.fullName");
-    expect(resumeStep("ancienne.question")).toBe("identity.fullName");
-    expect(firstQuestionOf("identity")).toBe("identity.fullName");
-  });
-
-  it("R3 : une section vide est « passée » sur l'écran de fin", () => {
-    const document = { ...withName("Awa"), skills: ["Sage", "Excel"] };
-    const summaries = sectionSummaries(document);
-    expect(summaries.find((s) => s.section === "skills")).toEqual({
-      section: "skills",
-      count: 2,
-      skipped: false,
-    });
-    expect(summaries.find((s) => s.section === "projects")).toEqual({
-      section: "projects",
-      count: 0,
-      skipped: true,
-    });
-  });
-
-  it("on ne crée pas un CV sans nom, ni sans 3 crédits (R7)", () => {
-    expect(canCompose(emptyCvDocument())).toBe(false);
-    expect(canCompose(withName("Awa"))).toBe(true);
-    expect(canAfford(2, 3)).toBe(false);
-    expect(canAfford(3, 3)).toBe(true);
-    expect(canAfford(undefined, 3)).toBe(false);
-  });
-
-  it("R2 : chaque réponse enregistrée relit le brouillon", async () => {
+describe("Brouillon (UC-038 R3)", () => {
+  it("chaque réponse enregistrée relit le brouillon", async () => {
     const { store, dispatch, read, write } = setup();
     await store.dispatch(cvsApi.endpoints.getMyCvDraft.initiate());
     expect(read.calls.draft).toBe(1);
 
     await dispatch(
-      saveCvDraftAsync({
-        document: withName("Awa"),
-        step: "identity.headline",
-      }),
+      saveCvDraftAsync({ document: withName("Awa"), step: "identity.job" }),
     ).unwrap();
     await settle();
 
@@ -164,15 +98,10 @@ describe("Parcours guidé (UC-031)", () => {
     expect(read.calls.draft).toBe(2);
   });
 
-  it("R4 : « Créer mon CV » envoie la clé d'idempotence et rend la tâche", async () => {
-    const { dispatch, write } = setup();
-
-    const response = await dispatch(
-      completeCvDraftAsync({ idempotencyKey: "key-1" }),
-    ).unwrap();
-
-    expect(write.completed).toEqual([{ idempotencyKey: "key-1" }]);
-    expect(response.jobId).toBe("job-1");
+  it("l'import demande 3 crédits, le solde après ne passe pas sous zéro", () => {
+    expect(canAfford(2, 3)).toBe(false);
+    expect(canAfford(3, 3)).toBe(true);
+    expect(canAfford(undefined, 3)).toBe(false);
   });
 });
 
@@ -217,19 +146,6 @@ describe("Import (UC-034)", () => {
     expect(cvFileProblem(0)).toBe("empty");
     expect(cvFileProblem(MAX_CV_FILE_BYTES + 1)).toBe("tooLarge");
     expect(cvFileProblem(412_000)).toBeNull();
-  });
-
-  it("E07 : les champs essentiels vides et les postes sans date sont à vérifier", () => {
-    const document = {
-      ...withName("Awa"),
-      summary: "Résumé",
-      experiences: [{ ...emptyExperience(), title: "Aide-comptable" }],
-    };
-    expect(pointsToCheck(document)).toEqual([
-      { kind: "identity", field: "headline" },
-      { kind: "identity", field: "city" },
-      { kind: "experienceStart", index: 0 },
-    ]);
   });
 });
 
@@ -432,9 +348,27 @@ describe("CV global enregistré (E08)", () => {
 
     expect(cvOverviewRows(cv)).toEqual([
       { section: "experiences", count: 2, detail: "Comptable, Orange" },
+      { section: "educations", count: 0, detail: "" },
       { section: "skills", count: 4, detail: "Sage, Excel, TVA" },
       { section: "languages", count: 2, detail: "Anglais B2, Français" },
+      { section: "projects", count: 0, detail: "" },
     ]);
+  });
+
+  it("montre les projets par leurs noms", () => {
+    const cv: CvDocument = {
+      ...withName("Awa Ngono"),
+      projects: [
+        { name: "Site de l'association", description: "" },
+        { name: " ", description: "" },
+      ],
+    };
+
+    expect(cvOverviewRows(cv).at(-1)).toEqual({
+      section: "projects",
+      count: 1,
+      detail: "Site de l'association",
+    });
   });
 });
 
@@ -497,12 +431,11 @@ describe("Amélioration par l'IA (UC-047)", () => {
   });
 
   it("la carte d'amélioration propose les sections remplies, sauf si elle est repoussée", () => {
-    expect(improvementOffer(cv, false)).toEqual({
+    expect(improvementOffer(cv)).toEqual({
       sections: ["summary", "skills"],
       credits: 2,
     });
-    expect(improvementOffer(cv, true)).toBeNull();
-    expect(improvementOffer(withName("Awa"), false)).toBeNull();
+    expect(improvementOffer(withName("Awa"))).toBeNull();
   });
 
   it("la feuille améliore une section, ou tout le CV", () => {

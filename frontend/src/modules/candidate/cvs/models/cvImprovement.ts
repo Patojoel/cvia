@@ -163,15 +163,14 @@ export const canAffordImprovement = (
   balance === undefined || balance >= improvementCost(sections, onTailoredCv);
 
 /**
- * La carte « Améliorer mon CV avec l'IA » de l'écran du CV : toutes les
- * sections remplies, tant que le candidat ne l'a pas repoussée (« Plus tard »).
+ * La tuile « Améliorer » de l'écran du CV : toutes les sections remplies et
+ * leur prix ; rien si aucune ne l'est.
  */
 export const improvementOffer = (
   document: CvDocument,
-  postponed: boolean,
 ): { sections: ImprovableSection[]; credits: number } | null => {
   const sections = filledImprovableSections(document);
-  return postponed || sections.length === 0
+  return sections.length === 0
     ? null
     : { sections, credits: improvementCost(sections) };
 };

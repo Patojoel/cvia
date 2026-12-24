@@ -1,6 +1,7 @@
 import { api, gatewayQuery } from "@/app/store/api";
 
 import type { AiJob } from "../../models/AiJob";
+import type { CvChoices } from "../../models/CvChoices";
 import type { CvDocument } from "../../models/CvDocument";
 import type { CvImprovement } from "../../models/cvImprovement";
 import type { CvDraft, GlobalCv } from "../../models/GlobalCv";
@@ -18,6 +19,13 @@ export const cvsApi = api.injectEndpoints({
         candidate.cvs.cvsReadGateway.getMyCvDraft(signal),
       ),
       providesTags: [{ type: "CvDraft", id: "MINE" }],
+    }),
+    // UC-039 : des données de référence, gardées une heure.
+    getMyCvChoices: build.query<CvChoices, "fr" | "en">({
+      queryFn: gatewayQuery(({ candidate }, language, signal) =>
+        candidate.cvs.cvsReadGateway.getMyCvChoices(language, signal),
+      ),
+      keepUnusedDataFor: 3600,
     }),
     getMyCvImport: build.query<{ id: string; document: CvDocument }, string>({
       queryFn: gatewayQuery(({ candidate }, importId, signal) =>
@@ -45,6 +53,7 @@ export const cvsApi = api.injectEndpoints({
 export const {
   useGetMyGlobalCvQuery,
   useGetMyCvDraftQuery,
+  useGetMyCvChoicesQuery,
   useGetMyCvImportQuery,
   useGetMyAiJobQuery,
   useGetMyCvImprovementQuery,

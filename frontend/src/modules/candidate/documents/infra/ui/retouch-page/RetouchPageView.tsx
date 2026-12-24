@@ -30,7 +30,7 @@ export function RetouchPageView() {
 
   if (page.isLoading) {
     return (
-      <section className="flex flex-col gap-4">
+      <section className="flex flex-1 flex-col gap-4">
         <Skeleton className="h-8 w-2/3" />
         <Skeleton className="mx-auto aspect-square w-40 rounded-2xl" />
       </section>
@@ -39,7 +39,7 @@ export function RetouchPageView() {
 
   if (!page.photoVersion) {
     return (
-      <section className="flex flex-col items-center gap-3 rounded-xl border bg-card px-4 py-4 text-center">
+      <section className="flex flex-1 flex-col items-center gap-3 surface px-4 py-4 text-center">
         <RetouchPhotoIllustration />
         <p className="text-sm text-muted-foreground">
           {formatMessage({ id: "documents.errors.CV_PHOTO_NOT_FOUND" })}
@@ -58,11 +58,11 @@ export function RetouchPageView() {
   }
 
   return (
-    <section className="flex flex-col gap-4">
+    <section className="flex flex-1 flex-col gap-4">
       <div className="flex flex-col gap-2">
-        <h1 className="text-xl">
+        <h2 className="text-xl">
           {formatMessage({ id: "documents.retouch.heading" })}
-        </h1>
+        </h2>
         <p className="text-sm text-muted-foreground">
           {formatMessage({ id: "documents.retouch.intro" })}
         </p>
@@ -80,7 +80,7 @@ export function RetouchPageView() {
         </figcaption>
       </figure>
 
-      <ul className="overflow-hidden rounded-xl border bg-card">
+      <ul className="overflow-hidden surface">
         <li className="flex min-h-14 items-center gap-3 border-b px-4 py-3 text-sm">
           <span className="flex-1">
             {formatMessage({ id: "documents.retouch.base" })}

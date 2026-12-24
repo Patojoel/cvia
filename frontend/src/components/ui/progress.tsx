@@ -2,12 +2,20 @@ import { Progress as ProgressPrimitive } from "@base-ui/react/progress";
 
 import { cn } from "@/shared/lib/utils";
 
+/** `success` et `warning` : pour un score (voir `scoreTone`). */
+const indicatorTones = {
+  primary: "bg-primary",
+  success: "bg-success",
+  warning: "bg-highlight",
+} as const;
+
 /** Barre de progression (étapes, envoi d'un fichier, tâche IA). */
 function Progress({
   className,
   children,
+  tone = "primary",
   ...props
-}: ProgressPrimitive.Root.Props) {
+}: ProgressPrimitive.Root.Props & { tone?: keyof typeof indicatorTones }) {
   return (
     <ProgressPrimitive.Root
       data-slot="progress"
@@ -17,11 +25,14 @@ function Progress({
       {children}
       <ProgressPrimitive.Track
         data-slot="progress-track"
-        className="h-1.5 w-full overflow-hidden rounded-full bg-muted"
+        className="h-2 w-full overflow-hidden rounded-full bg-muted"
       >
         <ProgressPrimitive.Indicator
           data-slot="progress-indicator"
-          className="h-full rounded-full bg-primary transition-[width] duration-300"
+          className={cn(
+            "h-full rounded-full transition-[width] duration-300",
+            indicatorTones[tone],
+          )}
         />
       </ProgressPrimitive.Track>
     </ProgressPrimitive.Root>

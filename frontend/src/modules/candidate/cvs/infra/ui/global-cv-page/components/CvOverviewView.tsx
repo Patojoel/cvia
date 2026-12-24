@@ -1,7 +1,6 @@
 import {
   CheckIcon,
   ChevronRightIcon,
-  ClockIcon,
   DownloadIcon,
   LayoutTemplateIcon,
   LightbulbIcon,
@@ -10,11 +9,16 @@ import {
   Trash2Icon,
   XIcon,
 } from "lucide-react";
-import { AppShellActionBar } from "@/components/app-shell";
+import {
+  AppShellActionBar,
+  AppShellHeaderAction,
+  AppShellHero,
+  headerButtonClassName,
+} from "@/components/app-shell";
 import { Busy } from "@/components/feedback/Busy";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { ListGroup, ListRow } from "@/components/ui/list-group";
+import { ListGroup, listRowClassName } from "@/components/ui/list-group";
 import {
   Popover,
   PopoverContent,
@@ -22,6 +26,7 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { Progress } from "@/components/ui/progress";
 import {
   Sheet,
   SheetContent,
@@ -30,23 +35,38 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Tile, TileGrid } from "@/components/ui/tile-grid";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { CvPaper } from "@/modules/candidate/documents/infra/ui/components/CvPaper";
+import { cn } from "@/shared/lib/utils";
 
 import type { GlobalCv } from "../../../../models/GlobalCv";
 import { useCvOverview, type CvOverviewBehavior } from "./useCvOverview";
 import { UpdateTailoredCvsSheetView } from "../../update-tailored-cvs/UpdateTailoredCvsSheetView";
 
 /**
- * E08 : le CV global enregistré. L'aperçu, le nom, la date et le score, avec
- * Modifier et Supprimer à côté ; une ligne par section en dessous.
+ * E08 : le CV global enregistré. L'aperçu, le nom et le score, les actions en
+ * tuiles, puis une ligne par section, qui s'ouvre dans l'éditeur.
  */
 export function CvOverviewView({ globalCv }: { globalCv: GlobalCv }) {
   const { formatMessage } = useI18n();
   const cv = useCvOverview(globalCv);
 
   return (
-    <section className="flex flex-col gap-3">
+    <section className="flex flex-1 flex-col gap-3">
+      <AppShellHeaderAction>
+        <button
+          type="button"
+          className={cn(headerButtonClassName, "text-destructive")}
+          aria-label={formatMessage({ id: "cvs.overview.delete" })}
+          onClick={cv.remove.ask}
+        >
+          <Trash2Icon aria-hidden="true" />
+        </button>
+      </AppShellHeaderAction>
+
+      <AppShellHero overlap />
+
       {cv.savedNotice && (
         <p
           role="status"
@@ -57,138 +77,123 @@ export function CvOverviewView({ globalCv }: { globalCv: GlobalCv }) {
         </p>
       )}
 
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1fr)_20rem] md:items-start">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1fr)_22rem] md:items-start md:gap-4">
         <div className="max-md:hidden">
           <Paper cv={cv} />
         </div>
 
         <div className="flex min-w-0 flex-col gap-3">
-          <section className="overflow-hidden rounded-xl border bg-card">
-            <div className="flex gap-3 p-3">
-              <button
-                type="button"
-                className="w-28 shrink-0 md:hidden"
-                aria-label={formatMessage({ id: "cvs.overview.openLayout" })}
-                onClick={cv.openLayout}
-              >
-                <Paper cv={cv} />
-              </button>
-              <div className="flex min-w-0 flex-1 flex-col gap-2">
-                <div className="flex flex-col">
-                  <h1 className="truncate text-lg font-semibold">
-                    {cv.fullName}
-                  </h1>
-                  <p className="truncate text-sm text-muted-foreground">
-                    {cv.headline}
-                  </p>
-                </div>
+          <section className="surface flex gap-3 p-3">
+            <button
+              type="button"
+              className="w-23 shrink-0 self-start overflow-hidden rounded-lg border md:hidden"
+              aria-label={formatMessage({ id: "cvs.overview.openLayout" })}
+              onClick={cv.openLayout}
+            >
+              <Paper cv={cv} />
+            </button>
+            <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
+              <div className="flex flex-col">
+                <h2 className="truncate text-lg font-semibold">
+                  {cv.fullName}
+                </h2>
+                <p className="truncate text-[0.8125rem] text-muted-foreground">
+                  {cv.headline}
+                </p>
                 <p className="text-xs text-muted-foreground">
                   {formatMessage({
                     id: "cvs.overview.savedOn",
                     values: { date: cv.savedOn },
                   })}
                 </p>
-                <div className="flex flex-wrap items-center gap-2">
-                  <Busy busy={cv.isRescoring}>
-                    <p className="text-sm" aria-live="polite">
-                      {formatMessage({
-                        id: "cvs.overview.score",
-                        values: { value: cv.score.value },
-                      })}
-                    </p>
-                  </Busy>
-                  {cv.advice.length > 0 && <ScoreAdvice cv={cv} />}
-                </div>
               </div>
-            </div>
-            {cv.rows.length > 0 && (
-              <ul>
-                {cv.rows.map((row) => (
-                  <li
-                    key={row.section}
-                    className="flex min-h-13 flex-col justify-center border-t px-3 py-1.5"
+              <Busy busy={cv.isRescoring} className="flex flex-col gap-1.5">
+                <p className="flex items-baseline justify-between">
+                  <span className="text-[0.8125rem] text-muted-foreground">
+                    {formatMessage({ id: "cvs.overview.scoreLabel" })}
+                  </span>
+                  <span
+                    className="text-lg font-semibold tabular-nums"
+                    aria-live="polite"
                   >
-                    <span className="text-xs text-muted-foreground">
-                      {formatMessage({ id: `cvs.sections.${row.section}` })} ·{" "}
-                      {row.count}
-                    </span>
-                    <span className="truncate text-sm">{row.detail}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
+                    {formatMessage({
+                      id: "cvs.score",
+                      values: { score: cv.score.value },
+                    })}
+                  </span>
+                </p>
+                <Progress
+                  value={cv.score.value}
+                  tone={cv.scoreTone}
+                  aria-label={formatMessage({ id: "cvs.overview.scoreLabel" })}
+                />
+              </Busy>
+              {cv.advice.length > 0 && <ScoreAdvice cv={cv} />}
+            </div>
           </section>
 
-          {cv.improveOffer && (
-            <section className="flex flex-col gap-3 rounded-xl border bg-card p-3">
-              <div className="flex items-start gap-3">
-                <PencilLineIcon
-                  className="mt-0.5 size-5 shrink-0"
-                  aria-hidden="true"
-                />
-                <div className="flex flex-col gap-1">
-                  <h2 className="text-sm font-medium">
-                    {formatMessage({ id: "cvs.improve.offerTitle" })}
-                  </h2>
-                  <p className="text-sm text-muted-foreground">
-                    {formatMessage({ id: "cvs.improve.offerText" })}
-                  </p>
-                </div>
-              </div>
-              <div className="flex gap-x-1">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  className="h-11"
-                  onClick={cv.improveOffer.later}
-                >
-                  <ClockIcon aria-hidden="true" />
-                  {formatMessage({ id: "cvs.improve.later" })}
-                </Button>
-                <Button
-                  type="button"
-                  className="h-11 flex-1"
-                  onClick={cv.improveOffer.start}
-                >
-                  {/* <PencilLineIcon aria-hidden="true" /> */}
-                  {formatMessage({
-                    id: "cvs.improve.offerButton",
-                    values: { credits: cv.improveOffer.credits },
-                  })}
-                </Button>
-              </div>
-            </section>
-          )}
-
-          <ListGroup title={formatMessage({ id: "cvs.overview.actions" })}>
-            <ListRow
+          <TileGrid>
+            <Tile
               icon={PencilIcon}
-              title={formatMessage({ id: "cvs.overview.edit" })}
-              description={formatMessage({ id: "cvs.overview.editHint" })}
-              trailing={<Chevron />}
+              tone="blue"
+              label={formatMessage({ id: "cvs.overview.tile.edit" })}
+              detail={formatMessage({ id: "common.free" })}
               onClick={cv.edit}
             />
-            <ListRow
+            <Tile
               icon={LayoutTemplateIcon}
-              title={formatMessage({ id: "cvs.overview.openLayout" })}
-              description={formatMessage({ id: "cvs.overview.openLayoutHint" })}
-              value={
-                cv.paper.layout
-                  ? formatMessage({
-                      id: `documents.templates.${cv.paper.layout.template}`,
-                    })
-                  : undefined
-              }
-              trailing={<Chevron />}
+              tone="pink"
+              label={formatMessage({ id: "cvs.overview.tile.layout" })}
+              detail={formatMessage({ id: "cvs.overview.tile.layoutHint" })}
               onClick={cv.openLayout}
             />
-            <ListRow
-              icon={Trash2Icon}
-              tone="destructive"
-              title={formatMessage({ id: "cvs.overview.delete" })}
-              description={formatMessage({ id: "cvs.overview.deleteRowHint" })}
-              onClick={cv.remove.ask}
+            <Tile
+              icon={PencilLineIcon}
+              tone="purple"
+              label={formatMessage({ id: "cvs.overview.tile.improve" })}
+              detail={formatMessage(
+                cv.improve
+                  ? { id: "cvs.cost", values: { count: cv.improve.credits } }
+                  : { id: "cvs.overview.tile.improveEmpty" },
+              )}
+              disabled={!cv.improve}
+              onClick={cv.improve?.start}
             />
+          </TileGrid>
+
+          <ListGroup title={formatMessage({ id: "cvs.overview.content" })}>
+            {cv.rows.map((row) => (
+              <li key={row.section} className="not-last:border-b">
+                <button
+                  type="button"
+                  className={listRowClassName}
+                  onClick={row.open}
+                >
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="text-[0.9375rem] font-medium">
+                      {formatMessage({ id: `cvs.sections.${row.section}` })}
+                    </span>
+                    <span className="truncate text-[0.8125rem] text-muted-foreground">
+                      {row.detail ||
+                        formatMessage({ id: "cvs.overview.nothingYet" })}
+                    </span>
+                  </span>
+                  {row.count > 0 ? (
+                    <span className="text-sm font-semibold tabular-nums">
+                      {row.count}
+                    </span>
+                  ) : (
+                    <span className="text-sm font-semibold text-primary">
+                      {formatMessage({ id: "cvs.overview.add" })}
+                    </span>
+                  )}
+                  <ChevronRightIcon
+                    className="size-4.5 shrink-0 text-muted-foreground"
+                    aria-hidden="true"
+                  />
+                </button>
+              </li>
+            ))}
           </ListGroup>
         </div>
       </div>
@@ -213,22 +218,18 @@ export function CvOverviewView({ globalCv }: { globalCv: GlobalCv }) {
   );
 }
 
-function Chevron() {
-  return (
-    <ChevronRightIcon
-      className="size-5 text-muted-foreground"
-      aria-hidden="true"
-    />
-  );
-}
-
 /** Les conseils du score, dans une bulle à côté du score (tant qu'il n'est pas à 100). */
 function ScoreAdvice({ cv }: { cv: CvOverviewBehavior }) {
   const { formatMessage } = useI18n();
   return (
     <Popover>
       <PopoverTrigger
-        render={<Button type="button" variant="outline" className="h-11" />}
+        render={
+          <Button
+            type="button"
+            className="bg-highlight/25 text-warning hover:bg-highlight/35"
+          />
+        }
       >
         <LightbulbIcon aria-hidden="true" />
         {formatMessage({

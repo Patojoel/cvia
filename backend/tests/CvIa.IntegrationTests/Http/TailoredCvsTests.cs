@@ -3,7 +3,9 @@ using System.Text;
 using System.Text.Json;
 
 using CvIa.Application.Cv;
+using CvIa.Application.Cv.Commands.SaveTailoringProgress;
 using CvIa.Application.Identity.Ports;
+using CvIa.Application.Shared;
 using CvIa.Domain.Cv;
 using CvIa.Infrastructure.Ai.Jobs;
 using CvIa.Infrastructure.Cv.Persistence;
@@ -91,9 +93,10 @@ public sealed class TailoredCvsTests(PostgresFixture postgres) : IAsyncLifetime
         Assert.Equal("Comptable confirmé · Sotrac", cv.GetProperty("title").GetString());
         Assert.Equal("fr", cv.GetProperty("language").GetString());
         var document = cv.GetProperty("document");
-        // R3 : les faits du CV global, réordonnés pour l'offre ; rien d'ajouté.
+        // UC-069 R2, R6 : le poste visé et un résumé ; l'ordre des postes ne change pas, les compétences demandées passent devant.
         Assert.Equal("Comptable confirmé", document.GetProperty("identity").GetProperty("headline").GetString());
-        Assert.Equal("Sotraco", document.GetProperty("experiences")[0].GetProperty("company").GetString());
+        Assert.NotEqual("", document.GetProperty("summary").GetString());
+        Assert.Equal(["Orange", "Sotraco"], document.GetProperty("experiences").EnumerateArray().Select(e => e.GetProperty("company").GetString()!).ToArray());
         Assert.Equal(["Sage", "Excel", "Word"], document.GetProperty("skills").EnumerateArray().Select(s => s.GetString()!).ToArray());
         Assert.True(cv.GetProperty("scoreAfter").GetInt32() >= cv.GetProperty("scoreBefore").GetInt32());
         Assert.Equal(["fiscalité"], cv.GetProperty("missing").EnumerateArray().Select(s => s.GetString()!).ToArray());
@@ -218,6 +221,215 @@ public sealed class TailoredCvsTests(PostgresFixture postgres) : IAsyncLifetime
 
         using var copy = await Send(stranger, HttpMethod.Post, $"/api/v1/me/tailored-cvs/{cvId}/copies", JsonSerializer.Serialize(new { id = Guid.CreateVersion7() }));
         Assert.Equal(HttpStatusCode.NotFound, copy.StatusCode);
+    }
+
+    [Fact]
+    public async Task UC068_compares_the_offer_asks_what_is_missing_and_a_yes_enters_the_global_cv()
+    {
+        var access = await SignUpWithGlobalCv();
+        var offerId = await ReadyOffer(access);
+        var balance = await Balance(access);
+        Assert.Equal("none", (await Comparison(access, offerId)).GetProperty("status").GetString());
+
+        using (var requested = await Compare(access, offerId))
+        {
+            Assert.Equal(HttpStatusCode.Accepted, requested.StatusCode);
+        }
+
+        Assert.Equal("comparing", (await Comparison(access, offerId)).GetProperty("status").GetString());
+        // R1 : demandée deux fois, la même comparaison, une seule tâche.
+        using (await Compare(access, offerId))
+        {
+        }
+
+        Assert.Equal(1, await RunJobs());
+        var ready = await Comparison(access, offerId);
+        Assert.Equal("ready", ready.GetProperty("status").GetString());
+        Assert.Equal(["Orange", "Sotraco"], Texts(ready, "places"));
+        var demands = ready.GetProperty("demands").EnumerateArray().ToList();
+        Assert.Equal(["Sage", "Excel", "Fiscalité"], demands.Select(d => d.GetProperty("label").GetString()!));
+        Assert.True(demands[0].GetProperty("isFound").GetBoolean());
+        Assert.False(demands[2].GetProperty("isFound").GetBoolean());
+
+        using (var answered = await Answer(access, offerId, "Fiscalité", "some", "Sotraco"))
+        {
+            Assert.Equal(HttpStatusCode.OK, answered.StatusCode);
+            Assert.True((await Body(answered)).GetProperty("isGlobalCvEnriched").GetBoolean());
+        }
+
+        // R5 : la phrase et la compétence sont au CV global, et la comparaison n'est pas à refaire.
+        using var global = await Send(access, HttpMethod.Get, "/api/v1/me/cv");
+        var document = (await Body(global)).GetProperty("document");
+        Assert.Contains("Aide sur : fiscalité", Texts(document.GetProperty("experiences")[1], "missions"));
+        Assert.Contains("Fiscalité", Texts(document, "skills"));
+        var after = await Comparison(access, offerId);
+        Assert.Equal("ready", after.GetProperty("status").GetString());
+        Assert.Equal("some", after.GetProperty("answers")[0].GetProperty("level").GetString());
+        Assert.Equal(balance, await Balance(access));
+
+        // UC-069 R10 : le CV adapté dit d'où vient la ligne, et le score « avant » est celui d'avant la réponse.
+        var cvId = Guid.CreateVersion7();
+        using (await Tailor(access, cvId, offerId, "tailor-answers"))
+        {
+            await RunJobs();
+        }
+
+        var cv = await Get(access, cvId);
+        Assert.Contains(cv.GetProperty("changes").EnumerateArray(), c => c.GetProperty("answer").GetString() == "some" && Texts(c, "before").Length == 0);
+        Assert.True(cv.GetProperty("scoreAfter").GetInt32() > cv.GetProperty("scoreBefore").GetInt32());
+        Assert.Equal("Assistante", cv.GetProperty("original").GetProperty("identity").GetProperty("headline").GetString());
+        Assert.Empty(cv.GetProperty("missing").EnumerateArray());
+
+        // UC-067 : ce CV a déjà tout ce que contient le CV global.
+        using var updates = await Send(access, HttpMethod.Get, "/api/v1/me/tailored-cvs/updates");
+        Assert.Empty((await Body(updates)).EnumerateArray());
+    }
+
+    [Fact]
+    public async Task UC068_an_edited_cv_makes_the_comparison_outdated_and_wrong_answers_are_refused()
+    {
+        var access = await SignUpWithGlobalCv();
+        var offerId = await ReadyOffer(access);
+        using (var early = await Answer(access, offerId, "Fiscalité", "often", ""))
+        {
+            Assert.Equal("OFFER_COMPARISON_NOT_READY", (await Body(early)).GetProperty("code").GetString());
+        }
+
+        using (await Compare(access, offerId))
+        {
+            await RunJobs();
+        }
+
+        using (var wrong = await Answer(access, offerId, "Fiscalité", "often", "Entreprise inconnue"))
+        {
+            Assert.Equal(HttpStatusCode.UnprocessableEntity, wrong.StatusCode);
+            Assert.Equal("OFFER_ANSWERS_INVALID", (await Body(wrong)).GetProperty("code").GetString());
+        }
+
+        using (var other = await Answer(access, offerId, "Fiscalité", "often", "Sotraco", "Une phrase jamais affichée"))
+        {
+            Assert.Equal(HttpStatusCode.Conflict, other.StatusCode);
+            Assert.Equal("OFFER_COMPARISON_OUTDATED", (await Body(other)).GetProperty("code").GetString());
+        }
+
+        using (var empty = await Send(access, HttpMethod.Put, $"/api/v1/me/job-offers/{offerId}/answers", """{"answers":[null]}"""))
+        {
+            Assert.Equal(HttpStatusCode.UnprocessableEntity, empty.StatusCode);
+        }
+
+        using var global = await Send(access, HttpMethod.Get, "/api/v1/me/cv");
+        var body = await Body(global);
+        using (await Send(access, HttpMethod.Put, "/api/v1/me/cv", JsonSerializer.Serialize(new
+        {
+            version = body.GetProperty("version").GetInt32(),
+            document = GlobalCv with { Skills = ["Word", "Sage", "Excel", "Fiscalité"] },
+        }, JsonSerializerOptions.Web)))
+        {
+        }
+
+        Assert.Equal("outdated", (await Comparison(access, offerId)).GetProperty("status").GetString());
+        using (var late = await Answer(access, offerId, "Fiscalité", "never", ""))
+        {
+            Assert.Equal("OFFER_COMPARISON_OUTDATED", (await Body(late)).GetProperty("code").GetString());
+        }
+
+        using (await Compare(access, offerId))
+        {
+            await RunJobs();
+        }
+
+        Assert.All((await Comparison(access, offerId)).GetProperty("demands").EnumerateArray(), d => Assert.True(d.GetProperty("isFound").GetBoolean()));
+    }
+
+    [Fact]
+    public async Task UC068_the_comparison_of_another_account_is_not_found()
+    {
+        var owner = await SignUpWithGlobalCv();
+        var offerId = await ReadyOffer(owner);
+        using (await Compare(owner, offerId))
+        {
+            await RunJobs();
+        }
+
+        var stranger = await SignUp("698765432");
+        using var read = await Send(stranger, HttpMethod.Get, $"/api/v1/me/job-offers/{offerId}/comparison");
+        using var compare = await Compare(stranger, offerId);
+        using var answer = await Answer(stranger, offerId, "Fiscalité", "often", "");
+        Assert.Equal(
+            [HttpStatusCode.NotFound, HttpStatusCode.NotFound, HttpStatusCode.NotFound], new[] { read.StatusCode, compare.StatusCode, answer.StatusCode });
+    }
+
+    [Fact]
+    public async Task UC069_R9_shows_the_steps_done_without_any_text_and_refuses_to_delete_before_the_end()
+    {
+        var access = await SignUpWithGlobalCv();
+        var offerId = await ReadyOffer(access);
+        var cvId = Guid.CreateVersion7();
+        using (await Tailor(access, cvId, offerId, "tailor-progress"))
+        {
+        }
+
+        Assert.Empty((await Get(access, cvId)).GetProperty("progress").GetProperty("steps").EnumerateArray());
+        await SaveStep(access, cvId, TailoringSteps.Profile);
+        await SaveStep(access, cvId, TailoringSteps.Experiences);
+        var progress = (await Get(access, cvId)).GetProperty("progress");
+        Assert.Equal(["profile", "experiences"], Texts(progress, "steps"));
+        // Aucun texte avant le débit : il se lirait, puis la tâche échouerait et les crédits reviendraient.
+        Assert.Equal(["steps"], progress.EnumerateObject().Select(p => p.Name));
+
+        // Une nouvelle tentative repart de la première étape.
+        await SaveStep(access, cvId, TailoringSteps.Profile);
+        Assert.Equal(["profile"], Texts((await Get(access, cvId)).GetProperty("progress"), "steps"));
+
+        // Le travail est commencé : supprimer ne rend pas les crédits.
+        using (var deleted = await Send(access, HttpMethod.Delete, $"/api/v1/me/tailored-cvs/{cvId}"))
+        {
+            Assert.Equal(HttpStatusCode.UnprocessableEntity, deleted.StatusCode);
+        }
+
+        await RunJobs();
+        var ready = await Get(access, cvId);
+        Assert.Equal("ready", ready.GetProperty("status").GetString());
+        Assert.Equal(JsonValueKind.Null, ready.GetProperty("progress").ValueKind);
+    }
+
+    private async Task SaveStep(string access, Guid cvId, string step)
+    {
+        using var me = await Send(access, HttpMethod.Get, "/api/v1/me");
+        var userId = (await Body(me)).GetProperty("id").GetGuid();
+        using var scope = _factory.Services.CreateScope();
+        await scope.ServiceProvider.GetRequiredService<ICommandDispatcher>().Send(
+            new SaveTailoringProgressCommand(userId, cvId, step), TestContext.Current.CancellationToken);
+    }
+
+    private static string[] Texts(JsonElement element, string property) =>
+        element.GetProperty(property).EnumerateArray().Select(item => item.GetString()!).ToArray();
+
+    private Task<HttpResponseMessage> Compare(string access, Guid offerId) =>
+        Send(access, HttpMethod.Post, $"/api/v1/me/job-offers/{offerId}/comparison", JsonSerializer.Serialize(new { language = "fr" }));
+
+    private async Task<JsonElement> Comparison(string access, Guid offerId)
+    {
+        using var response = await Send(access, HttpMethod.Get, $"/api/v1/me/job-offers/{offerId}/comparison");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        return await Body(response);
+    }
+
+    /// <summary>Répond avec la phrase affichée, comme l'écran.</summary>
+    private async Task<HttpResponseMessage> Answer(string access, Guid offerId, string demand, string level, string place, string? statement = null)
+    {
+        if (statement is null)
+        {
+            using var read = await Send(access, HttpMethod.Get, $"/api/v1/me/job-offers/{offerId}/comparison");
+            var shown = read.StatusCode != HttpStatusCode.OK
+                ? default
+                : (await Body(read)).GetProperty("demands").EnumerateArray().FirstOrDefault(d => d.GetProperty("label").GetString() == demand);
+            statement = shown.ValueKind == JsonValueKind.Undefined ? "" : shown.GetProperty(level == "some" ? "helpStatement" : "statement").GetString();
+        }
+
+        return await Send(
+            access, HttpMethod.Put, $"/api/v1/me/job-offers/{offerId}/answers",
+            JsonSerializer.Serialize(new { answers = new[] { new { demand, level, place, statement } } }));
     }
 
     private async Task<string> SignUpWithGlobalCv()

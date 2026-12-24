@@ -195,6 +195,33 @@ Cookie: cvia_at=COLLER_LE_COOKIE
 GET {{baseUrl}}/api/v1/me/cv
 Cookie: cvia_at=COLLER_LE_COOKIE
 
+### UC-039 : les réponses proposées dans mon pays (métiers, tâches, atouts, villes, diplômes, langues)
+GET {{baseUrl}}/api/v1/me/cv/choices?language=fr
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### UC-038 : créer mon premier CV à la main (gratuit) ; le même envoi répété rend le même CV
+POST {{baseUrl}}/api/v1/me/cv
+Content-Type: application/json
+X-CvIa-Request: 1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+{
+  "id": "0193f2c0-1111-7000-8000-000000000001",
+  "document": {
+    "identity": { "fullName": "Awa Ngono", "headline": "Comptable", "city": "Douala", "phone": "+237612345678", "email": "" },
+    "summary": "",
+    "experiences": [
+      { "title": "Comptable", "company": "Cabinet Mbarga", "city": "", "start": "2022", "end": "", "missions": ["Saisir les factures"] }
+    ],
+    "educations": [],
+    "skills": ["Excel"],
+    "languages": [{ "name": "Français", "level": "Courant" }],
+    "projects": [],
+    "volunteering": [],
+    "interests": []
+  }
+}
+
 ### UC-031 : le brouillon du parcours guidé (vide s'il n'a pas commencé)
 GET {{baseUrl}}/api/v1/me/cv/draft
 Cookie: cvia_at=COLLER_LE_COOKIE
@@ -457,6 +484,26 @@ Cookie: cvia_at=COLLER_LE_COOKIE
 GET {{baseUrl}}/api/v1/me/job-offers/0194f000-0000-7000-8000-000000000050/match
 Cookie: cvia_at=COLLER_LE_COOKIE
 
+### UC-068 : comparer l'offre à son CV global (gratuit, tâche IA)
+POST {{baseUrl}}/api/v1/me/job-offers/0194f000-0000-7000-8000-000000000050/comparison
+Content-Type: application/json
+X-CvIa-Request: 1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+{ "language": "fr" }
+
+### UC-068 : lire les demandes, ce qui les prouve et les questions (none, comparing, ready, outdated, failed)
+GET {{baseUrl}}/api/v1/me/job-offers/0194f000-0000-7000-8000-000000000050/comparison
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### UC-068 : répondre aux questions (gratuit ; un oui entre au CV global)
+PUT {{baseUrl}}/api/v1/me/job-offers/0194f000-0000-7000-8000-000000000050/answers
+Content-Type: application/json
+X-CvIa-Request: 1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+{ "answers": [{ "demand": "Déclarations fiscales", "level": "often", "place": "Cabinet Mbarga", "statement": "Préparation des déclarations fiscales" }, { "demand": "Paie", "level": "never" }] }
+
 ### UC-060 : générer un CV adapté à une offre prête (3 crédits)
 POST {{baseUrl}}/api/v1/me/tailored-cvs
 Content-Type: application/json
@@ -588,3 +635,68 @@ X-CvIa-Request: 1
 Cookie: cvia_at=COLLER_LE_COOKIE
 
 { "ids": ["0194f000-0000-7000-8000-000000000060"] }
+
+### --- Candidatures (UC-090 à UC-092) ---
+### UC-090 : message et destinataire proposés
+GET {{baseUrl}}/api/v1/me/job-offers/0194f000-0000-7000-8000-000000000050/application-draft?tailoredCvId=0194f000-0000-7000-8000-000000000060
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### UC-090 : postuler par e-mail (part vers Mailpit en local, http://localhost:8026)
+POST {{baseUrl}}/api/v1/me/applications
+Content-Type: application/json
+X-CvIa-Request: 1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+{ "id": "0194f000-0000-7000-8000-000000000090", "sendId": "0194f000-0000-7000-8000-000000000091", "offerId": "0194f000-0000-7000-8000-000000000050", "tailoredCvId": "0194f000-0000-7000-8000-000000000060", "channel": "email", "recipient": "recrutement@example.com", "subject": "Candidature : Comptable", "body": "Madame, Monsieur,\n\nVoici mon CV.", "withLetter": false }
+
+### UC-091 : suivre ses candidatures
+GET {{baseUrl}}/api/v1/me/applications
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### UC-091 : une candidature
+GET {{baseUrl}}/api/v1/me/applications/0194f000-0000-7000-8000-000000000090
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### UC-092 : relance proposée
+GET {{baseUrl}}/api/v1/me/applications/0194f000-0000-7000-8000-000000000090/follow-up-draft
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### UC-092 : relancer
+POST {{baseUrl}}/api/v1/me/applications/0194f000-0000-7000-8000-000000000090/follow-ups
+Content-Type: application/json
+X-CvIa-Request: 1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+{ "sendId": "0194f000-0000-7000-8000-000000000092", "channel": "email", "recipient": "recrutement@example.com", "subject": "Relance, Candidature : Comptable", "body": "Avez-vous pu lire mon CV ?" }
+
+### UC-091 : noter un entretien
+POST {{baseUrl}}/api/v1/me/applications/0194f000-0000-7000-8000-000000000090/steps
+Content-Type: application/json
+X-CvIa-Request: 1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+{ "id": "0194f000-0000-7000-8000-000000000093", "step": "interview", "occursAt": "2027-01-05T09:00:00Z" }
+
+### UC-091 : écrire sa note
+PUT {{baseUrl}}/api/v1/me/applications/0194f000-0000-7000-8000-000000000090/note
+Content-Type: application/json
+X-CvIa-Request: 1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+{ "version": 0, "note": "Demander Mme Mbarga" }
+
+### UC-091 : supprimer du suivi
+DELETE {{baseUrl}}/api/v1/me/applications/0194f000-0000-7000-8000-000000000090
+X-CvIa-Request: 1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### --- Administration (UC-070 à UC-073) ---
+### Aucune route ne donne le rôle admin. Après la connexion OTP ci-dessus reprendre le "id" de GET /api/v1/me, puis depuis backend/ :
+###   dotnet run --project src/CvIa.Api -- admin grant-role --user <uuid>      (granted)
+###   dotnet run --project src/CvIa.Api -- admin revoke-role --user <uuid>     (revoked)
+### --phone +237... existe aussi, mais le numéro resterait dans l'historique du shell.
+### GET /api/v1/me rend alors "isAdmin": true, puis false, sans se reconnecter.
+
+### Espace admin vu par un compte sans rôle : 404, comme une page inconnue (401 sans session).
+### Le groupe /api/v1/admin n'a pas encore de route : la première (le journal) arrive au lot 2.
+GET {{baseUrl}}/api/v1/admin/audit-entries

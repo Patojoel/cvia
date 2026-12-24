@@ -1,7 +1,10 @@
+import { applicationsEnLang } from "./applications/applications-en";
 import { authEnLang } from "./auth/auth-en";
 import { creditsEnLang } from "./credits/credits-en";
 import { cvsEnLang } from "./cvs/cvs-en";
 import { offersEnLang } from "./offers/offers-en";
+import { tailoringEnLang } from "./tailoring/tailoring-en";
+import { firstCvEnLang } from "./first-cv/first-cv-en";
 import { documentsEnLang } from "./documents/documents-en";
 import { commonsEnLang } from "./commons/commons-en";
 import { errorsEnLang } from "./errors/errors-en";
@@ -16,9 +19,12 @@ export const EN_LOCALE_MESSAGE: Record<LocalMessage, string> = {
   ...pagesEnLang,
   ...errorsEnLang,
   ...statusEnLang,
+  ...applicationsEnLang,
   ...authEnLang,
   ...creditsEnLang,
   ...cvsEnLang,
+  ...firstCvEnLang,
   ...documentsEnLang,
   ...offersEnLang,
+  ...tailoringEnLang,
 };

@@ -1,6 +1,7 @@
 using CvIa.Api.Cv.Requests;
 using CvIa.Application.Cv.Commands.ChooseCvPhoto;
 using CvIa.Application.Cv.Commands.ConfirmCvImport;
+using CvIa.Application.Cv.Commands.CreateGlobalCv;
 using CvIa.Application.Cv.Commands.EditGlobalCv;
 using CvIa.Application.Cv.Commands.RequestCvImprovement;
 using CvIa.Application.Cv.Commands.RequestPhotoRetouch;
@@ -16,6 +17,8 @@ namespace CvIa.Api.Cv.Mappers;
 internal static class CvMappers
 {
     public static SaveCvDraftCommand ToCommand(SaveCvDraftRequest body, ICurrentUser user) => new(user.UserId, body.Document, body.Step);
+
+    public static CreateGlobalCvCommand ToCommand(CreateGlobalCvRequest body, ICurrentUser user) => new(user.UserId, body.Id, body.Document);
 
     public static EditGlobalCvCommand ToCommand(EditGlobalCvRequest body, ICurrentUser user) => new(user.UserId, body.Document, body.Version);
 

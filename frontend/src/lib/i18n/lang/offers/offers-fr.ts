@@ -26,6 +26,21 @@ export const offersFrLang = {
   "offers.failed.link": "Coller le lien",
   "offers.failed.capture": "Envoyer une capture",
   "offers.failed.text": "Coller le texte",
+  "offers.blocked.title": "Ce lien ne se lit pas automatiquement",
+  "offers.blocked.body":
+    "Certains sites bloquent la lecture automatique. Vous pouvez quand même utiliser cette offre en la copiant.",
+  "offers.blocked.stepOpen": "Ouvrez l'offre dans votre navigateur.",
+  "offers.blocked.stepCopy":
+    "Appuyez longuement sur le texte, touchez « Tout sélectionner », puis « Copier ».",
+  "offers.blocked.stepPaste": "Revenez ici et touchez « Coller l'annonce ».",
+  "offers.blocked.open": "Ouvrir l'offre",
+  "offers.blocked.paste": "Coller l'annonce",
+  "offers.blocked.empty":
+    "Rien n'est copié pour le moment. Ouvrez l'offre, copiez son texte, puis revenez.",
+  "offers.blocked.tooShort":
+    "Le texte copié est trop court. Copiez toute l'annonce, pas seulement son lien.",
+  "offers.blocked.tooLong":
+    "Le texte copié est trop long. Copiez seulement l'annonce.",
   "offers.untitled": "Offre sans titre",
 
   "offers.sheet.title": "Fiche de l'offre",
@@ -71,8 +86,7 @@ export const offersFrLang = {
     "Créez votre CV global pour voir votre score sur cette offre.",
   "offers.match.createGlobalCv": "Créer mon CV global",
 
-  "offers.tailor.cta":
-    "Générer mon CV · {count, plural, one {# crédit} other {# crédits}}",
+  "offers.tailor.cta": "Générer mon CV",
 
   "offers.errors.JOB_OFFER_NOT_FOUND":
     "Cette offre n'existe pas ou n'est plus disponible. Ajoutez-la de nouveau.",
@@ -104,4 +118,5 @@ export const offersFrLang = {
     "La lecture a échoué. Essayez avec une capture ou le texte de l'offre.",
   "offers.errors.TOO_MANY_REQUESTS":
     "Trop d'offres envoyées en peu de temps. Attendez un moment, puis réessayez.",
+  "offers.tailor.ctaWithLetter": "Générer le CV et la lettre",
 } as const;

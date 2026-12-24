@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 using CvIa.Api.Billing;
 using CvIa.Api.Cv.Mappers;
 using CvIa.Api.Cv.Requests;
@@ -5,6 +7,7 @@ using CvIa.Api.Shared.RateLimiting;
 using CvIa.Application.Ai.Queries.GetMyAiJob;
 using CvIa.Application.Cv.Commands.CompleteCvDraft;
 using CvIa.Application.Cv.Commands.ConfirmCvImport;
+using CvIa.Application.Cv.Commands.CreateGlobalCv;
 using CvIa.Application.Cv.Commands.DeleteGlobalCv;
 using CvIa.Application.Cv.Commands.EditGlobalCv;
 using CvIa.Application.Cv.Commands.RequestCvImprovement;
@@ -12,6 +15,7 @@ using CvIa.Application.Cv.Commands.RewriteText;
 using CvIa.Application.Cv.Commands.SaveCvDraft;
 using CvIa.Application.Cv.Commands.StartCvImport;
 using CvIa.Application.Cv.Commands.TranscribeAudio;
+using CvIa.Application.Cv.Queries.GetMyCvChoices;
 using CvIa.Application.Cv.Queries.GetMyCvDraft;
 using CvIa.Application.Cv.Queries.GetMyCvImport;
 using CvIa.Application.Cv.Queries.GetMyCvImprovement;
@@ -38,6 +42,28 @@ public static class CvEndpoints
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status404NotFound);
 
+        // UC-038 : gratuit, sans IA ; le même envoi répété rend le même CV (R6).
+        cv.MapPost("", async (CreateGlobalCvRequest body, ICurrentUser user, ICommandDispatcher commands, CancellationToken ct) =>
+                TypedResults.Created("/api/v1/me/cv", await commands.Send(CvMappers.ToCommand(body, user), ct)))
+            .WithName("CreateGlobalCv")
+            .WithSummary("Créer son CV global avec ses propres réponses (gratuit, sans IA)")
+            .RequireRateLimiting(RateLimitPolicies.CvEditsPerUser)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests)
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
+
+        // UC-039 : les réponses proposées dépendent du pays du compte (R7).
+        cv.MapGet("/choices", (
+                [Required, RegularExpression("^(fr|en)$")] string language, ICurrentUser user, IQueryDispatcher queries, CancellationToken ct) =>
+                queries.Send(new GetMyCvChoicesQuery(user.UserId, language), ct))
+            .WithName("GetMyCvChoices")
+            .WithSummary("Lire les réponses proposées dans son pays : métiers, tâches, atouts, villes, diplômes et langues")
+            .Produces<CvChoicesReadModel>()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status401Unauthorized);
+
         // UC-036 : enregistrement automatique, gratuit ; une version dépassée répond 409 (R11).
         cv.MapPut("", (EditGlobalCvRequest body, ICurrentUser user, ICommandDispatcher commands, CancellationToken ct) =>
                 commands.Send(CvMappers.ToCommand(body, user), ct))
@@ -52,7 +78,9 @@ public static class CvEndpoints
         cv.MapDelete("", (ICurrentUser user, ICommandDispatcher commands, CancellationToken ct) =>
                 commands.Send(new DeleteGlobalCvCommand(user.UserId), ct))
             .WithName("DeleteGlobalCv")
-            .WithSummary("Supprimer son CV global, sa photo et sa mise en page")
+            .WithSummary("Supprimer son CV global, sa photo et sa mise en page (l'identité reste pour le prochain)")
+            .RequireRateLimiting(RateLimitPolicies.CvEditsPerUser)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests)
             .Produces<DeleteGlobalCvResponse>()
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status409Conflict);

@@ -8,6 +8,9 @@ public interface IAiJobRepository
     /// <summary>La tâche déjà demandée avec cette clé par ce compte, ou <c>null</c>.</summary>
     Task<AiJob?> FindByKey(Guid userId, string idempotencyKey, CancellationToken cancellationToken);
 
+    /// <summary>Les tâches de ce genre demandées par le compte depuis <paramref name="since"/>.</summary>
+    Task<int> CountSince(Guid userId, string kind, DateTimeOffset since, CancellationToken cancellationToken);
+
     /// <summary>L'entrée de la tâche, ou <c>null</c> si elle est déjà effacée.</summary>
     Task<AiJobInput?> FindInput(Guid userId, Guid jobId, CancellationToken cancellationToken);
 

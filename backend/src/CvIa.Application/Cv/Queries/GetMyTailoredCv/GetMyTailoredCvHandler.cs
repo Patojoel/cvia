@@ -27,6 +27,7 @@ public sealed class GetMyTailoredCvHandler(IMyTailoredCvReader reader, IQueryDis
 
         return new TailoredCvReadModel(
             row.Id, row.OfferId, row.Title, status, status == "failed" ? row.ErrorCode : null, row.Content?.Document, row.Content?.Language,
-            row.Content?.ScoreBefore, row.Content?.ScoreAfter, missing, row.Version, row.CreatedAt);
+            row.Content?.ScoreBefore, row.Content?.ScoreAfter, missing, row.Version, row.CreatedAt,
+            status == "generating" ? row.Progress : null, row.Content?.Source?.Original, row.Content?.Source?.Changes);
     }
 }

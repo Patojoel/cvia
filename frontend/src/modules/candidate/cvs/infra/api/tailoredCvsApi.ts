@@ -2,6 +2,7 @@ import { api, gatewayQuery } from "@/app/store/api";
 
 import type { CoverLetter } from "../../models/CoverLetter";
 import type { CvVersion } from "../../models/CvVersion";
+import type { OfferComparison } from "../../models/OfferComparison";
 import type { TailoredCv, TailoredCvCard } from "../../models/TailoredCv";
 
 /** UC-065 : les versions d'un CV adapté, ou de sa lettre. */
@@ -30,6 +31,20 @@ export const tailoredCvsApi = api.injectEndpoints({
       ),
       providesTags: [{ type: "TailoredCvs", id: "UPDATES" }],
     }),
+    getMyOfferComparison: build.query<OfferComparison, string>({
+      queryFn: gatewayQuery(({ candidate }, offerId, signal) =>
+        candidate.cvs.tailoredCvsReadGateway.getMyOfferComparison(
+          offerId,
+          signal,
+        ),
+      ),
+      // R10 : une autre fiche ou un autre CV la rend dépassée.
+      providesTags: (_result, _error, offerId) => [
+        { type: "OfferComparisons", id: offerId },
+        { type: "JobOffers", id: offerId },
+        { type: "GlobalCv", id: "MINE" },
+      ],
+    }),
     getMyCoverLetter: build.query<CoverLetter, string>({
       queryFn: gatewayQuery(({ candidate }, id, signal) =>
         candidate.cvs.tailoredCvsReadGateway.getMyCoverLetter(id, signal),
@@ -55,6 +70,7 @@ export const tailoredCvsApi = api.injectEndpoints({
 });
 
 export const {
+  useGetMyOfferComparisonQuery,
   useGetMyTailoredCvQuery,
   useListMyTailoredCvsQuery,
   useListMyTailoredCvUpdatesQuery,

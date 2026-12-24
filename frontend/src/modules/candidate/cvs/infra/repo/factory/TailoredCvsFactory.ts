@@ -6,6 +6,18 @@ import {
   type CoverLetterStatus,
 } from "../../../models/CoverLetter";
 import { versionReasonOf, type CvVersion } from "../../../models/CvVersion";
+import {
+  ANSWER_LEVELS,
+  DEMAND_SOURCES,
+  type AnswerLevel,
+  type OfferComparison,
+  type OfferComparisonStatus,
+} from "../../../models/OfferComparison";
+import {
+  TAILORING_SECTIONS,
+  TAILORING_STEPS,
+  type TailoringChange,
+} from "../../../models/Tailoring";
 import type {
   TailoredCv,
   TailoredCvCard,
@@ -15,6 +27,15 @@ import { CvsFactory } from "./CvsFactory";
 
 type Schemas = components["schemas"];
 export type TailoredCvApiDto = Schemas["TailoredCvReadModel"];
+export type OfferComparisonApiDto = Schemas["OfferComparisonReadModel"];
+export type RequestOfferComparisonApiRequest =
+  Schemas["RequestOfferComparisonRequest"];
+export type RequestOfferComparisonApiDto =
+  Schemas["RequestOfferComparisonResponse"];
+export type AnswerOfferQuestionsApiRequest =
+  Schemas["AnswerOfferQuestionsRequest"];
+export type AnswerOfferQuestionsApiDto =
+  Schemas["AnswerOfferQuestionsResponse"];
 export type TailoredCvCardApiDto = Schemas["TailoredCvSummary"];
 export type RequestTailoredCvApiRequest = Schemas["RequestTailoredCvRequest"];
 export type RequestTailoredCvApiDto = Schemas["RequestTailoredCvResponse"];
@@ -32,10 +53,6 @@ export type EditTailoredCvApiRequest = Schemas["EditTailoredCvRequest"];
 export type EditTailoredCvApiDto = Schemas["EditTailoredCvResponse"];
 export type UpdateTailoredCvsApiRequest = Schemas["UpdateTailoredCvsRequest"];
 export type UpdateTailoredCvsApiDto = Schemas["UpdateTailoredCvsResponse"];
-export type RequestTailoredCvFromDraftApiRequest =
-  Schemas["RequestTailoredCvFromDraftRequest"];
-export type RequestTailoredCvFromDraftApiDto =
-  Schemas["RequestTailoredCvFromDraftResponse"];
 
 const STATUSES: readonly TailoredCvStatus[] = ["generating", "ready", "failed"];
 const statusOf = (value: string): TailoredCvStatus =>
@@ -48,6 +65,36 @@ const LETTER_STATUSES: readonly CoverLetterStatus[] = [
 ];
 const letterStatusOf = (value: string): CoverLetterStatus =>
   LETTER_STATUSES.find((status) => status === value) ?? "writing";
+
+const COMPARISON_STATUSES: readonly OfferComparisonStatus[] = [
+  "none",
+  "comparing",
+  "ready",
+  "outdated",
+  "failed",
+];
+const levelOf = (value: string | null | undefined): AnswerLevel | null =>
+  ANSWER_LEVELS.find((level) => level === value) ?? null;
+
+/** Un changement d'une partie inconnue de ce front est ignoré. */
+const changesFromApi = (
+  changes: Schemas["TailoringChange"][] | null | undefined,
+): TailoringChange[] =>
+  (changes ?? []).flatMap((change) => {
+    const section = TAILORING_SECTIONS.find((name) => name === change.section);
+    return section
+      ? [
+          {
+            section,
+            entry: change.entry,
+            before: [...change.before],
+            after: [...change.after],
+            demand: change.demand ?? null,
+            answer: levelOf(change.answer),
+          },
+        ]
+      : [];
+  });
 
 /** Les conversions des CV adaptés ; une valeur inconnue de l'API devient une valeur sûre. */
 export const TailoredCvsFactory = {
@@ -63,6 +110,11 @@ export const TailoredCvsFactory = {
       scoreBefore: dto.scoreBefore,
       scoreAfter: dto.scoreAfter,
       missing: [...dto.missing],
+      steps: TAILORING_STEPS.filter((step) =>
+        dto.progress?.steps.includes(step),
+      ),
+      original: dto.original ? CvsFactory.documentFromApi(dto.original) : null,
+      changes: changesFromApi(dto.changes),
       version: dto.version,
       createdAt: dto.createdAt,
     };
@@ -76,6 +128,31 @@ export const TailoredCvsFactory = {
       status: statusOf(dto.status),
       scoreAfter: dto.scoreAfter,
       createdAt: dto.createdAt,
+    };
+  },
+
+  comparisonFromApi(dto: OfferComparisonApiDto): OfferComparison {
+    return {
+      // Un statut inconnu : l'écran revient au score par mots.
+      status:
+        COMPARISON_STATUSES.find((status) => status === dto.status) ?? "failed",
+      demands: dto.demands.map((demand) => ({
+        label: demand.label,
+        foundIn: demand.foundIn
+          ? (DEMAND_SOURCES.find((source) => source === demand.foundIn) ??
+            "summary")
+          : null,
+        foundAt: demand.foundAt,
+        question: demand.question,
+        statement: demand.statement,
+        helpStatement: demand.helpStatement,
+      })),
+      answers: dto.answers.flatMap(({ demand, level, place }) => {
+        const known = levelOf(level);
+        return known ? [{ demand, level: known, place }] : [];
+      }),
+      places: [...dto.places],
+      isFar: dto.isFar,
     };
   },
 

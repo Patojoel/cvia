@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { breadcrumbTrail, crumbs, isFoldedOnMobile } from "./breadcrumbs";
+import { breadcrumbTrail, crumbs } from "./breadcrumbs";
 
 const parent = { titleId: "nav.globalCv", href: "/app/cv" } as const;
 const page = { titleId: "crumb.edit" } as const;
@@ -16,17 +16,22 @@ describe("Fil d'Ariane de l'AppShell", () => {
     expect(trail).toEqual([parent, page]);
   });
 
+  it("un maillon reprend le paramètre de la route", () => {
+    const offer = { titleId: "crumb.offer", href: "/app/offers/:offerId" };
+    const trail = breadcrumbTrail([
+      {
+        handle: { crumbs: [offer, page] },
+        params: { offerId: "offre-1" },
+      },
+    ]);
+
+    expect(trail[0]?.href).toBe("/app/offers/offre-1");
+  });
+
   it("n'affiche rien sans fil, ni pour un seul maillon", () => {
     expect(breadcrumbTrail([{ handle: undefined }, { handle: {} }])).toEqual(
       [],
     );
     expect(breadcrumbTrail([{ handle: crumbs(page) }])).toEqual([]);
-  });
-
-  it("replie sur mobile les maillons entre le premier et le parent direct", () => {
-    const folded = [0, 1, 2, 3, 4].map((i) => isFoldedOnMobile(i, 5));
-
-    expect(folded).toEqual([false, true, true, false, false]);
-    expect([0, 1].map((i) => isFoldedOnMobile(i, 2))).toEqual([false, false]);
   });
 });

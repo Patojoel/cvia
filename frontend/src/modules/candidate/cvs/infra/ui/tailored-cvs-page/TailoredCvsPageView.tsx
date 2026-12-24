@@ -1,6 +1,7 @@
-import { ChevronRightIcon, PlusIcon } from "lucide-react";
+import { FileTextIcon, PlusIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 
+import { AppShellHero } from "@/components/app-shell";
 import { TailorCvIllustration } from "@/components/illustrations";
 import { buttonVariants } from "@/components/ui/button";
 import {
@@ -11,18 +12,24 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
+import { Pill } from "@/components/ui/pill";
 import { QueryError } from "@/components/ui/query-error";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
+import { cn } from "@/shared/lib/utils";
 
+import { TailoredCvPill } from "../components/TailoredCvPill";
+import { MiniPaper } from "./components/MiniPaper";
 import {
   useTailoredCvsPage,
   type TailoredCvsPageBehavior,
 } from "./useTailoredCvsPage";
 
-/** Mes CV : un CV adapté par offre, en cartes. Le CV global a son propre onglet. */
+const cardClassName =
+  "surface flex h-full items-center gap-3 p-3 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/40";
+
+/** Mes CV : un CV adapté par offre, en cartes, sous le CV global dont ils partent. */
 export function TailoredCvsPageView() {
-  const { formatMessage } = useI18n();
   const page = useTailoredCvsPage();
 
   if (page.isInitialLoading) {
@@ -44,84 +51,132 @@ export function TailoredCvsPageView() {
     );
   }
 
-  if (page.cards.length > 0) return <Cards page={page} />;
-
   return (
     <section className="flex flex-col gap-3">
-      <Empty className="rounded-xl border bg-card px-4 py-6">
-        <EmptyHeader>
-          <EmptyMedia>
-            <TailorCvIllustration />
-          </EmptyMedia>
-          <EmptyTitle>
-            {formatMessage({
-              id: page.hasGlobalCv
-                ? "cvs.tailored.emptyTitle"
-                : "cvs.tailored.needGlobalTitle",
-            })}
-          </EmptyTitle>
-          <EmptyDescription>
-            {formatMessage({
-              id: page.hasGlobalCv
-                ? "cvs.tailored.emptyText"
-                : "cvs.tailored.needGlobalText",
-            })}
-          </EmptyDescription>
-        </EmptyHeader>
-        <EmptyContent>
-          <Link
-            to={page.hasGlobalCv ? page.newOfferHref : page.globalCvHref}
-            className={buttonVariants({ size: "lg", className: "w-full" })}
-          >
-            <PlusIcon aria-hidden="true" />
-            {formatMessage({
-              id: page.hasGlobalCv
-                ? "cvs.tailored.newOffer"
-                : "cvs.tailored.createGlobal",
-            })}
-          </Link>
-        </EmptyContent>
-      </Empty>
+      <AppShellHero
+        overlap={page.globalScore !== null || page.cards.length === 0}
+      />
+      {page.globalScore && (
+        <GlobalCvCard href={page.globalCvHref} score={page.globalScore} />
+      )}
+      {page.cards.length > 0 ? <Cards page={page} /> : <NoCard page={page} />}
     </section>
   );
 }
 
-/** UC-061 R1 : une carte par CV adapté, son titre, sa date et son score. */
-function Cards({ page }: { page: TailoredCvsPageBehavior }) {
+type Page = { page: TailoredCvsPageBehavior };
+
+/** La base de tous les CV adaptés, toujours en tête. */
+function GlobalCvCard({
+  href,
+  score,
+}: {
+  href: string;
+  score: NonNullable<TailoredCvsPageBehavior["globalScore"]>;
+}) {
   const { formatMessage } = useI18n();
   return (
-    <section className="flex flex-col gap-3">
+    <Link to={href} className={cn(cardClassName, "min-h-18")}>
+      <FileTextIcon
+        className="size-7.5 shrink-0 text-tile-blue"
+        strokeWidth={1.8}
+        aria-hidden="true"
+      />
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="font-semibold">
+          {formatMessage({ id: "nav.globalCv" })}
+        </span>
+        <span className="text-[0.8125rem] text-muted-foreground">
+          {formatMessage({ id: "cvs.tailored.globalHint" })}
+        </span>
+      </span>
+      <Pill tone={score.tone}>
+        {formatMessage({ id: "cvs.score", values: { score: score.value } })}
+      </Pill>
+    </Link>
+  );
+}
+
+function NoCard({ page }: Page) {
+  const { formatMessage } = useI18n();
+  return (
+    <Empty className="surface px-4 py-6">
+      <EmptyHeader>
+        <EmptyMedia>
+          <TailorCvIllustration />
+        </EmptyMedia>
+        <EmptyTitle>
+          {formatMessage({
+            id: page.hasGlobalCv
+              ? "cvs.tailored.emptyTitle"
+              : "cvs.tailored.needGlobalTitle",
+          })}
+        </EmptyTitle>
+        <EmptyDescription>
+          {formatMessage({
+            id: page.hasGlobalCv
+              ? "cvs.tailored.emptyText"
+              : "cvs.tailored.needGlobalText",
+          })}
+        </EmptyDescription>
+      </EmptyHeader>
+      <EmptyContent>
+        <Link
+          to={page.hasGlobalCv ? page.newOfferHref : page.globalCvHref}
+          className={buttonVariants({ size: "lg", className: "w-full" })}
+        >
+          <PlusIcon aria-hidden="true" />
+          {formatMessage({
+            id: page.hasGlobalCv
+              ? "cvs.tailored.newOffer"
+              : "cvs.tailored.createGlobal",
+          })}
+        </Link>
+      </EmptyContent>
+    </Empty>
+  );
+}
+
+/** UC-061 R1 : une carte par CV adapté, son titre, sa date et son score. */
+function Cards({ page }: Page) {
+  const { formatMessage } = useI18n();
+  return (
+    <>
+      <h2 className="text-base font-semibold">
+        {formatMessage({ id: "cvs.tailored.listTitle" })}
+      </h2>
       <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {page.cards.map((card) => (
           <li key={card.id}>
-            <Link
-              to={card.href}
-              className="flex min-h-14 items-center gap-3 rounded-xl border bg-card p-4 hover:bg-muted"
-            >
-              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                <span className="truncate font-medium">{card.title}</span>
-                <span className="text-sm text-muted-foreground">
+            <Link to={card.href} className={cn(cardClassName, "min-h-19")}>
+              <MiniPaper muted={card.status !== "ready"} />
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="line-clamp-2 leading-tight font-semibold">
+                  {card.title}
+                </span>
+                <span className="text-[0.8125rem] text-muted-foreground">
                   {formatMessage({
                     id: `cvs.tailored.card.${card.status}`,
-                    values: { date: card.createdOn, score: card.score ?? 0 },
+                    values: { date: card.createdOn },
                   })}
                 </span>
               </span>
-              <ChevronRightIcon
-                className="size-5 text-muted-foreground"
-                aria-hidden="true"
-              />
+              <TailoredCvPill badge={card.badge} />
             </Link>
           </li>
         ))}
       </ul>
       <Link
         to={page.newOfferHref}
-        className={buttonVariants({ size: "lg", variant: "outline" })}
+        className={buttonVariants({
+          size: "lg",
+          variant: "outline",
+          className: "md:self-start",
+        })}
       >
         <PlusIcon aria-hidden="true" />
         {formatMessage({ id: "cvs.tailored.newOffer" })}
       </Link>
-    </section>
+    </>
   );
 }

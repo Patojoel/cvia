@@ -116,21 +116,57 @@ internal sealed partial class ScriptedCvAssistant : ICvAssistant
         return Task.FromResult($"{opening}\n\n{why}\n\n{proof}\n\n{closing}");
     }
 
-    /// <summary>
-    /// UC-060, déterministe : le titre visé devient celui de l'offre, les compétences demandées passent devant, les postes qui citent une
-    /// compétence de l'offre passent devant. Rien n'est ajouté.
-    /// </summary>
-    public Task<CvDocument> Tailor(CvDocument cv, CvTailorRequest request, CancellationToken cancellationToken)
+    /// <summary>UC-068 : une demande par compétence de l'offre, trouvée si une ligne du CV la cite, sinon une question toute faite.</summary>
+    public Task<IReadOnlyList<OfferDemandProposal>> Compare(CvDocument cv, CvTailorRequest request, CancellationToken cancellationToken)
     {
-        bool Wanted(string text) => request.Skills.Any(skill => text.Contains(skill.Trim(), StringComparison.OrdinalIgnoreCase));
-        var tailored = cv with
-        {
-            Identity = cv.Identity with { Headline = request.Title.Trim().Length > 0 ? request.Title.Trim() : cv.Identity.Headline },
-            Skills = cv.Skills.OrderBy(skill => Wanted(skill) ? 0 : 1).ToList(),
-            Experiences = cv.Experiences.OrderBy(e => e.Missions.Any(Wanted) || Wanted(e.Title) ? 0 : 1).ToList(),
-        };
-        return Task.FromResult(tailored);
+        var english = request.Language == "en";
+        var lines = CvLines.Of(cv);
+        IReadOnlyList<OfferDemandProposal> demands = request.Skills.Select(skill => new OfferDemandProposal(
+            Capitalize(skill.Trim()),
+            lines.Where(line => line.Text.Contains(skill.Trim(), StringComparison.OrdinalIgnoreCase)).Select(line => line.Id).Take(1).ToList(),
+            english ? $"Have you already worked with this: {skill.Trim()}?" : $"Avez-vous déjà travaillé sur ce point : {skill.Trim()} ?",
+            english ? $"Work on: {skill.Trim()}" : $"Travail sur : {skill.Trim()}",
+            english ? $"Help with: {skill.Trim()}" : $"Aide sur : {skill.Trim()}")).ToList();
+        return Task.FromResult(demands);
     }
+
+    /// <summary>UC-069, déterministe : le titre de l'offre, et un résumé fait du résumé du CV ou des intitulés occupés.</summary>
+    public Task<WrittenProfile> TailorProfile(CvDocument cv, CvTailorRequest request, CancellationToken cancellationToken)
+    {
+        var jobs = string.Join(", ", cv.Experiences.Select(e => e.Title.Trim()).Where(title => title.Length > 0).Distinct(StringComparer.OrdinalIgnoreCase));
+        var career = jobs.Length == 0 ? "" : request.Language == "en" ? $"Experience as: {jobs}." : $"Expérience : {jobs}.";
+        var summary = Clip(string.Join(" ", Sentences(cv.Summary).Prepend(career).Where(part => part.Length > 0)), CvDocumentRules.LongText);
+        return Task.FromResult(new WrittenProfile(request.Title.Trim(), summary));
+    }
+
+    /// <summary>UC-069, déterministe : des phrases propres pour les missions, les compétences demandées par l'offre devant.</summary>
+    public Task<IReadOnlyList<WrittenLine>> TailorLines(CvDocument cv, string step, CvTailorRequest request, CancellationToken cancellationToken)
+    {
+        int? DemandOf(string text)
+        {
+            var index = request.Demands.ToList().FindIndex(demand => text.Contains(demand.Trim(), StringComparison.OrdinalIgnoreCase));
+            return index < 0 ? null : index;
+        }
+
+        IReadOnlyList<WrittenLine> lines = step == TailoringSteps.Experiences
+            ? cv.Experiences.SelectMany((job, i) => job.Missions.Select((mission, j) => new WrittenLine(
+                CvLineKinds.Mission, Reshaped(mission), [CvLines.Mission(i, j)], DemandOf(mission)))).ToList()
+            : cv.Skills.Select((skill, i) => new WrittenLine(CvLineKinds.Skill, Capitalize(skill.Trim()), [CvLines.Skill(i)], DemandOf(skill)))
+                .OrderBy(line => line.Demand is null ? 1 : 0)
+                .ToList();
+        return Task.FromResult(lines);
+    }
+
+    // Une forme différente sans toucher au sens : le point final est ajouté, ou retiré s'il y est déjà.
+    private static string Reshaped(string text)
+    {
+        var line = Capitalize(text.Trim());
+        return line.EndsWith('.') ? line.TrimEnd('.') : line + ".";
+    }
+
+    /// <summary>UC-069 R5 : rien n'est ajouté par cet assistant, donc rien à corriger.</summary>
+    public Task<IReadOnlyList<WrittenCorrection>> CheckLines(IReadOnlyList<WrittenClaim> claims, string language, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<WrittenCorrection>>([]);
 
     private static List<string> Sentences(string text) =>
         SentenceBreak().Split(text ?? "")

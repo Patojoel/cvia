@@ -1,190 +1,92 @@
-import {
-  CoinsIcon,
-  FilePenLineIcon,
-  InfoIcon,
-  MessageCircleQuestionIcon,
-} from "lucide-react";
-import { Link } from "react-router-dom";
+import type { ReactNode } from "react";
 
 import { AppShellActionBar } from "@/components/app-shell";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
+import { ApplyAction } from "@/modules/candidate/applications/infra/ui/components/ApplyAction";
 
-import { LETTER_TONES } from "../../../models/CoverLetter";
-import {
-  TAILOR_LANGUAGES,
-  type TailorLanguage,
-} from "../../../models/TailoredCv";
+import type { TailorLanguage } from "../../../models/TailoredCv";
+import { ComparisonHero } from "./components/ComparisonHero";
+import { DemandCards } from "./components/DemandCards";
+import { GenerateButton, TailorAction } from "./components/TailorAction";
+import { TailorSettings } from "./components/TailorSettings";
 import { useTailorOffer } from "./useTailorOffer";
 
 export interface TailorOfferViewProps {
   offerId: string;
   offerLanguage: TailorLanguage;
+  employer: string;
+  /** Le score par mots (UC-054), quand la comparaison n'est pas possible. */
+  fallback: ReactNode;
+  /** La fiche de l'offre et ce qui l'accompagne. */
+  children?: ReactNode;
 }
 
 /**
- * UC-060 : la langue du CV, l'option « Avec la lettre » (UC-062), puis
- * « Générer mon CV · 3 crédits » en bas d'écran, avec le solde ; sans assez de
- * crédits, le bouton mène à la recharge. Sans CV global (UC-063), le bouton
- * mène aux questions ciblées.
+ * UC-068, UC-060 : ce que l'offre demande et ce que le CV dit déjà, puis
+ * « Répondre » ou « Adapter mon CV » en bas d'écran, avec le coût. Une fois le
+ * CV prêt, l'action principale devient « Postuler » (UC-090) et un autre CV se
+ * demande dans la carte.
  */
 export function TailorOfferView({
   offerId,
   offerLanguage,
+  employer,
+  fallback,
+  children,
 }: TailorOfferViewProps) {
-  const { formatMessage } = useI18n();
   const tailor = useTailorOffer(offerId, offerLanguage);
+  const { comparison } = tailor;
 
   return (
-    <section className="flex flex-col gap-3 rounded-xl border bg-card p-4">
-      <h2 className="text-base font-medium">
-        {formatMessage({ id: "cvs.tailor.title" })}
-      </h2>
-      <p className="text-sm text-muted-foreground">
-        {formatMessage({ id: "cvs.tailor.text" })}
-      </p>
-
-      <div className="flex flex-col gap-2">
-        <span id="tailor-language" className="text-sm">
-          {formatMessage({ id: "cvs.tailor.language" })}
-        </span>
-        <Tabs
-          value={tailor.language}
-          onValueChange={(value) => tailor.selectLanguage(String(value))}
-        >
-          <TabsList aria-labelledby="tailor-language">
-            {TAILOR_LANGUAGES.map((language) => (
-              <TabsTrigger key={language} value={language}>
-                {formatMessage({ id: `cvs.tailor.language.${language}` })}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
-      </div>
-
-      {tailor.hasNoGlobalCv ? (
-        <p className="flex gap-2 rounded-xl bg-muted px-3 py-2.5 text-sm">
-          <InfoIcon className="size-5 shrink-0" aria-hidden="true" />
-          {formatMessage({ id: "cvs.tailor.noGlobal" })}
-        </p>
-      ) : (
-        <div className="flex flex-col gap-3 rounded-xl border p-3">
-          <label className="flex min-h-11 items-center gap-3 text-sm">
-            <Checkbox
-              checked={tailor.withLetter}
-              onCheckedChange={(checked) => tailor.setWithLetter(checked)}
-            />
-            <span className="flex flex-col">
-              <span className="font-medium">
-                {formatMessage({ id: "cvs.tailor.withLetter" })}
-              </span>
-              <span className="text-muted-foreground">
-                {formatMessage({ id: "cvs.tailor.withLetterHint" })}
-              </span>
-            </span>
-          </label>
-          {tailor.withLetter && (
-            <div className="flex flex-col gap-2">
-              <span id="tailor-letter-tone" className="text-sm">
-                {formatMessage({ id: "cvs.letter.tone" })}
-              </span>
-              <Tabs
-                value={tailor.letterTone}
-                onValueChange={(value) =>
-                  tailor.selectLetterTone(String(value))
-                }
-              >
-                <TabsList
-                  aria-labelledby="tailor-letter-tone"
-                  className="w-full"
-                >
-                  {LETTER_TONES.map((tone) => (
-                    <TabsTrigger key={tone} value={tone}>
-                      {formatMessage({ id: `cvs.letter.tone.${tone}` })}
-                    </TabsTrigger>
-                  ))}
-                </TabsList>
-              </Tabs>
-            </div>
-          )}
-        </div>
+    <>
+      <ComparisonHero comparison={comparison} employer={employer} />
+      {comparison.state === "comparing" && (
+        <Skeleton className="h-36 w-full rounded-[1.125rem]" />
+      )}
+      {comparison.state === "ready" && <DemandCards tailor={tailor} />}
+      {comparison.state === "noGlobalCv" && fallback}
+      {comparison.state === "unavailable" && (
+        <>
+          {fallback}
+          <Unavailable
+            onRetry={comparison.retry}
+            isRetrying={comparison.isRetrying}
+          />
+        </>
       )}
 
-      {tailor.alreadyTailored && (
-        <p className="flex gap-2 rounded-xl bg-muted px-3 py-2.5 text-sm">
-          <InfoIcon className="size-5 shrink-0" aria-hidden="true" />
-          {formatMessage({ id: "cvs.tailor.already" })}
-        </p>
-      )}
-
-      {tailor.errorMessage && (
-        <Alert variant="destructive">
-          <AlertDescription>{tailor.errorMessage}</AlertDescription>
-        </Alert>
-      )}
+      <TailorSettings tailor={tailor}>
+        {tailor.alreadyTailored && <GenerateButton tailor={tailor} secondary />}
+      </TailorSettings>
+      {children}
 
       <AppShellActionBar>
-        <div className="flex w-full flex-col gap-1 md:items-end">
-          {tailor.hasNoGlobalCv && tailor.canAfford ? (
-            <Link
-              to={tailor.guidedHref}
-              className={buttonVariants({
-                size: "lg",
-                className: "w-full md:w-auto md:px-8",
-              })}
-              aria-describedby="tailor-balance"
-            >
-              <MessageCircleQuestionIcon aria-hidden="true" />
-              {formatMessage({
-                id: "cvs.tailor.guidedCta",
-                values: { count: tailor.cost },
-              })}
-            </Link>
-          ) : tailor.canAfford ? (
-            <Button
-              size="lg"
-              className="w-full md:w-auto md:px-8"
-              disabled={tailor.sending || tailor.isCheckingGlobalCv}
-              onClick={tailor.generate}
-              aria-describedby="tailor-balance"
-            >
-              <FilePenLineIcon aria-hidden="true" />
-              {formatMessage({
-                id: "offers.tailor.cta",
-                values: { count: tailor.cost },
-              })}
-            </Button>
-          ) : (
-            <Link
-              to={tailor.creditsHref}
-              className={buttonVariants({
-                size: "lg",
-                className: "w-full md:w-auto md:px-8",
-              })}
-              aria-describedby="tailor-balance"
-            >
-              <CoinsIcon aria-hidden="true" />
-              {formatMessage({ id: "cvs.tailor.topUp" })}
-            </Link>
-          )}
-          {tailor.balance !== null && (
-            <p
-              id="tailor-balance"
-              className="text-center text-xs text-muted-foreground md:text-right"
-            >
-              {formatMessage({
-                id: tailor.canAfford
-                  ? "cvs.tailor.balance"
-                  : "cvs.tailor.notEnough",
-                values: { balance: tailor.balance, cost: tailor.cost },
-              })}
-            </p>
-          )}
-        </div>
+        {tailor.alreadyTailored ? (
+          <ApplyAction offerId={offerId} />
+        ) : (
+          <TailorAction tailor={tailor} />
+        )}
       </AppShellActionBar>
+    </>
+  );
+}
+
+function Unavailable({
+  onRetry,
+  isRetrying,
+}: {
+  onRetry: () => void;
+  isRetrying: boolean;
+}) {
+  const { formatMessage } = useI18n();
+  return (
+    <section className="surface flex flex-col items-start gap-2 p-3.5 text-sm md:p-4">
+      <p>{formatMessage({ id: "tailoring.failed.text" })}</p>
+      <Button variant="secondary" onClick={onRetry} disabled={isRetrying}>
+        {formatMessage({ id: "tailoring.failed.retry" })}
+      </Button>
     </section>
   );
 }

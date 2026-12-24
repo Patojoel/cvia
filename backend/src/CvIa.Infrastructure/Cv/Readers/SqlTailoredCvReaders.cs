@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CvIa.Infrastructure.Cv.Readers;
 
-/// <summary>Trois tables (CV adapté, contenu, fin de la tâche) : SQL pur paramétré, filtré par le compte du jeton dans chacune.</summary>
+/// <summary>Cinq tables (CV adapté, contenu, CV d'origine, étapes terminées, fin de la tâche) : SQL pur paramétré, filtré par le compte du jeton dans chacune.</summary>
 internal sealed class SqlMyTailoredCvReader(CvIaDbContext db) : IMyTailoredCvReader
 {
     public async Task<TailoredCvRow?> Find(Guid userId, Guid tailoredCvId, CancellationToken cancellationToken)
@@ -16,9 +16,15 @@ internal sealed class SqlMyTailoredCvReader(CvIaDbContext db) : IMyTailoredCvRea
         var rows = await db.Database.SqlQuery<Row>($"""
             SELECT t.id AS id, t.offer_id AS offer_id, t.title AS title, t.version AS version, t.created_at AS created_at,
                    c.document::text AS document, c.language AS language, c.score_before AS score_before, c.score_after AS score_after,
-                   s.outcome AS outcome, s.error_code AS error_code
+                   s.outcome AS outcome, s.error_code AS error_code,
+                   o.document::text AS original, o.changes::text AS changes, p.steps AS steps
             FROM tailored_cvs t
             LEFT JOIN tailored_cv_contents c ON c.tailored_cv_id = t.id AND c.user_id = {userId}
+            LEFT JOIN tailored_cv_sources o ON o.tailored_cv_id = t.id AND o.user_id = {userId}
+            LEFT JOIN LATERAL (
+                SELECT string_agg(w.step, ',' ORDER BY array_position(ARRAY['profile','experiences','skills'], w.step)) AS steps
+                FROM tailored_cv_completed_steps w
+                WHERE w.tailored_cv_id = t.id AND w.user_id = {userId}) p ON c.tailored_cv_id IS NULL
             LEFT JOIN ai_job_completed_steps s ON s.job_id = t.job_id AND s.user_id = {userId}
             WHERE t.id = {tailoredCvId} AND t.user_id = {userId}
             """).ToListAsync(cancellationToken);
@@ -28,11 +34,17 @@ internal sealed class SqlMyTailoredCvReader(CvIaDbContext db) : IMyTailoredCvRea
             row.Title,
             row.Document is null
                 ? null
-                : new TailoredCvContent(CvDocumentJson.Deserialize(row.Document), row.Language ?? "fr", row.ScoreBefore ?? 0, row.ScoreAfter ?? 0),
+                : new TailoredCvContent(CvDocumentJson.Deserialize(row.Document), row.Language ?? "fr", row.ScoreBefore ?? 0, row.ScoreAfter ?? 0)
+                {
+                    Source = row.Original is null || row.Changes is null
+                        ? null
+                        : new TailoredCvSource(CvDocumentJson.Deserialize(row.Original), TailoringJson.Changes(row.Changes)),
+                },
             row.Outcome,
             row.ErrorCode,
             row.Version,
-            row.CreatedAt)).SingleOrDefault();
+            row.CreatedAt,
+            new TailoringProgress(row.Steps?.Split(',') ?? []))).SingleOrDefault();
     }
 
     private sealed class Row
@@ -48,6 +60,9 @@ internal sealed class SqlMyTailoredCvReader(CvIaDbContext db) : IMyTailoredCvRea
         public int? ScoreAfter { get; set; }
         public string? Outcome { get; set; }
         public string? ErrorCode { get; set; }
+        public string? Original { get; set; }
+        public string? Changes { get; set; }
+        public string? Steps { get; set; }
     }
 }
 

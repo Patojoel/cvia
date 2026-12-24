@@ -1,13 +1,17 @@
 using CvIa.Api.Cv.Requests;
+using CvIa.Application.Cv.Commands.AnswerOfferQuestions;
 using CvIa.Application.Cv.Commands.DuplicateTailoredCv;
 using CvIa.Application.Cv.Commands.EditCoverLetter;
 using CvIa.Application.Cv.Commands.EditTailoredCv;
 using CvIa.Application.Cv.Commands.RenameTailoredCv;
 using CvIa.Application.Cv.Commands.RequestCoverLetter;
+using CvIa.Application.Cv.Commands.RequestOfferComparison;
 using CvIa.Application.Cv.Commands.RequestTailoredCv;
 using CvIa.Application.Cv.Commands.RequestTailoredCvFromDraft;
 using CvIa.Application.Cv.Commands.UpdateTailoredCvs;
 using CvIa.Application.Shared;
+using CvIa.Domain.Cv;
+using CvIa.Domain.Cv.Errors;
 
 namespace CvIa.Api.Cv.Mappers;
 
@@ -37,4 +41,10 @@ internal static class TailoredCvMappers
 
     public static EditCoverLetterCommand ToCommand(Guid tailoredCvId, EditCoverLetterRequest body, ICurrentUser user) =>
         new(user.UserId, tailoredCvId, body.Version, body.Body);
+
+    public static RequestOfferComparisonCommand ToCommand(Guid offerId, RequestOfferComparisonRequest body, ICurrentUser user) =>
+        new(user.UserId, offerId, body.Language);
+
+    public static AnswerOfferQuestionsCommand ToCommand(Guid offerId, AnswerOfferQuestionsRequest body, ICurrentUser user) =>
+        new(user.UserId, offerId, body.Answers.Select(a => a is null ? throw new OfferAnswersInvalid() : new GivenAnswer(a.Demand, a.Level, a.Place ?? "", a.Statement ?? "")).ToList());
 }

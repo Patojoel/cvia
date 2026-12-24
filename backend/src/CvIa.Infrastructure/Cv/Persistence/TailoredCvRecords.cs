@@ -12,6 +12,26 @@ internal sealed class TailoredCvRecord
     public int Version { get; set; }
 }
 
+/// <summary>UC-069 R9 : une étape terminée de l'adaptation, sans texte ; effacée quand le CV est prêt.</summary>
+internal sealed class TailoredCvCompletedStepRecord
+{
+    public Guid TailoredCvId { get; set; }
+    public string Step { get; set; } = "";
+    public Guid UserId { get; set; }
+    public DateTimeOffset CompletedAt { get; set; }
+}
+
+/// <summary>UC-069 R10 : le CV global au moment de l'adaptation et les changements faits (1-1, même agrégat).</summary>
+internal sealed class TailoredCvSourceRecord
+{
+    public Guid TailoredCvId { get; set; }
+    public Guid UserId { get; set; }
+    public string Document { get; set; } = "";
+    public int SchemaVersion { get; set; }
+    public string Changes { get; set; } = "";
+    public DateTimeOffset CreatedAt { get; set; }
+}
+
 /// <summary>Le contenu d'un CV adapté prêt : document (jsonb versionné), langue, score avant et après (CVA-03).</summary>
 internal sealed class TailoredCvContentRecord
 {

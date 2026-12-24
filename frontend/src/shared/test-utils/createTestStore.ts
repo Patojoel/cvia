@@ -10,6 +10,10 @@ import {
   FakeAuthReadGateway,
   FakeAuthWriteGateway,
 } from "@/modules/auth/tests/unit/FakeAuthGateways";
+import {
+  FakeApplicationsReadGateway,
+  FakeApplicationsWriteGateway,
+} from "@/modules/candidate/applications/tests/unit/FakeApplicationsGateways";
 import type { CandidateDependencies } from "@/modules/candidate/config/CandidateDependencies";
 import { FakeCreditsReadGateway } from "@/modules/candidate/credits/tests/unit/FakeCreditsReadGateway";
 import { FakeCreditsWriteGateway } from "@/modules/candidate/credits/tests/unit/FakeCreditsWriteGateway";
@@ -48,6 +52,11 @@ export function createTestStore(overrides: TestDependencies = {}) {
       ...overrides.auth,
     },
     candidate: {
+      applications: {
+        applicationsReadGateway: new FakeApplicationsReadGateway(),
+        applicationsWriteGateway: new FakeApplicationsWriteGateway(),
+        ...overrides.candidate?.applications,
+      },
       credits: {
         creditsReadGateway: new FakeCreditsReadGateway(),
         creditsWriteGateway: new FakeCreditsWriteGateway(),

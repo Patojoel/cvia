@@ -35,6 +35,11 @@ const KNOWN_CODES = new Set([
   "COVER_LETTER_TONE_INVALID",
   "COVER_LETTER_BODY_INVALID",
   "VERSION_NOT_FOUND",
+  "TAILORING_UNCHANGED",
+  "OFFER_ANSWERS_INVALID",
+  "OFFER_COMPARISON_NOT_READY",
+  "OFFER_COMPARISON_OUTDATED",
+  "OFFER_COMPARISON_DAILY_LIMIT",
 ]);
 
 /** Message d'un refus (ou d'une tâche échouée) : pourquoi, et quoi faire ensuite. */

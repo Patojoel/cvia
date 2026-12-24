@@ -6,18 +6,13 @@ export const cvsEnLang: Record<keyof typeof cvsFrLang, string> = {
   "cvs.balanceAfter":
     "After: {count, plural, one {# credit} other {# credits}}",
   "cvs.topUp": "Top up my credits",
-  "cvs.chooser.description":
-    "Your base CV. Every CV tailored to a job offer starts from it. Choose how to begin.",
-  "cvs.chooser.resume": "Resume my answers",
+  "cvs.chooser.resume": "Continue my CV",
   "cvs.chooser.guidedBody":
-    "One question at a time, written or spoken. About 10 minutes.",
-  "cvs.chooser.guidedMeta": "Recommended · {cost} at the end",
+    "5 small steps. You tap answers, with hardly any writing.",
   "cvs.chooser.importBody":
-    "An old CV in PDF or Word, 10 MB at most. You check everything before saving.",
-  "cvs.chooser.photoBody":
-    "A sharp, flat, well-lit photo. The text is read for you.",
+    "A photo of the paper, PDF or Word: we read it for you.",
   "cvs.chooser.reassurance":
-    "Nothing is charged before the end. Your answers are kept: you can stop and come back later.",
+    "Your answers are kept: you can stop and come back later.",
   "cvs.sections.identity": "Identity",
   "cvs.sections.summary": "Summary",
   "cvs.sections.experiences": "Experience",
@@ -144,15 +139,17 @@ export const cvsEnLang: Record<keyof typeof cvsFrLang, string> = {
   "cvs.tailored.failed.back": "Back to the offer",
   "cvs.tailored.createdOn": "Created on {date}",
   "cvs.tailored.previewLabel": "Tailored CV preview",
-  "cvs.tailored.scoreTitle": "Match with the offer",
+  "cvs.tailored.scoreTitle": "Score on the offer",
   "cvs.tailored.scoreBefore": "Main CV",
   "cvs.tailored.scoreAfter": "Tailored CV",
-  "cvs.tailored.gain": "{gain} points gained by tailoring.",
+  "cvs.tailored.gain":
+    "{gain, plural, one {# point gained} other {# points gained}}",
   "cvs.tailored.missingTitle": "Asked by the offer, missing from your CV",
   "cvs.tailored.missingHint":
     "Do you have these skills? Add them to your main CV: nothing is added for you.",
-  "cvs.tailored.pdf": "Download as PDF",
-  "cvs.tailored.word": "Word",
+  "cvs.tailored.download": "File",
+  "cvs.tailored.downloadPdf": "PDF, to send",
+  "cvs.tailored.downloadWord": "Word, to edit",
   "cvs.tailored.rename": "Rename",
   "cvs.tailored.duplicate": "Duplicate",
   "cvs.tailored.delete": "Delete",
@@ -167,9 +164,9 @@ export const cvsEnLang: Record<keyof typeof cvsFrLang, string> = {
     "It disappears from My CVs. Credits spent are not refunded; your main CV does not change.",
   "cvs.tailored.deleteConfirm": "Delete for good",
   "cvs.tailored.deleteCancel": "Keep this CV",
-  "cvs.tailored.card.generating": "Being prepared · {date}",
-  "cvs.tailored.card.ready": "Score {score} out of 100 · {date}",
-  "cvs.tailored.card.failed": "Failed, credits refunded · {date}",
+  "cvs.tailored.card.generating": "Less than 30 seconds",
+  "cvs.tailored.card.ready": "Created on {date}",
+  "cvs.tailored.card.failed": "Credits returned",
   "cvs.errors.TAILORED_CV_NOT_FOUND":
     "This tailored CV no longer exists. Find your CVs in My CVs.",
   "cvs.errors.TAILORED_CV_NOT_READY":
@@ -182,11 +179,8 @@ export const cvsEnLang: Record<keyof typeof cvsFrLang, string> = {
   "cvs.errors.JOB_OFFER_NOT_FOUND":
     "This offer no longer exists. Add it again.",
   "cvs.edit.title": "Edit my CV",
-  "cvs.edit.close": "Close",
   "cvs.edit.tabEdit": "Edit",
   "cvs.edit.tabPreview": "Preview",
-  "cvs.edit.live": "live",
-  "cvs.edit.openPreview": "See the CV preview",
   "cvs.edit.previewLabel": "CV preview while typing",
   "cvs.edit.previewNote":
     "Instant preview. The downloaded PDF is the reference.",
@@ -199,8 +193,6 @@ export const cvsEnLang: Record<keyof typeof cvsFrLang, string> = {
   "cvs.edit.leaveDiscard": "Leave without saving",
   "cvs.overview.saved": "Main CV saved",
   "cvs.overview.savedOn": "Saved on {date}",
-  "cvs.overview.score": "Score {value} out of 100",
-  "cvs.overview.edit": "Edit the CV",
   "cvs.overview.delete": "Delete the CV",
   "cvs.overview.openLayout": "Layout and download",
   "cvs.overview.previewLabel": "Preview of your CV",
@@ -209,7 +201,7 @@ export const cvsEnLang: Record<keyof typeof cvsFrLang, string> = {
   "cvs.overview.deleteText":
     "The CV, its photo and its layout will be erased. Credits already spent are not refunded.",
   "cvs.overview.deleteHint":
-    "To make a new one: guided questions or import (3 credits), or typing it yourself (free).",
+    "Your name, your job and your contact details stay, for your next CV. Creating a new one is free.",
   "cvs.overview.deleteConfirm": "Delete my CV",
   "cvs.overview.deleteCancel": "Cancel",
   "cvs.tips.COMPLETE_IDENTITY":
@@ -231,91 +223,29 @@ export const cvsEnLang: Record<keyof typeof cvsFrLang, string> = {
   "cvs.tips.PROOFREAD": "Proofread the spelling of company and school names.",
   "cvs.tips.KEEP_IT_SHORT": "Keep sentences short: recruiters read fast.",
   "cvs.tips.other": "Read your CV again before sending it.",
-  "cvs.guided.hints.fullName": "As it should appear at the top of the CV.",
-  "cvs.guided.hints.headline":
-    "Examples: Accountant, Delivery driver, Web developer.",
-  "cvs.guided.hints.city": "E.g. Douala, Cameroon.",
-  "cvs.guided.questions.identity.fullName.title": "What is your name?",
-  "cvs.guided.questions.identity.fullName.body":
-    "It appears at the top of the CV.",
-  "cvs.guided.questions.identity.headline.title":
-    "What job are you looking for?",
-  "cvs.guided.questions.identity.headline.body":
-    "It appears under your name. You can change it for each offer.",
-  "cvs.guided.questions.identity.city.title": "Where do you live?",
-  "cvs.guided.questions.identity.city.body": "The city is enough.",
-  "cvs.guided.questions.identity.contact.title":
-    "How can a recruiter reach you?",
-  "cvs.guided.questions.identity.contact.body":
-    "A phone number or an email, or both.",
-  "cvs.guided.questions.summary.text.title":
-    "Introduce yourself in a few lines",
-  "cvs.guided.questions.summary.text.body":
-    "What you can do and what you are looking for. Write as you speak: you can ask for a rewording.",
-  "cvs.guided.questions.experiences.list.title": "Where have you worked?",
-  "cvs.guided.questions.experiences.list.body":
-    "Most recent first. Internships and small jobs count.",
-  "cvs.guided.questions.educations.list.title": "Which degrees do you hold?",
-  "cvs.guided.questions.educations.list.body":
-    "The degree, the school and the year.",
-  "cvs.guided.questions.skills.list.title": "What can you do?",
-  "cvs.guided.questions.skills.list.body":
-    "Software, tools, licences, know-how.",
-  "cvs.guided.questions.languages.list.title": "Which languages do you speak?",
-  "cvs.guided.questions.languages.list.body": "With your level in each.",
-  "cvs.guided.questions.projects.list.title": "Have you led any projects?",
-  "cvs.guided.questions.projects.list.body":
-    "A study, personal or community project.",
-  "cvs.guided.questions.volunteering.list.title": "Do you volunteer?",
-  "cvs.guided.questions.volunteering.list.body":
-    "Association, church, club, neighbourhood.",
-  "cvs.guided.questions.interests.list.title": "What are your interests?",
-  "cvs.guided.questions.interests.list.body": "Two or three are enough.",
-  "cvs.guided.progress": "Section {section} of {total} · {name}",
-  "cvs.guided.question": "Question {n} of {total}",
-  "cvs.guided.back": "Back",
-  "cvs.guided.skip": "Skip this question",
-  "cvs.guided.next": "Next",
-  "cvs.guided.keptHint": "Each answer is saved: you can come back later.",
-  "cvs.guided.allSections": "All sections",
-  "cvs.guided.finishTitle": "Your answers are ready",
-  "cvs.guided.finishBody":
-    "Tap a section to review it. Skipped sections can be filled in later.",
-  "cvs.guided.skipped": "Skipped",
-  "cvs.guided.entries": "{count}",
-  "cvs.guided.notEnough":
-    "Your balance is too low. Top up your credits: your answers stay saved.",
-  "cvs.guided.create": "Create my CV · {cost}",
-  "cvs.import.title": "Import my CV",
-  "cvs.import.photoTitle": "Photograph my CV",
+  "cvs.import.notEnough":
+    "Your balance is too low. Top up your credits, or create your CV for free.",
+  "cvs.import.title": "Show us your CV",
   "cvs.import.body":
-    "We read your old CV and sort it section by section. You check everything before saving.",
+    "Even creased or handwritten. You check everything afterwards.",
   "cvs.import.choose": "Choose a file",
   "cvs.import.takePhoto": "Take a photo",
-  "cvs.import.fileHint": "PDF or Word (.docx), 10 MB at most",
-  "cvs.import.photoHint": "A sharp, flat, well-lit photo",
+  "cvs.import.fileHint": "PDF or Word, 10 MB at most",
+  "cvs.import.photoHint": "The paper flat, in good light",
   "cvs.import.problems.tooLarge": "File too large: 10 MB at most.",
   "cvs.import.problems.empty": "This file is empty.",
   "cvs.import.ready": "{size} KB · ready to import",
-  "cvs.import.useFile": "Choose a file instead",
-  "cvs.import.usePhoto": "Take a photo instead",
-  "cvs.import.refund":
-    "Reading takes about 20 seconds. If it fails, your credits are refunded.",
-  "cvs.import.start": "Import · {cost}",
-  "cvs.job.readingTitle": "Reading your CV…",
+  "cvs.import.refund": "Refunded if the reading fails.",
+  "cvs.import.missing": "Take a photo or choose a file.",
+  "cvs.import.start": "Read my CV · {cost}",
+  "cvs.job.readingTitle": "We are reading your CV",
   "cvs.job.composingTitle": "Creating your CV…",
   "cvs.job.retouchingTitle": "Retouching your photo…",
   "cvs.job.wait":
-    "This takes a few seconds. You can leave this screen: the work goes on.",
+    "About 20 seconds. You can leave this screen: the work goes on.",
   "cvs.job.failedTitle": "It did not work",
   "cvs.job.refunded": "Your credits have been refunded.",
   "cvs.job.back": "Back to My CVs",
-  "cvs.review.title": "Check the import",
-  "cvs.review.body": "Fix what is wrong, fill in what is missing, then save.",
-  "cvs.review.points":
-    "{count, plural, one {# point to check} other {# points to check}}",
-  "cvs.review.free": "The import credits are already counted. Saving is free.",
-  "cvs.review.save": "Save my global CV",
   "cvs.errors.GLOBAL_CV_EXISTS":
     "You already have a global CV. Open it in My CVs to edit it.",
   "cvs.errors.GLOBAL_CV_NOT_FOUND":
@@ -386,12 +316,6 @@ export const cvsEnLang: Record<keyof typeof cvsFrLang, string> = {
     "Fill in this section first to improve it with the AI.",
   "cvs.improve.sectionButton":
     "Improve with AI · {credits, plural, one {# credit} other {# credits}}",
-  "cvs.improve.offerTitle": "Improve my CV with AI",
-  "cvs.improve.offerText":
-    "Headline, summary, skills and other texts rewritten with your information. Experience and diplomas stay as they are.",
-  "cvs.improve.offerButton":
-    "Improve · {credits, plural, one {# credit} other {# credits}}",
-  "cvs.improve.later": "Later",
   "cvs.errors.CV_SECTION_NOT_IMPROVABLE":
     "This section cannot be improved by the AI. Edit it yourself.",
   "cvs.errors.CV_SECTION_EMPTY":
@@ -410,14 +334,8 @@ export const cvsEnLang: Record<keyof typeof cvsFrLang, string> = {
   "cvs.improve.rows.projects": "Projects",
   "cvs.improve.rows.volunteering": "Volunteering",
   "cvs.improve.rows.interests": "Interests",
-  "cvs.overview.actions": "What do you want to do?",
-  "cvs.overview.editHint":
-    "Change the text, section by section, with the preview. Free.",
-  "cvs.overview.openLayoutHint":
-    "Template, colours, format, photo, then PDF or Word. Free.",
-  "cvs.overview.deleteRowHint":
-    "Erases the CV, its photo and its layout. Credits spent are not returned.",
-  "cvs.overview.adviceButton": "{count, plural, one {# tip} other {# tips}}",
+  "cvs.overview.adviceButton":
+    "{count, plural, one {See # tip} other {See # tips}}",
   "cvs.overview.adviceText":
     "Follow these tips to reach 100. Fix opens the right section; it is free.",
   "cvs.overview.adviceEdit": "Fix",
@@ -436,9 +354,8 @@ export const cvsEnLang: Record<keyof typeof cvsFrLang, string> = {
   "cvs.errors.VERSION_NOT_FOUND":
     "This version is no longer available. Open the list of versions again.",
   "cvs.tailor.noGlobal":
-    "You do not have a global CV yet. Answer a few targeted questions about this offer: we create your global CV, then the tailored CV.",
-  "cvs.tailor.guidedCta":
-    "Answer the questions · {count, plural, one {# credit} other {# credits}} at the end",
+    "You need a CV first. Create it in 5 small steps, for free: we then come back to this offer.",
+  "cvs.tailor.guidedCta": "Create my CV, free",
   "cvs.tailor.withLetter": "With the cover letter",
   "cvs.tailor.withLetterHint":
     "+1 credit: the letter is written with the CV, in the same language.",
@@ -451,9 +368,6 @@ export const cvsEnLang: Record<keyof typeof cvsFrLang, string> = {
   "cvs.edit.tailoredNotReady":
     "This CV is not ready yet: you can edit it once it is generated.",
   "cvs.edit.tailoredBack": "Back to the tailored CV",
-  "cvs.guided.finishBodyOffer":
-    "Tap a section to review it. Create saves your global CV, then tailors it to the offer.",
-  "cvs.guided.createForOffer": "Create and tailor my CV · {cost}",
   "cvs.letter.title": "Cover letter",
   "cvs.letter.tone": "Tone",
   "cvs.letter.tone.formal": "Formal",
@@ -474,7 +388,7 @@ export const cvsEnLang: Record<keyof typeof cvsFrLang, string> = {
   "cvs.letter.failed.refund": "Your credits have been refunded.",
   "cvs.letter.failed.retry": "Try again",
   "cvs.letter.failed.kept": "Your tailored CV is kept.",
-  "cvs.letter.meta": "{tone} tone · edited on {date}",
+  "cvs.letter.meta": "Tone: {tone}. Edited on {date}",
   "cvs.letter.editLabel": "Letter text",
   "cvs.letter.editHint":
     "{count} / {max} characters. Editing the letter is free.",
@@ -484,10 +398,10 @@ export const cvsEnLang: Record<keyof typeof cvsFrLang, string> = {
   "cvs.letter.copy": "Copy",
   "cvs.letter.copied": "Letter copied",
   "cvs.letter.whatsapp": "WhatsApp",
-  "cvs.letter.changeTone": "Change tone",
+  "cvs.letter.changeTone": "Tone",
   "cvs.letter.versions": "Versions",
   "cvs.letter.word": "Word",
-  "cvs.letter.pdf": "PDF",
+  "cvs.letter.pdf": "Download as PDF",
   "cvs.letter.requestTitle": "Write the letter",
   "cvs.letter.requestText":
     "Choose the tone. The letter is written in the CV's language.",
@@ -527,4 +441,20 @@ export const cvsEnLang: Record<keyof typeof cvsFrLang, string> = {
   "cvs.updates.confirm":
     "{count, plural, =0 {Tick a CV} one {Update # CV} other {Update # CVs}}",
   "cvs.updates.skip": "Not now",
+  "cvs.score": "{score} / 100",
+  "cvs.overview.scoreLabel": "Score",
+  "cvs.overview.content": "Content",
+  "cvs.overview.nothingYet": "Nothing yet",
+  "cvs.overview.add": "Add",
+  "cvs.overview.tile.edit": "Edit",
+  "cvs.overview.tile.layout": "Layout",
+  "cvs.overview.tile.layoutHint": "Template, photo",
+  "cvs.overview.tile.improve": "Improve",
+  "cvs.overview.tile.improveEmpty": "Fill in first",
+  "cvs.tailored.globalHint": "The base of all your CVs",
+  "cvs.tailored.listTitle": "Tailored to a job offer",
+  "cvs.tailored.badge.generating": "In progress",
+  "cvs.tailored.badge.failed": "Failed",
+  "cvs.tailored.enlarge": "Enlarge the CV preview",
+  "cvs.letter.seeCv": "See the CV",
 };

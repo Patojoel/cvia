@@ -17,6 +17,19 @@ public sealed record SaveCvDraftRequest
     public required string Step { get; init; }
 }
 
+/// <summary>UC-038 : le premier CV, écrit par le candidat. L'id vient du front (UUID v7).</summary>
+public sealed record CreateGlobalCvRequest
+{
+    /// <summary>L'id du CV à créer ; le même envoi répété rend le même CV.</summary>
+    [Required]
+    [RegularExpression("^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[0-9a-f]{4}-[0-9a-f]{12}$")]
+    public required Guid Id { get; init; }
+
+    /// <summary>Le contenu complet du CV ; le nom est obligatoire.</summary>
+    [Required]
+    public required CvDocument Document { get; init; }
+}
+
 /// <summary>UC-036 : le CV global modifié à la main, avec la version lue.</summary>
 public sealed record EditGlobalCvRequest
 {

@@ -413,6 +413,7 @@ describe("E-mail du compte (UC-008, UC-009)", () => {
       email: "awa@mail.cm",
       emailVerified: true,
       hasGoogleSignIn: false,
+      isAdmin: false,
     });
 
     expect(me.emailVerified).toBe(true);

@@ -27,6 +27,21 @@ export const offersEnLang: Record<keyof typeof offersFrLang, string> = {
   "offers.failed.link": "Paste the link",
   "offers.failed.capture": "Send a screenshot",
   "offers.failed.text": "Paste the text",
+  "offers.blocked.title": "This link cannot be read automatically",
+  "offers.blocked.body":
+    "Some websites block automatic reading. You can still use this job offer by copying it.",
+  "offers.blocked.stepOpen": "Open the job offer in your browser.",
+  "offers.blocked.stepCopy":
+    "Press and hold the text, tap “Select all”, then “Copy”.",
+  "offers.blocked.stepPaste": "Come back here and tap “Paste the job offer”.",
+  "offers.blocked.open": "Open the job offer",
+  "offers.blocked.paste": "Paste the job offer",
+  "offers.blocked.empty":
+    "Nothing is copied yet. Open the job offer, copy its text, then come back.",
+  "offers.blocked.tooShort":
+    "The copied text is too short. Copy the whole job offer, not just its link.",
+  "offers.blocked.tooLong":
+    "The copied text is too long. Copy only the job offer.",
   "offers.untitled": "Untitled job offer",
 
   "offers.sheet.title": "Job offer details",
@@ -72,8 +87,7 @@ export const offersEnLang: Record<keyof typeof offersFrLang, string> = {
     "Create your global CV to see your score for this job offer.",
   "offers.match.createGlobalCv": "Create my global CV",
 
-  "offers.tailor.cta":
-    "Generate my CV · {count, plural, one {# credit} other {# credits}}",
+  "offers.tailor.cta": "Create my CV",
 
   "offers.errors.JOB_OFFER_NOT_FOUND":
     "This job offer does not exist or is no longer available. Add it again.",
@@ -105,4 +119,5 @@ export const offersEnLang: Record<keyof typeof offersFrLang, string> = {
     "Reading failed. Try with a screenshot or the job offer text.",
   "offers.errors.TOO_MANY_REQUESTS":
     "Too many job offers sent in a short time. Wait a moment, then try again.",
+  "offers.tailor.ctaWithLetter": "Create the CV and letter",
 };

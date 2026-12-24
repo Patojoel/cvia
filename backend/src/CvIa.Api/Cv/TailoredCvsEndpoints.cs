@@ -63,6 +63,7 @@ public static class TailoredCvsEndpoints
         cvs.MapPut("/{tailoredCvId:guid}/title", (
                 Guid tailoredCvId, RenameTailoredCvRequest body, ICurrentUser user, ICommandDispatcher commands, CancellationToken ct) =>
                 commands.Send(TailoredCvMappers.ToCommand(tailoredCvId, body, user), ct))
+            .RequireRateLimiting(RateLimitPolicies.CvEditsPerUser)
             .WithName("RenameTailoredCv")
             .WithSummary("Renommer un CV adapté (gratuit)")
             .Produces<RenameTailoredCvResponse>()

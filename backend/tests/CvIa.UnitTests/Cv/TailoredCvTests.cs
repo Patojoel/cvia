@@ -1,10 +1,9 @@
-using CvIa.Domain.Ai.Errors;
 using CvIa.Domain.Cv;
 using CvIa.Domain.Cv.Errors;
 
 namespace CvIa.UnitTests.Cv;
 
-/// <summary>UC-060 R3 (rien d'inventé), R9 (titre), UC-061 R2 (renommer, dupliquer).</summary>
+/// <summary>UC-060 R9 (titre), UC-061 R2 (renommer, dupliquer).</summary>
 public sealed class TailoredCvTests
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 23, 9, 0, 0, TimeSpan.Zero);
@@ -17,54 +16,6 @@ public sealed class TailoredCvTests
         Educations = [new CvEducation("BTS Comptabilité", "IUT de Douala", "Douala", "2020")],
         Skills = ["Sage", "Excel"],
     };
-
-    [Fact]
-    public void UC060_R3_keeps_every_fact_of_the_global_cv_and_takes_the_rewritten_texts()
-    {
-        var proposal = Global with
-        {
-            Identity = new CvIdentity("Autre Nom", "Comptable", "Paris", "600000000", "faux@exemple.cm"),
-            Summary = "Comptable rigoureuse depuis 2021.",
-            Experiences = [new CvExperience("Comptable", "SOTRACO", "Yaoundé", "2021-01", "2024", ["Saisie de 300 factures par mois sur Sage"])],
-            Skills = ["excel", "SAGE"],
-        };
-
-        var kept = TailoredCvRules.KeepFacts(Global, proposal);
-
-        Assert.Equal(Global.Identity with { Headline = "Comptable" }, kept.Identity);
-        Assert.Equal("Comptable rigoureuse depuis 2021.", kept.Summary);
-        var experience = Assert.Single(kept.Experiences);
-        Assert.Equal(("Comptable", "Sotraco", "Douala", "2021-01", ""), (experience.Title, experience.Company, experience.City, experience.Start, experience.End));
-        Assert.Equal(["Saisie de 300 factures par mois sur Sage"], experience.Missions);
-        Assert.Equal(["Excel", "Sage"], kept.Skills);
-    }
-
-    [Fact]
-    public void UC060_R3_refuses_an_experience_or_a_degree_absent_from_the_global_cv()
-    {
-        var newJob = Global with { Experiences = [new CvExperience("Chef comptable", "Total", "Douala", "2018", "2020", [])] };
-        var newDegree = Global with { Educations = [new CvEducation("Master", "ESSEC", "Douala", "2022")] };
-
-        Assert.Throws<AiOutputRejected>(() => TailoredCvRules.KeepFacts(Global, newJob));
-        Assert.Throws<AiOutputRejected>(() => TailoredCvRules.KeepFacts(Global, newDegree));
-    }
-
-    [Fact]
-    public void UC060_R3_drops_an_invented_skill_and_keeps_the_original_text_when_a_number_is_added()
-    {
-        var proposal = Global with
-        {
-            Summary = "Assistante administrative depuis 2015.",
-            Experiences = [Global.Experiences[0] with { Missions = ["Saisie de 900 factures par mois"] }],
-            Skills = ["Sage", "SAP"],
-        };
-
-        var kept = TailoredCvRules.KeepFacts(Global, proposal);
-
-        Assert.Equal(Global.Summary, kept.Summary);
-        Assert.Equal(Global.Experiences[0].Missions, kept.Experiences[0].Missions);
-        Assert.Equal(["Sage"], kept.Skills);
-    }
 
     [Fact]
     public void UC060_R9_the_title_is_cut_to_60_characters()

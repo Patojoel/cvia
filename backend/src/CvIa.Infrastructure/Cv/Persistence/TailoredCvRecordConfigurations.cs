@@ -53,3 +53,40 @@ internal sealed class TailoredCvContentRecordConfiguration : IEntityTypeConfigur
         builder.HasOne<UserRecord>().WithMany().HasForeignKey(c => c.UserId).OnDelete(DeleteBehavior.Cascade);
     }
 }
+
+internal sealed class TailoredCvCompletedStepRecordConfiguration : IEntityTypeConfiguration<TailoredCvCompletedStepRecord>
+{
+    public void Configure(EntityTypeBuilder<TailoredCvCompletedStepRecord> builder)
+    {
+        builder.ToTable("tailored_cv_completed_steps", table =>
+            table.HasCheckConstraint("ck_tailored_cv_completed_steps_step", "step IN ('profile','experiences','skills')"));
+        builder.HasKey(s => new { s.TailoredCvId, s.Step });
+        builder.Property(s => s.TailoredCvId).HasColumnType("uuid").ValueGeneratedNever();
+        builder.Property(s => s.Step).HasColumnType("text").HasMaxLength(12).ValueGeneratedNever();
+        builder.Property(s => s.UserId).HasColumnType("uuid");
+        builder.Property(s => s.CompletedAt).HasColumnType("timestamptz");
+
+        builder.HasIndex(s => s.UserId).HasDatabaseName("ix_tailored_cv_completed_steps_user");
+        builder.HasOne<TailoredCvRecord>().WithMany().HasForeignKey(s => s.TailoredCvId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasOne<UserRecord>().WithMany().HasForeignKey(s => s.UserId).OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
+internal sealed class TailoredCvSourceRecordConfiguration : IEntityTypeConfiguration<TailoredCvSourceRecord>
+{
+    public void Configure(EntityTypeBuilder<TailoredCvSourceRecord> builder)
+    {
+        builder.ToTable("tailored_cv_sources");
+        builder.HasKey(s => s.TailoredCvId);
+        builder.Property(s => s.TailoredCvId).HasColumnType("uuid").ValueGeneratedNever();
+        builder.Property(s => s.UserId).HasColumnType("uuid");
+        builder.Property(s => s.Document).HasColumnType("jsonb").IsRequired();
+        builder.Property(s => s.SchemaVersion).HasColumnType("integer");
+        builder.Property(s => s.Changes).HasColumnType("jsonb").IsRequired();
+        builder.Property(s => s.CreatedAt).HasColumnType("timestamptz");
+
+        builder.HasIndex(s => s.UserId).HasDatabaseName("ix_tailored_cv_sources_user");
+        builder.HasOne<TailoredCvRecord>().WithOne().HasForeignKey<TailoredCvSourceRecord>(s => s.TailoredCvId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasOne<UserRecord>().WithMany().HasForeignKey(s => s.UserId).OnDelete(DeleteBehavior.Cascade);
+    }
+}

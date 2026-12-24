@@ -92,4 +92,15 @@ public sealed class TailoredCvVersionsTests
         Assert.False(TailoredCvRules.NeedsRefresh(Global, Tailored));
         Assert.True(TailoredCvRules.NeedsRefresh(Global with { Skills = ["Sage", "Excel", "Paie"] }, Tailored));
     }
+
+    [Fact]
+    public void UC069_a_reworded_skill_is_not_a_missing_one_once_the_original_cv_is_known()
+    {
+        var reworded = Global with { Skills = ["Microsoft Excel", "Logiciel Sage"] };
+
+        Assert.False(TailoredCvRules.NeedsRefresh(Global, reworded, original: Global));
+        Assert.Equal(
+            ["Microsoft Excel", "Logiciel Sage", "Paie"],
+            TailoredCvRules.Refresh(Global with { Skills = [.. Global.Skills, "Paie"] }, reworded, original: Global).Skills);
+    }
 }

@@ -47,5 +47,5 @@ public sealed class GetMyCreditPacksTests
     private Task<CreditPacksReadModel> Handle() =>
         new GetMyCreditPacksHandler(_queries, _reader).Handle(new GetMyCreditPacksQuery(UserId), TestContext.Current.CancellationToken);
 
-    private static MeReadModel Me(string countryCode) => new(UserId, countryCode, "fr", null, null, false, true);
+    private static MeReadModel Me(string countryCode) => new(UserId, countryCode, "fr", null, null, false, true, false);
 }

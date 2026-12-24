@@ -31,7 +31,7 @@ public sealed class StartPaymentTests
     {
         _queries.Answer = query => query switch
         {
-            GetMeQuery => new MeReadModel(UserId, "CM", "fr", _phoneNumber, null, false, false),
+            GetMeQuery => new MeReadModel(UserId, "CM", "fr", _phoneNumber, null, false, false, false),
             ListActiveCountriesQuery => (IReadOnlyList<CountryReadModel>)[new CountryReadModel("CM", "+237", 9, ["sms"], "fr")],
             _ => throw new InvalidOperationException(query.GetType().Name),
         };

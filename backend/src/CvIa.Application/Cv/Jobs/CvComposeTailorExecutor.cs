@@ -41,7 +41,7 @@ public sealed class CvComposeTailorExecutor(
             await commands.Send(new CreateGlobalCvFromDraftCommand(job.UserId, JobId: null, global), cancellationToken);
         }
 
-        var content = await tailoring.Tailor(job.UserId, global, request.OfferId, request.Language, cancellationToken);
+        var content = await tailoring.Tailor(job.UserId, request.TailoredCvId, global, request.OfferId, request.Language, cancellationToken);
         await commands.Send(new SaveTailoredCvCommand(job.UserId, request.TailoredCvId, job.Id, content), cancellationToken);
     }
 }

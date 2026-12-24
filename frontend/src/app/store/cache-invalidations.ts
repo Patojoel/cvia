@@ -1,4 +1,5 @@
 import { authCacheInvalidations } from "@/modules/auth/infra/api/authCacheInvalidations";
+import { applicationsCacheInvalidations } from "@/modules/candidate/applications/infra/api/applicationsCacheInvalidations";
 import { creditsCacheInvalidations } from "@/modules/candidate/credits/infra/api/creditsCacheInvalidations";
 import { cvsCacheInvalidations } from "@/modules/candidate/cvs/infra/api/cvsCacheInvalidations";
 import { tailoredCvsCacheInvalidations } from "@/modules/candidate/cvs/infra/api/tailoredCvsCacheInvalidations";
@@ -10,6 +11,7 @@ import type { AppStartListening } from "./listener";
 
 const ALL: readonly CacheInvalidation[] = [
   ...authCacheInvalidations,
+  ...applicationsCacheInvalidations,
   ...creditsCacheInvalidations,
   ...cvsCacheInvalidations,
   ...tailoredCvsCacheInvalidations,

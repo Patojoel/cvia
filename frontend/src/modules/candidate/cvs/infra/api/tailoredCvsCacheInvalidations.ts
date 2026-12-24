@@ -2,6 +2,8 @@ import { invalidateWhen } from "@/app/store/invalidate-when";
 
 import type { CoverLetter } from "../../models/CoverLetter";
 import type { TailoredCv } from "../../models/TailoredCv";
+import { answerOfferQuestionsAsync } from "../../usecases/answer-offer-questions/AnswerOfferQuestionsAsync";
+import { requestOfferComparisonAsync } from "../../usecases/request-offer-comparison/RequestOfferComparisonAsync";
 import { deleteTailoredCvAsync } from "../../usecases/delete-tailored-cv/DeleteTailoredCvAsync";
 import { duplicateTailoredCvAsync } from "../../usecases/duplicate-tailored-cv/DuplicateTailoredCvAsync";
 import { editCoverLetterAsync } from "../../usecases/edit-cover-letter/EditCoverLetterAsync";
@@ -10,7 +12,6 @@ import { editTailoredCvAsync } from "../../usecases/edit-tailored-cv/EditTailore
 import { renameTailoredCvAsync } from "../../usecases/rename-tailored-cv/RenameTailoredCvAsync";
 import { requestCoverLetterAsync } from "../../usecases/request-cover-letter/RequestCoverLetterAsync";
 import { requestTailoredCvAsync } from "../../usecases/request-tailored-cv/RequestTailoredCvAsync";
-import { requestTailoredCvFromDraftAsync } from "../../usecases/request-tailored-cv-from-draft/RequestTailoredCvFromDraftAsync";
 import { restoreCoverLetterVersionAsync } from "../../usecases/restore-cover-letter-version/RestoreCoverLetterVersionAsync";
 import { restoreTailoredCvVersionAsync } from "../../usecases/restore-tailored-cv-version/RestoreTailoredCvVersionAsync";
 import { updateTailoredCvsAsync } from "../../usecases/update-tailored-cvs/UpdateTailoredCvsAsync";
@@ -27,9 +28,15 @@ const UPDATES = { type: "TailoredCvs" as const, id: "UPDATES" };
  * (débit ou crédits rendus), la liste, les versions.
  */
 export const tailoredCvsCacheInvalidations = [
+  // UC-068 : un oui change le CV global, donc le score et les CV à mettre à jour.
+  invalidateWhen(requestOfferComparisonAsync, ["OfferComparisons"]),
+  invalidateWhen(answerOfferQuestionsAsync, [
+    "OfferComparisons",
+    MY_GLOBAL_CV,
+    UPDATES,
+  ]),
   // Les crédits sont réservés : le solde baisse tout de suite.
   invalidateWhen(requestTailoredCvAsync, [MY_CREDITS, LIST, "CoverLetters"]),
-  invalidateWhen(requestTailoredCvFromDraftAsync, [MY_CREDITS, LIST]),
   invalidateWhen(renameTailoredCvAsync, ["TailoredCvs"]),
   invalidateWhen(duplicateTailoredCvAsync, [LIST, UPDATES]),
   invalidateWhen(deleteTailoredCvAsync, [LIST, UPDATES]),

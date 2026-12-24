@@ -13,6 +13,9 @@ import {
   tailoredPollingInterval,
   type TailoredCv,
   type TailoredCvCard,
+  latestTailoredCvs,
+  scoreTone,
+  tailoredCvBadge,
 } from "../../models/TailoredCv";
 import { deleteTailoredCvAsync } from "../../usecases/delete-tailored-cv/DeleteTailoredCvAsync";
 import { renameTailoredCvAsync } from "../../usecases/rename-tailored-cv/RenameTailoredCvAsync";
@@ -33,6 +36,9 @@ const tailored = (overrides: Partial<TailoredCv> = {}): TailoredCv => ({
   scoreBefore: 40,
   scoreAfter: 75,
   missing: ["fiscalité"],
+  steps: [],
+  original: null,
+  changes: [],
   version: 1,
   createdAt: "2026-12-23T08:00:00Z",
   ...overrides,
@@ -184,5 +190,55 @@ describe("CV adapté : lectures et écritures", () => {
     expect(write.deletions).toEqual([{ tailoredCvId: "cv-1" }]);
     expect(read.calls.list).toBe(2);
     list.unsubscribe();
+  });
+});
+
+describe("Étiquette et récents des CV adaptés", () => {
+  const card = (id: string, day: string): TailoredCvCard => ({
+    id,
+    offerId: `offer-${id}`,
+    title: id,
+    status: "ready",
+    scoreAfter: 80,
+    createdAt: `2026-12-${day}T10:00:00Z`,
+  });
+
+  it("dit la préparation, l'échec ou le score", () => {
+    const base = { scoreAfter: 84 };
+
+    expect(tailoredCvBadge({ ...base, status: "generating" })).toEqual({
+      kind: "generating",
+      tone: "info",
+    });
+    expect(tailoredCvBadge({ ...base, status: "failed" })).toEqual({
+      kind: "failed",
+      tone: "danger",
+    });
+    expect(tailoredCvBadge({ ...base, status: "ready" })).toEqual({
+      kind: "score",
+      tone: "success",
+      score: 84,
+    });
+  });
+
+  it("met en vert un score de 70 ou plus, en orange en dessous", () => {
+    expect(scoreTone(70)).toBe("success");
+    expect(scoreTone(69)).toBe("warning");
+  });
+
+  it("garde les 3 CV adaptés les plus récents, quel que soit l'ordre reçu", () => {
+    const cards = [
+      card("a", "15"),
+      card("b", "20"),
+      card("c", "12"),
+      card("d", "17"),
+    ];
+
+    expect(latestTailoredCvs(cards).map(({ id }) => id)).toEqual([
+      "b",
+      "d",
+      "a",
+    ]);
+    expect(latestTailoredCvs(undefined)).toEqual([]);
   });
 });

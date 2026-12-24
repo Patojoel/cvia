@@ -144,7 +144,7 @@ public sealed class SignInWithOtpTests(PostgresFixture postgres) : IAsyncLifetim
 
         Assert.Equal(HttpStatusCode.OK, me.Status);
         using var profile = JsonDocument.Parse(me.Body);
-        Assert.Equal(["countryCode", "email", "emailVerified", "hasGoogleSignIn", "id", "phoneNumber", "uiLanguage"],
+        Assert.Equal(["countryCode", "email", "emailVerified", "hasGoogleSignIn", "id", "isAdmin", "phoneNumber", "uiLanguage"],
             profile.RootElement.EnumerateObject().Select(p => p.Name).Order().ToArray());
         Assert.Equal(userId, profile.RootElement.GetProperty("id").GetString());
         Assert.Equal("CM", profile.RootElement.GetProperty("countryCode").GetString());

@@ -22,11 +22,17 @@ internal sealed class EfTailoredCvRepository(CvIaDbContext db, IIdGenerator ids,
         }
 
         var content = await db.TailoredCvContents.SingleOrDefaultAsync(c => c.TailoredCvId == id && c.UserId == userId, cancellationToken);
+        var source = content is null
+            ? null
+            : await db.TailoredCvSources.SingleOrDefaultAsync(s => s.TailoredCvId == id && s.UserId == userId, cancellationToken);
         return TailoredCv.Restore(
             record.Id, record.UserId, record.OfferId, record.JobId, record.Title, record.CreatedAt,
             content is null
                 ? null
-                : new TailoredCvContent(CvDocumentJson.Deserialize(content.Document), content.Language, content.ScoreBefore, content.ScoreAfter),
+                : new TailoredCvContent(CvDocumentJson.Deserialize(content.Document), content.Language, content.ScoreBefore, content.ScoreAfter)
+                {
+                    Source = source is null ? null : new TailoredCvSource(CvDocumentJson.Deserialize(source.Document), TailoringJson.Changes(source.Changes)),
+                },
             record.Version);
     }
 
@@ -61,6 +67,12 @@ internal sealed class EfTailoredCvRepository(CvIaDbContext db, IIdGenerator ids,
             row.ScoreBefore = content.ScoreBefore;
             row.ScoreAfter = content.ScoreAfter;
 
+            SaveSource(cv, content.Source);
+            if (cv.ContentReason == TailoredCvVersionReasons.Generated)
+            {
+                await db.TailoredCvCompletedSteps.Where(s => s.TailoredCvId == cv.Id && s.UserId == cv.UserId).ExecuteDeleteAsync(cancellationToken);
+            }
+
             await CvVersions.KeepRecent(db, "tailored_cv_versions", cv.UserId, cv.Id, cancellationToken);
             db.TailoredCvVersions.Add(new TailoredCvVersionRecord
             {
@@ -82,6 +94,40 @@ internal sealed class EfTailoredCvRepository(CvIaDbContext db, IIdGenerator ids,
             .Select(v => v.Document)
             .SingleOrDefaultAsync(cancellationToken);
         return document is null ? null : CvDocumentJson.Deserialize(document);
+    }
+
+    public async Task SaveStep(TailoredCv cv, string step, CancellationToken cancellationToken)
+    {
+        var redone = TailoringSteps.All.SkipWhile(s => s != step).Skip(1).ToList();
+        var rows = await db.TailoredCvCompletedSteps.Where(s => s.TailoredCvId == cv.Id && s.UserId == cv.UserId).ToListAsync(cancellationToken);
+        db.TailoredCvCompletedSteps.RemoveRange(rows.Where(row => redone.Contains(row.Step)));
+        var current = rows.SingleOrDefault(row => row.Step == step);
+        if (current is null)
+        {
+            current = new TailoredCvCompletedStepRecord { TailoredCvId = cv.Id, Step = step, UserId = cv.UserId };
+            db.TailoredCvCompletedSteps.Add(current);
+        }
+
+        current.CompletedAt = clock.GetUtcNow();
+    }
+
+    private void SaveSource(TailoredCv cv, TailoredCvSource? source)
+    {
+        if (source is null)
+        {
+            return;
+        }
+
+        var row = db.TailoredCvSources.Local.SingleOrDefault(s => s.TailoredCvId == cv.Id);
+        if (row is null)
+        {
+            row = new TailoredCvSourceRecord { TailoredCvId = cv.Id, UserId = cv.UserId, CreatedAt = clock.GetUtcNow() };
+            db.TailoredCvSources.Add(row);
+        }
+
+        row.Document = CvDocumentJson.Serialize(source.Original);
+        row.SchemaVersion = CvDocument.SchemaVersion;
+        row.Changes = TailoringJson.Serialize(source.Changes);
     }
 
     public Task Delete(TailoredCv cv, CancellationToken cancellationToken)

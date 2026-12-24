@@ -69,6 +69,8 @@ Un terme = un mot. Tout nouveau terme entre ici **avant** d'être codé. Le code
 | Changement de pays | `CountryChange` | UC-007b : un pays ouvert, au plus tous les 30 jours, pas pendant un paiement en attente. Table `user_country_changes` |
 | CV global | `GlobalCv` | le CV complet du candidat, un par compte, source de tous les CV adaptés. Table `global_cvs`, contenu `CvDocument` en jsonb (`schema_version`) |
 | Brouillon de CV | `CvDraft` | réponses du parcours guidé, enregistrées au fil de l'eau ; rien n'est payé tant que le CV n'est pas créé. Table `cv_drafts` |
+| Premier CV | `firstCvFlow` (front), `CreateGlobalCv` | création gratuite et sans IA, une question par écran (UC-038) : Bienvenue (identité, demandée une seule fois), puis Travail, Études, Atouts, Langues, Modèle |
+| Réponses proposées | `CvChoices` | métiers avec leurs tâches et atouts, villes, diplômes et langues d'un pays, à toucher au lieu d'écrire (UC-039). Tables `occupations` et `cv_choice_lists` |
 | Import de CV | `CvImport` | CV lu dans un fichier ou une photo, à vérifier avant de devenir le CV global. Table `cv_imports` |
 | Tâche IA | `AiJob` | travail long (import, composition) : crédits réservés au lancement, débités au succès, rendus à l'échec ; statut déduit de `ai_job_completed_steps` |
 | Score du CV | `CvScore` | note sur 100 et conseils, recalculée à chaque modification, gratuite |
@@ -77,3 +79,21 @@ Un terme = un mot. Tout nouveau terme entre ici **avant** d'être codé. Le code
 | Modèle de mise en page | `CvTemplates` | le style du CV (classique, moderne, compact, élégant), proposé par pays (`document_country_templates`) |
 | Format du CV | `CvFormats` | les usages d'une région (Afrique francophone, Afrique anglophone, France, Canada, États-Unis) : décide de la photo, des informations personnelles, des référents et du titre du résumé |
 | Référent | `CvReferee` | personne qui peut recommander le candidat (« Referees »), affichée par le format Afrique anglophone |
+| Administrateur, rôle admin | `Admin`, `AdminRole` (claim `cvia_admin`) | compte de l'équipe qui a le rôle admin (UC-070) ; c'est aussi un compte candidat normal. Table `user_admin_roles` ; le claim est posé par le serveur à chaque requête, jamais dans le jeton |
+| Exploitant | `Operator` (`OperatorCommands`) | personne qui a accès au serveur ; seule à accorder ou retirer le rôle admin, par la commande `admin grant-role\|revoke-role` (UC-070, Q1). Faux ami : l'opérateur Mobile Money (`PaymentMethod`) |
+| Espace admin | `admin` (espace front) | l'espace d'administration, nouvelle config `AppShell` (UC-072) |
+| Journal d'administration | `AdminAuditEntry`, `IAdministrativeAction` | trace immuable de chaque action d'un admin : qui, quand, quoi, avant, après, motif (UC-073). Tables `admin_audit_entries`, `admin_audit_changes`. Faux ami : les logs techniques |
+| Fiche de support | `SupportAccountView` (proposé) | vue d'un compte pour le support : état, crédits, paiements, tâches IA, sans contenu de CV (UC-075) |
+| Correction de solde | `CreditAdjustment` (proposé, nature `adjustment` au grand livre) | crédits ajoutés ou retirés par un admin, avec un motif : toujours une nouvelle ligne (UC-076) |
+| Mise en vente d'un pack | `CreditPack.OnSale` (proposé) | un pack hors vente n'est plus proposé mais reste lié à ses paiements (UC-079) ; un pack ne se supprime jamais |
+| Appel IA | `AiCall` (proposé) | un appel au fournisseur IA, avec l'action, le modèle, la version du prompt, les jetons et le coût (UC-082) ; une tâche IA peut en compter plusieurs (nouvelle tentative) |
+| Coût IA | `AiCost` (proposé) | coût d'un appel IA, calculé avec le tarif du modèle ce jour-là ; « inconnu » si le fournisseur ne rend pas les jetons, jamais 0 (UC-082) |
+| Version de prompt | `PromptVersion` | ex. `cv-assistant/v2`, `job-offer-reader/v1` ; une seule active par prompt (UC-084). Faux ami : la version d'un CV (`CvVersion`) |
+| Indicateurs de la bêta | `BetaMetrics` (proposé) | indicateurs du PRD §13 (activation, conversion, réachat…), agrégés, par pays et par langue (UC-085) |
+| Offre comparée au CV | `OfferComparison` | les demandes de l'offre, chacune trouvée dans le CV global ou à préciser, et les réponses du candidat (UC-068) |
+| Demande de l'offre | `OfferDemand` | une activité, un outil ou un savoir-faire que l'offre demande ; « trouvée » seulement si une ligne du CV la prouve |
+| Changement | `TailoringChange` | l'avant et l'après d'une partie du CV adapté, avec sa raison (UC-069) |
+| Candidature | `JobApplication` | une par compte et par offre ; « à envoyer » n'est pas une candidature, c'est un CV adapté prêt sans envoi (UC-091) |
+| Envoi | `ApplicationSend` | un message parti (e-mail) ou déclaré parti (WhatsApp, leur site) ; la relance est un second envoi (UC-092) |
+| Étape d'une candidature | `ApplicationStep` | réponse notée par le candidat : en attente, entretien, refusée, acceptée |
+| Contact de l'offre | `JobOfferContact` | e-mail, téléphone ou adresse web, seulement s'il est écrit dans l'annonce |

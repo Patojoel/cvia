@@ -18,13 +18,13 @@ public sealed class UpdateTailoredCvsHandler(ITailoredCvRepository tailoredCvs, 
         foreach (var id in command.TailoredCvIds.Distinct())
         {
             var cv = await tailoredCvs.FindOfOwner(command.UserId, id, cancellationToken) ?? throw new TailoredCvNotFound();
-            if (cv.Content is not { } content || !TailoredCvRules.NeedsRefresh(global.Document, content.Document))
+            if (cv.Content is not { } content || !TailoredCvRules.NeedsRefresh(global.Document, content.Document, content.Source?.Original))
             {
                 continue;
             }
 
-            var document = TailoredCvRules.Refresh(global.Document, content.Document);
-            cv.Refresh(document, await TailoredCvScores.Of(queries, command.UserId, cv.OfferId, document, cancellationToken));
+            var document = TailoredCvRules.Refresh(global.Document, content.Document, content.Source?.Original);
+            cv.Refresh(global.Document, await TailoredCvScores.Of(queries, command.UserId, cv.OfferId, document, cancellationToken));
             await tailoredCvs.Save(cv, cancellationToken);
             updated++;
         }

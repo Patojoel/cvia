@@ -65,7 +65,8 @@ public sealed class CvIaApiFactory(
 
     /// <summary>Un jeton valide pour cet utilisateur ; les paramètres servent à fabriquer un mauvais jeton.</summary>
     public static string CreateToken(
-        Guid userId, TimeSpan? lifetime = null, string? signingKey = null, string tokenType = "at+jwt", DateTimeOffset? now = null)
+        Guid userId, TimeSpan? lifetime = null, string? signingKey = null, string tokenType = "at+jwt", DateTimeOffset? now = null,
+        IReadOnlyDictionary<string, object>? extraClaims = null)
     {
         // Les tests à horloge factice passent son heure : l'API valide la durée du jeton avec cette horloge.
         var issuedAt = (now ?? DateTimeOffset.UtcNow).UtcDateTime;
@@ -75,7 +76,7 @@ public sealed class CvIaApiFactory(
             TokenType = tokenType,
             Issuer = Issuer,
             Audience = Audience,
-            Claims = new Dictionary<string, object> { ["sub"] = userId.ToString() },
+            Claims = new Dictionary<string, object>(extraClaims ?? new Dictionary<string, object>()) { ["sub"] = userId.ToString() },
             NotBefore = expires < issuedAt ? expires.AddHours(-1) : issuedAt,
             Expires = expires,
             SigningCredentials = new SigningCredentials(

@@ -14,14 +14,21 @@ import { downloadCvDocumentAsync } from "@/modules/candidate/documents/usecases/
 import type { ErrorState } from "@/shared/errors/getErrorState";
 import { generateUuid } from "@/shared/utils/generateUuid";
 
+import { useOfferApplication } from "../../../../applications/infra/ui/components/useOfferApplication";
 import { candidatePaths } from "../../../../routes/candidateRoutes";
 import { canRestoreVersion } from "../../../models/CvVersion";
 import {
   isTailoredTitleValid,
   scoreGain,
+  scoreTone,
   TAILORED_TITLE_MAX,
   tailoredPollingInterval,
 } from "../../../models/TailoredCv";
+import {
+  countChanges,
+  presentChanges,
+  type ChangeGroup,
+} from "../../../models/Tailoring";
 import { deleteTailoredCvAsync } from "../../../usecases/delete-tailored-cv/DeleteTailoredCvAsync";
 import { duplicateTailoredCvAsync } from "../../../usecases/duplicate-tailored-cv/DuplicateTailoredCvAsync";
 import { renameTailoredCvAsync } from "../../../usecases/rename-tailored-cv/RenameTailoredCvAsync";
@@ -33,6 +40,7 @@ import {
 } from "../../api/tailoredCvsApi";
 import { cvsErrorMessage, failedJobMessage } from "../cvsErrorMessage";
 import { usePushToGlobal } from "../push-to-global/usePushToGlobal";
+import { useLiveTailoring } from "./useLiveTailoring";
 
 type Sheet = "rename" | "delete" | "versions" | null;
 
@@ -46,9 +54,10 @@ const saveFile = (url: string, name: string) => {
 };
 
 /**
- * E11, E12 (UC-060, UC-061) : le CV adapté se relit toutes les 2 s pendant sa
- * génération ; prêt, son aperçu, le score avant et après, les compétences
- * encore absentes, le PDF et le Word, et Renommer, Dupliquer, Supprimer.
+ * E11, E12 (UC-060, UC-061, UC-069) : le CV adapté se relit toutes les 2 s
+ * pendant sa génération, suivie en direct ; prêt, son aperçu, le score avant et
+ * après, ce qui a changé, ce qui manque encore, le PDF et le Word, et Renommer,
+ * Dupliquer, Supprimer.
  */
 export function useTailoredCvPage() {
   // 1. Paramètres et outils
@@ -65,7 +74,9 @@ export function useTailoredCvPage() {
     pollingInterval: tailoredPollingInterval(cached.data),
   });
   const cv = query.data;
+  const application = useOfferApplication(cv?.offerId ?? "", tailoredCvId);
   const paper = useCvPaperSettings();
+  const live = useLiveTailoring(cv);
   const isReady = cv?.status === "ready" && !!cv.document;
 
   // 3. État local
@@ -80,6 +91,7 @@ export function useTailoredCvPage() {
       : skipToken,
   );
   const push = usePushToGlobal(cv?.document ?? null, justSaved && isReady);
+  const [previewOpen, setPreviewOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [pending, setPending] = useState<
     CvFileKind | "rename" | "duplicate" | "delete" | "restore" | null
@@ -90,6 +102,8 @@ export function useTailoredCvPage() {
   const options: CvRenderOptions | null =
     paper.options && cv ? { ...paper.options, language: cv.language } : null;
   const fullName = cv?.document?.identity.fullName ?? "";
+  // Un texte modifié ou repris depuis n'est plus un changement à relire.
+  const changes = cv?.document ? presentChanges(cv.document, cv.changes) : [];
 
   // 5. Actions
   const run = async <T>(
@@ -185,23 +199,36 @@ export function useTailoredCvPage() {
     error: query.error,
     isRetrying: query.isFetching,
     retry: () => void query.refetch(),
-    isGenerating: cv?.status === "generating",
+    /** L'écriture en direct, puis ses changements qui se dévoilent. */
+    live,
+    title: cv?.title ?? "",
+    leaveHref: candidatePaths.cvs,
     failure:
       cv?.status === "failed"
         ? failedJobMessage(cv.errorCode, formatMessage)
         : null,
     offerHref: cv ? candidatePaths.offer(cv.offerId) : candidatePaths.cvs,
     cv: isReady ? cv : null,
+    /** UC-090 : postuler avec ce CV, ou la candidature déjà partie. */
+    application,
     editHref: candidatePaths.tailoredCvEdit(tailoredCvId),
     letterHref: candidatePaths.tailoredCvLetter(tailoredCvId),
     push,
     document: cv?.document ?? null,
-    createdOn: cv ? formatDate(cv.createdAt, { dateStyle: "short" }) : "",
+    createdOn: cv ? formatDate(cv.createdAt, { dateStyle: "long" }) : "",
     scoreBefore: cv?.scoreBefore ?? null,
     scoreAfter: cv?.scoreAfter ?? null,
     gain: cv ? scoreGain(cv) : 0,
+    isGoodFit: scoreTone(cv?.scoreAfter ?? 0) === "success",
     missing: cv?.missing ?? [],
+    changes: {
+      total: changes.length,
+      counts: countChanges(changes),
+      hrefOf: (group?: ChangeGroup) =>
+        candidatePaths.tailoredCvChanges(tailoredCvId, group),
+    },
     paper: { options, style: paper.style, photoVersion: paper.photoVersion },
+    preview: { isOpen: previewOpen, setOpen: setPreviewOpen },
     pending,
     errorMessage: error ? cvsErrorMessage(error, formatMessage) : null,
     downloadPdf: () => void download("pdf"),

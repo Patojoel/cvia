@@ -3,15 +3,25 @@ import type { RouteObject } from "react-router-dom";
 import type { AppStore } from "@/app/store/create-store";
 import { crumbs, type AppCrumb } from "@/components/app-shell";
 import { createRequireSessionLoader } from "@/modules/auth/infra/loaders/sessionLoaders";
+import {
+  createApplicationLoader,
+  createApplicationsLoader,
+} from "../applications/infra/loaders/ApplicationsLoaders";
 import { createGetMyCreditsLoader } from "../credits/infra/loaders/GetMyCreditsLoader";
 import {
   createCvEditLoader,
   createCoverLetterLoader,
   createCvsLoader,
-  createGuidedLoader,
   createTailoredCvLoader,
   createTailoredCvsLoader,
 } from "../cvs/infra/loaders/CvsLoaders";
+import {
+  createFirstCvLoader,
+  createImportReviewLoader,
+  createWelcomeGate,
+  createWelcomeLoader,
+  revalidateWelcomeGate,
+} from "../cvs/infra/loaders/FirstCvLoaders";
 import {
   createLayoutLoader,
   createPhotoLoader,
@@ -47,7 +57,19 @@ const newOffer: AppCrumb = {
   titleId: "nav.newOffer",
   href: candidatePaths.newOffer,
 };
+const applications: AppCrumb = {
+  titleId: "nav.applications",
+  href: candidatePaths.applications,
+};
 const cvs: AppCrumb = { titleId: "nav.cvs", href: candidatePaths.cvs };
+const offer: AppCrumb = {
+  titleId: "crumb.offer",
+  href: `${CANDIDATE_ROUTES.base}/${CANDIDATE_ROUTES.offer}`,
+};
+const tailoredCv: AppCrumb = {
+  titleId: "crumb.tailoredCv",
+  href: `${CANDIDATE_ROUTES.base}/${CANDIDATE_ROUTES.tailoredCv}`,
+};
 const page = (titleId: AppCrumb["titleId"]): AppCrumb => ({ titleId });
 
 /**
@@ -58,8 +80,9 @@ export const candidateRoutes = (store: AppStore): RouteObject[] => [
   {
     path: CANDIDATE_ROUTES.base,
     element: <CandidateLayout />,
-    // Toute page de l'espace exige une session (cookies HttpOnly, UC-005).
-    loader: createRequireSessionLoader(store),
+    // Toute page de l'espace exige une session (cookies HttpOnly, UC-005), puis l'identité (UC-038 R1).
+    loader: createWelcomeGate(store, createRequireSessionLoader(store)),
+    shouldRevalidate: revalidateWelcomeGate,
     children: [
       {
         index: true,
@@ -68,6 +91,15 @@ export const candidateRoutes = (store: AppStore): RouteObject[] => [
           Component: async () =>
             (await import("../home/infra/ui/home-page/HomePageView"))
               .HomePageView,
+        },
+      },
+      {
+        path: CANDIDATE_ROUTES.welcome,
+        loader: createWelcomeLoader(store),
+        lazy: {
+          Component: async () =>
+            (await import("../cvs/infra/ui/welcome-page/WelcomePageView"))
+              .WelcomePageView,
         },
       },
       {
@@ -89,6 +121,17 @@ export const candidateRoutes = (store: AppStore): RouteObject[] => [
             (
               await import("../cvs/infra/ui/tailored-cv-page/TailoredCvPageView")
             ).TailoredCvPageView,
+        },
+      },
+      {
+        path: CANDIDATE_ROUTES.tailoredCvChanges,
+        handle: crumbs(cvs, tailoredCv, page("crumb.tailoringChanges")),
+        loader: createTailoredCvLoader(store),
+        lazy: {
+          Component: async () =>
+            (
+              await import("../cvs/infra/ui/tailoring-changes-page/TailoringChangesPageView")
+            ).TailoringChangesPageView,
         },
       },
       {
@@ -124,11 +167,20 @@ export const candidateRoutes = (store: AppStore): RouteObject[] => [
       {
         path: CANDIDATE_ROUTES.cvGuided,
         handle: crumbs(globalCv, page("crumb.guided")),
-        loader: createGuidedLoader(store),
+        loader: createFirstCvLoader(store),
         lazy: {
           Component: async () =>
-            (await import("../cvs/infra/ui/guided-page/GuidedPageView"))
-              .GuidedPageView,
+            (await import("../cvs/infra/ui/guided-page/FirstCvPageView"))
+              .FirstCvPageView,
+        },
+      },
+      {
+        path: CANDIDATE_ROUTES.cvReady,
+        loader: createCvsLoader(store),
+        lazy: {
+          Component: async () =>
+            (await import("../cvs/infra/ui/cv-ready-page/CvReadyPageView"))
+              .CvReadyPageView,
         },
       },
       {
@@ -148,6 +200,7 @@ export const candidateRoutes = (store: AppStore): RouteObject[] => [
           { titleId: "crumb.import", href: candidatePaths.cvImport },
           page("crumb.importReview"),
         ),
+        loader: createImportReviewLoader(store),
         lazy: {
           Component: async () =>
             (
@@ -237,6 +290,69 @@ export const candidateRoutes = (store: AppStore): RouteObject[] => [
           Component: async () =>
             (await import("../offers/infra/ui/offer-page/OfferPageView"))
               .OfferPageView,
+        },
+      },
+      {
+        path: CANDIDATE_ROUTES.offerQuestions,
+        handle: crumbs(newOffer, offer, page("crumb.offerQuestions")),
+        loader: createOfferLoader(store),
+        lazy: {
+          Component: async () =>
+            (
+              await import("../cvs/infra/ui/offer-questions-page/OfferQuestionsPageView")
+            ).OfferQuestionsPageView,
+        },
+      },
+      {
+        path: CANDIDATE_ROUTES.apply,
+        handle: crumbs(newOffer, page("crumb.apply")),
+        loader: createOfferLoader(store),
+        lazy: {
+          Component: async () =>
+            (await import("../applications/infra/ui/apply-page/ApplyPageView"))
+              .ApplyPageView,
+        },
+      },
+      {
+        path: CANDIDATE_ROUTES.applications,
+        loader: createApplicationsLoader(store),
+        lazy: {
+          Component: async () =>
+            (
+              await import("../applications/infra/ui/applications-page/ApplicationsPageView")
+            ).ApplicationsPageView,
+        },
+      },
+      {
+        path: CANDIDATE_ROUTES.application,
+        handle: crumbs(applications, page("crumb.application")),
+        loader: createApplicationLoader(store),
+        lazy: {
+          Component: async () =>
+            (
+              await import("../applications/infra/ui/application-page/ApplicationPageView")
+            ).ApplicationPageView,
+        },
+      },
+      {
+        path: CANDIDATE_ROUTES.applicationSent,
+        handle: crumbs(applications, page("crumb.applicationSent")),
+        loader: createApplicationLoader(store),
+        lazy: {
+          Component: async () =>
+            (await import("../applications/infra/ui/sent-page/SentPageView"))
+              .SentPageView,
+        },
+      },
+      {
+        path: CANDIDATE_ROUTES.applicationFollowUp,
+        handle: crumbs(applications, page("crumb.followUp")),
+        loader: createApplicationLoader(store),
+        lazy: {
+          Component: async () =>
+            (
+              await import("../applications/infra/ui/follow-up-page/FollowUpPageView")
+            ).FollowUpPageView,
         },
       },
       {

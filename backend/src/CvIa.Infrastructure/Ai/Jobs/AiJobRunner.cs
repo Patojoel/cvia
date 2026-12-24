@@ -86,9 +86,9 @@ internal sealed partial class AiJobRunner(IServiceScopeFactory scopes, IOptions<
                 // Elle attend une autre tâche (UC-062 R2) : ni échec ni tentative, elle repasse plus tard.
                 return Outcome.Deferred;
             }
-            catch (DomainError refusal) when (refusal is BusinessRuleViolation or ConflictError or NotFoundError)
+            catch (DomainError refusal) when (refusal is BusinessRuleViolation or NotFoundError or (ConflictError and not ConcurrencyConflictError))
             {
-                // Un refus métier ne change pas en réessayant.
+                // Un refus métier ne change pas en réessayant ; une écriture simultanée, si.
                 errorCode = refusal.Code;
                 break;
             }
@@ -117,7 +117,8 @@ internal sealed partial class AiJobRunner(IServiceScopeFactory scopes, IOptions<
         // Tâche de fond, tous comptes : aucun filtre user_id, rien n'en sort vers un client.
         var rows = await db.AiJobs.AsNoTracking()
             .Where(j => !db.AiJobCompletedSteps.Any(s => s.JobId == j.Id))
-            .OrderBy(j => j.RequestedAt).ThenBy(j => j.Id)
+            // Les tâches payées d'abord : des tâches gratuites en nombre ne retardent personne qui a payé.
+            .OrderBy(j => j.ReservationId == null).ThenBy(j => j.RequestedAt).ThenBy(j => j.Id)
             .Select(j => new { j.Id, j.UserId })
             .Take(limit)
             .ToListAsync(cancellationToken);

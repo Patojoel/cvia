@@ -141,6 +141,21 @@ public sealed class ChatClientCvAssistantTests : IDisposable
          "skills":[],"languages":[],"projects":[],"volunteering":[],"interests":[]}
         """;
 
+    /// <summary>UC-069 : un mot accentué du CV (« éskill ») ne fait pas refuser les genres du JSON, un texte sans accents est redemandé.</summary>
+    [Fact]
+    public async Task Tailoring_ignores_json_keys_and_asks_again_for_a_text_without_accents()
+    {
+        var cv = CvDocument.Empty with { Skills = ["Comptabilité"], Interests = ["éskill"] };
+        var request = new CvTailorRequest("Comptable", "Wouri", [], ["Comptabilité"], "", "", "fr");
+
+        _chat.Answer("""{"lines":[{"kind":"skill","text":"Comptabilité","from":["S0"],"demand":null}]}""");
+        var lines = await Assistant().TailorLines(cv, TailoringSteps.Skills, request, TestContext.Current.CancellationToken);
+        Assert.Equal("Comptabilité", Assert.Single(lines).Text);
+
+        _chat.Answer("""{"lines":[{"kind":"skill","text":"Comptabilit","from":["S0"],"demand":null}]}""");
+        await Assert.ThrowsAsync<AiOutputRejected>(() => Assistant().TailorLines(cv, TailoringSteps.Skills, request, TestContext.Current.CancellationToken));
+    }
+
     private sealed class FakeChatClient : IChatClient
     {
         private string _answer = "";

@@ -339,7 +339,7 @@ public sealed class CvDocumentsTests(PostgresFixture postgres) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task UC037_deleting_the_global_cv_erases_it_with_its_photo_draft_and_layout_and_keeps_the_credits_spent()
+    public async Task UC037_UC038_R12_deleting_the_global_cv_erases_it_with_its_photo_and_layout_and_keeps_only_the_identity()
     {
         var access = await GlobalCv();
         var before = await Balance(access);
@@ -358,14 +358,16 @@ public sealed class CvDocumentsTests(PostgresFixture postgres) : IAsyncLifetime
         using var cv = await Send(access, HttpMethod.Get, "/api/v1/me/cv");
         using var photo = await Send(access, HttpMethod.Get, "/api/v1/me/cv/photo");
         using var remembered = await Send(access, HttpMethod.Get, "/api/v1/me/cv/layout");
-        using var emptyDraft = await Send(access, HttpMethod.Get, "/api/v1/me/cv/draft");
+        using var keptDraft = await Send(access, HttpMethod.Get, "/api/v1/me/cv/draft");
         Assert.Equal(HttpStatusCode.NotFound, cv.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, photo.StatusCode);
         Assert.False((await Body(remembered)).GetProperty("isSaved").GetBoolean());
         using var rememberedStyle = await Send(access, HttpMethod.Get, "/api/v1/me/cv/style");
         Assert.False((await Body(rememberedStyle)).GetProperty("isSaved").GetBoolean());
-        var draftBody = await Body(emptyDraft);
-        Assert.True(!draftBody.TryGetProperty("updatedAt", out var draftUpdatedAt) || draftUpdatedAt.ValueKind == JsonValueKind.Null);
+        var kept = (await Body(keptDraft)).GetProperty("document");
+        Assert.Equal("Awa Ngono", kept.GetProperty("identity").GetProperty("fullName").GetString());
+        Assert.Equal(0, kept.GetProperty("experiences").GetArrayLength());
+        Assert.Equal(0, kept.GetProperty("skills").GetArrayLength());
         Assert.Equal(before, await Balance(access));
     }
 

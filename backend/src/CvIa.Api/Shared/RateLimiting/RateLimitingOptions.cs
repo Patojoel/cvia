@@ -43,6 +43,10 @@ public sealed class RateLimitingOptions
     [Range(1, 1_000)]
     public int JobOffersPerUserPerHour { get; set; } = 30;
 
+    /// <summary>UC-068 : comparaisons gratuites d'une offre au CV, par compte et par heure (chacune est un appel IA).</summary>
+    [Range(1, 1_000)]
+    public int OfferComparisonsPerUserPerHour { get; set; } = 30;
+
     /// <summary>Reformulations et transcriptions par compte et par heure : comprises dans le prix du parcours (UC-031 R5), donc bornées.</summary>
     [Range(1, 10_000)]
     public int AssistantRequestsPerUserPerHour { get; set; } = 60;
@@ -54,4 +58,12 @@ public sealed class RateLimitingOptions
     /// <summary>UC-062 à UC-067 : modifications gratuites des CV adaptés et des lettres (chacune recalcule un score et écrit une version).</summary>
     [Range(1, 10_000)]
     public int CvEditsPerUserPerHour { get; set; } = 300;
+
+    /// <summary>UC-090, UC-092 : candidatures et relances envoyées par compte et par heure (filet ; la règle métier est de 10 e-mails sur 24 h).</summary>
+    [Range(1, 1_000)]
+    public int ApplicationsPerUserPerHour { get; set; } = 30;
+
+    /// <summary>UC-072 : requêtes de l'espace d'administration par admin et par minute.</summary>
+    [Range(1, 10_000)]
+    public int AdminRequestsPerUserPerMinute { get; set; } = 120;
 }

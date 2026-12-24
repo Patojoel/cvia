@@ -1,3 +1,5 @@
+import { HttpApplicationsReadGateway } from "../applications/infra/repo/read/HttpApplicationsReadGateway";
+import { HttpApplicationsWriteGateway } from "../applications/infra/repo/write/HttpApplicationsWriteGateway";
 import { HttpCreditsReadGateway } from "../credits/infra/repo/read/HttpCreditsReadGateway";
 import { HttpCreditsWriteGateway } from "../credits/infra/repo/write/HttpCreditsWriteGateway";
 import { HttpCvsReadGateway } from "../cvs/infra/repo/read/HttpCvsReadGateway";
@@ -12,6 +14,10 @@ import { HttpOffersWriteGateway } from "../offers/infra/repo/write/HttpOffersWri
 import type { CandidateDependencies } from "./CandidateDependencies";
 
 export const candidateExtraArgument: CandidateDependencies = {
+  applications: {
+    applicationsReadGateway: new HttpApplicationsReadGateway(),
+    applicationsWriteGateway: new HttpApplicationsWriteGateway(),
+  },
   credits: {
     creditsReadGateway: new HttpCreditsReadGateway(),
     creditsWriteGateway: new HttpCreditsWriteGateway(),

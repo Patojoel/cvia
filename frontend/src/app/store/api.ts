@@ -18,6 +18,7 @@ export const api = createApi({
   tagTypes: [
     "AiJobs",
     "ApiStatus",
+    "Applications",
     "Countries",
     "CreditPacks",
     "Credits",
@@ -31,6 +32,7 @@ export const api = createApi({
     "GlobalCv",
     "JobOfferMatches",
     "JobOffers",
+    "OfferComparisons",
     "PaymentMethods",
     "Payments",
     "Session",

@@ -4,6 +4,7 @@ using CvIa.Application.Identity.Commands.ChangeUiLanguage;
 using CvIa.Application.Identity.Commands.ConfirmEmail;
 using CvIa.Application.Identity.Commands.DeleteAccount;
 using CvIa.Application.Identity.Commands.DeleteAccountWithGoogle;
+using CvIa.Application.Identity.Commands.GrantAdminRole;
 using CvIa.Application.Identity.Commands.LinkGoogle;
 using CvIa.Application.Identity.Commands.LogOut;
 using CvIa.Application.Identity.Commands.PurgeDeletedAccount;
@@ -12,6 +13,7 @@ using CvIa.Application.Identity.Commands.RequestAccountDeletionCode;
 using CvIa.Application.Identity.Commands.RequestEmailConfirmation;
 using CvIa.Application.Identity.Commands.RequestOtpCode;
 using CvIa.Application.Identity.Commands.RequestPhoneNumberCode;
+using CvIa.Application.Identity.Commands.RevokeAdminRole;
 using CvIa.Application.Identity.Commands.SignInWithGoogle;
 using CvIa.Application.Identity.Commands.SignInWithOtp;
 using CvIa.Application.Identity.Ports;
@@ -40,6 +42,7 @@ internal static class IdentityServiceCollectionExtensions
     public static IServiceCollection AddIdentityInfrastructure(this IServiceCollection services)
     {
         services.AddOptions<SmtpOptions>().BindConfiguration(SmtpOptions.SectionName).ValidateDataAnnotations().ValidateOnStart();
+        services.AddSingleton<IValidateOptions<SmtpOptions>, SmtpOptionsValidator>();
         services.AddOptions<OtpOptions>().BindConfiguration(OtpOptions.SectionName).ValidateDataAnnotations().ValidateOnStart();
         services.AddSingleton<IValidateOptions<OtpOptions>, OtpOptionsValidator>();
 
@@ -120,6 +123,10 @@ internal static class IdentityServiceCollectionExtensions
         services.AddScoped<ICommandHandler<LinkGoogleCommand, LinkGoogleResponse>, LinkGoogleHandler>();
         services.AddScoped<ICommandHandler<PurgeDeletedAccountCommand, PurgeDeletedAccountResponse>, PurgeDeletedAccountHandler>();
         services.AddScoped<ICommandHandler<ChangeCountryCommand, ChangeCountryResponse>, ChangeCountryHandler>();
+
+        // UC-070, UC-071 : commandes de l'exploitant, sans route.
+        services.AddScoped<ICommandHandler<GrantAdminRoleCommand, GrantAdminRoleResponse>, GrantAdminRoleHandler>();
+        services.AddScoped<ICommandHandler<RevokeAdminRoleCommand, RevokeAdminRoleResponse>, RevokeAdminRoleHandler>();
 
         services.AddScoped<IAccountAccessReader, SqlAccountAccessReader>();
         services.AddScoped<IQueryHandler<GetAccountAccessQuery, AccountAccessReadModel>, GetAccountAccessHandler>();

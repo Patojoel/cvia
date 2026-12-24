@@ -1,10 +1,13 @@
 using CvIa.Application.Shared;
+using CvIa.Infrastructure.Admin;
 using CvIa.Infrastructure.Billing;
 using CvIa.Infrastructure.Cv;
 using CvIa.Infrastructure.Documents;
 using CvIa.Infrastructure.Identity;
+using CvIa.Infrastructure.JobApplications;
 using CvIa.Infrastructure.JobOffers;
 using CvIa.Infrastructure.Shared;
+using CvIa.Infrastructure.Shared.DomainEvents;
 using CvIa.Infrastructure.Shared.Outbox;
 using CvIa.Infrastructure.Shared.Persistence;
 
@@ -26,10 +29,12 @@ public static class DependencyInjection
         services.AddDbContext<CvIaDbContext>(options => options
             .UseNpgsql(connectionString, npgsql => npgsql.EnableRetryOnFailure())
             .UseSnakeCaseNamingConvention());
+        services.AddScoped<DomainEventBuffer>();
         services.AddScoped<ICommandDispatcher>(provider =>
             new TransactionalCommandDispatcher(
                 provider.GetRequiredService<CvIaDbContext>(),
                 provider,
+                provider.GetRequiredService<DomainEventBuffer>(),
                 provider.GetRequiredService<ILogger<TransactionalCommandDispatcher>>()));
 
         services.AddScoped<IQueryDispatcher, QueryDispatcher>();
@@ -46,6 +51,8 @@ public static class DependencyInjection
         services.AddCvInfrastructure();
         services.AddDocumentsInfrastructure();
         services.AddJobOffersInfrastructure();
+        services.AddJobApplicationsInfrastructure();
+        services.AddAdminInfrastructure();
 
         services.AddSingleton(TimeProvider.System);
         services.AddSingleton<IIdGenerator, GuidV7IdGenerator>();

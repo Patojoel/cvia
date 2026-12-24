@@ -23,7 +23,7 @@ public sealed class ListMyTailoredCvUpdatesHandler(IMyTailoredCvDocumentsReader 
         }
 
         var tailored = await reader.List(query.UserId, cancellationToken);
-        return tailored.Where(cv => TailoredCvRules.NeedsRefresh(global, cv.Document))
+        return tailored.Where(cv => TailoredCvRules.NeedsRefresh(global, cv.Document, cv.Original))
             .Select(cv => new TailoredCvSummary(cv.Id, cv.OfferId, cv.Title, "ready", cv.ScoreAfter, cv.CreatedAt))
             .ToList();
     }

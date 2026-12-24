@@ -4,7 +4,12 @@ import type { TailoredCvsReadGateway } from "../../gateway/read/TailoredCvsReadG
 import type { TailoredCvsWriteGateway } from "../../gateway/write/TailoredCvsWriteGateway";
 import type { CoverLetter } from "../../models/CoverLetter";
 import type { CvVersion } from "../../models/CvVersion";
+import type { OfferComparison } from "../../models/OfferComparison";
 import type { TailoredCv, TailoredCvCard } from "../../models/TailoredCv";
+import type { AnswerOfferQuestionsCommand } from "../../usecases/answer-offer-questions/AnswerOfferQuestionsCommand";
+import type { AnswerOfferQuestionsResponse } from "../../usecases/answer-offer-questions/AnswerOfferQuestionsResponse";
+import type { RequestOfferComparisonCommand } from "../../usecases/request-offer-comparison/RequestOfferComparisonCommand";
+import type { RequestOfferComparisonResponse } from "../../usecases/request-offer-comparison/RequestOfferComparisonResponse";
 import type { DownloadCoverLetterCommand } from "../../usecases/download-cover-letter/DownloadCoverLetterCommand";
 import type { EditCoverLetterCommand } from "../../usecases/edit-cover-letter/EditCoverLetterCommand";
 import type { EditCoverLetterResponse } from "../../usecases/edit-cover-letter/EditCoverLetterResponse";
@@ -12,7 +17,6 @@ import type { EditTailoredCvCommand } from "../../usecases/edit-tailored-cv/Edit
 import type { EditTailoredCvResponse } from "../../usecases/edit-tailored-cv/EditTailoredCvResponse";
 import type { RequestCoverLetterCommand } from "../../usecases/request-cover-letter/RequestCoverLetterCommand";
 import type { RequestCoverLetterResponse } from "../../usecases/request-cover-letter/RequestCoverLetterResponse";
-import type { RequestTailoredCvFromDraftCommand } from "../../usecases/request-tailored-cv-from-draft/RequestTailoredCvFromDraftCommand";
 import type { RestoreCoverLetterVersionCommand } from "../../usecases/restore-cover-letter-version/RestoreCoverLetterVersionCommand";
 import type { RestoreTailoredCvVersionCommand } from "../../usecases/restore-tailored-cv-version/RestoreTailoredCvVersionCommand";
 import type { UpdateTailoredCvsCommand } from "../../usecases/update-tailored-cvs/UpdateTailoredCvsCommand";
@@ -31,7 +35,21 @@ export class FakeTailoredCvsReadGateway implements TailoredCvsReadGateway {
   updates: TailoredCvCard[] = [];
   letters = new Map<string, CoverLetter>();
   versions = new Map<string, CvVersion[]>();
-  calls = { cv: 0, list: 0, letter: 0, versions: 0, updates: 0 };
+  comparisons = new Map<string, OfferComparison>();
+  calls = { cv: 0, list: 0, letter: 0, versions: 0, updates: 0, comparison: 0 };
+
+  async getMyOfferComparison(offerId: string): Promise<OfferComparison> {
+    this.calls.comparison++;
+    return (
+      this.comparisons.get(offerId) ?? {
+        status: "none",
+        demands: [],
+        answers: [],
+        places: [],
+        isFar: false,
+      }
+    );
+  }
 
   async getMyTailoredCv(id: string): Promise<TailoredCv> {
     this.calls.cv++;
@@ -76,6 +94,22 @@ export class FakeTailoredCvsReadGateway implements TailoredCvsReadGateway {
 /** Fake écrit à la main : garde les commandes reçues. */
 export class FakeTailoredCvsWriteGateway implements TailoredCvsWriteGateway {
   requests: RequestTailoredCvCommand[] = [];
+  comparisons: RequestOfferComparisonCommand[] = [];
+  answers: AnswerOfferQuestionsCommand[] = [];
+
+  async requestOfferComparison(
+    command: RequestOfferComparisonCommand,
+  ): Promise<RequestOfferComparisonResponse> {
+    this.comparisons.push(command);
+    return { offerId: command.offerId, jobId: "job-4" };
+  }
+
+  async answerOfferQuestions(
+    command: AnswerOfferQuestionsCommand,
+  ): Promise<AnswerOfferQuestionsResponse> {
+    this.answers.push(command);
+    return { offerId: command.offerId, isGlobalCvEnriched: true };
+  }
   renames: RenameTailoredCvCommand[] = [];
   copies: DuplicateTailoredCvCommand[] = [];
   deletions: DeleteTailoredCvCommand[] = [];
@@ -108,7 +142,6 @@ export class FakeTailoredCvsWriteGateway implements TailoredCvsWriteGateway {
     this.deletions.push(command);
   }
 
-  fromDraft: RequestTailoredCvFromDraftCommand[] = [];
   edits: EditTailoredCvCommand[] = [];
   restores: RestoreTailoredCvVersionCommand[] = [];
   updates: UpdateTailoredCvsCommand[] = [];
@@ -116,13 +149,6 @@ export class FakeTailoredCvsWriteGateway implements TailoredCvsWriteGateway {
   letterEdits: EditCoverLetterCommand[] = [];
   letterRestores: RestoreCoverLetterVersionCommand[] = [];
   downloads: DownloadCoverLetterCommand[] = [];
-
-  async requestTailoredCvFromDraft(
-    command: RequestTailoredCvFromDraftCommand,
-  ): Promise<RequestTailoredCvResponse> {
-    this.fromDraft.push(command);
-    return { tailoredCvId: command.tailoredCvId, jobId: "job-2", credits: 4 };
-  }
 
   async editTailoredCv(
     command: EditTailoredCvCommand,

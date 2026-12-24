@@ -113,6 +113,7 @@ public static class AiJobKinds
     public const string CvImprove = "cv.improve";
     public const string OfferRead = "offer.read";
     public const string CvTailor = "cv.tailor";
+    public const string OfferCompare = "offer.compare";
     public const string CvLetter = "cv.letter";
     public const string CvComposeTailor = "cv.compose_tailor";
 }

@@ -3,9 +3,11 @@ using CvIa.Application.Ai.Commands.FailAiJob;
 using CvIa.Application.Ai.Commands.RequestAiJob;
 using CvIa.Application.Ai.Ports;
 using CvIa.Application.Ai.Queries.GetMyAiJob;
+using CvIa.Application.Cv.Commands.AnswerOfferQuestions;
 using CvIa.Application.Cv.Commands.ChooseCvPhoto;
 using CvIa.Application.Cv.Commands.CompleteCvDraft;
 using CvIa.Application.Cv.Commands.ConfirmCvImport;
+using CvIa.Application.Cv.Commands.CreateGlobalCv;
 using CvIa.Application.Cv.Commands.CreateGlobalCvFromDraft;
 using CvIa.Application.Cv.Commands.DeleteCvPhoto;
 using CvIa.Application.Cv.Commands.DeleteGlobalCv;
@@ -17,6 +19,7 @@ using CvIa.Application.Cv.Commands.EditTailoredCv;
 using CvIa.Application.Cv.Commands.RenameTailoredCv;
 using CvIa.Application.Cv.Commands.RequestCoverLetter;
 using CvIa.Application.Cv.Commands.RequestCvImprovement;
+using CvIa.Application.Cv.Commands.RequestOfferComparison;
 using CvIa.Application.Cv.Commands.RequestPhotoRetouch;
 using CvIa.Application.Cv.Commands.RequestTailoredCv;
 using CvIa.Application.Cv.Commands.RequestTailoredCvFromDraft;
@@ -27,8 +30,10 @@ using CvIa.Application.Cv.Commands.SaveCoverLetter;
 using CvIa.Application.Cv.Commands.SaveCvDraft;
 using CvIa.Application.Cv.Commands.SaveCvImport;
 using CvIa.Application.Cv.Commands.SaveCvImprovement;
+using CvIa.Application.Cv.Commands.SaveOfferComparison;
 using CvIa.Application.Cv.Commands.SavePhotoRetouch;
 using CvIa.Application.Cv.Commands.SaveTailoredCv;
+using CvIa.Application.Cv.Commands.SaveTailoringProgress;
 using CvIa.Application.Cv.Commands.StartCvImport;
 using CvIa.Application.Cv.Commands.TranscribeAudio;
 using CvIa.Application.Cv.Commands.UpdateTailoredCvs;
@@ -36,12 +41,14 @@ using CvIa.Application.Cv.Commands.UploadCvPhoto;
 using CvIa.Application.Cv.Jobs;
 using CvIa.Application.Cv.Ports;
 using CvIa.Application.Cv.Queries.GetMyCoverLetter;
+using CvIa.Application.Cv.Queries.GetMyCvChoices;
 using CvIa.Application.Cv.Queries.GetMyCvDraft;
 using CvIa.Application.Cv.Queries.GetMyCvImport;
 using CvIa.Application.Cv.Queries.GetMyCvImprovement;
 using CvIa.Application.Cv.Queries.GetMyCvPhoto;
 using CvIa.Application.Cv.Queries.GetMyCvPhotoImage;
 using CvIa.Application.Cv.Queries.GetMyGlobalCv;
+using CvIa.Application.Cv.Queries.GetMyOfferComparison;
 using CvIa.Application.Cv.Queries.GetMyTailoredCv;
 using CvIa.Application.Cv.Queries.ListMyCvVersions;
 using CvIa.Application.Cv.Queries.ListMyTailoredCvs;
@@ -99,6 +106,9 @@ internal static class CvServiceCollectionExtensions
         services.AddSingleton<ICvFileReader, CvFileReader>();
 
         services.AddScoped<ICommandHandler<SaveCvDraftCommand, SaveCvDraftResponse>, SaveCvDraftHandler>();
+        services.AddScoped<ICommandHandler<CreateGlobalCvCommand, CreateGlobalCvResponse>, CreateGlobalCvHandler>();
+        services.AddScoped<ICvChoicesReader, EfCvChoicesReader>();
+        services.AddScoped<IQueryHandler<GetMyCvChoicesQuery, CvChoicesReadModel>, GetMyCvChoicesHandler>();
         services.AddScoped<ICommandHandler<CompleteCvDraftCommand, CompleteCvDraftResponse>, CompleteCvDraftHandler>();
         services.AddScoped<ICommandHandler<CreateGlobalCvFromDraftCommand, CreateGlobalCvFromDraftResponse>, CreateGlobalCvFromDraftHandler>();
         services.AddScoped<ICommandHandler<StartCvImportCommand, StartCvImportResponse>, StartCvImportHandler>();
@@ -125,7 +135,7 @@ internal static class CvServiceCollectionExtensions
         return services.AddCvPhoto().AddTailoredCvs();
     }
 
-    /// <summary>UC-060 à UC-067 : les CV adaptés à une offre, leurs versions et leur lettre.</summary>
+    /// <summary>UC-060 à UC-069 : les offres comparées au CV, les CV adaptés, leurs versions et leur lettre.</summary>
     private static IServiceCollection AddTailoredCvs(this IServiceCollection services)
     {
         services.AddScoped<ITailoredCvRepository, EfTailoredCvRepository>();
@@ -139,6 +149,14 @@ internal static class CvServiceCollectionExtensions
         services.AddScoped<ICommandHandler<RestoreTailoredCvVersionCommand, RestoreTailoredCvVersionResponse>, RestoreTailoredCvVersionHandler>();
         services.AddScoped<ICommandHandler<UpdateTailoredCvsCommand, UpdateTailoredCvsResponse>, UpdateTailoredCvsHandler>();
         services.AddScoped<CvTailoring>();
+        services.AddScoped<ICommandHandler<SaveTailoringProgressCommand, SaveTailoringProgressResponse>, SaveTailoringProgressHandler>();
+        services.AddScoped<IOfferComparisonRepository, EfOfferComparisonRepository>();
+        services.AddScoped<ICommandHandler<RequestOfferComparisonCommand, RequestOfferComparisonResponse>, RequestOfferComparisonHandler>();
+        services.AddScoped<ICommandHandler<SaveOfferComparisonCommand, SaveOfferComparisonResponse>, SaveOfferComparisonHandler>();
+        services.AddScoped<ICommandHandler<AnswerOfferQuestionsCommand, AnswerOfferQuestionsResponse>, AnswerOfferQuestionsHandler>();
+        services.AddScoped<IAiJobExecutor, OfferCompareExecutor>();
+        services.AddScoped<IMyOfferComparisonReader, SqlMyOfferComparisonReader>();
+        services.AddScoped<IQueryHandler<GetMyOfferComparisonQuery, OfferComparisonReadModel>, GetMyOfferComparisonHandler>();
         services.AddScoped<IAiJobExecutor, CvTailorExecutor>();
         services.AddScoped<IAiJobExecutor, CvComposeTailorExecutor>();
 
@@ -214,5 +232,10 @@ internal static class CvServiceCollectionExtensions
     internal static Client? GeminiClient(GeminiOptions gemini) =>
         string.IsNullOrWhiteSpace(gemini.ApiKey)
             ? null
-            : new Client(vertexAI: false, apiKey: gemini.ApiKey, httpOptions: new HttpOptions { Timeout = gemini.TimeoutSeconds * 1000 });
+            : new Client(vertexAI: false, apiKey: gemini.ApiKey, httpOptions: new HttpOptions
+            {
+                Timeout = gemini.TimeoutSeconds * 1000,
+                // UC-069 fait plusieurs appels de suite : un quota par minute atteint (429) ou une panne brève se réessaie.
+                RetryOptions = new HttpRetryOptions { Attempts = 4, InitialDelay = 2, MaxDelay = 20 },
+            });
 }

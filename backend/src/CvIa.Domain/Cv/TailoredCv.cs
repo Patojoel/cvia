@@ -76,7 +76,12 @@ public sealed class TailoredCv : AggregateRoot
     public void Revert(CvDocument document, int scoreAfter) => Change(document, scoreAfter, TailoredCvVersionReasons.Restored);
 
     /// <summary>UC-067 : les ajouts et changements du CV global recopiés (<see cref="TailoredCvRules.Refresh"/>).</summary>
-    public void Refresh(CvDocument document, int scoreAfter) => Change(document, scoreAfter, TailoredCvVersionReasons.Updated);
+    public void Refresh(CvDocument global, int scoreAfter)
+    {
+        var content = Content ?? throw new Errors.TailoredCvNotReady();
+        Change(TailoredCvRules.Refresh(global, content.Document, content.Source?.Original), scoreAfter, TailoredCvVersionReasons.Updated);
+        Content = Content! with { Source = content.Source is { } source ? source with { Original = global } : null };
+    }
 
     private void Change(CvDocument document, int scoreAfter, string reason)
     {
@@ -115,7 +120,11 @@ public sealed class TailoredCv : AggregateRoot
 }
 
 /// <summary>Le contenu d'un CV adapté : le document, sa langue, et le score sur l'offre avant (CV global) et après (CVA-03).</summary>
-public sealed record TailoredCvContent(CvDocument Document, string Language, int ScoreBefore, int ScoreAfter);
+public sealed record TailoredCvContent(CvDocument Document, string Language, int ScoreBefore, int ScoreAfter)
+{
+    /// <summary>UC-069 R10 : le CV global d'origine et les changements ; <c>null</c> pour un CV adapté avant cette règle.</summary>
+    public TailoredCvSource? Source { get; init; }
+}
 
 /// <summary>UC-065 : pourquoi une version existe. Stocké en base : un contrat qui ne se renomme pas.</summary>
 public static class TailoredCvVersionReasons
@@ -137,6 +146,9 @@ public interface ITailoredCvRepository
     Task Save(TailoredCv cv, CancellationToken cancellationToken);
 
     Task Delete(TailoredCv cv, CancellationToken cancellationToken);
+
+    /// <summary>UC-069 R9 : note une étape terminée ; une étape refaite efface les suivantes. Effacées quand le CV est prêt.</summary>
+    Task SaveStep(TailoredCv cv, string step, CancellationToken cancellationToken);
 
     /// <summary>UC-065 : le document d'une version gardée, ou <c>null</c>.</summary>
     Task<CvDocument?> FindVersion(Guid userId, Guid tailoredCvId, Guid versionId, CancellationToken cancellationToken);

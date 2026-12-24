@@ -1,13 +1,15 @@
-import { CheckIcon, FilePlusIcon, XIcon } from "lucide-react";
+import { FilePlusIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { Busy } from "@/components/feedback/Busy";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { PillList } from "@/components/ui/pill";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
+import { scoreTone } from "../../../../../cvs/models/TailoredCv";
 import { useOfferMatch } from "./useOfferMatch";
 
 /** UC-054 : le score de correspondance, gratuit, avec ce qui est présent et ce qui manque. */
@@ -19,7 +21,7 @@ export function OfferMatchView({ offerId }: { offerId: string }) {
 
   if (view.noGlobalCv)
     return (
-      <Alert>
+      <Alert className="surface border-0 p-3">
         <AlertDescription className="flex flex-col gap-3">
           {formatMessage({ id: "offers.match.noGlobalCv" })}
           <Link
@@ -35,7 +37,7 @@ export function OfferMatchView({ offerId }: { offerId: string }) {
 
   if (view.isError || !view.match)
     return (
-      <Alert variant="destructive">
+      <Alert variant="destructive" className="surface border-0 p-3">
         <AlertDescription className="flex flex-col gap-3">
           {view.errorMessage}
           <Button
@@ -53,13 +55,13 @@ export function OfferMatchView({ offerId }: { offerId: string }) {
   return (
     <Busy
       busy={view.isBusy}
-      className="flex flex-col gap-3 rounded-xl border bg-card px-4 py-4"
+      className="surface flex flex-col gap-2.5 p-3 md:p-4"
     >
-      <div className="flex items-baseline justify-between">
-        <h2 className="text-base font-medium">
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-[0.9375rem] font-medium">
           {formatMessage({ id: "offers.match.title" })}
         </h2>
-        <p className="text-2xl font-semibold tabular-nums">
+        <p className="shrink-0 text-2xl font-semibold whitespace-nowrap tabular-nums">
           {formatMessage({
             id: "offers.match.score",
             values: { score: match.score },
@@ -68,49 +70,27 @@ export function OfferMatchView({ offerId }: { offerId: string }) {
       </div>
       <Progress
         value={match.score}
+        tone={scoreTone(match.score)}
         aria-label={formatMessage({ id: "offers.match.title" })}
       />
-      <p className="text-sm text-muted-foreground">
+      <p className="text-[0.8125rem] text-muted-foreground">
         {formatMessage({ id: `offers.match.level.${view.level ?? "low"}` })}
       </p>
 
       {match.present.length > 0 && (
-        <div className="flex flex-col gap-1">
-          <h3 className="text-sm font-medium">
+        <div className="flex flex-col gap-1.5">
+          <h3 className="text-[0.8125rem] font-semibold">
             {formatMessage({ id: "offers.match.present" })}
           </h3>
-          <ul className="flex flex-wrap gap-2">
-            {match.present.map((skill) => (
-              <li
-                key={skill}
-                className="inline-flex items-center gap-1 rounded-full border px-3 py-1 text-sm"
-              >
-                <CheckIcon className="size-4 text-primary" aria-hidden="true" />
-                {skill}
-              </li>
-            ))}
-          </ul>
+          <PillList items={match.present} tone="success" />
         </div>
       )}
       {match.missing.length > 0 && (
-        <div className="flex flex-col gap-1">
-          <h3 className="text-sm font-medium">
+        <div className="flex flex-col gap-1.5">
+          <h3 className="text-[0.8125rem] font-semibold">
             {formatMessage({ id: "offers.match.missing" })}
           </h3>
-          <ul className="flex flex-wrap gap-2">
-            {match.missing.map((skill) => (
-              <li
-                key={skill}
-                className="inline-flex items-center gap-1 rounded-full border border-dashed px-3 py-1 text-sm"
-              >
-                <XIcon
-                  className="size-4 text-muted-foreground"
-                  aria-hidden="true"
-                />
-                {skill}
-              </li>
-            ))}
-          </ul>
+          <PillList items={match.missing} />
           <p className="text-xs text-muted-foreground">
             {formatMessage({ id: "offers.match.missingHint" })}
           </p>

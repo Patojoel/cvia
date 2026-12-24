@@ -22,6 +22,79 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("CvIa.Infrastructure.Admin.Persistence.AdminAuditChangeRecord", b =>
+                {
+                    b.Property<Guid>("EntryId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("entry_id");
+
+                    b.Property<string>("Field")
+                        .HasMaxLength(40)
+                        .HasColumnType("text")
+                        .HasColumnName("field");
+
+                    b.Property<string>("After")
+                        .HasMaxLength(200)
+                        .HasColumnType("text")
+                        .HasColumnName("after");
+
+                    b.Property<string>("Before")
+                        .HasMaxLength(200)
+                        .HasColumnType("text")
+                        .HasColumnName("before");
+
+                    b.HasKey("EntryId", "Field")
+                        .HasName("pk_admin_audit_changes");
+
+                    b.ToTable("admin_audit_changes", (string)null);
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Admin.Persistence.AdminAuditEntryRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("action");
+
+                    b.Property<Guid?>("ActorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("actor_id");
+
+                    b.Property<DateTimeOffset>("OccurredAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("occurred_at");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(500)
+                        .HasColumnType("text")
+                        .HasColumnName("reason");
+
+                    b.Property<string>("TargetId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("target_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_admin_audit_entries");
+
+                    b.HasIndex("OccurredAt", "Id")
+                        .IsDescending()
+                        .HasDatabaseName("ix_admin_audit_entries_occurred");
+
+                    b.HasIndex("Action", "OccurredAt", "Id")
+                        .IsDescending(false, true, true)
+                        .HasDatabaseName("ix_admin_audit_entries_action_occurred");
+
+                    b.ToTable("admin_audit_entries", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_admin_audit_entries_action", "action IN ('admin_role.granted','admin_role.revoked','support_view.opened','credits.adjusted','credit_pack.added','credit_pack.revised','credit_pack.featured','credit_pack.put_on_sale','credit_pack.withdrawn','payment_method.opened','payment_method.closed','country.welcome_bonus_set','country.default_language_set','currency.usd_rate_set','prompt.version_activated')");
+                        });
+                });
+
             modelBuilder.Entity("CvIa.Infrastructure.Ai.Persistence.AiJobCompletedStepRecord", b =>
                 {
                     b.Property<Guid>("JobId")
@@ -779,6 +852,80 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CvIa.Infrastructure.Cv.Persistence.CvChoiceListRecord", b =>
+                {
+                    b.Property<string>("CountryCode")
+                        .HasColumnType("char(2)")
+                        .HasColumnName("country_code");
+
+                    b.Property<string>("Language")
+                        .HasColumnType("text")
+                        .HasColumnName("language");
+
+                    b.Property<string>("Kind")
+                        .HasColumnType("text")
+                        .HasColumnName("kind");
+
+                    b.PrimitiveCollection<string[]>("Choices")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("choices");
+
+                    b.HasKey("CountryCode", "Language", "Kind")
+                        .HasName("pk_cv_choice_lists");
+
+                    b.ToTable("cv_choice_lists", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_cv_choice_lists_kind", "kind IN ('cities','degrees','languages')");
+
+                            t.HasCheckConstraint("ck_cv_choice_lists_language", "language IN ('fr','en')");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "fr",
+                            Kind = "cities",
+                            Choices = new[] { "Douala", "Yaoundé", "Bafoussam", "Garoua", "Bamenda", "Maroua", "Ngaoundéré", "Bertoua", "Kribi", "Limbe", "Buea", "Ebolowa" }
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "en",
+                            Kind = "cities",
+                            Choices = new[] { "Douala", "Yaoundé", "Bafoussam", "Garoua", "Bamenda", "Maroua", "Ngaoundéré", "Bertoua", "Kribi", "Limbe", "Buea", "Ebolowa" }
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "fr",
+                            Kind = "degrees",
+                            Choices = new[] { "CEP", "BEPC", "CAP", "Probatoire", "Baccalauréat", "BTS", "HND", "Licence", "Master", "Doctorat", "Formation courte" }
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "en",
+                            Kind = "degrees",
+                            Choices = new[] { "First School Leaving Certificate", "GCE O Level", "GCE A Level", "HND", "BTS", "Bachelor's degree", "Master's degree", "PhD", "Short course" }
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "fr",
+                            Kind = "languages",
+                            Choices = new[] { "Français", "Anglais", "Pidgin", "Fulfulde", "Ewondo", "Duala" }
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "en",
+                            Kind = "languages",
+                            Choices = new[] { "English", "French", "Pidgin", "Fulfulde", "Ewondo", "Duala" }
+                        });
+                });
+
             modelBuilder.Entity("CvIa.Infrastructure.Cv.Persistence.CvDraftRecord", b =>
                 {
                     b.Property<Guid>("UserId")
@@ -989,6 +1136,760 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                     b.ToTable("global_cvs", (string)null);
                 });
 
+            modelBuilder.Entity("CvIa.Infrastructure.Cv.Persistence.OccupationRecord", b =>
+                {
+                    b.Property<string>("CountryCode")
+                        .HasColumnType("char(2)")
+                        .HasColumnName("country_code");
+
+                    b.Property<string>("Language")
+                        .HasColumnType("text")
+                        .HasColumnName("language");
+
+                    b.Property<short>("Position")
+                        .HasColumnType("smallint")
+                        .HasColumnName("position");
+
+                    b.Property<string>("FeminineTitle")
+                        .HasColumnType("text")
+                        .HasColumnName("feminine_title");
+
+                    b.PrimitiveCollection<string[]>("Skills")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("skills");
+
+                    b.PrimitiveCollection<string[]>("Tasks")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("tasks");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("title");
+
+                    b.HasKey("CountryCode", "Language", "Position")
+                        .HasName("pk_occupations");
+
+                    b.ToTable("occupations", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_occupations_language", "language IN ('fr','en')");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "fr",
+                            Position = (short)1,
+                            FeminineTitle = "Vendeuse",
+                            Skills = new[] { "Accueil des clients", "Négociation", "Calcul rapide", "Gestion du stock", "Mobile Money", "Sens du contact" },
+                            Tasks = new[] { "Accueillir et conseiller les clients", "Tenir la caisse", "Ranger les rayons", "Compter le stock", "Encaisser par Mobile Money" },
+                            Title = "Vendeur"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "fr",
+                            Position = (short)2,
+                            Skills = new[] { "Excel", "Sage", "Facturation", "Déclarations fiscales", "Organisation", "Rigueur" },
+                            Tasks = new[] { "Saisir les factures", "Tenir la caisse", "Suivre les paiements", "Préparer les déclarations fiscales", "Faire les rapprochements bancaires" },
+                            Title = "Comptable"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "fr",
+                            Position = (short)3,
+                            Skills = new[] { "Word", "Excel", "Accueil", "Orthographe", "Organisation", "Discrétion" },
+                            Tasks = new[] { "Répondre au téléphone", "Accueillir les visiteurs", "Rédiger des courriers", "Classer les dossiers", "Gérer l'agenda" },
+                            Title = "Secrétaire"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "fr",
+                            Position = (short)4,
+                            FeminineTitle = "Chauffeuse",
+                            Skills = new[] { "Permis B", "Conduite prudente", "Connaissance de la ville", "Ponctualité", "Petite mécanique", "Politesse" },
+                            Tasks = new[] { "Conduire des personnes en ville", "Transporter des marchandises", "Entretenir le véhicule", "Respecter les horaires", "Tenir le carnet de bord" },
+                            Title = "Chauffeur"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "fr",
+                            Position = (short)5,
+                            FeminineTitle = "Cuisinière",
+                            Skills = new[] { "Cuisine locale", "Hygiène", "Rapidité", "Pâtisserie", "Travail en équipe", "Organisation" },
+                            Tasks = new[] { "Préparer les plats", "Gérer le stock de la cuisine", "Nettoyer la cuisine", "Faire les achats", "Préparer les commandes" },
+                            Title = "Cuisinier"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "fr",
+                            Position = (short)6,
+                            FeminineTitle = "Serveuse",
+                            Skills = new[] { "Accueil", "Bonne mémoire", "Rapidité", "Sourire", "Travail en équipe", "Hygiène" },
+                            Tasks = new[] { "Accueillir les clients", "Prendre les commandes", "Servir à table", "Encaisser les clients", "Préparer la salle" },
+                            Title = "Serveur"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "fr",
+                            Position = (short)7,
+                            FeminineTitle = "Caissière",
+                            Skills = new[] { "Calcul rapide", "Honnêteté", "Logiciel de caisse", "Mobile Money", "Accueil", "Concentration" },
+                            Tasks = new[] { "Encaisser les clients", "Rendre la monnaie", "Compter la caisse le soir", "Encaisser par Mobile Money", "Accueillir les clients" },
+                            Title = "Caissier"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "fr",
+                            Position = (short)8,
+                            FeminineTitle = "Agente d'entretien",
+                            Skills = new[] { "Propreté", "Discrétion", "Ponctualité", "Repassage", "Produits d'entretien", "Autonomie" },
+                            Tasks = new[] { "Nettoyer les bureaux et les chambres", "Laver et repasser le linge", "Vider les poubelles", "Désinfecter les sanitaires", "Suivre le stock de produits" },
+                            Title = "Agent d'entretien"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "fr",
+                            Position = (short)9,
+                            FeminineTitle = "Agente de sécurité",
+                            Skills = new[] { "Vigilance", "Sang-froid", "Premiers secours", "Ponctualité", "Bonne condition physique", "Politesse" },
+                            Tasks = new[] { "Contrôler les entrées et les sorties", "Faire des rondes", "Tenir le registre des visiteurs", "Surveiller les caméras", "Alerter en cas de danger" },
+                            Title = "Agent de sécurité"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "fr",
+                            Position = (short)10,
+                            FeminineTitle = "Couturière",
+                            Skills = new[] { "Machine à coudre", "Coupe", "Retouches", "Broderie", "Précision", "Créativité" },
+                            Tasks = new[] { "Prendre les mesures", "Couper le tissu", "Coudre des vêtements sur mesure", "Faire les retouches", "Conseiller les clients" },
+                            Title = "Couturier"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "fr",
+                            Position = (short)11,
+                            FeminineTitle = "Coiffeuse",
+                            Skills = new[] { "Tresses", "Tissage", "Coupe", "Soins des cheveux", "Hygiène", "Sens du contact" },
+                            Tasks = new[] { "Accueillir les clients", "Faire des tresses et des tissages", "Couper les cheveux", "Conseiller sur les soins", "Nettoyer le salon" },
+                            Title = "Coiffeur"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "fr",
+                            Position = (short)12,
+                            FeminineTitle = "Maçonne",
+                            Skills = new[] { "Maçonnerie", "Carrelage", "Coffrage", "Lecture de plan", "Travail en équipe", "Endurance" },
+                            Tasks = new[] { "Monter des murs", "Préparer le béton", "Couler des dalles", "Poser des carreaux", "Lire un plan simple" },
+                            Title = "Maçon"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "fr",
+                            Position = (short)13,
+                            FeminineTitle = "Menuisière",
+                            Skills = new[] { "Travail du bois", "Mesures", "Machines à bois", "Vernis", "Précision", "Créativité" },
+                            Tasks = new[] { "Fabriquer des meubles", "Poser des portes et des fenêtres", "Prendre les mesures", "Réparer des meubles", "Faire des devis" },
+                            Title = "Menuisier"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "fr",
+                            Position = (short)14,
+                            FeminineTitle = "Électricienne",
+                            Skills = new[] { "Installation électrique", "Dépannage", "Lecture de schéma", "Sécurité", "Énergie solaire", "Rigueur" },
+                            Tasks = new[] { "Installer le courant dans une maison", "Trouver et réparer les pannes", "Poser des prises et des lampes", "Installer des groupes électrogènes", "Faire des devis" },
+                            Title = "Électricien"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "fr",
+                            Position = (short)15,
+                            FeminineTitle = "Plombière",
+                            Skills = new[] { "Plomberie", "Soudure", "Dépannage", "Sanitaires", "Autonomie", "Rapidité" },
+                            Tasks = new[] { "Installer des tuyaux", "Réparer les fuites", "Poser des sanitaires", "Déboucher les canalisations", "Faire des devis" },
+                            Title = "Plombier"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "fr",
+                            Position = (short)16,
+                            FeminineTitle = "Mécanicienne",
+                            Skills = new[] { "Mécanique auto", "Mécanique moto", "Diagnostic", "Électricité auto", "Outillage", "Rigueur" },
+                            Tasks = new[] { "Trouver les pannes", "Faire les vidanges", "Changer les pièces", "Réparer les freins", "Essayer les véhicules réparés" },
+                            Title = "Mécanicien"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "fr",
+                            Position = (short)17,
+                            FeminineTitle = "Soudeuse",
+                            Skills = new[] { "Soudure à l'arc", "Soudure au gaz", "Découpe", "Lecture de plan", "Sécurité", "Précision" },
+                            Tasks = new[] { "Souder des portails et des grilles", "Couper le métal", "Prendre les mesures", "Poncer et peindre", "Installer chez le client" },
+                            Title = "Soudeur"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "fr",
+                            Position = (short)18,
+                            Skills = new[] { "Peinture", "Enduit", "Finitions", "Travail en hauteur", "Propreté", "Rapidité" },
+                            Tasks = new[] { "Préparer les murs", "Peindre l'intérieur et l'extérieur", "Poser l'enduit", "Protéger et nettoyer le chantier", "Conseiller sur les couleurs" },
+                            Title = "Peintre en bâtiment"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "fr",
+                            Position = (short)19,
+                            FeminineTitle = "Livreuse",
+                            Skills = new[] { "Permis A", "Connaissance de la ville", "Ponctualité", "Mobile Money", "Prudence", "Politesse" },
+                            Tasks = new[] { "Livrer des colis à moto", "Préparer la tournée", "Encaisser à la livraison", "Appeler les clients", "Entretenir la moto" },
+                            Title = "Livreur"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "fr",
+                            Position = (short)20,
+                            FeminineTitle = "Commerciale",
+                            Skills = new[] { "Négociation", "Prospection", "Aisance à l'oral", "Suivi des clients", "Excel", "Persévérance" },
+                            Tasks = new[] { "Trouver de nouveaux clients", "Présenter les produits", "Négocier les prix", "Suivre les commandes", "Faire un rapport des ventes" },
+                            Title = "Commercial"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "fr",
+                            Position = (short)21,
+                            FeminineTitle = "Enseignante",
+                            Skills = new[] { "Pédagogie", "Patience", "Gestion de classe", "Aisance à l'oral", "Organisation", "Écoute" },
+                            Tasks = new[] { "Préparer les cours", "Faire la classe", "Corriger les devoirs", "Suivre les élèves en difficulté", "Rencontrer les parents" },
+                            Title = "Enseignant"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "fr",
+                            Position = (short)22,
+                            FeminineTitle = "Infirmière",
+                            Skills = new[] { "Soins infirmiers", "Premiers secours", "Hygiène", "Écoute", "Sang-froid", "Travail en équipe" },
+                            Tasks = new[] { "Accueillir les patients", "Faire les soins et les pansements", "Donner les traitements prescrits", "Prendre la tension et la température", "Tenir le dossier des patients" },
+                            Title = "Infirmier"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "fr",
+                            Position = (short)23,
+                            FeminineTitle = "Aide-soignante",
+                            Skills = new[] { "Hygiène", "Écoute", "Patience", "Discrétion", "Premiers secours", "Travail en équipe" },
+                            Tasks = new[] { "Aider les patients à se laver", "Distribuer les repas", "Refaire les lits", "Accompagner les patients", "Prévenir l'infirmier d'un problème" },
+                            Title = "Aide-soignant"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "fr",
+                            Position = (short)24,
+                            Skills = new[] { "Accueil", "Anglais", "Logiciel de réservation", "Présentation soignée", "Organisation", "Discrétion" },
+                            Tasks = new[] { "Accueillir les clients", "Prendre les réservations", "Répondre au téléphone", "Remettre les clés", "Préparer les factures" },
+                            Title = "Réceptionniste"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "fr",
+                            Position = (short)25,
+                            FeminineTitle = "Magasinière",
+                            Skills = new[] { "Gestion du stock", "Excel", "Inventaire", "Organisation", "Rigueur", "Bonne condition physique" },
+                            Tasks = new[] { "Recevoir les marchandises", "Ranger le magasin", "Préparer les commandes", "Faire l'inventaire", "Tenir les fiches de stock" },
+                            Title = "Magasinier"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "fr",
+                            Position = (short)26,
+                            Skills = new[] { "Patience", "Douceur", "Hygiène", "Premiers secours", "Jeux éducatifs", "Ponctualité" },
+                            Tasks = new[] { "Surveiller les enfants", "Préparer leurs repas", "Aider aux devoirs", "Donner le bain", "Accompagner à l'école" },
+                            Title = "Garde d'enfants"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "fr",
+                            Position = (short)27,
+                            FeminineTitle = "Téléconseillère",
+                            Skills = new[] { "Aisance au téléphone", "Écoute", "Patience", "Saisie rapide", "Anglais", "Maîtrise de soi" },
+                            Tasks = new[] { "Répondre aux appels des clients", "Résoudre leurs problèmes", "Noter les demandes", "Rappeler les clients", "Présenter les offres" },
+                            Title = "Téléconseiller"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "fr",
+                            Position = (short)28,
+                            FeminineTitle = "Technicienne informatique",
+                            Skills = new[] { "Windows", "Dépannage", "Réseaux", "Maintenance", "Pédagogie", "Office" },
+                            Tasks = new[] { "Réparer des ordinateurs", "Installer des logiciels", "Installer un réseau", "Aider les utilisateurs", "Sauvegarder les données" },
+                            Title = "Technicien informatique"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "fr",
+                            Position = (short)29,
+                            Skills = new[] { "Photoshop", "Illustrator", "Canva", "Créativité", "Impression", "Respect des délais" },
+                            Tasks = new[] { "Créer des affiches et des logos", "Retoucher des photos", "Préparer les fichiers pour l'impression", "Créer des images pour les réseaux sociaux", "Discuter du besoin avec le client" },
+                            Title = "Infographiste"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "fr",
+                            Position = (short)30,
+                            FeminineTitle = "Agricultrice",
+                            Skills = new[] { "Cultures vivrières", "Élevage", "Arrosage", "Connaissance des saisons", "Endurance", "Vente au marché" },
+                            Tasks = new[] { "Préparer le sol", "Semer et planter", "Entretenir les cultures", "Récolter", "Vendre la récolte" },
+                            Title = "Agriculteur"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "fr",
+                            Position = (short)31,
+                            Skills = new[] { "Facebook", "Instagram", "TikTok", "Canva", "Rédaction", "Créativité" },
+                            Tasks = new[] { "Publier sur les réseaux sociaux", "Répondre aux messages", "Créer des visuels", "Suivre les statistiques", "Animer une communauté" },
+                            Title = "Community manager"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "en",
+                            Position = (short)1,
+                            Skills = new[] { "Customer service", "Negotiation", "Quick arithmetic", "Stock control", "Mobile Money", "People skills" },
+                            Tasks = new[] { "Welcome and advise customers", "Run the till", "Arrange the shelves", "Count the stock", "Take Mobile Money payments" },
+                            Title = "Sales assistant"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "en",
+                            Position = (short)2,
+                            Skills = new[] { "Excel", "Sage", "Invoicing", "Tax returns", "Organisation", "Accuracy" },
+                            Tasks = new[] { "Record invoices", "Keep the cash book", "Follow up payments", "Prepare tax returns", "Reconcile bank statements" },
+                            Title = "Accountant"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "en",
+                            Position = (short)3,
+                            Skills = new[] { "Word", "Excel", "Reception", "Good spelling", "Organisation", "Discretion" },
+                            Tasks = new[] { "Answer the phone", "Welcome visitors", "Write letters", "File documents", "Manage the diary" },
+                            Title = "Secretary"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "en",
+                            Position = (short)4,
+                            Skills = new[] { "Driving licence B", "Safe driving", "Knowledge of the city", "Punctuality", "Basic mechanics", "Politeness" },
+                            Tasks = new[] { "Drive people around town", "Transport goods", "Look after the vehicle", "Keep to the schedule", "Fill in the logbook" },
+                            Title = "Driver"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "en",
+                            Position = (short)5,
+                            Skills = new[] { "Local cooking", "Hygiene", "Speed", "Baking", "Teamwork", "Organisation" },
+                            Tasks = new[] { "Prepare meals", "Manage the kitchen stock", "Clean the kitchen", "Buy the ingredients", "Prepare orders" },
+                            Title = "Cook"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "en",
+                            Position = (short)6,
+                            FeminineTitle = "Waitress",
+                            Skills = new[] { "Customer service", "Good memory", "Speed", "Friendly manner", "Teamwork", "Hygiene" },
+                            Tasks = new[] { "Welcome customers", "Take orders", "Serve at table", "Take payments", "Prepare the dining room" },
+                            Title = "Waiter"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "en",
+                            Position = (short)7,
+                            Skills = new[] { "Quick arithmetic", "Honesty", "Till software", "Mobile Money", "Customer service", "Concentration" },
+                            Tasks = new[] { "Take payments from customers", "Give change", "Count the till in the evening", "Take Mobile Money payments", "Welcome customers" },
+                            Title = "Cashier"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "en",
+                            Position = (short)8,
+                            Skills = new[] { "Cleanliness", "Discretion", "Punctuality", "Ironing", "Cleaning products", "Independence" },
+                            Tasks = new[] { "Clean offices and bedrooms", "Wash and iron clothes", "Empty the bins", "Disinfect the toilets", "Keep track of supplies" },
+                            Title = "Cleaner"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "en",
+                            Position = (short)9,
+                            Skills = new[] { "Alertness", "Calm under pressure", "First aid", "Punctuality", "Physical fitness", "Politeness" },
+                            Tasks = new[] { "Check people coming in and out", "Patrol the site", "Keep the visitors' book", "Watch the cameras", "Raise the alarm in case of danger" },
+                            Title = "Security guard"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "en",
+                            Position = (short)10,
+                            FeminineTitle = "Seamstress",
+                            Skills = new[] { "Sewing machine", "Cutting", "Alterations", "Embroidery", "Precision", "Creativity" },
+                            Tasks = new[] { "Take measurements", "Cut the fabric", "Sew made-to-measure clothes", "Make alterations", "Advise customers" },
+                            Title = "Tailor"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "en",
+                            Position = (short)11,
+                            Skills = new[] { "Braiding", "Weaving", "Cutting", "Hair care", "Hygiene", "People skills" },
+                            Tasks = new[] { "Welcome customers", "Braid and weave hair", "Cut hair", "Advise on hair care", "Clean the salon" },
+                            Title = "Hairdresser"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "en",
+                            Position = (short)12,
+                            Skills = new[] { "Bricklaying", "Tiling", "Formwork", "Plan reading", "Teamwork", "Stamina" },
+                            Tasks = new[] { "Build walls", "Mix concrete", "Cast slabs", "Lay tiles", "Read a simple plan" },
+                            Title = "Bricklayer"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "en",
+                            Position = (short)13,
+                            Skills = new[] { "Woodwork", "Measuring", "Wood machines", "Varnishing", "Precision", "Creativity" },
+                            Tasks = new[] { "Make furniture", "Fit doors and windows", "Take measurements", "Repair furniture", "Prepare quotes" },
+                            Title = "Carpenter"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "en",
+                            Position = (short)14,
+                            Skills = new[] { "Electrical installation", "Fault finding", "Diagram reading", "Safety", "Solar power", "Accuracy" },
+                            Tasks = new[] { "Wire a house", "Find and repair faults", "Fit sockets and lights", "Install generators", "Prepare quotes" },
+                            Title = "Electrician"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "en",
+                            Position = (short)15,
+                            Skills = new[] { "Plumbing", "Welding", "Repairs", "Bathroom fitting", "Independence", "Speed" },
+                            Tasks = new[] { "Install pipes", "Repair leaks", "Fit bathrooms", "Unblock drains", "Prepare quotes" },
+                            Title = "Plumber"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "en",
+                            Position = (short)16,
+                            Skills = new[] { "Car mechanics", "Motorbike mechanics", "Diagnosis", "Car electrics", "Tools", "Accuracy" },
+                            Tasks = new[] { "Find faults", "Change the oil", "Replace parts", "Repair brakes", "Test repaired vehicles" },
+                            Title = "Mechanic"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "en",
+                            Position = (short)17,
+                            Skills = new[] { "Arc welding", "Gas welding", "Cutting", "Plan reading", "Safety", "Precision" },
+                            Tasks = new[] { "Weld gates and grilles", "Cut metal", "Take measurements", "Sand and paint", "Install at the customer's home" },
+                            Title = "Welder"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "en",
+                            Position = (short)18,
+                            Skills = new[] { "Painting", "Filling", "Finishing", "Working at height", "Cleanliness", "Speed" },
+                            Tasks = new[] { "Prepare the walls", "Paint inside and outside", "Apply filler", "Protect and clean the site", "Advise on colours" },
+                            Title = "Painter and decorator"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "en",
+                            Position = (short)19,
+                            Skills = new[] { "Driving licence A", "Knowledge of the city", "Punctuality", "Mobile Money", "Safe driving", "Politeness" },
+                            Tasks = new[] { "Deliver parcels by motorbike", "Plan the round", "Take payment on delivery", "Call customers", "Look after the motorbike" },
+                            Title = "Delivery rider"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "en",
+                            Position = (short)20,
+                            Skills = new[] { "Negotiation", "Prospecting", "Public speaking", "Customer follow-up", "Excel", "Perseverance" },
+                            Tasks = new[] { "Find new customers", "Present the products", "Negotiate prices", "Follow up orders", "Report on sales" },
+                            Title = "Sales representative"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "en",
+                            Position = (short)21,
+                            Skills = new[] { "Teaching methods", "Patience", "Classroom management", "Public speaking", "Organisation", "Listening" },
+                            Tasks = new[] { "Prepare lessons", "Teach the class", "Mark homework", "Support struggling pupils", "Meet parents" },
+                            Title = "Teacher"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "en",
+                            Position = (short)22,
+                            Skills = new[] { "Nursing care", "First aid", "Hygiene", "Listening", "Calm under pressure", "Teamwork" },
+                            Tasks = new[] { "Welcome patients", "Give care and change dressings", "Give prescribed treatments", "Take blood pressure and temperature", "Keep patient records" },
+                            Title = "Nurse"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "en",
+                            Position = (short)23,
+                            Skills = new[] { "Hygiene", "Listening", "Patience", "Discretion", "First aid", "Teamwork" },
+                            Tasks = new[] { "Help patients wash", "Serve meals", "Make the beds", "Accompany patients", "Tell the nurse about any problem" },
+                            Title = "Nursing assistant"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "en",
+                            Position = (short)24,
+                            Skills = new[] { "Customer service", "French", "Booking software", "Smart appearance", "Organisation", "Discretion" },
+                            Tasks = new[] { "Welcome guests", "Take bookings", "Answer the phone", "Hand over the keys", "Prepare bills" },
+                            Title = "Receptionist"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "en",
+                            Position = (short)25,
+                            Skills = new[] { "Stock control", "Excel", "Stocktaking", "Organisation", "Accuracy", "Physical fitness" },
+                            Tasks = new[] { "Receive goods", "Keep the store tidy", "Prepare orders", "Do the stocktaking", "Keep the stock cards" },
+                            Title = "Storekeeper"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "en",
+                            Position = (short)26,
+                            Skills = new[] { "Patience", "Kindness", "Hygiene", "First aid", "Educational games", "Punctuality" },
+                            Tasks = new[] { "Look after children", "Prepare their meals", "Help with homework", "Give baths", "Take them to school" },
+                            Title = "Childminder"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "en",
+                            Position = (short)27,
+                            Skills = new[] { "Good phone manner", "Listening", "Patience", "Fast typing", "French", "Self-control" },
+                            Tasks = new[] { "Answer customer calls", "Solve their problems", "Record requests", "Call customers back", "Present offers" },
+                            Title = "Call centre agent"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "en",
+                            Position = (short)28,
+                            Skills = new[] { "Windows", "Troubleshooting", "Networks", "Maintenance", "Clear explanations", "Office" },
+                            Tasks = new[] { "Repair computers", "Install software", "Set up a network", "Help users", "Back up data" },
+                            Title = "IT technician"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "en",
+                            Position = (short)29,
+                            Skills = new[] { "Photoshop", "Illustrator", "Canva", "Creativity", "Printing", "Meeting deadlines" },
+                            Tasks = new[] { "Create posters and logos", "Retouch photos", "Prepare files for printing", "Create images for social media", "Discuss needs with the customer" },
+                            Title = "Graphic designer"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "en",
+                            Position = (short)30,
+                            Skills = new[] { "Food crops", "Livestock", "Watering", "Knowledge of the seasons", "Stamina", "Market selling" },
+                            Tasks = new[] { "Prepare the soil", "Sow and plant", "Look after the crops", "Harvest", "Sell the harvest" },
+                            Title = "Farmer"
+                        },
+                        new
+                        {
+                            CountryCode = "CM",
+                            Language = "en",
+                            Position = (short)31,
+                            Skills = new[] { "Facebook", "Instagram", "TikTok", "Canva", "Writing", "Creativity" },
+                            Tasks = new[] { "Post on social media", "Reply to messages", "Create visuals", "Follow the statistics", "Run an online community" },
+                            Title = "Community manager"
+                        });
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Cv.Persistence.OfferAnswerRecord", b =>
+                {
+                    b.Property<Guid>("OfferId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("offer_id");
+
+                    b.Property<string>("Demand")
+                        .HasMaxLength(60)
+                        .HasColumnType("text")
+                        .HasColumnName("demand");
+
+                    b.Property<DateTimeOffset>("AnsweredAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("answered_at");
+
+                    b.Property<string>("Level")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("text")
+                        .HasColumnName("level");
+
+                    b.Property<string>("Place")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("text")
+                        .HasColumnName("place");
+
+                    b.Property<string>("Statement")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("text")
+                        .HasColumnName("statement");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("OfferId", "Demand")
+                        .HasName("pk_offer_answers");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_offer_answers_user");
+
+                    b.ToTable("offer_answers", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_offer_answers_level", "level IN ('often','some','never')");
+                        });
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Cv.Persistence.OfferComparisonRecord", b =>
+                {
+                    b.Property<Guid>("OfferId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("offer_id");
+
+                    b.Property<string>("Demands")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("demands");
+
+                    b.Property<Guid>("JobId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("job_id");
+
+                    b.Property<DateTimeOffset>("RequestedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("requested_at");
+
+                    b.Property<string>("SourceHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("text")
+                        .HasColumnName("source_hash");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("OfferId")
+                        .HasName("pk_offer_comparisons");
+
+                    b.HasIndex("JobId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_offer_comparisons_job");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_offer_comparisons_user");
+
+                    b.ToTable("offer_comparisons", (string)null);
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Cv.Persistence.TailoredCvCompletedStepRecord", b =>
+                {
+                    b.Property<Guid>("TailoredCvId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tailored_cv_id");
+
+                    b.Property<string>("Step")
+                        .HasMaxLength(12)
+                        .HasColumnType("text")
+                        .HasColumnName("step");
+
+                    b.Property<DateTimeOffset>("CompletedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("completed_at");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("TailoredCvId", "Step")
+                        .HasName("pk_tailored_cv_completed_steps");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_tailored_cv_completed_steps_user");
+
+                    b.ToTable("tailored_cv_completed_steps", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_tailored_cv_completed_steps_step", "step IN ('profile','experiences','skills')");
+                        });
+                });
+
             modelBuilder.Entity("CvIa.Infrastructure.Cv.Persistence.TailoredCvContentRecord", b =>
                 {
                     b.Property<Guid>("TailoredCvId")
@@ -1083,6 +1984,43 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         .HasDatabaseName("ix_tailored_cvs_user_created");
 
                     b.ToTable("tailored_cvs", (string)null);
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Cv.Persistence.TailoredCvSourceRecord", b =>
+                {
+                    b.Property<Guid>("TailoredCvId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tailored_cv_id");
+
+                    b.Property<string>("Changes")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("changes");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Document")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("document");
+
+                    b.Property<int>("SchemaVersion")
+                        .HasColumnType("integer")
+                        .HasColumnName("schema_version");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("TailoredCvId")
+                        .HasName("pk_tailored_cv_sources");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_tailored_cv_sources_user");
+
+                    b.ToTable("tailored_cv_sources", (string)null);
                 });
 
             modelBuilder.Entity("CvIa.Infrastructure.Cv.Persistence.TailoredCvVersionRecord", b =>
@@ -1850,6 +2788,22 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CvIa.Infrastructure.Identity.Persistence.UserAdminRoleRecord", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<DateTimeOffset>("GrantedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("granted_at");
+
+                    b.HasKey("UserId")
+                        .HasName("pk_user_admin_roles");
+
+                    b.ToTable("user_admin_roles", (string)null);
+                });
+
             modelBuilder.Entity("CvIa.Infrastructure.Identity.Persistence.UserCountryChangeRecord", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2063,6 +3017,174 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                     b.ToTable("user_registrations", (string)null);
                 });
 
+            modelBuilder.Entity("CvIa.Infrastructure.JobApplications.Persistence.JobApplicationMessageRecord", b =>
+                {
+                    b.Property<Guid>("SendId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("send_id");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("text")
+                        .HasColumnName("body");
+
+                    b.Property<string>("Subject")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("text")
+                        .HasColumnName("subject");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("SendId")
+                        .HasName("pk_job_application_messages");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_job_application_messages_user");
+
+                    b.ToTable("job_application_messages", (string)null);
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.JobApplications.Persistence.JobApplicationRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Note")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("text")
+                        .HasColumnName("note");
+
+                    b.Property<Guid>("OfferId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("offer_id");
+
+                    b.Property<Guid?>("TailoredCvId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tailored_cv_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_job_applications");
+
+                    b.HasIndex("OfferId")
+                        .HasDatabaseName("ix_job_applications_offer");
+
+                    b.HasIndex("TailoredCvId")
+                        .HasDatabaseName("ix_job_applications_tailored_cv");
+
+                    b.HasIndex("UserId", "OfferId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_job_applications_user_offer");
+
+                    b.ToTable("job_applications", (string)null);
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.JobApplications.Persistence.JobApplicationSendRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("ApplicationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("application_id");
+
+                    b.Property<string>("Channel")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("text")
+                        .HasColumnName("channel");
+
+                    b.Property<string>("Recipient")
+                        .IsRequired()
+                        .HasMaxLength(2048)
+                        .HasColumnType("text")
+                        .HasColumnName("recipient");
+
+                    b.Property<DateTimeOffset>("SentAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("sent_at");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_job_application_sends");
+
+                    b.HasIndex("ApplicationId", "SentAt")
+                        .HasDatabaseName("ix_job_application_sends_application_sent");
+
+                    b.HasIndex("UserId", "SentAt")
+                        .HasDatabaseName("ix_job_application_sends_user_sent");
+
+                    b.ToTable("job_application_sends", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_job_application_sends_channel", "channel IN ('email','whatsapp','site')");
+                        });
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.JobApplications.Persistence.JobApplicationStepRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("ApplicationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("application_id");
+
+                    b.Property<DateTimeOffset?>("OccursAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("occurs_at");
+
+                    b.Property<DateTimeOffset>("RecordedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("recorded_at");
+
+                    b.Property<string>("Step")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("text")
+                        .HasColumnName("step");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_job_application_steps");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_job_application_steps_user");
+
+                    b.HasIndex("ApplicationId", "RecordedAt")
+                        .HasDatabaseName("ix_job_application_steps_application_recorded");
+
+                    b.ToTable("job_application_steps", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_job_application_steps_step", "step IN ('waiting','interview','refused','accepted')");
+                        });
+                });
+
             modelBuilder.Entity("CvIa.Infrastructure.JobOffers.Persistence.JobOfferLinkReadingRecord", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2255,6 +3377,16 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         .HasName("pk_processed_events");
 
                     b.ToTable("processed_events", (string)null);
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Admin.Persistence.AdminAuditChangeRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.Admin.Persistence.AdminAuditEntryRecord", null)
+                        .WithMany()
+                        .HasForeignKey("EntryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_admin_audit_changes_admin_audit_entries_entry_id");
                 });
 
             modelBuilder.Entity("CvIa.Infrastructure.Ai.Persistence.AiJobCompletedStepRecord", b =>
@@ -2469,6 +3601,16 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         .HasConstraintName("fk_cover_letter_versions_users_user_id");
                 });
 
+            modelBuilder.Entity("CvIa.Infrastructure.Cv.Persistence.CvChoiceListRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.Identity.Persistence.CountryRecord", null)
+                        .WithMany()
+                        .HasForeignKey("CountryCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_cv_choice_lists_countries_country_code");
+                });
+
             modelBuilder.Entity("CvIa.Infrastructure.Cv.Persistence.CvDraftRecord", b =>
                 {
                     b.HasOne("CvIa.Infrastructure.Identity.Persistence.UserRecord", null)
@@ -2529,6 +3671,74 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         .HasConstraintName("fk_global_cvs_users_user_id");
                 });
 
+            modelBuilder.Entity("CvIa.Infrastructure.Cv.Persistence.OccupationRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.Identity.Persistence.CountryRecord", null)
+                        .WithMany()
+                        .HasForeignKey("CountryCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_occupations_countries_country_code");
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Cv.Persistence.OfferAnswerRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.Cv.Persistence.OfferComparisonRecord", null)
+                        .WithMany()
+                        .HasForeignKey("OfferId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_offer_answers_offer_comparisons_offer_id");
+
+                    b.HasOne("CvIa.Infrastructure.Identity.Persistence.UserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_offer_answers_users_user_id");
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Cv.Persistence.OfferComparisonRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.Ai.Persistence.AiJobRecord", null)
+                        .WithMany()
+                        .HasForeignKey("JobId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_offer_comparisons_ai_jobs_job_id");
+
+                    b.HasOne("CvIa.Infrastructure.JobOffers.Persistence.JobOfferRecord", null)
+                        .WithOne()
+                        .HasForeignKey("CvIa.Infrastructure.Cv.Persistence.OfferComparisonRecord", "OfferId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_offer_comparisons_job_offers_offer_id");
+
+                    b.HasOne("CvIa.Infrastructure.Identity.Persistence.UserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_offer_comparisons_users_user_id");
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Cv.Persistence.TailoredCvCompletedStepRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.Cv.Persistence.TailoredCvRecord", null)
+                        .WithMany()
+                        .HasForeignKey("TailoredCvId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_tailored_cv_completed_steps_tailored_cvs_tailored_cv_id");
+
+                    b.HasOne("CvIa.Infrastructure.Identity.Persistence.UserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_tailored_cv_completed_steps_users_user_id");
+                });
+
             modelBuilder.Entity("CvIa.Infrastructure.Cv.Persistence.TailoredCvContentRecord", b =>
                 {
                     b.HasOne("CvIa.Infrastructure.Cv.Persistence.TailoredCvRecord", null)
@@ -2567,6 +3777,23 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_tailored_cvs_users_user_id");
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Cv.Persistence.TailoredCvSourceRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.Cv.Persistence.TailoredCvRecord", null)
+                        .WithOne()
+                        .HasForeignKey("CvIa.Infrastructure.Cv.Persistence.TailoredCvSourceRecord", "TailoredCvId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_tailored_cv_sources_tailored_cvs_tailored_cv_id");
+
+                    b.HasOne("CvIa.Infrastructure.Identity.Persistence.UserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_tailored_cv_sources_users_user_id");
                 });
 
             modelBuilder.Entity("CvIa.Infrastructure.Cv.Persistence.TailoredCvVersionRecord", b =>
@@ -2737,6 +3964,16 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         .HasConstraintName("fk_session_states_sessions_user_id_session_id");
                 });
 
+            modelBuilder.Entity("CvIa.Infrastructure.Identity.Persistence.UserAdminRoleRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.Identity.Persistence.UserRecord", null)
+                        .WithOne()
+                        .HasForeignKey("CvIa.Infrastructure.Identity.Persistence.UserAdminRoleRecord", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_admin_roles_users_user_id");
+                });
+
             modelBuilder.Entity("CvIa.Infrastructure.Identity.Persistence.UserCountryChangeRecord", b =>
                 {
                     b.HasOne("CvIa.Infrastructure.Identity.Persistence.CountryRecord", null)
@@ -2812,6 +4049,79 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_user_registrations_users_user_id");
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.JobApplications.Persistence.JobApplicationMessageRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.JobApplications.Persistence.JobApplicationSendRecord", null)
+                        .WithOne()
+                        .HasForeignKey("CvIa.Infrastructure.JobApplications.Persistence.JobApplicationMessageRecord", "SendId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_job_application_messages_job_application_sends_send_id");
+
+                    b.HasOne("CvIa.Infrastructure.Identity.Persistence.UserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_job_application_messages_users_user_id");
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.JobApplications.Persistence.JobApplicationRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.JobOffers.Persistence.JobOfferRecord", null)
+                        .WithMany()
+                        .HasForeignKey("OfferId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_job_applications_job_offers_offer_id");
+
+                    b.HasOne("CvIa.Infrastructure.Cv.Persistence.TailoredCvRecord", null)
+                        .WithMany()
+                        .HasForeignKey("TailoredCvId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_job_applications_tailored_cvs_tailored_cv_id");
+
+                    b.HasOne("CvIa.Infrastructure.Identity.Persistence.UserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_job_applications_users_user_id");
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.JobApplications.Persistence.JobApplicationSendRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.JobApplications.Persistence.JobApplicationRecord", null)
+                        .WithMany()
+                        .HasForeignKey("ApplicationId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_job_application_sends_job_applications_application_id");
+
+                    b.HasOne("CvIa.Infrastructure.Identity.Persistence.UserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_job_application_sends_users_user_id");
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.JobApplications.Persistence.JobApplicationStepRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.JobApplications.Persistence.JobApplicationRecord", null)
+                        .WithMany()
+                        .HasForeignKey("ApplicationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_job_application_steps_job_applications_application_id");
+
+                    b.HasOne("CvIa.Infrastructure.Identity.Persistence.UserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_job_application_steps_users_user_id");
                 });
 
             modelBuilder.Entity("CvIa.Infrastructure.JobOffers.Persistence.JobOfferRecord", b =>

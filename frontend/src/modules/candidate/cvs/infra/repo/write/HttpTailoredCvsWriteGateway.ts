@@ -1,6 +1,10 @@
 import { HttpProvider } from "@/infrastructure/http/HttpProvider";
 
 import type { TailoredCvsWriteGateway } from "../../../gateway/write/TailoredCvsWriteGateway";
+import type { AnswerOfferQuestionsCommand } from "../../../usecases/answer-offer-questions/AnswerOfferQuestionsCommand";
+import type { AnswerOfferQuestionsResponse } from "../../../usecases/answer-offer-questions/AnswerOfferQuestionsResponse";
+import type { RequestOfferComparisonCommand } from "../../../usecases/request-offer-comparison/RequestOfferComparisonCommand";
+import type { RequestOfferComparisonResponse } from "../../../usecases/request-offer-comparison/RequestOfferComparisonResponse";
 import type { DeleteTailoredCvCommand } from "../../../usecases/delete-tailored-cv/DeleteTailoredCvCommand";
 import type { DuplicateTailoredCvCommand } from "../../../usecases/duplicate-tailored-cv/DuplicateTailoredCvCommand";
 import type { RenameTailoredCvCommand } from "../../../usecases/rename-tailored-cv/RenameTailoredCvCommand";
@@ -14,7 +18,6 @@ import type { EditTailoredCvCommand } from "../../../usecases/edit-tailored-cv/E
 import type { EditTailoredCvResponse } from "../../../usecases/edit-tailored-cv/EditTailoredCvResponse";
 import type { RequestCoverLetterCommand } from "../../../usecases/request-cover-letter/RequestCoverLetterCommand";
 import type { RequestCoverLetterResponse } from "../../../usecases/request-cover-letter/RequestCoverLetterResponse";
-import type { RequestTailoredCvFromDraftCommand } from "../../../usecases/request-tailored-cv-from-draft/RequestTailoredCvFromDraftCommand";
 import type { RestoreCoverLetterVersionCommand } from "../../../usecases/restore-cover-letter-version/RestoreCoverLetterVersionCommand";
 import type { RestoreTailoredCvVersionCommand } from "../../../usecases/restore-tailored-cv-version/RestoreTailoredCvVersionCommand";
 import type { UpdateTailoredCvsCommand } from "../../../usecases/update-tailored-cvs/UpdateTailoredCvsCommand";
@@ -22,14 +25,16 @@ import type { UpdateTailoredCvsResponse } from "../../../usecases/update-tailore
 import { cvsApiRoutes } from "../api-routes/cvs-api-routes";
 import { CvsFactory } from "../factory/CvsFactory";
 import type {
+  AnswerOfferQuestionsApiDto,
+  AnswerOfferQuestionsApiRequest,
+  RequestOfferComparisonApiDto,
+  RequestOfferComparisonApiRequest,
   EditCoverLetterApiDto,
   EditCoverLetterApiRequest,
   EditTailoredCvApiDto,
   EditTailoredCvApiRequest,
   RequestCoverLetterApiDto,
   RequestCoverLetterApiRequest,
-  RequestTailoredCvFromDraftApiDto,
-  RequestTailoredCvFromDraftApiRequest,
   UpdateTailoredCvsApiDto,
   UpdateTailoredCvsApiRequest,
   DuplicateTailoredCvApiRequest,
@@ -43,6 +48,30 @@ export class HttpTailoredCvsWriteGateway
   extends HttpProvider
   implements TailoredCvsWriteGateway
 {
+  async requestOfferComparison(
+    command: RequestOfferComparisonCommand,
+  ): Promise<RequestOfferComparisonResponse> {
+    return this.postWithResult<
+      RequestOfferComparisonApiDto,
+      RequestOfferComparisonApiRequest
+    >({
+      url: cvsApiRoutes.offerComparison(command.offerId),
+      command: { language: command.language },
+    });
+  }
+
+  async answerOfferQuestions(
+    command: AnswerOfferQuestionsCommand,
+  ): Promise<AnswerOfferQuestionsResponse> {
+    return this.putWithResult<
+      AnswerOfferQuestionsApiDto,
+      AnswerOfferQuestionsApiRequest
+    >({
+      url: cvsApiRoutes.offerAnswers(command.offerId),
+      command: { answers: command.answers },
+    });
+  }
+
   async requestTailoredCv(
     command: RequestTailoredCvCommand,
   ): Promise<RequestTailoredCvResponse> {
@@ -85,23 +114,6 @@ export class HttpTailoredCvsWriteGateway
   async deleteTailoredCv(command: DeleteTailoredCvCommand): Promise<void> {
     await this.deleteWithResult({
       url: cvsApiRoutes.myTailoredCv(command.tailoredCvId),
-    });
-  }
-
-  async requestTailoredCvFromDraft(
-    command: RequestTailoredCvFromDraftCommand,
-  ): Promise<RequestTailoredCvResponse> {
-    return this.postWithResult<
-      RequestTailoredCvFromDraftApiDto,
-      RequestTailoredCvFromDraftApiRequest
-    >({
-      url: cvsApiRoutes.tailoredCvsFromDraft,
-      command: {
-        id: command.tailoredCvId,
-        offerId: command.offerId,
-        language: command.language,
-      },
-      idempotencyKey: command.idempotencyKey,
     });
   }
 

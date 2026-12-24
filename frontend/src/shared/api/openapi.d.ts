@@ -259,6 +259,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/job-offers/{offerId}/application-draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Proposer le message et le destinataire d'une candidature */
+        get: operations["GetApplicationDraft"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/otp/request": {
         parameters: {
             query?: never;
@@ -389,9 +406,27 @@ export interface paths {
         get: operations["GetMyGlobalCv"];
         /** Enregistrer son CV global modifié à la main (version lue obligatoire) */
         put: operations["EditGlobalCv"];
-        post?: never;
-        /** Supprimer son CV global, sa photo et sa mise en page */
+        /** Créer son CV global avec ses propres réponses (gratuit, sans IA) */
+        post: operations["CreateGlobalCv"];
+        /** Supprimer son CV global, sa photo et sa mise en page (l'identité reste pour le prochain) */
         delete: operations["DeleteGlobalCv"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/cv/choices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lire les réponses proposées dans son pays : métiers, tâches, atouts, villes, diplômes et langues */
+        get: operations["GetMyCvChoices"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -830,6 +865,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/job-offers/{offerId}/comparison": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lire ce que l'offre demande : ce qui est dans le CV, ce qui reste à préciser et les réponses données */
+        get: operations["GetMyOfferComparison"];
+        put?: never;
+        /** Comparer une offre à son CV global (gratuit) ; rend la comparaison existante si rien n'a changé */
+        post: operations["RequestOfferComparison"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/job-offers/{offerId}/answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Répondre aux questions de l'offre (gratuit) ; un oui entre au CV global */
+        put: operations["AnswerOfferQuestions"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/cv/layout": {
         parameters: {
             query?: never;
@@ -1104,6 +1174,110 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/applications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Suivre ses candidatures : à envoyer et envoyées */
+        get: operations["ListMyApplications"];
+        put?: never;
+        /** Postuler à une offre, par e-mail, ou noter un envoi fait par WhatsApp ou sur leur site */
+        post: operations["SendApplication"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/applications/{applicationId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lire une candidature : envois, étapes et note */
+        get: operations["GetMyApplication"];
+        put?: never;
+        post?: never;
+        /** Supprimer une candidature du suivi (un e-mail déjà parti reste chez l'employeur) */
+        delete: operations["DeleteApplication"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/applications/{applicationId}/follow-up-draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Proposer le message d'une relance */
+        get: operations["GetFollowUpDraft"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/applications/{applicationId}/follow-ups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Relancer un employeur (24 h entre deux envois, 3 relances au plus) */
+        post: operations["SendFollowUp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/applications/{applicationId}/steps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Noter une étape : entretien, refusée, acceptée, ou de nouveau en attente */
+        post: operations["RecordApplicationStep"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/applications/{applicationId}/note": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Écrire sa note sur une candidature */
+        put: operations["WriteApplicationNote"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1136,6 +1310,135 @@ export interface components {
             status: string;
             /** @description Code de l'échec (ex. GLOBAL_CV_EXISTS, AI_UNAVAILABLE), seulement si failed. */
             errorCode: null | string;
+        };
+        /** @description UC-068 : les réponses aux questions de l'offre (1 à 8). */
+        AnswerOfferQuestionsRequest: {
+            answers: components["schemas"]["OfferAnswerRequest"][];
+        };
+        /** @description IsGlobalCvEnriched : au moins un oui est entré au CV global (R5). */
+        AnswerOfferQuestionsResponse: {
+            /** Format: uuid */
+            offerId: string;
+            isGlobalCvEnriched: boolean;
+        };
+        /** @description La candidature après un changement : sa nouvelle version (à renvoyer pour écrire la note) et son étape. */
+        ApplicationChangedResponse: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            version: number;
+            stage: string;
+        };
+        /**
+         * @description Le message proposé, à relire. string ApplicationDraftReadModel.Channel : la manière proposée d'après l'annonce. string ApplicationDraftReadModel.RecipientEmail,
+         *     string ApplicationDraftReadModel.RecipientPhone et string ApplicationDraftReadModel.OfferUrl : vides si l'annonce ne les donne pas. string? ApplicationDraftReadModel.ReplyTo : l'adresse vérifiée du
+         *     compte, `null` sinon (l'e-mail est alors refusé, UC-090 R6).
+         */
+        ApplicationDraftReadModel: {
+            channel: string;
+            recipientEmail: string;
+            recipientPhone: string;
+            offerUrl: string;
+            subject: string;
+            emailBody: string;
+            whatsAppBody: string;
+            cvLanguage: string;
+            hasLetter: boolean;
+            replyTo: null | string;
+        };
+        /**
+         * @description Une candidature. string ApplicationReadModel.Stage : `sent`, `interview` (avec DateTimeOffset? ApplicationReadModel.InterviewAt), `refused` ou `accepted`.
+         *     Guid? ApplicationReadModel.TailoredCvId est `null` pour le CV global, ou si le CV adapté a été supprimé depuis. Envois et étapes du plus ancien au
+         *     plus récent.
+         */
+        ApplicationReadModel: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            offerId: string;
+            /** Format: uuid */
+            tailoredCvId: null | string;
+            title: string;
+            company: string;
+            location: string;
+            /** Format: date */
+            deadline: null | string;
+            stage: string;
+            /** Format: date-time */
+            interviewAt: null | string;
+            isFollowUpDue: boolean;
+            canFollowUp: boolean;
+            note: string;
+            /** Format: int32 */
+            version: number;
+            sends: components["schemas"]["ApplicationSendReadModel"][];
+            steps: components["schemas"]["ApplicationStepReadModel"][];
+        };
+        ApplicationSendReadModel: {
+            /** Format: uuid */
+            id: string;
+            channel: string;
+            recipient: string;
+            subject: string;
+            body: string;
+            /** Format: date-time */
+            sentAt: string;
+        };
+        /** @description La candidature et son envoi, une fois partis. */
+        ApplicationSentResponse: {
+            /** Format: uuid */
+            applicationId: string;
+            /** Format: uuid */
+            sendId: string;
+        };
+        /**
+         * @description UC-091 : IReadOnlyList&lt;ApplicationToSend&gt; ApplicationsReadModel.ToSend, les CV adaptés prêts sans candidature (R1), et IReadOnlyList&lt;ApplicationSummary&gt; ApplicationsReadModel.Sent, les candidatures, la dernière envoyée en
+         *     haut. int ApplicationsReadModel.SentThisMonth : celles nées ce mois-ci (UTC).
+         */
+        ApplicationsReadModel: {
+            /** Format: int32 */
+            sentThisMonth: number;
+            toSend: components["schemas"]["ApplicationToSend"][];
+            sent: components["schemas"]["ApplicationSummary"][];
+        };
+        ApplicationStepReadModel: {
+            /** Format: uuid */
+            id: string;
+            step: string;
+            /** Format: date-time */
+            occursAt: null | string;
+            /** Format: date-time */
+            recordedAt: string;
+        };
+        /** @description Une carte du suivi. */
+        ApplicationSummary: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            offerId: string;
+            title: string;
+            company: string;
+            stage: string;
+            /** Format: date-time */
+            interviewAt: null | string;
+            channel: string;
+            /** Format: int32 */
+            sends: number;
+            /** Format: date-time */
+            lastSentAt: string;
+            isFollowUpDue: boolean;
+        };
+        ApplicationToSend: {
+            /** Format: uuid */
+            offerId: string;
+            /** Format: uuid */
+            tailoredCvId: string;
+            title: string;
+            company: string;
+            /** Format: date */
+            deadline: null | string;
+            /** Format: date-time */
+            readyAt: string;
         };
         /** @description Le nouveau pays du compte connecté (UC-007b). */
         ChangeCountryRequest: {
@@ -1237,6 +1540,23 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
+        /** @description UC-038 : le premier CV, écrit par le candidat. L'id vient du front (UUID v7). */
+        CreateGlobalCvRequest: {
+            /**
+             * Format: uuid
+             * @description L'id du CV à créer ; le même envoi répété rend le même CV.
+             */
+            id: string;
+            /** @description Le contenu complet du CV ; le nom est obligatoire. */
+            document: components["schemas"]["CvDocument"];
+        };
+        /** @description Le CV global créé et sa version. */
+        CreateGlobalCvResponse: {
+            /** Format: uuid */
+            globalCvId: string;
+            /** Format: int32 */
+            version: number;
+        };
         /** @description Un mouvement de crédits. */
         CreditEntryReadModel: {
             /**
@@ -1290,6 +1610,17 @@ export interface components {
             currency: null | string;
             /** @description Les packs ; vide si la recharge n'est pas ouverte dans le pays (R6). */
             packs: components["schemas"]["CreditPackReadModel"][];
+        };
+        /** @description UC-039 : les réponses proposées dans un pays ; des listes vides si rien n'y est préparé (le candidat écrit alors ses réponses). */
+        CvChoicesReadModel: {
+            /** @description Les métiers, dans l'ordre d'affichage. */
+            occupations: components["schemas"]["OccupationReadModel"][];
+            /** @description Les villes. */
+            cities: string[];
+            /** @description Les diplômes, du premier au plus élevé. */
+            degrees: string[];
+            /** @description Les langues parlées dans le pays. */
+            languages: string[];
         };
         /**
          * @description Le contenu d'un CV, section par section (CVG-01 : 9 sections). Un texte absent est une chaîne vide, une section passée est une liste vide
@@ -1573,6 +1904,12 @@ export interface components {
         };
         /** Format: binary */
         IFormFile: string;
+        /** @description UC-090 R5 : comment joindre l'employeur, tel qu'écrit dans l'annonce. Un texte vide = absent. */
+        JobOfferContact: {
+            email: string;
+            phone: string;
+            url: string;
+        };
         /** @description Le score sur 100, les compétences de l'offre présentes dans le CV et celles qui manquent. */
         JobOfferMatchResult: {
             /** Format: int32 */
@@ -1599,6 +1936,7 @@ export interface components {
         /**
          * @description UC-053 : la fiche d'une offre, telle que lue puis corrigée par le candidat. Un champ non trouvé reste vide, jamais inventé (R1).
          *     string JobOfferSheet.ContractType : un des IReadOnlyList&lt;string&gt; JobOfferSheetRules.ContractTypes, ou vide. string JobOfferSheet.Language : `fr` ou `en`.
+         *     JobOfferContact? JobOfferSheet.Contact (UC-090) : gardé seulement s'il est écrit dans l'annonce, `null` sinon.
          */
         JobOfferSheet: {
             title: string;
@@ -1612,6 +1950,7 @@ export interface components {
             language: string;
             /** Format: date */
             deadline: null | string;
+            contact?: null | components["schemas"]["JobOfferContact"];
         };
         /** @description Le profil affiché par le front : jamais d'empreinte ni de date d'inscription. */
         MeReadModel: {
@@ -1632,6 +1971,8 @@ export interface components {
             emailVerified: boolean;
             /** @description Vrai si un compte Google est lié. */
             hasGoogleSignIn: boolean;
+            /** @description Vrai si le compte a le rôle admin : le front propose alors l'espace d'administration. */
+            isAdmin: boolean;
         };
         /** @description Le solde et les derniers mouvements, du plus récent au plus ancien (UC-021 R9). */
         MyCreditsReadModel: {
@@ -1647,6 +1988,57 @@ export interface components {
             offered: number;
             /** @description Les 50 derniers mouvements. */
             entries: components["schemas"]["CreditEntryReadModel"][];
+        };
+        /** @description Un métier proposé. */
+        OccupationReadModel: {
+            /** @description Le nom du métier. */
+            title: string;
+            /** @description Sa forme féminine, ou null si elle est la même. */
+            feminineTitle: null | string;
+            /** @description Les tâches à cocher. */
+            tasks: string[];
+            /** @description Les atouts à cocher. */
+            skills: string[];
+        };
+        /** @description Une réponse : `often`, `some` ou `never`, et l'entreprise choisie (vide : ailleurs). */
+        OfferAnswerReadModel: {
+            demand: string;
+            level: string;
+            place: string;
+        };
+        /**
+         * @description Une réponse : la demande, le niveau (often, some ou never), l'entreprise du poste (vide : ailleurs) et la phrase lue avant de confirmer
+         *     (vide pour never).
+         */
+        OfferAnswerRequest: {
+            demand: string;
+            level: string;
+            place?: null | string;
+            statement?: null | string;
+        };
+        /**
+         * @description UC-068 : string OfferComparisonReadModel.Status vaut `none`, `comparing`, `ready`, `outdated` (l'offre ou le CV a changé) ou `failed`.
+         *     Prête : les demandes, les réponses déjà données, les entreprises du CV où situer un oui, et si l'offre est loin du CV (R8).
+         */
+        OfferComparisonReadModel: {
+            status: string;
+            demands: components["schemas"]["OfferDemand"][];
+            answers: components["schemas"]["OfferAnswerReadModel"][];
+            places: string[];
+            isFar: boolean;
+        };
+        /**
+         * @description UC-068 : une demande de l'offre, trouvée dans le CV (string OfferDemand.FoundIn : la section, string OfferDemand.FoundAt : l'entreprise ou l'école),
+         *     ou à préciser par une question. Un oui écrit string OfferDemand.Statement, un « un peu » string OfferDemand.HelpStatement ; vides : la compétence seule.
+         */
+        OfferDemand: {
+            label: string;
+            foundIn: string;
+            foundAt: string;
+            question: string;
+            statement: string;
+            helpStatement: string;
+            isFound?: boolean;
         };
         /** @description Les moyens de paiement ouverts dans le pays du compte, dans l'ordre d'affichage. */
         PaymentMethodsReadModel: {
@@ -1696,6 +2088,14 @@ export interface components {
             instance?: null | string;
         };
         ReadOnlyMemoryOfbyte: string;
+        /** @description UC-091 : l'étape notée. DateTimeOffset? RecordApplicationStepRequest.OccursAt : la date de l'entretien, seulement pour `interview`. */
+        RecordApplicationStepRequest: {
+            /** Format: uuid */
+            id: string;
+            step: string;
+            /** Format: date-time */
+            occursAt?: null | string;
+        };
         /** @description UC-061 : le nouveau titre (1 à 60 caractères) et la `version` lue. */
         RenameTailoredCvRequest: {
             /** Format: int32 */
@@ -1763,6 +2163,17 @@ export interface components {
         RequestEmailConfirmationRequest: {
             /** @description L'adresse e-mail à confirmer (254 caractères au plus) ; elle est gardée en minuscules. */
             email: string;
+        };
+        /** @description UC-068 : la langue des questions (fr ou en). */
+        RequestOfferComparisonRequest: {
+            language: string;
+        };
+        /** @description La comparaison lancée, ou celle qui vaut déjà : à lire par `GET /me/job-offers/{id}/comparison`. */
+        RequestOfferComparisonResponse: {
+            /** Format: uuid */
+            offerId: string;
+            /** Format: uuid */
+            jobId: string;
         };
         /** @description Le code est parti. Durées relatives, sans identifiant ni indice sur l'existence d'un compte. */
         RequestOtpCodeBody: {
@@ -1924,6 +2335,35 @@ export interface components {
             textColor: null | string;
             background: null | string;
         };
+        /** @description UC-090 : postuler. Les ids viennent du front (UUID v7) ; sans Guid? SendApplicationRequest.TailoredCvId, le CV global part. */
+        SendApplicationRequest: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            sendId: string;
+            /** Format: uuid */
+            offerId: string;
+            /** Format: uuid */
+            tailoredCvId?: null | string;
+            /** @description email (envoyé par CV IA), whatsapp ou site (déjà envoyé par le candidat). */
+            channel: string;
+            /** @description L'adresse, le numéro international ou la page de l'employeur ; vide permis pour whatsapp et site. */
+            recipient: string;
+            /** @description L'objet de l'e-mail ; ignoré ailleurs. */
+            subject: string;
+            body: string;
+            /** @description Joindre la lettre du CV adapté (e-mail seulement). */
+            withLetter?: boolean;
+        };
+        /** @description UC-092 : relancer. Mêmes champs que le premier envoi, sans l'offre ni le CV. */
+        SendFollowUpRequest: {
+            /** Format: uuid */
+            sendId: string;
+            channel: string;
+            recipient: string;
+            subject: string;
+            body: string;
+        };
         /** @description Le visiteur est connecté. Les jetons sont dans les cookies, jamais ici. */
         SignInWithOtpBody: {
             /**
@@ -2032,7 +2472,7 @@ export interface components {
         };
         /**
          * @description Un CV adapté. string TailoredCvReadModel.Status : `generating`, `ready` ou `failed` (avec string? TailoredCvReadModel.ErrorCode). Prêt : le document,
-         *     sa langue, le score avant et après, et les compétences de l'offre encore absentes (IReadOnlyList&lt;string&gt; TailoredCvReadModel.Missing, CVA-03).
+         *     sa langue, le score avant et après, et les compétences de l'offre encore absentes (IReadOnlyList&lt;string&gt; TailoredCvReadModel.Missing, CVA-03), le CV global d'origine et les changements (UC-069 R10 ; `null` pour un ancien CV adapté).
          */
         TailoredCvReadModel: {
             /** Format: uuid */
@@ -2053,6 +2493,9 @@ export interface components {
             version: number;
             /** Format: date-time */
             createdAt: string;
+            progress?: null | components["schemas"]["TailoringProgress"];
+            original?: null | components["schemas"]["CvDocument"];
+            changes?: null | components["schemas"]["TailoringChange"][];
         };
         /** @description Une carte de Mes CV : titre « Poste · Entreprise », statut, score après, date ; l'offre sert à l'avertissement de UC-060 R10. */
         TailoredCvSummary: {
@@ -2066,6 +2509,26 @@ export interface components {
             scoreAfter: null | number;
             /** Format: date-time */
             createdAt: string;
+        };
+        /**
+         * @description UC-069 R10 : un changement. int TailoringChange.Entry : le poste concerné pour une mission ou un intitulé. IReadOnlyList&lt;string&gt; TailoringChange.Before vide : la ligne
+         *     n'était pas dans l'ancien CV. La raison est la demande de l'offre (string? TailoringChange.Demand) ou la réponse du candidat (string? TailoringChange.Answer).
+         */
+        TailoringChange: {
+            section: string;
+            /** Format: int32 */
+            entry: number;
+            before: string[];
+            after: string[];
+            demand?: null | string;
+            answer?: null | string;
+        };
+        /**
+         * @description UC-069 R9 : l'adaptation en cours. IReadOnlyList&lt;string&gt; TailoringProgress.Steps : les étapes terminées (`profile`, `experiences`, `skills`). Le texte
+         *     ne se lit qu'une fois le CV prêt et payé.
+         */
+        TailoringProgress: {
+            steps: string[];
         };
         /** @description Le texte, à relire et corriger avant de valider (CVG-02). */
         TranscribeAudioResponse: {
@@ -2086,6 +2549,11 @@ export interface components {
             contentType: string;
             /** @description Vrai si elle remplace une photo (et efface sa retouche). */
             isReplaced: boolean;
+        };
+        WriteApplicationNoteRequest: {
+            /** Format: int32 */
+            version: number;
+            note: string;
         };
     };
     responses: never;
@@ -2993,6 +3461,48 @@ export interface operations {
             };
         };
     };
+    GetApplicationDraft: {
+        parameters: {
+            query?: {
+                tailoredCvId?: string;
+            };
+            header?: never;
+            path: {
+                offerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationDraftReadModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     RequestOtpCode: {
         parameters: {
             query?: never;
@@ -3472,6 +3982,75 @@ export interface operations {
             };
         };
     };
+    CreateGlobalCv: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateGlobalCvRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreateGlobalCvResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     DeleteGlobalCv: {
         parameters: {
             query?: never;
@@ -3501,6 +4080,55 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetMyCvChoices: {
+        parameters: {
+            query: {
+                language: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CvChoicesReadModel"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4677,6 +5305,15 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
         };
     };
     ListMyTailoredCvVersions: {
@@ -4758,6 +5395,15 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
         };
     };
     ListMyTailoredCvUpdates: {
@@ -4822,6 +5468,15 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4915,6 +5570,15 @@ export interface operations {
             };
             /** @description Unprocessable Entity */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5069,6 +5733,197 @@ export interface operations {
             };
             /** @description Unprocessable Entity */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetMyOfferComparison: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                offerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OfferComparisonReadModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    RequestOfferComparison: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                offerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestOfferComparisonRequest"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestOfferComparisonResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AnswerOfferQuestions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                offerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnswerOfferQuestionsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnswerOfferQuestionsResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6005,6 +6860,399 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CorrectJobOfferSheetResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ListMyApplications: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationsReadModel"];
+                };
+            };
+        };
+    };
+    SendApplication: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendApplicationRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationSentResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetMyApplication: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                applicationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationReadModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    DeleteApplication: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                applicationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetFollowUpDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                applicationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationDraftReadModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    SendFollowUp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                applicationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SendFollowUpRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationSentResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    RecordApplicationStep: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                applicationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecordApplicationStepRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationChangedResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    WriteApplicationNote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                applicationId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WriteApplicationNoteRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApplicationChangedResponse"];
                 };
             };
             /** @description Bad Request */

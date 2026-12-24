@@ -90,3 +90,41 @@ public sealed record EditCoverLetterRequest
     [Range(0, int.MaxValue)]
     public required int Version { get; init; }
 }
+
+/// <summary>UC-068 : la langue des questions (fr ou en).</summary>
+public sealed record RequestOfferComparisonRequest
+{
+    [Required]
+    [RegularExpression("^(fr|en)$")]
+    public required string Language { get; init; }
+}
+
+/// <summary>UC-068 : les réponses aux questions de l'offre (1 à 8).</summary>
+public sealed record AnswerOfferQuestionsRequest
+{
+    [Required]
+    [MinLength(1)]
+    [MaxLength(8)]
+    public required IReadOnlyList<OfferAnswerRequest> Answers { get; init; }
+}
+
+/// <summary>
+/// Une réponse : la demande, le niveau (often, some ou never), l'entreprise du poste (vide : ailleurs) et la phrase lue avant de confirmer
+/// (vide pour never).
+/// </summary>
+public sealed record OfferAnswerRequest
+{
+    [Required]
+    [MaxLength(60)]
+    public required string Demand { get; init; }
+
+    [Required]
+    [RegularExpression("^(often|some|never)$")]
+    public required string Level { get; init; }
+
+    [MaxLength(120)]
+    public string? Place { get; init; }
+
+    [MaxLength(120)]
+    public string? Statement { get; init; }
+}

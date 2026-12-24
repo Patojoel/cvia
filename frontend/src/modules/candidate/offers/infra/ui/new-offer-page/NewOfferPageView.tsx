@@ -1,3 +1,4 @@
+import { Tabs as TabsPrimitive } from "@base-ui/react/tabs";
 import {
   CameraIcon,
   ImageUpIcon,
@@ -7,7 +8,7 @@ import {
 } from "lucide-react";
 import { useId, useRef } from "react";
 
-import { AppShellActionBar } from "@/components/app-shell";
+import { AppShellHero } from "@/components/app-shell";
 import {
   OfferCaptureIllustration,
   OfferLinkIllustration,
@@ -22,18 +23,20 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { Pill } from "@/components/ui/pill";
 import { Spinner } from "@/components/ui/spinner";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
+import { Tile } from "@/components/ui/tile-grid";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
 import { OFFER_SOURCE_TABS } from "../../../models/offerInput";
 import { useNewOfferPage } from "./useNewOfferPage";
 
-const TAB_ICONS = {
-  link: LinkIcon,
-  capture: CameraIcon,
-  text: TextIcon,
+const SOURCE_TILES = {
+  link: { icon: LinkIcon, tone: "blue" },
+  capture: { icon: CameraIcon, tone: "teal" },
+  text: { icon: TextIcon, tone: "purple" },
 } as const;
 const ILLUSTRATIONS = {
   link: OfferLinkIllustration,
@@ -50,24 +53,32 @@ export function NewOfferPageView() {
   const problem = page.problemMessage;
 
   return (
-    <section className="flex flex-1 flex-col gap-5">
-      <h1 className="text-xl">{formatMessage({ id: "pages.offer.intro" })}</h1>
+    <section className="flex flex-col gap-3">
+      <AppShellHero overlap />
 
       <Tabs
         value={page.tab}
         onValueChange={(value) => page.selectTab(String(value))}
+        className="gap-3"
       >
-        <TabsList>
-          {OFFER_SOURCE_TABS.map((value) => {
-            const Icon = TAB_ICONS[value];
-            return (
-              <TabsTrigger key={value} value={value}>
-                <Icon aria-hidden="true" />
-                {formatMessage({ id: `pages.offer.${value}.tab` })}
-              </TabsTrigger>
-            );
-          })}
-        </TabsList>
+        <TabsPrimitive.List
+          aria-label={formatMessage({ id: "pages.offer.intro" })}
+          className="surface grid grid-cols-3 gap-1 p-1.5"
+        >
+          {OFFER_SOURCE_TABS.map((value) => (
+            <TabsPrimitive.Tab
+              key={value}
+              value={value}
+              render={
+                <Tile
+                  {...SOURCE_TILES[value]}
+                  label={formatMessage({ id: `pages.offer.${value}.tab` })}
+                  className="data-active:bg-secondary"
+                />
+              }
+            />
+          ))}
+        </TabsPrimitive.List>
 
         {OFFER_SOURCE_TABS.map((value) => {
           const Illustration = ILLUSTRATIONS[value];
@@ -75,7 +86,7 @@ export function NewOfferPageView() {
             <TabsContent
               key={value}
               value={value}
-              className="flex flex-col gap-4"
+              className="surface flex flex-col gap-3 px-3 py-4 md:p-4"
             >
               <div className="flex flex-col items-center gap-2 text-center">
                 <Illustration />
@@ -152,7 +163,7 @@ export function NewOfferPageView() {
                     {formatMessage({ id: "offers.new.chooseImage" })}
                   </Button>
                   {page.image && (
-                    <div className="rounded-xl border bg-card px-4 py-3">
+                    <div className="rounded-xl bg-muted px-3 py-2.5">
                       <p className="truncate text-sm font-medium">
                         {page.image.name}
                       </p>
@@ -173,31 +184,33 @@ export function NewOfferPageView() {
                   )}
                 </>
               )}
+
+              {page.errorMessage && (
+                <Alert variant="destructive">
+                  <AlertDescription>{page.errorMessage}</AlertDescription>
+                </Alert>
+              )}
+
+              <Button
+                size="lg"
+                className="md:self-center md:px-8"
+                disabled={!page.canSubmit}
+                onClick={page.submit}
+              >
+                {page.pending ? (
+                  <Spinner />
+                ) : (
+                  <ScanSearchIcon aria-hidden="true" />
+                )}
+                {formatMessage({ id: "pages.offer.cta" })}
+                <Pill className="bg-primary-foreground text-primary">
+                  {formatMessage({ id: "common.free" })}
+                </Pill>
+              </Button>
             </TabsContent>
           );
         })}
       </Tabs>
-
-      {page.errorMessage && (
-        <Alert variant="destructive">
-          <AlertDescription>{page.errorMessage}</AlertDescription>
-        </Alert>
-      )}
-
-      <AppShellActionBar>
-        <Button
-          size="lg"
-          className="w-full md:w-auto md:px-8"
-          disabled={!page.canSubmit}
-          onClick={page.submit}
-        >
-          {page.pending ? <Spinner /> : <ScanSearchIcon aria-hidden="true" />}
-          {formatMessage({ id: "pages.offer.cta" })}
-          <span className="rounded-md bg-primary-foreground/20 px-2 py-0.5 text-xs">
-            {formatMessage({ id: "common.free" })}
-          </span>
-        </Button>
-      </AppShellActionBar>
     </section>
   );
 }

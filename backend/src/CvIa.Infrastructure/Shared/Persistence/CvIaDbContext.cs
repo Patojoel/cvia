@@ -1,8 +1,10 @@
+using CvIa.Infrastructure.Admin.Persistence;
 using CvIa.Infrastructure.Ai.Persistence;
 using CvIa.Infrastructure.Billing.Persistence;
 using CvIa.Infrastructure.Cv.Persistence;
 using CvIa.Infrastructure.Documents.Persistence;
 using CvIa.Infrastructure.Identity.Persistence;
+using CvIa.Infrastructure.JobApplications.Persistence;
 using CvIa.Infrastructure.JobOffers.Persistence;
 using CvIa.Infrastructure.Shared.Outbox;
 
@@ -37,6 +39,12 @@ public sealed class CvIaDbContext(DbContextOptions<CvIaDbContext> options) : DbC
     internal DbSet<UserDeletionRecord> UserDeletions => Set<UserDeletionRecord>();
 
     internal DbSet<UserCountryChangeRecord> UserCountryChanges => Set<UserCountryChangeRecord>();
+
+    internal DbSet<UserAdminRoleRecord> UserAdminRoles => Set<UserAdminRoleRecord>();
+
+    internal DbSet<AdminAuditEntryRecord> AdminAuditEntries => Set<AdminAuditEntryRecord>();
+
+    internal DbSet<AdminAuditChangeRecord> AdminAuditChanges => Set<AdminAuditChangeRecord>();
 
     internal DbSet<SessionRecord> Sessions => Set<SessionRecord>();
 
@@ -76,6 +84,10 @@ public sealed class CvIaDbContext(DbContextOptions<CvIaDbContext> options) : DbC
 
     internal DbSet<CvDraftRecord> CvDrafts => Set<CvDraftRecord>();
 
+    internal DbSet<OccupationRecord> Occupations => Set<OccupationRecord>();
+
+    internal DbSet<CvChoiceListRecord> CvChoiceLists => Set<CvChoiceListRecord>();
+
     internal DbSet<CvImportRecord> CvImports => Set<CvImportRecord>();
 
     internal DbSet<CvImprovementRecord> CvImprovements => Set<CvImprovementRecord>();
@@ -83,6 +95,14 @@ public sealed class CvIaDbContext(DbContextOptions<CvIaDbContext> options) : DbC
     internal DbSet<TailoredCvRecord> TailoredCvs => Set<TailoredCvRecord>();
 
     internal DbSet<TailoredCvContentRecord> TailoredCvContents => Set<TailoredCvContentRecord>();
+
+    internal DbSet<TailoredCvCompletedStepRecord> TailoredCvCompletedSteps => Set<TailoredCvCompletedStepRecord>();
+
+    internal DbSet<TailoredCvSourceRecord> TailoredCvSources => Set<TailoredCvSourceRecord>();
+
+    internal DbSet<OfferComparisonRecord> OfferComparisons => Set<OfferComparisonRecord>();
+
+    internal DbSet<OfferAnswerRecord> OfferAnswers => Set<OfferAnswerRecord>();
 
     internal DbSet<TailoredCvVersionRecord> TailoredCvVersions => Set<TailoredCvVersionRecord>();
 
@@ -113,6 +133,14 @@ public sealed class CvIaDbContext(DbContextOptions<CvIaDbContext> options) : DbC
     internal DbSet<JobOfferSheetRecord> JobOfferSheets => Set<JobOfferSheetRecord>();
 
     internal DbSet<JobOfferLinkReadingRecord> JobOfferLinkReadings => Set<JobOfferLinkReadingRecord>();
+
+    internal DbSet<JobApplicationRecord> JobApplications => Set<JobApplicationRecord>();
+
+    internal DbSet<JobApplicationSendRecord> JobApplicationSends => Set<JobApplicationSendRecord>();
+
+    internal DbSet<JobApplicationMessageRecord> JobApplicationMessages => Set<JobApplicationMessageRecord>();
+
+    internal DbSet<JobApplicationStepRecord> JobApplicationSteps => Set<JobApplicationStepRecord>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
         => modelBuilder.ApplyConfigurationsFromAssembly(typeof(CvIaDbContext).Assembly);

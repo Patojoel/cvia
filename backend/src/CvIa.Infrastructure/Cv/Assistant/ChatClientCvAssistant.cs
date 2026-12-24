@@ -24,6 +24,10 @@ internal sealed partial class ChatClientCvAssistant(IChatClient chat, ILogger<Ch
     private static readonly ChatResponseFormatJson DocumentFormat = SchemaOf<CvDocument>("cv_document");
     private static readonly ChatResponseFormatJson ComposeFormat = SchemaOf<ComposeOutput>("composed_cv");
     private static readonly ChatResponseFormatJson ImproveFormat = SchemaOf<ImproveOutput>("improved_sections");
+    private static readonly ChatResponseFormatJson CompareFormat = SchemaOf<CompareOutput>("offer_demands");
+    private static readonly ChatResponseFormatJson ProfileFormat = SchemaOf<WrittenProfile>("cv_profile");
+    private static readonly ChatResponseFormatJson TailoredLinesFormat = SchemaOf<TailoredLinesOutput>("cv_lines");
+    private static readonly ChatResponseFormatJson CheckFormat = SchemaOf<CheckOutput>("corrections");
 
     public async Task<IReadOnlyList<string>> Rewrite(string text, RewriteKind kind, string language, CancellationToken cancellationToken)
     {
@@ -75,20 +79,61 @@ internal sealed partial class ChatClientCvAssistant(IChatClient chat, ILogger<Ch
         }).ToList();
     }
 
-    public async Task<CvDocument> Tailor(CvDocument cv, CvTailorRequest request, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<OfferDemandProposal>> Compare(CvDocument cv, CvTailorRequest request, CancellationToken cancellationToken)
     {
-        var offer = JsonSerializer.Serialize(
-            new { request.Title, request.Company, request.Missions, request.Skills, request.Education, request.Experience }, Json);
-        var offerData = new TextContent($"<offre>\n{offer.Replace("</offre>", "", StringComparison.OrdinalIgnoreCase)}\n</offre>");
-        var document = Parse<CvDocument>(await Ask(
-            "tailor", CvAssistantPrompts.Tailor(request.Language), [Data(CvDocumentJson.Serialize(cv)), offerData], DocumentFormat,
-            cancellationToken));
-        return document with { Referees = document.Referees ?? [] };
+        var output = Parse<CompareOutput>(await Ask(
+            "compare", CvAssistantPrompts.Compare(request.Language, request.CvLanguage), [Data(NumberedCv.Of(cv)), Offer(request)], CompareFormat, cancellationToken));
+        return (output.Demands ?? [])
+            .Select(d => new OfferDemandProposal(d.Label ?? "", d.Evidence ?? [], d.Question ?? "", d.Statement ?? "", d.HelpStatement ?? ""))
+            .ToList();
+    }
+
+    public async Task<WrittenProfile> TailorProfile(CvDocument cv, CvTailorRequest request, CancellationToken cancellationToken)
+    {
+        var profile = await Write();
+        return CvLanguages.IsWrittenIn(request.Language, profile.Summary.Split(". ")) ? profile : await Write();
+
+        async Task<WrittenProfile> Write()
+        {
+            var output = Parse<WrittenProfile>(await AskIntact(
+                "tailor-profile", request.Language, CvAssistantPrompts.TailorProfile(request.Language), [Data(NumberedCv.Of(cv)), Offer(request)],
+                ProfileFormat, cancellationToken));
+            return new WrittenProfile(output.Headline ?? "", output.Summary ?? "");
+        }
+    }
+
+    public async Task<IReadOnlyList<WrittenLine>> TailorLines(CvDocument cv, string step, CvTailorRequest request, CancellationToken cancellationToken)
+    {
+        var instructions = step == TailoringSteps.Experiences
+            ? CvAssistantPrompts.TailorExperiences(request.Language)
+            : CvAssistantPrompts.TailorSkills(request.Language);
+        var lines = await Write();
+        // Un CV à traduire revient parfois recopié dans sa langue, et un chiffre se perd parfois : on redemande une fois.
+        return InRequestedLanguage() && !TailoringRules.LosesFigures(cv, lines) ? lines : await Write();
+
+        async Task<IReadOnlyList<WrittenLine>> Write()
+        {
+            var output = Parse<TailoredLinesOutput>(await AskIntact(
+                $"tailor-{step}", request.Language, instructions, [Data(NumberedCv.Of(cv)), Offer(request)], TailoredLinesFormat, cancellationToken));
+            return (output.Lines ?? []).Select(line => new WrittenLine(line.Kind ?? "", line.Text ?? "", line.From ?? [], line.Demand)).ToList();
+        }
+
+        bool InRequestedLanguage() => CvLanguages.IsWrittenIn(
+            request.Language,
+            lines.Where(line => line.Kind is CvLineKinds.Mission or CvLineKinds.Project or CvLineKinds.Volunteering).Select(line => line.Text));
+    }
+
+    public async Task<IReadOnlyList<WrittenCorrection>> CheckLines(
+        IReadOnlyList<WrittenClaim> claims, string language, CancellationToken cancellationToken)
+    {
+        var output = Parse<CheckOutput>(await AskIntact(
+            "tailor-check", language, CvAssistantPrompts.CheckLines(language), [Data(AssistantJson.Data(claims))], CheckFormat, cancellationToken));
+        return (output.Corrections ?? []).Select(c => new WrittenCorrection(c.Index, c.Text ?? "")).ToList();
     }
 
     public async Task<string> Letter(CvDocument cv, CoverLetterRequest request, CancellationToken cancellationToken)
     {
-        var offer = JsonSerializer.Serialize(new { request.Title, request.Company, request.Missions, request.Skills }, Json);
+        var offer = AssistantJson.Data(new { request.Title, request.Company, request.Missions, request.Skills });
         var offerData = new TextContent($"<offre>\n{offer.Replace("</offre>", "", StringComparison.OrdinalIgnoreCase)}\n</offre>");
         return await Ask(
             "letter", CvAssistantPrompts.Letter(request.Tone, request.Language), [Data(CvDocumentJson.Serialize(cv)), offerData], format: null,
@@ -98,6 +143,63 @@ internal sealed partial class ChatClientCvAssistant(IChatClient chat, ILogger<Ch
     // Une description par élément d'origine ; un autre nombre rend une liste vide, que CvImprovementRules.Keep ignore.
     private static List<T> Describe<T>(IReadOnlyList<T> original, IReadOnlyList<string>? descriptions, Func<T, string, T> with) =>
         descriptions is not null && descriptions.Count == original.Count ? original.Select((item, i) => with(item, descriptions[i])).ToList() : [];
+
+    /// <summary>Redemande une fois un texte revenu sans ses accents ; au-delà, la réponse est refusée.</summary>
+    private async Task<string> AskIntact(
+        string action, string language, string instructions, IReadOnlyList<TextContent> contents, ChatResponseFormat format, CancellationToken cancellationToken)
+    {
+        var source = string.Join('\n', contents.Select(content => content.Text));
+        var text = await Ask(action, instructions, [.. contents], format, cancellationToken);
+        var written = WrittenTexts(text);
+        if (LostCharacters.In(source, written) || (language == "fr" && LostCharacters.HasNoAccents(written)))
+        {
+            text = await Ask(action, instructions, [.. contents], format, cancellationToken);
+            written = WrittenTexts(text);
+        }
+
+        return LostCharacters.In(source, written) ? throw new AiOutputRejected() : text;
+    }
+
+    /// <summary>Les textes écrits, sans les clés, les genres ni les repères : « éskill » dans un CV ne doit pas faire refuser <c>"kind":"skill"</c>.</summary>
+    private static string WrittenTexts(string json)
+    {
+        try
+        {
+            using var document = JsonDocument.Parse(json);
+            var texts = new List<string>();
+            Collect(document.RootElement, texts);
+            return string.Join('\n', texts);
+        }
+        catch (JsonException)
+        {
+            // Illisible : c'est la lecture du JSON qui la refuse.
+            return "";
+        }
+
+        static void Collect(JsonElement element, List<string> texts)
+        {
+            switch (element.ValueKind)
+            {
+                case JsonValueKind.Object:
+                    foreach (var property in element.EnumerateObject().Where(property => property.Name is not ("kind" or "from")))
+                    {
+                        Collect(property.Value, texts);
+                    }
+
+                    break;
+                case JsonValueKind.Array:
+                    foreach (var item in element.EnumerateArray())
+                    {
+                        Collect(item, texts);
+                    }
+
+                    break;
+                case JsonValueKind.String:
+                    texts.Add(element.GetString() ?? "");
+                    break;
+            }
+        }
+    }
 
     private async Task<string> Ask(
         string action, string instructions, IList<AIContent> contents, ChatResponseFormat? format, CancellationToken cancellationToken)
@@ -117,7 +219,24 @@ internal sealed partial class ChatClientCvAssistant(IChatClient chat, ILogger<Ch
         }
     }
 
-    private static TextContent Data(string text) => new($"<donnees>\n{text.Replace("</donnees>", "", StringComparison.OrdinalIgnoreCase)}\n</donnees>");
+    /// <summary>L'offre est une donnée non fiable : entre balises, sans pouvoir les fermer.</summary>
+    private static TextContent Offer(CvTailorRequest request)
+    {
+        var offer = AssistantJson.Data(
+            new { request.Title, request.Company, request.Missions, request.Skills, request.Education, request.Experience, request.Demands, request.Absent });
+        return new TextContent($"<offre>\n{offer.Replace("</offre>", "", StringComparison.OrdinalIgnoreCase)}\n</offre>");
+    }
+
+    private static TextContent Data(string text)
+    {
+        // Une seule passe laisserait « </don</donnees>nees> » reformer la balise.
+        while (text.Contains("</donnees>", StringComparison.OrdinalIgnoreCase))
+        {
+            text = text.Replace("</donnees>", "", StringComparison.OrdinalIgnoreCase);
+        }
+
+        return new TextContent($"<donnees>\n{text}\n</donnees>");
+    }
 
     private static T Parse<T>(string text)
     {
@@ -157,6 +276,18 @@ internal sealed partial class ChatClientCvAssistant(IChatClient chat, ILogger<Ch
     private sealed record ComposeOutput(string Summary, IReadOnlyList<ComposeExperience> Experiences);
 
     private sealed record ComposeExperience(IReadOnlyList<string> Missions);
+
+    private sealed record CompareOutput(IReadOnlyList<DemandOutput>? Demands);
+
+    private sealed record DemandOutput(string? Label, IReadOnlyList<string>? Evidence, string? Question, string? Statement, string? HelpStatement);
+
+    private sealed record TailoredLinesOutput(IReadOnlyList<LineOutput>? Lines);
+
+    private sealed record LineOutput(string? Kind, string? Text, IReadOnlyList<string>? From, int? Demand);
+
+    private sealed record CheckOutput(IReadOnlyList<CorrectionOutput>? Corrections);
+
+    private sealed record CorrectionOutput(int Index, string? Text);
 
     private sealed record ImproveOutput(IReadOnlyList<ImprovedSections> Variants);
 

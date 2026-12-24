@@ -23,7 +23,13 @@ public sealed class PostgresFixture : IAsyncLifetime
     /// <summary>Une base neuve, créée par les vraies migrations : chaque classe de test a la sienne.</summary>
     public async Task<string> CreateMigratedDatabase()
     {
-        var connectionString = new NpgsqlConnectionStringBuilder(ConnectionString) { Database = $"cvia_{Guid.CreateVersion7():N}" }.ConnectionString;
+        var connectionString = new NpgsqlConnectionStringBuilder(ConnectionString)
+        {
+            Database = $"cvia_{Guid.CreateVersion7():N}",
+            // Le pool d'un test fini se vide vite : gardées 5 minutes, ces connexions dépassent la limite du serveur.
+            ConnectionIdleLifetime = 10,
+            ConnectionPruningInterval = 5,
+        }.ConnectionString;
         var options = new DbContextOptionsBuilder<CvIaDbContext>().UseNpgsql(connectionString).UseSnakeCaseNamingConvention().Options;
         await using var db = new CvIaDbContext(options);
         await db.Database.MigrateAsync();

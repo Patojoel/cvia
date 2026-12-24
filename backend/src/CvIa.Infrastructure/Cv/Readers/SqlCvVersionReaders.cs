@@ -86,14 +86,17 @@ internal sealed class SqlMyTailoredCvDocumentsReader(CvIaDbContext db) : IMyTail
     {
         var rows = await db.Database.SqlQuery<Row>($"""
             SELECT t.id AS id, t.offer_id AS offer_id, t.title AS title, c.score_after AS score_after, t.created_at AS created_at,
-                   c.document::text AS document
+                   c.document::text AS document, o.document::text AS original
             FROM tailored_cvs t
             JOIN tailored_cv_contents c ON c.tailored_cv_id = t.id AND c.user_id = {userId}
+            LEFT JOIN tailored_cv_sources o ON o.tailored_cv_id = t.id AND o.user_id = {userId}
             WHERE t.user_id = {userId}
             ORDER BY t.created_at DESC, t.id DESC
             LIMIT 100
             """).ToListAsync(cancellationToken);
-        return rows.Select(r => new TailoredCvDocumentRow(r.Id, r.OfferId, r.Title, r.ScoreAfter, r.CreatedAt, CvDocumentJson.Deserialize(r.Document)))
+        return rows.Select(r => new TailoredCvDocumentRow(
+                r.Id, r.OfferId, r.Title, r.ScoreAfter, r.CreatedAt, CvDocumentJson.Deserialize(r.Document),
+                r.Original is null ? null : CvDocumentJson.Deserialize(r.Original)))
             .ToList();
     }
 
@@ -105,5 +108,6 @@ internal sealed class SqlMyTailoredCvDocumentsReader(CvIaDbContext db) : IMyTail
         public int ScoreAfter { get; set; }
         public DateTimeOffset CreatedAt { get; set; }
         public string Document { get; set; } = "";
+        public string? Original { get; set; }
     }
 }

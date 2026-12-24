@@ -14,7 +14,7 @@ import {
   isDeadlinePassed,
   matchLevel,
   offerPollingInterval,
-  offerTitle,
+  offerEmployer,
   OFFER_POLL_MS,
   type JobOffer,
   type JobOfferSheet,
@@ -25,7 +25,11 @@ import {
   offerLinkProblem,
   offerTextProblem,
   OFFER_IMAGE_MAX_BYTES,
+  OFFER_TEXT_MAX,
+  canPasteBlockedOffer,
+  pastedOfferText,
   sourceTabOf,
+  submittedLinkOf,
 } from "../../models/offerInput";
 import { correctJobOfferSheetAsync } from "../../usecases/correct-job-offer-sheet/CorrectJobOfferSheetAsync";
 import { submitJobOfferAsync } from "../../usecases/submit-job-offer/SubmitJobOfferAsync";
@@ -81,6 +85,32 @@ describe("UC-050 à UC-052 : ce que le candidat donne", () => {
         size: OFFER_IMAGE_MAX_BYTES + 1,
       }),
     ).toBe("size");
+  });
+
+  it("R4 : une page copiée en entier est nettoyée et coupée à la limite", () => {
+    expect(pastedOfferText("  Menu \r\n\n\n\n  Comptable  ")).toBe(
+      "Menu\n\nComptable",
+    );
+    const long = pastedOfferText("a".repeat(OFFER_TEXT_MAX + 500));
+    expect(offerTextProblem(long)).toBeNull();
+    expect(long).toHaveLength(OFFER_TEXT_MAX);
+  });
+
+  it("R4 : le collage direct est proposé quand le site a bloqué la lecture du lien", () => {
+    expect(canPasteBlockedOffer("link", "JOB_OFFER_LINK_UNREADABLE")).toBe(
+      true,
+    );
+    expect(canPasteBlockedOffer("link", "AI_UNAVAILABLE")).toBe(false);
+    expect(canPasteBlockedOffer("text", "NOT_A_JOB_OFFER")).toBe(false);
+  });
+
+  it("R4 : seul un lien web donné par le candidat peut être rouvert", () => {
+    expect(submittedLinkOf({ link: "https://www.emploi.cm/offre/1" })).toBe(
+      "https://www.emploi.cm/offre/1",
+    );
+    expect(submittedLinkOf({ link: "javascript:alert(1)" })).toBeNull();
+    expect(submittedLinkOf({ link: 42 })).toBeNull();
+    expect(submittedLinkOf(null)).toBeNull();
   });
 
   it("R4 : un lien web en http ou https, le reste refusé avant l'envoi", () => {
@@ -207,8 +237,10 @@ describe("UC-053 : la fiche", () => {
   });
 
   it("le titre est « Poste · Entreprise », avec ce qui est connu", () => {
-    expect(offerTitle(sheet)).toBe("Comptable · Sotrac");
-    expect(offerTitle({ title: "Comptable", company: " " })).toBe("Comptable");
+    expect(offerEmployer({ company: "Sotrac", location: "Douala" })).toBe(
+      "Sotrac, Douala",
+    );
+    expect(offerEmployer({ company: " ", location: "Douala" })).toBe("Douala");
   });
 
   it("R2 : le formulaire garde une mission et une compétence par ligne, sans ligne vide", () => {

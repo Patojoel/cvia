@@ -73,7 +73,10 @@ export function useNewOfferPage() {
     const result = await dispatch(submitJobOfferAsync(next));
     setPending(false);
     if (submitJobOfferAsync.fulfilled.match(result))
-      void navigate(candidatePaths.offer(result.payload.offerId));
+      // Le lien suit l'offre : si le site bloque la lecture, E10 propose de le rouvrir.
+      void navigate(candidatePaths.offer(result.payload.offerId), {
+        state: next.source === "link" ? { link: next.url } : null,
+      });
     else setError(result.payload ?? { kind: "unknown" });
   };
 

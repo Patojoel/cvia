@@ -54,3 +54,38 @@ export const linesOf = (text: string): string[] =>
     .split("\n")
     .map((line) => line.trim())
     .filter((line) => line !== "");
+
+/**
+ * UC-052 R4 : la page d'une offre copiée en entier (« Tout sélectionner ») :
+ * lignes vides en trop retirées, puis coupée à la limite, comme la lecture d'un lien.
+ */
+export const pastedOfferText = (text: string): string =>
+  text
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim()
+    .slice(0, OFFER_TEXT_MAX);
+
+/** Un site qui bloque la lecture automatique répond une erreur, ou une page de vérification qui n'est pas une offre. */
+const BLOCKED_LINK_CODES = ["JOB_OFFER_LINK_UNREADABLE", "NOT_A_JOB_OFFER"];
+
+/** UC-052 R4 : le candidat, lui, peut ouvrir la page : on lui propose de la copier. */
+export const canPasteBlockedOffer = (
+  source: string,
+  errorCode: string | null,
+): boolean =>
+  source === "link" &&
+  errorCode !== null &&
+  BLOCKED_LINK_CODES.includes(errorCode);
+
+/** Le lien donné, gardé dans l'état de navigation (`{ link }`) ; tout autre contenu est ignoré. */
+export const submittedLinkOf = (state: unknown): string | null => {
+  if (typeof state !== "object" || state === null || !("link" in state))
+    return null;
+  const { link } = state;
+  return typeof link === "string" && offerLinkProblem(link) === null
+    ? link.trim()
+    : null;
+};

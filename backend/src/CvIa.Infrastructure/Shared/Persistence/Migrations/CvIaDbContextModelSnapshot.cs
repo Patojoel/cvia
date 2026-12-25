@@ -1764,6 +1764,52 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CvIa.Infrastructure.Cv.Persistence.OccupationSuggestionRecord", b =>
+                {
+                    b.Property<string>("CountryCode")
+                        .HasColumnType("char(2)")
+                        .HasColumnName("country_code");
+
+                    b.Property<string>("Language")
+                        .HasColumnType("text")
+                        .HasColumnName("language");
+
+                    b.Property<string>("TitleKey")
+                        .HasColumnType("text")
+                        .HasColumnName("title_key");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.PrimitiveCollection<string[]>("Degrees")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("degrees");
+
+                    b.PrimitiveCollection<string[]>("Skills")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("skills");
+
+                    b.PrimitiveCollection<string[]>("Tasks")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("tasks");
+
+                    b.HasKey("CountryCode", "Language", "TitleKey")
+                        .HasName("pk_occupation_suggestions");
+
+                    b.ToTable("occupation_suggestions", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_occupation_suggestions_language", "language IN ('fr','en')");
+
+                            t.HasCheckConstraint("ck_occupation_suggestions_sizes", "cardinality(tasks) <= 8 AND cardinality(skills) <= 10 AND cardinality(degrees) <= 6");
+
+                            t.HasCheckConstraint("ck_occupation_suggestions_title", "char_length(title_key) <= 60");
+                        });
+                });
+
             modelBuilder.Entity("CvIa.Infrastructure.Cv.Persistence.OfferAnswerRecord", b =>
                 {
                     b.Property<Guid>("OfferId")
@@ -3679,6 +3725,16 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_occupations_countries_country_code");
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Cv.Persistence.OccupationSuggestionRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.Identity.Persistence.CountryRecord", null)
+                        .WithMany()
+                        .HasForeignKey("CountryCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_occupation_suggestions_countries_country_code");
                 });
 
             modelBuilder.Entity("CvIa.Infrastructure.Cv.Persistence.OfferAnswerRecord", b =>

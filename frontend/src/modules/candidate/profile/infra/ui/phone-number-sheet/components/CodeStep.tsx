@@ -4,7 +4,6 @@ import { useRef } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { InputOTP, InputOTPSlot } from "@/components/ui/input-otp";
-import { Spinner } from "@/components/ui/spinner";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { authErrorMessage } from "@/modules/auth/infra/ui/authErrorMessage";
 
@@ -103,6 +102,9 @@ export function CodeStep({ sent, onChangeNumber, onAdded }: CodeStepProps) {
             variant="ghost"
             onClick={step.resend}
             disabled={step.pending}
+            pendingLabel={
+              step.isResending && formatMessage({ id: "loading.code" })
+            }
           >
             <RefreshCwIcon aria-hidden="true" />
             {formatMessage({ id: "auth.otp.resend" })}
@@ -113,11 +115,15 @@ export function CodeStep({ sent, onChangeNumber, onAdded }: CodeStepProps) {
         </span>
       </div>
 
-      <Button type="submit" size="lg" disabled={!step.complete || step.pending}>
-        {step.pending && <Spinner aria-hidden="true" />}
-        {formatMessage({
-          id: step.pending ? "auth.otp.verifying" : "auth.otp.submit",
-        })}
+      <Button
+        type="submit"
+        size="lg"
+        disabled={!step.complete}
+        pendingLabel={
+          step.pending && formatMessage({ id: "auth.otp.verifying" })
+        }
+      >
+        {formatMessage({ id: "auth.otp.submit" })}
       </Button>
     </form>
   );

@@ -42,14 +42,14 @@ public sealed record ApplicationSource(Guid OfferId, JobOfferSheet Sheet, Guid? 
         var job = cv.Experiences.FirstOrDefault(experience => experience.End.Length == 0) ?? (cv.Experiences.Count > 0 ? cv.Experiences[0] : null);
         return new ApplicationFacts(
             sheet.Language == "en",
-            sheet.Title.Trim(),
-            cv.Identity.FullName.Trim(),
-            cv.Identity.Headline.Trim(),
-            cv.Identity.City.Trim(),
-            cv.Identity.Phone.Trim(),
-            job?.Title.Trim() ?? "",
-            job?.Company.Trim() ?? "",
+            sheet.Title,
+            cv.Identity.FullName,
+            cv.Identity.Headline,
+            cv.Identity.City,
+            cv.Identity.Phone,
+            job?.Title ?? "",
+            job?.Company ?? "",
             job is { End.Length: 0 },
-            JobOfferMatch.Compute(sheet, GetMyJobOfferMatchHandler.TextOf(cv)).Present);
+            JobOfferMatch.Compute(sheet, GetMyJobOfferMatchHandler.TextOf(cv)).Present).Clean();
     }
 }

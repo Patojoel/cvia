@@ -2,7 +2,7 @@ import { HttpProvider } from "@/infrastructure/http/HttpProvider";
 
 import type { CvsReadGateway } from "../../../gateway/read/CvsReadGateway";
 import type { AiJob } from "../../../models/AiJob";
-import type { CvChoices } from "../../../models/CvChoices";
+import type { CvChoices, JobChoices } from "../../../models/CvChoices";
 import type { CvDocument } from "../../../models/CvDocument";
 import type { CvImprovement } from "../../../models/cvImprovement";
 import type { CvDraft, GlobalCv } from "../../../models/GlobalCv";
@@ -15,6 +15,8 @@ import {
   type CvImportApiDto,
   type CvImprovementApiDto,
   type GlobalCvApiDto,
+  type JobChoicesApiDto,
+  type JobChoicesApiRequest,
 } from "../factory/CvsFactory";
 
 export class HttpCvsReadGateway extends HttpProvider implements CvsReadGateway {
@@ -43,6 +45,19 @@ export class HttpCvsReadGateway extends HttpProvider implements CvsReadGateway {
       signal,
     });
     return CvsFactory.choicesFromApi(body);
+  }
+
+  // Un POST : le métier est un texte libre, il n'a pas sa place dans une adresse.
+  async getJobChoices(
+    title: string,
+    language: "fr" | "en",
+    signal?: AbortSignal,
+  ): Promise<JobChoices> {
+    const body = await this.postWithResult<
+      JobChoicesApiDto,
+      JobChoicesApiRequest
+    >({ url: cvsApiRoutes.jobChoices, command: { title, language }, signal });
+    return CvsFactory.jobChoicesFromApi(body);
   }
 
   async getMyCvImport(

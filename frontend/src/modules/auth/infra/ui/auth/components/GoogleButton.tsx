@@ -28,9 +28,12 @@ function GoogleLogo() {
 export function GoogleButton({
   onClick,
   disabled,
+  isOpening,
 }: {
   onClick: () => void;
   disabled?: boolean;
+  /** La page de Google arrive : sur un réseau lent, cela prend plusieurs secondes. */
+  isOpening?: boolean;
 }) {
   const { formatMessage } = useI18n();
 
@@ -42,6 +45,7 @@ export function GoogleButton({
       className="w-full"
       onClick={onClick}
       disabled={disabled}
+      pendingLabel={isOpening && formatMessage({ id: "loading.google" })}
     >
       <GoogleLogo />
       {formatMessage({ id: "auth.phone.google" })}

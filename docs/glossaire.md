@@ -71,6 +71,7 @@ Un terme = un mot. Tout nouveau terme entre ici **avant** d'être codé. Le code
 | Brouillon de CV | `CvDraft` | réponses du parcours guidé, enregistrées au fil de l'eau ; rien n'est payé tant que le CV n'est pas créé. Table `cv_drafts` |
 | Premier CV | `firstCvFlow` (front), `CreateGlobalCv` | création gratuite et sans IA, une question par écran (UC-038) : Bienvenue (identité, demandée une seule fois), puis Travail, Études, Atouts, Langues, Modèle |
 | Réponses proposées | `CvChoices` | métiers avec leurs tâches et atouts, villes, diplômes et langues d'un pays, à toucher au lieu d'écrire (UC-039). Tables `occupations` et `cv_choice_lists` |
+| Choix selon le métier | `JobChoices` | tâches, compétences et diplômes d'un métier écrit par le candidat, proposés par l'IA puis gardés 90 jours pour tous (UC-093). Table `occupation_suggestions` |
 | Import de CV | `CvImport` | CV lu dans un fichier ou une photo, à vérifier avant de devenir le CV global. Table `cv_imports` |
 | Tâche IA | `AiJob` | travail long (import, composition) : crédits réservés au lancement, débités au succès, rendus à l'échec ; statut déduit de `ai_job_completed_steps` |
 | Score du CV | `CvScore` | note sur 100 et conseils, recalculée à chaque modification, gratuite |
@@ -94,6 +95,6 @@ Un terme = un mot. Tout nouveau terme entre ici **avant** d'être codé. Le code
 | Demande de l'offre | `OfferDemand` | une activité, un outil ou un savoir-faire que l'offre demande ; « trouvée » seulement si une ligne du CV la prouve |
 | Changement | `TailoringChange` | l'avant et l'après d'une partie du CV adapté, avec sa raison (UC-069) |
 | Candidature | `JobApplication` | une par compte et par offre ; « à envoyer » n'est pas une candidature, c'est un CV adapté prêt sans envoi (UC-091) |
-| Envoi | `ApplicationSend` | un message parti (e-mail) ou déclaré parti (WhatsApp, leur site) ; la relance est un second envoi (UC-092) |
+| Envoi | `ApplicationSend` | un message que le candidat a envoyé lui-même par e-mail ou WhatsApp, et qu'il a noté « C'est envoyé » ; la relance est un second envoi (UC-092) |
 | Étape d'une candidature | `ApplicationStep` | réponse notée par le candidat : en attente, entretien, refusée, acceptée |
 | Contact de l'offre | `JobOfferContact` | e-mail, téléphone ou adresse web, seulement s'il est écrit dans l'annonce |

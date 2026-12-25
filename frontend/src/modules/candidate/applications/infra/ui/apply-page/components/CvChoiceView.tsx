@@ -2,6 +2,7 @@ import { CoinsIcon, FilePenLineIcon, FilePlusIcon } from "lucide-react";
 import { useId } from "react";
 import { Link } from "react-router-dom";
 
+import { PageLoader } from "@/components/feedback/Loaders";
 import { AppShellActionBar, AppShellHero } from "@/components/app-shell";
 import { TailorCvIllustration } from "@/components/illustrations";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -14,8 +15,6 @@ import {
 } from "@/components/ui/empty";
 import { Pill } from "@/components/ui/pill";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Spinner } from "@/components/ui/spinner";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
 import {
@@ -44,7 +43,8 @@ export function CvChoiceView({
   const choice = useCvChoice(offerId, offerLanguage);
   const titleId = useId();
 
-  if (choice.isLoading) return <Skeleton className="h-96 rounded-2xl" />;
+  if (choice.isLoading)
+    return <PageLoader label={formatMessage({ id: "loading.cvs" })} />;
 
   if (choice.hasNoCv)
     return (
@@ -194,16 +194,15 @@ function ChoiceAction({ choice }: { choice: CvChoiceBehavior }) {
     case "adapt":
       return (
         <Button
+          pendingLabel={
+            choice.isAdapting && formatMessage({ id: "loading.adapt" })
+          }
           size="lg"
           className={wideAction}
           disabled={choice.isAdapting}
           onClick={choice.adapt}
         >
-          {choice.isAdapting ? (
-            <Spinner />
-          ) : (
-            <FilePenLineIcon aria-hidden="true" />
-          )}
+          <FilePenLineIcon aria-hidden="true" />
           {formatMessage({ id: "applications.choice.adapt" })}
           <Pill tone="highlight">
             {formatMessage({

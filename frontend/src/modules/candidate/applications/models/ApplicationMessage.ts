@@ -1,13 +1,14 @@
-import type { ErrorState } from "@/shared/errors/getErrorState";
-
-import type { ApplicationChannel } from "./Application";
+import type { SendChannel } from "./Application";
 
 export const SUBJECT_MAX = 150;
 export const BODY_MAX = 4000;
 
-/** Le message proposé, à relire, et ce que l'annonce dit pour joindre l'employeur. */
+/**
+ * Le message proposé, à relire, et ce que l'annonce dit pour joindre
+ * l'employeur. `offerUrl` : sa page, pour y chercher un contact.
+ */
 export interface ApplicationDraft {
-  channel: ApplicationChannel;
+  channel: SendChannel;
   recipientEmail: string;
   recipientPhone: string;
   offerUrl: string;
@@ -16,8 +17,6 @@ export interface ApplicationDraft {
   whatsAppBody: string;
   cvLanguage: "fr" | "en";
   hasLetter: boolean;
-  /** L'adresse vérifiée du candidat ; `null` : pas d'e-mail possible (UC-090 R6). */
-  replyTo: string | null;
 }
 
 /** Ce que le candidat écrit pour une manière d'envoyer. */
@@ -27,14 +26,11 @@ export interface ApplicationMessage {
   body: string;
 }
 
-export type ApplicationMessages = Record<
-  ApplicationChannel,
-  ApplicationMessage
->;
+export type ApplicationMessages = Record<SendChannel, ApplicationMessage>;
 
 /** Un envoi prêt : la manière, le destinataire et le texte. */
 export interface ApplicationContent extends ApplicationMessage {
-  channel: ApplicationChannel;
+  channel: SendChannel;
 }
 
 const EMAIL =
@@ -53,20 +49,15 @@ export const internationalPhone = (phone: string, dialCode: string): string => {
     : `+${country}${national}`;
 };
 
-/** UC-090 R5 : un seul destinataire ; il peut manquer par WhatsApp et sur leur site. */
+/** UC-090 R5 : un seul destinataire ; il peut manquer par WhatsApp. */
 export const isRecipientValid = (
-  channel: ApplicationChannel,
+  channel: SendChannel,
   recipient: string,
 ): boolean => {
   const value = recipient.trim();
-  switch (channel) {
-    case "email":
-      return value.length <= 254 && EMAIL.test(value);
-    case "whatsapp":
-      return value === "" || PHONE.test(internationalPhone(value, ""));
-    case "site":
-      return value === "" || LINK.test(value);
-  }
+  return channel === "email"
+    ? value.length <= 254 && EMAIL.test(value)
+    : value === "" || PHONE.test(internationalPhone(value, ""));
 };
 
 export const isMessageComplete = ({
@@ -84,10 +75,25 @@ export const whatsAppUrl = (phone: string, body: string): string =>
   `https://wa.me/${internationalPhone(phone, "").replace("+", "")}?text=${encodeURIComponent(body)}`;
 
 /**
- * Après un e-mail refusé, le prochain essai est un nouvel envoi. Après une
- * coupure de réseau, il garde le même id : s'il était parti, il ne part pas
- * deux fois.
+ * UC-090 R3 : le message prêt dans la messagerie du candidat. `app` ouvre son
+ * application d'e-mail ; `gmail`, Gmail dans le navigateur, pour un ordinateur
+ * qui n'en a pas. Aucune des deux ne sait joindre un fichier.
  */
-export const needsNewSend = (error: Pick<ErrorState, "code">): boolean =>
-  error.code === "APPLICATION_NOT_SENT" ||
-  error.code === "APPLICATION_SEND_UNCERTAIN";
+export const mailUrls = ({
+  recipient,
+  subject,
+  body,
+}: ApplicationMessage): { app: string; gmail: string } => {
+  const to = encodeURIComponent(recipient.trim());
+  const title = encodeURIComponent(subject.trim().replace(/\s+/g, " "));
+  // Une adresse `mailto:` attend des fins de ligne « CR LF » (RFC 6068).
+  const text = encodeURIComponent(body.trim().replace(/\r?\n/g, "\r\n"));
+  return {
+    app: `mailto:${to.replace("%40", "@")}?subject=${title}&body=${text}`,
+    gmail: `https://mail.google.com/mail/?view=cm&fs=1&to=${to}&su=${title}&body=${text}`,
+  };
+};
+
+/** La page de l'annonce, si c'est bien une page web. */
+export const offerPage = (url: string): string | null =>
+  LINK.test(url.trim()) ? url.trim() : null;

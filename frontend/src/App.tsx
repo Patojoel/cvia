@@ -4,6 +4,7 @@ import { RouterProvider } from "react-router-dom";
 import { AppRouter } from "@/app/router/appRouter";
 import type { AppStore } from "@/app/store/create-store";
 import { useAppSelector } from "@/app/store/hooks";
+import { AppLoader } from "@/components/feedback/Loaders";
 import { Toaster } from "@/components/ui/toast";
 
 const App = ({ appStore }: { appStore: AppStore }) => {
@@ -14,7 +15,7 @@ const App = ({ appStore }: { appStore: AppStore }) => {
     [isRehydrated, appStore],
   );
 
-  if (!router) return null;
+  if (!router) return <AppLoader />;
 
   return (
     <Toaster>

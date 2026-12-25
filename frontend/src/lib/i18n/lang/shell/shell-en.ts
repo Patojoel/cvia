@@ -20,9 +20,6 @@ export const shellEnLang: Record<keyof typeof shellFrLang, string> = {
   "appShell.logout": "Sign out",
 
   "appShell.breadcrumb": "Breadcrumb",
-  "crumb.guided": "Create my CV",
-  "crumb.import": "Import",
-  "crumb.importReview": "Review",
   "crumb.apply": "Apply",
   "crumb.application": "Application",
   "crumb.applicationSent": "Sent",
@@ -33,7 +30,6 @@ export const shellEnLang: Record<keyof typeof shellFrLang, string> = {
   "crumb.tailoredCv": "Tailored CV",
   "crumb.offerQuestions": "Your answers",
   "crumb.tailoringChanges": "What changed",
-  "crumb.aiJob": "In progress",
   "crumb.edit": "Edit",
   "crumb.layout": "Layout",
   "crumb.photo": "My photo",

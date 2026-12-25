@@ -121,8 +121,24 @@ public sealed class TailoringRulesTests
     [Fact]
     public void UC069_R1_a_lost_figure_is_noticed()
     {
-        Assert.True(TailoringRules.LosesFigures(Global, [Mission("Saisie des factures clients", "M0.0")]));
-        Assert.False(TailoringRules.LosesFigures(Global, [Mission("Saisie de 300 factures clients par mois", "M0.0"), Mission("Tenue de caisse", "M1.0")]));
+        Assert.True(TailoringRules.LosesFacts(Global, [Mission("Saisie des factures clients", "M0.0")]));
+        Assert.False(TailoringRules.LosesFacts(Global, [Mission("Saisie de 300 factures clients par mois", "M0.0"), Mission("Tenue de caisse", "M1.0")]));
+    }
+
+    [Theory]
+    [InlineData("Aide sur : la paie", "Calcul de la paie", true)]
+    [InlineData("helped to update the website", "Mettre à jour le site", true)]
+    [InlineData("Participation aux déclarations de TVA", "Préparation des déclarations de TVA", true)]
+    [InlineData("helped to update the website", "Aider à mettre à jour le site", false)]
+    [InlineData("Utilisation occasionnelle d'un CRM", "Occasional use of a CRM", false)]
+    [InlineData("Saisie des factures", "Saisie des factures clients", false)]
+    public void UC069_R4_someone_who_helped_is_never_said_to_have_done_it_alone(string source, string written, bool overclaims)
+    {
+        var cv = Global with { Experiences = [Global.Experiences[0] with { Missions = [source] }] };
+        var result = TailoringRules.Assemble(cv, new WrittenCv(null, [Mission(written, "M0.0")]), Offer with { Absent = [], IsTranslated = true });
+
+        Assert.Equal(overclaims, TailoringRules.LosesFacts(cv, [Mission(written, "M0.0")]));
+        Assert.Equal(overclaims ? source : written, result.Document.Experiences[0].Missions[0]);
     }
 
     [Theory]

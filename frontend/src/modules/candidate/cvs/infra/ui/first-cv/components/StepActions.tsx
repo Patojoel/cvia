@@ -1,9 +1,8 @@
 import { ChevronLeftIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { AppShellActionBar } from "@/components/app-shell";
+import { FocusActions } from "@/components/focus-shell";
 import { Button } from "@/components/ui/button";
-import { Spinner } from "@/components/ui/spinner";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
 /** Le bas de l'écran : revenir, continuer ; un bouton éteint dit ce qui manque. */
@@ -13,6 +12,7 @@ export function StepActions({
   missing,
   isBlocked = false,
   pending = false,
+  pendingLabel,
   onBack,
   backLabel,
   children,
@@ -24,6 +24,8 @@ export function StepActions({
   /** Éteint pour une raison que l'écran explique déjà (ex. solde insuffisant). */
   isBlocked?: boolean;
   pending?: boolean;
+  /** Ce qui se passe pendant l'attente (« On crée votre CV »). */
+  pendingLabel?: string;
   onBack?: () => void;
   backLabel?: string;
   /** À la place de « Continuer » (ex. « Plus tard »). */
@@ -31,14 +33,14 @@ export function StepActions({
 }) {
   const { formatMessage } = useI18n();
   return (
-    <AppShellActionBar>
+    <FocusActions>
       <div className="flex w-full flex-col gap-1.5 md:w-auto md:items-end">
         {missing && (
           <p id="step-missing" className="text-center text-sm">
             {missing}
           </p>
         )}
-        <div className="flex w-full gap-2">
+        <div className="flex w-full gap-2 md:w-auto">
           {onBack && (
             <Button
               type="button"
@@ -57,16 +59,19 @@ export function StepActions({
               type="button"
               size="lg"
               className="min-w-0 flex-1 md:flex-none md:px-10"
-              disabled={!!missing || isBlocked || pending}
+              disabled={!!missing || isBlocked}
+              pendingLabel={
+                pending &&
+                (pendingLabel ?? formatMessage({ id: "loading.save" }))
+              }
               aria-describedby={missing ? "step-missing" : undefined}
               onClick={onContinue}
             >
-              {pending && <Spinner />}
               {label}
             </Button>
           )}
         </div>
       </div>
-    </AppShellActionBar>
+    </FocusActions>
   );
 }

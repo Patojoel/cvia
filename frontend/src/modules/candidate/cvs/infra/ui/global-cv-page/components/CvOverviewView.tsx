@@ -9,6 +9,7 @@ import {
   Trash2Icon,
   XIcon,
 } from "lucide-react";
+import { PaperLoader } from "@/components/feedback/Loaders";
 import {
   AppShellActionBar,
   AppShellHeaderAction,
@@ -34,7 +35,6 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Tile, TileGrid } from "@/components/ui/tile-grid";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { CvPaper } from "@/modules/candidate/documents/infra/ui/components/CvPaper";
@@ -296,8 +296,7 @@ function ScoreAdvice({ cv }: { cv: CvOverviewBehavior }) {
 
 function Paper({ cv }: { cv: CvOverviewBehavior }) {
   const { formatMessage } = useI18n();
-  if (!cv.paper.options)
-    return <Skeleton className="aspect-[595/842] w-full" />;
+  if (!cv.paper.options) return <PaperLoader />;
   return (
     <CvPaper
       document={cv.document}
@@ -335,7 +334,9 @@ function DeleteSheet({ remove }: { remove: CvOverviewBehavior["remove"] }) {
             type="button"
             size="lg"
             variant="destructive"
-            disabled={remove.deleting}
+            pendingLabel={
+              remove.deleting && formatMessage({ id: "loading.delete" })
+            }
             onClick={remove.confirm}
           >
             <Trash2Icon aria-hidden="true" />

@@ -1,9 +1,9 @@
 import { FileTextIcon } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
 
+import { PageLoader } from "@/components/feedback/Loaders";
 import { buttonVariants } from "@/components/ui/button";
 import { QueryError } from "@/components/ui/query-error";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
 import { candidatePaths } from "../../../../routes/candidateRoutes";
@@ -28,12 +28,7 @@ export function TailoredCvEditPageView() {
   }
 
   if (!cv) {
-    return (
-      <section className="flex flex-col gap-3">
-        <Skeleton className="h-10 w-full rounded-xl" />
-        <Skeleton className="h-64 w-full rounded-xl" />
-      </section>
-    );
+    return <PageLoader label={formatMessage({ id: "loading.cv" })} />;
   }
 
   // Un CV encore en génération ou en échec ne se modifie pas : retour à sa page.

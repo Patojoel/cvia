@@ -27,6 +27,10 @@ internal sealed partial class ChatClientCvAssistant(IChatClient chat, ILogger<Ch
     private static readonly ChatResponseFormatJson CompareFormat = SchemaOf<CompareOutput>("offer_demands");
     private static readonly ChatResponseFormatJson ProfileFormat = SchemaOf<WrittenProfile>("cv_profile");
     private static readonly ChatResponseFormatJson TailoredLinesFormat = SchemaOf<TailoredLinesOutput>("cv_lines");
+    /// <summary>UC-093 : trois listes courtes ; un titre qui demanderait un long texte ne coûte pas plus.</summary>
+    private const int JobChoicesTokens = 1500;
+
+    private static readonly ChatResponseFormatJson JobChoicesFormat = SchemaOf<JobChoicesOutput>("job_choices");
     private static readonly ChatResponseFormatJson CheckFormat = SchemaOf<CheckOutput>("corrections");
 
     public async Task<IReadOnlyList<string>> Rewrite(string text, RewriteKind kind, string language, CancellationToken cancellationToken)
@@ -79,6 +83,14 @@ internal sealed partial class ChatClientCvAssistant(IChatClient chat, ILogger<Ch
         }).ToList();
     }
 
+    public async Task<JobChoices> SuggestForJob(JobChoicesSubject subject, CancellationToken cancellationToken)
+    {
+        var output = Parse<JobChoicesOutput>(await AskIntact(
+            "job-choices", subject.Language, CvAssistantPrompts.SuggestForJob(subject.Language, subject.CountryCode), [Data(subject.Title)],
+            JobChoicesFormat, cancellationToken, JobChoicesTokens));
+        return new JobChoices(output.Tasks ?? [], output.Skills ?? [], output.Degrees ?? []);
+    }
+
     public async Task<IReadOnlyList<OfferDemandProposal>> Compare(CvDocument cv, CvTailorRequest request, CancellationToken cancellationToken)
     {
         var output = Parse<CompareOutput>(await Ask(
@@ -108,8 +120,8 @@ internal sealed partial class ChatClientCvAssistant(IChatClient chat, ILogger<Ch
             ? CvAssistantPrompts.TailorExperiences(request.Language)
             : CvAssistantPrompts.TailorSkills(request.Language);
         var lines = await Write();
-        // Un CV à traduire revient parfois recopié dans sa langue, et un chiffre se perd parfois : on redemande une fois.
-        return InRequestedLanguage() && !TailoringRules.LosesFigures(cv, lines) ? lines : await Write();
+        // Un CV à traduire revient parfois recopié dans sa langue, un chiffre se perd, ou « aider à » disparaît : on redemande une fois.
+        return InRequestedLanguage() && !TailoringRules.LosesFacts(cv, lines) ? lines : await Write();
 
         async Task<IReadOnlyList<WrittenLine>> Write()
         {
@@ -146,14 +158,15 @@ internal sealed partial class ChatClientCvAssistant(IChatClient chat, ILogger<Ch
 
     /// <summary>Redemande une fois un texte revenu sans ses accents ; au-delà, la réponse est refusée.</summary>
     private async Task<string> AskIntact(
-        string action, string language, string instructions, IReadOnlyList<TextContent> contents, ChatResponseFormat format, CancellationToken cancellationToken)
+        string action, string language, string instructions, IReadOnlyList<TextContent> contents, ChatResponseFormat format, CancellationToken cancellationToken,
+        int? maxTokens = null)
     {
         var source = string.Join('\n', contents.Select(content => content.Text));
-        var text = await Ask(action, instructions, [.. contents], format, cancellationToken);
+        var text = await Ask(action, instructions, [.. contents], format, cancellationToken, maxTokens);
         var written = WrittenTexts(text);
         if (LostCharacters.In(source, written) || (language == "fr" && LostCharacters.HasNoAccents(written)))
         {
-            text = await Ask(action, instructions, [.. contents], format, cancellationToken);
+            text = await Ask(action, instructions, [.. contents], format, cancellationToken, maxTokens);
             written = WrittenTexts(text);
         }
 
@@ -202,10 +215,11 @@ internal sealed partial class ChatClientCvAssistant(IChatClient chat, ILogger<Ch
     }
 
     private async Task<string> Ask(
-        string action, string instructions, IList<AIContent> contents, ChatResponseFormat? format, CancellationToken cancellationToken)
+        string action, string instructions, IList<AIContent> contents, ChatResponseFormat? format, CancellationToken cancellationToken, int? maxTokens = null)
     {
         ChatMessage[] messages = [new(ChatRole.System, instructions), new(ChatRole.User, contents)];
-        var options = new ChatOptions { ResponseFormat = format, Temperature = 0.2f };
+        // Température par défaut du modèle : Google déconseille de la baisser pour Gemini 3 (réponses dégradées).
+        var options = new ChatOptions { ResponseFormat = format, MaxOutputTokens = maxTokens };
         try
         {
             var response = await chat.GetResponseAsync(messages, options, cancellationToken);
@@ -276,6 +290,8 @@ internal sealed partial class ChatClientCvAssistant(IChatClient chat, ILogger<Ch
     private sealed record ComposeOutput(string Summary, IReadOnlyList<ComposeExperience> Experiences);
 
     private sealed record ComposeExperience(IReadOnlyList<string> Missions);
+
+    private sealed record JobChoicesOutput(IReadOnlyList<string>? Tasks, IReadOnlyList<string>? Skills, IReadOnlyList<string>? Degrees);
 
     private sealed record CompareOutput(IReadOnlyList<DemandOutput>? Demands);
 

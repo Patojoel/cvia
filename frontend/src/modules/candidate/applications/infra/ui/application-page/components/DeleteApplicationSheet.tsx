@@ -9,7 +9,6 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { Spinner } from "@/components/ui/spinner";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
 import type { ApplicationPageBehavior } from "../useApplicationPage";
@@ -43,12 +42,13 @@ export function DeleteApplicationSheet({
             </Alert>
           )}
           <Button
+            pendingLabel={isDeleting && formatMessage({ id: "loading.delete" })}
             size="lg"
             variant="destructive"
             disabled={isDeleting}
             onClick={sheet.confirm}
           >
-            {isDeleting ? <Spinner /> : <Trash2Icon aria-hidden="true" />}
+            <Trash2Icon aria-hidden="true" />
             {formatMessage({ id: "applications.detail.deleteConfirm" })}
           </Button>
           <Button

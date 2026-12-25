@@ -24,7 +24,6 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Pill } from "@/components/ui/pill";
-import { Spinner } from "@/components/ui/spinner";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { Tile } from "@/components/ui/tile-grid";
 import { Textarea } from "@/components/ui/textarea";
@@ -192,16 +191,15 @@ export function NewOfferPageView() {
               )}
 
               <Button
+                pendingLabel={
+                  page.pending && formatMessage({ id: "loading.offerSend" })
+                }
                 size="lg"
                 className="md:self-center md:px-8"
                 disabled={!page.canSubmit}
                 onClick={page.submit}
               >
-                {page.pending ? (
-                  <Spinner />
-                ) : (
-                  <ScanSearchIcon aria-hidden="true" />
-                )}
+                <ScanSearchIcon aria-hidden="true" />
                 {formatMessage({ id: "pages.offer.cta" })}
                 <Pill className="bg-primary-foreground text-primary">
                   {formatMessage({ id: "common.free" })}

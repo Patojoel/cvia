@@ -4,7 +4,12 @@ Un seul cas d'usage « En cours » à la fois (skill `backend-workflow`). L'ordr
 
 ## En cours
 
-Aucun. Le prochain est à choisir par le user : l'admin ci-dessous est en pause depuis UC-038.
+Deux fiches validées par le user le 2026-12-25, écrites dans cet ordre :
+
+1. UC-094 et UC-095, un score juste face à une offre et pour le CV global (`docs/use-cases/UC-094-095-score.md`).
+2. UC-096, trouver des offres avec Apify, 2 crédits par recherche (`docs/use-cases/UC-096-trouver-des-offres.md`). Dépend de UC-094 pour le score d'une offre ouverte.
+
+L'admin ci-dessous est en pause depuis UC-038.
 
 Admin (phase 3, bêta Cameroun) **en pause** : fiche `docs/use-cases/UC-070-086-admin.md` validée le 2026-12-23 (métier, technique, écrans A01 à A10). Lots 0 et 1 (base `Aggregate`, UC-070 à UC-073) écrits le 2026-12-23 en mode light : rôle admin par la commande d'exploitation, rôle relu à chaque requête, 404 pour un non-admin (toute méthode), journal immuable écrit dans la même transaction, migration `AdminRolesAndAudit`. Audit `backend-security` : 0 critique, 1 important et 3 mineurs corrigés (405 révélateur, actions admin hors journal, purge d'un compte admin). Suite complète : 1073 tests au vert. Suivant : lot 2 (UC-086, consulter le journal).
 
@@ -20,17 +25,19 @@ Refonte de l'espace candidat en style « grille » (maquettes validées le 2026-
 
 ## Terminé
 
+UC-093 Des choix qui suivent le métier, écrit le 2026-12-24 en mode light (`docs/use-cases/UC-093-choix-selon-le-metier.md`). Avec lui, à la demande du user : le premier CV hors du layout du tableau de bord (`components/focus-shell`), la mascotte « le polo » sur tous les chargements (`components/mascot`, `components/feedback/Loaders`), et un champ libre au libellé explicite sous chaque liste de choix. Audit `backend-security` : 0 critique, 0 élevé ; 4 moyens corrigés. Tests au vert : 568 unitaires, 651 intégration (2 essais sur le vrai modèle ignorés), 7 architecture, 290 front. Écrans vus dans Chrome avec une API isolée et des données fictives. À traiter :
+
+- Plafond global par jour sur les appels IA gratuits, et mémoire des textes refusés (détail dans la fiche).
+- Refaire `JobChoicesEvaluation` et `TailoringEvaluation` sur le vrai modèle : lancés avant les dernières corrections.
+- Budget front : le script principal fait 316 Ko compressés (300 visés).
+
 UC-068 et UC-069 Adapter vraiment son CV à une offre, écrits le 2026-12-24 en mode light (`docs/use-cases/UC-068-069-adapter-a-l-offre.md`, maquettes validées par le user). Audit `backend-security` : 1 critique, 1 élevé et 6 moyens corrigés. Suites complètes au vert (531 unitaires, 646 intégration, 7 architecture, 283 front). Écrans vus dans Chrome avec une API isolée et des données fictives (360 et 390 px, clair, sombre, anglais, ordinateur). À traiter :
 
 - Modèle IA : `gemini-3.5-flash-lite` gardé (adaptation de 5 à 20 s). `gemini-3.5-flash` n'a pas pu être jugé jusqu'au bout : 18 à 95 s par appel, puis quota gratuit épuisé. À refaire avec une clé payante (`TailoringEvaluation`).
 - Le worker n'a pas de verrou : avec deux instances de l'API, une tâche IA pourrait s'exécuter deux fois. À régler avant de passer à plusieurs instances.
-- Budget front : le script principal fait 311 Ko compressés (300 visés).
 
-UC-090 à UC-092 Postuler, suivre et relancer, écrits le 2026-12-24 en mode light (`docs/use-cases/UC-090-092-candidatures.md`, maquettes validées par le user). Audit `backend-security` : 1 critique et 1 important bloquants corrigés. À traiter :
+UC-090 à UC-092 Postuler, suivre et relancer, écrits le 2026-12-24 en mode light (`docs/use-cases/UC-090-092-candidatures.md`, maquettes validées par le user), changés le 2026-12-25 à sa demande : l'e-mail et WhatsApp s'ouvrent préremplis, le candidat envoie lui-même, « Leur site » est retiré. L'envoi par nos serveurs a été supprimé, et avec lui ses points ouverts (limite par employeur, noms de marques, remise réelle). À traiter :
 
-- Avant l'ouverture au public, décision du user (I3) : limiter le nombre d'e-mails reçus par un même employeur, tous candidats confondus.
-- Avant l'ouverture au public (I2) : noms de marques refusés comme nom d'expéditeur, liens dans le message, contact pour signaler un abus, sous-domaine d'envoi séparé.
-- I4 : noter la remise réelle de l'e-mail ; un arrêt du serveur entre l'enregistrement et la remise laisse l'envoi affiché comme parti.
 - M1 : texte caché d'une page d'offre, et alerte quand l'adresse de contact n'est pas du domaine de l'employeur.
 - Rappels de relance par notification : avec ALERT-01.
 

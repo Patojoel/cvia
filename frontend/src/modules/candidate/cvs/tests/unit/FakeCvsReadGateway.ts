@@ -2,7 +2,11 @@ import HttpException from "@/shared/exceptions/HttpException";
 
 import type { CvsReadGateway } from "../../gateway/read/CvsReadGateway";
 import type { AiJob } from "../../models/AiJob";
-import { NO_CHOICES, type CvChoices } from "../../models/CvChoices";
+import {
+  NO_CHOICES,
+  type CvChoices,
+  type JobChoices,
+} from "../../models/CvChoices";
 import type { CvImprovement } from "../../models/cvImprovement";
 import { emptyCvDocument, type CvDocument } from "../../models/CvDocument";
 import type { CvDraft, GlobalCv } from "../../models/GlobalCv";
@@ -16,6 +20,8 @@ export class FakeCvsReadGateway implements CvsReadGateway {
   improvements = new Map<string, CvImprovement>();
   choices: CvChoices = NO_CHOICES;
   choiceLanguages: string[] = [];
+  jobChoices = new Map<string, JobChoices>();
+  jobsAsked: string[] = [];
   calls = { globalCv: 0, draft: 0, job: 0 };
 
   async getMyGlobalCv(): Promise<GlobalCv> {
@@ -37,6 +43,11 @@ export class FakeCvsReadGateway implements CvsReadGateway {
   async getMyCvChoices(language: "fr" | "en"): Promise<CvChoices> {
     this.choiceLanguages.push(language);
     return this.choices;
+  }
+
+  async getJobChoices(title: string): Promise<JobChoices> {
+    this.jobsAsked.push(title);
+    return this.jobChoices.get(title) ?? { tasks: [], skills: [], degrees: [] };
   }
 
   async getMyCvImport(

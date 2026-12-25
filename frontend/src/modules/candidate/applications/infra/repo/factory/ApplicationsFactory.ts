@@ -1,12 +1,13 @@
 import type { components } from "@/shared/api/openapi";
 
 import {
-  APPLICATION_CHANNELS,
   APPLICATION_STAGES,
+  SEND_CHANNELS,
   type Application,
   type ApplicationChannel,
   type ApplicationStage,
   type MyApplications,
+  type SendChannel,
 } from "../../../models/Application";
 import {
   internationalPhone,
@@ -31,10 +32,13 @@ export type WriteNoteApiRequest = Schemas["WriteApplicationNoteRequest"];
 const stageOf = (stage: string): ApplicationStage =>
   APPLICATION_STAGES.find((known) => known === stage) ?? "sent";
 
-const channelOf = (channel: string): ApplicationChannel =>
-  APPLICATION_CHANNELS.find((known) => known === channel) ?? "email";
+const sendChannelOf = (channel: string): SendChannel =>
+  SEND_CHANNELS.find((known) => known === channel) ?? "email";
 
-/** Le destinataire d'un numéro s'envoie sans espaces ; un site n'a pas d'objet. */
+const channelOf = (channel: string): ApplicationChannel =>
+  channel === "site" ? channel : sendChannelOf(channel);
+
+/** Un numéro s'envoie sans espaces ; un message WhatsApp n'a pas d'objet. */
 const contentToApi = ({ channel, ...content }: ApplicationContent) => ({
   channel,
   recipient:
@@ -95,12 +99,12 @@ export const ApplicationsFactory = {
   draftFromApi(dto: ApplicationDraftApiDto): ApplicationDraft {
     return {
       ...dto,
-      channel: channelOf(dto.channel),
+      channel: sendChannelOf(dto.channel),
       cvLanguage: dto.cvLanguage === "en" ? "en" : "fr",
     };
   },
 
-  /** Les trois messages à relire ; un numéro national reçoit l'indicatif du pays. */
+  /** Les deux messages à relire ; un numéro national reçoit l'indicatif du pays. */
   toMessages(draft: ApplicationDraft, dialCode: string): ApplicationMessages {
     return {
       email: {
@@ -113,7 +117,6 @@ export const ApplicationsFactory = {
         subject: "",
         body: draft.whatsAppBody,
       },
-      site: { recipient: draft.offerUrl, subject: "", body: draft.emailBody },
     };
   },
 
@@ -124,7 +127,6 @@ export const ApplicationsFactory = {
       offerId: command.offerId,
       tailoredCvId: command.tailoredCvId,
       ...contentToApi(command.content),
-      withLetter: command.withLetter && command.content.channel === "email",
     };
   },
 

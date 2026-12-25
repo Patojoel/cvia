@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { Link } from "react-router-dom";
 
+import { TaskLoader } from "@/components/feedback/Loaders";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -16,7 +17,6 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { Spinner } from "@/components/ui/spinner";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
@@ -65,13 +65,11 @@ export function CvImproveSheetView({
         <div className="flex flex-col gap-4 px-4 pb-6">
           {improve.phase === "configure" && <Configure improve={improve} />}
           {improve.phase === "waiting" && (
-            <div
-              role="status"
-              className="flex items-center gap-3 py-6 text-sm text-muted-foreground"
-            >
-              <Spinner />
-              {formatMessage({ id: "cvs.improve.waiting" })}
-            </div>
+            <TaskLoader
+              mood="write"
+              label={formatMessage({ id: "loading.improve" })}
+              hint={formatMessage({ id: "cvs.improve.waiting" })}
+            />
           )}
           {improve.phase === "failed" && (
             <>
@@ -154,16 +152,15 @@ function Configure({ improve }: { improve: CvImproveBehavior }) {
 
       {improve.canAfford ? (
         <Button
+          pendingLabel={
+            improve.pending && formatMessage({ id: "loading.improve" })
+          }
           type="button"
           size="lg"
           disabled={improve.pending}
           onClick={improve.start}
         >
-          {improve.pending ? (
-            <Spinner />
-          ) : (
-            <PencilLineIcon aria-hidden="true" />
-          )}
+          <PencilLineIcon aria-hidden="true" />
           {formatMessage({
             id: "cvs.improve.start",
             values: { credits: improve.cost },

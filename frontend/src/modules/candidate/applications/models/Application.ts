@@ -1,5 +1,8 @@
-export const APPLICATION_CHANNELS = ["email", "whatsapp", "site"] as const;
-export type ApplicationChannel = (typeof APPLICATION_CHANNELS)[number];
+/** Les applications qui s'ouvrent pour envoyer. */
+export const SEND_CHANNELS = ["email", "whatsapp"] as const;
+export type SendChannel = (typeof SEND_CHANNELS)[number];
+/** `site` ne sert plus qu'à relire les envois notés avant son retrait. */
+export type ApplicationChannel = SendChannel | "site";
 
 export const APPLICATION_STAGES = [
   "sent",

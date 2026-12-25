@@ -1,5 +1,5 @@
 import type { AiJob } from "../../models/AiJob";
-import type { CvChoices } from "../../models/CvChoices";
+import type { CvChoices, JobChoices } from "../../models/CvChoices";
 import type { CvDocument } from "../../models/CvDocument";
 import type { CvImprovement } from "../../models/cvImprovement";
 import type { CvDraft, GlobalCv } from "../../models/GlobalCv";
@@ -15,6 +15,12 @@ export interface CvsReadGateway {
     language: "fr" | "en",
     signal?: AbortSignal,
   ): Promise<CvChoices>;
+  /** UC-093 : gratuit ; demandé à l'assistant la première fois, puis gardé pour tous. */
+  getJobChoices(
+    title: string,
+    language: "fr" | "en",
+    signal?: AbortSignal,
+  ): Promise<JobChoices>;
   /** UC-034 : ce que l'import a lu. */
   getMyCvImport(
     importId: string,

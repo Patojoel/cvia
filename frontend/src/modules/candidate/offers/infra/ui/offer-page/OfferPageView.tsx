@@ -1,13 +1,12 @@
 import { CameraIcon, LinkIcon, TextIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 
+import { Mascot } from "@/components/mascot";
+import { PageLoader, TaskLoader } from "@/components/feedback/Loaders";
 import { AppShellActionBar, AppShellHeaderTitle } from "@/components/app-shell";
-import { TailorCvIllustration } from "@/components/illustrations";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
 import { QueryError } from "@/components/ui/query-error";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Spinner } from "@/components/ui/spinner";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { ApplyCard } from "@/modules/candidate/applications/infra/ui/components/ApplyCard";
 import { TailorOfferView } from "@/modules/candidate/cvs/infra/ui/tailor-offer/TailorOfferView";
@@ -29,12 +28,7 @@ export function OfferPageView() {
   const page = useOfferPage();
 
   if (page.isLoading)
-    return (
-      <section className="flex flex-1 flex-col gap-4">
-        <Skeleton className="h-8 w-2/3" />
-        <Skeleton className="h-48 w-full rounded-xl" />
-      </section>
-    );
+    return <PageLoader label={formatMessage({ id: "loading.offer" })} />;
 
   if (page.isError)
     return (
@@ -47,16 +41,11 @@ export function OfferPageView() {
 
   if (page.isReading)
     return (
-      <section className="flex flex-1 flex-col items-center gap-4 py-6 text-center">
-        <TailorCvIllustration />
-        <Spinner className="size-8" />
-        <h2 className="text-xl" aria-live="polite">
-          {formatMessage({ id: "offers.reading.title" })}
-        </h2>
-        <p className="text-sm text-muted-foreground">
-          {formatMessage({ id: "offers.reading.body" })}
-        </p>
-      </section>
+      <TaskLoader
+        mood="read"
+        label={formatMessage({ id: "offers.reading.title" })}
+        hint={formatMessage({ id: "offers.reading.body" })}
+      />
     );
 
   if (page.canPaste) return <PasteBlockedOfferView />;
@@ -64,6 +53,7 @@ export function OfferPageView() {
   if (page.failure !== null)
     return (
       <section className="flex flex-1 flex-col gap-4 py-6">
+        <Mascot mood="sorry" className="mx-auto w-32" />
         <h2 className="text-center text-xl">
           {formatMessage({ id: "offers.failed.title" })}
         </h2>

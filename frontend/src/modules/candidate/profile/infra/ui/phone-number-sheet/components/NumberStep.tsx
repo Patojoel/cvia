@@ -1,6 +1,7 @@
 import { RotateCwIcon } from "lucide-react";
 import { useId } from "react";
 
+import { PageLoader } from "@/components/feedback/Loaders";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -23,8 +24,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Spinner } from "@/components/ui/spinner";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { authErrorMessage } from "@/modules/auth/infra/ui/authErrorMessage";
@@ -53,12 +52,7 @@ export function NumberStep({ onSent }: { onSent: (sent: SentCode) => void }) {
 
   const { country } = step;
   if (!country) {
-    return (
-      <div className="flex flex-col gap-4" aria-busy="true">
-        <Skeleton className="h-12 w-full rounded-xl" />
-        <Skeleton className="h-12 w-full rounded-xl" />
-      </div>
-    );
+    return <PageLoader label={formatMessage({ id: "loading.countries" })} />;
   }
 
   return (
@@ -146,13 +140,15 @@ export function NumberStep({ onSent }: { onSent: (sent: SentCode) => void }) {
         )}
       </FieldGroup>
 
-      <Button type="submit" size="lg" disabled={step.pending}>
-        {step.pending && <Spinner aria-hidden="true" />}
-        {formatMessage({
-          id: step.pending
-            ? "pages.profile.phoneSheet.sending"
-            : "pages.profile.phoneSheet.submit",
-        })}
+      <Button
+        type="submit"
+        size="lg"
+        pendingLabel={
+          step.pending &&
+          formatMessage({ id: "pages.profile.phoneSheet.sending" })
+        }
+      >
+        {formatMessage({ id: "pages.profile.phoneSheet.submit" })}
       </Button>
     </form>
   );

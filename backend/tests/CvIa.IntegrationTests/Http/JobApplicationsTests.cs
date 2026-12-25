@@ -4,15 +4,12 @@ using System.Text.Json;
 
 using CvIa.Application.Cv;
 using CvIa.Application.Identity.Ports;
-using CvIa.Application.JobApplications.Ports;
 using CvIa.Domain.Cv;
-using CvIa.Domain.JobApplications.Errors;
 using CvIa.Infrastructure.Ai.Jobs;
 using CvIa.Infrastructure.Cv.Persistence;
 using CvIa.Infrastructure.Identity.Deletion;
 using CvIa.Infrastructure.Identity.Persistence;
 using CvIa.Infrastructure.JobApplications;
-using CvIa.Infrastructure.JobApplications.Mailing;
 using CvIa.Infrastructure.Shared.Outbox;
 using CvIa.Infrastructure.Shared.Persistence;
 using CvIa.IntegrationTests.Infrastructure;
@@ -27,8 +24,8 @@ using Microsoft.Extensions.Time.Testing;
 namespace CvIa.IntegrationTests.Http;
 
 /// <summary>
-/// UC-090 à UC-092 en E2E : postuler par e-mail ou noter un envoi, suivre, relancer, supprimer. L'envoi réel est remplacé par un expéditeur
-/// qui garde les messages et peut tomber en panne.
+/// UC-090 à UC-092 en E2E : le candidat envoie lui-même par e-mail ou WhatsApp, l'API propose le message puis note l'envoi ; suivre,
+/// relancer, supprimer.
 /// </summary>
 public sealed class JobApplicationsTests(PostgresFixture postgres) : IAsyncLifetime
 {
@@ -61,7 +58,6 @@ public sealed class JobApplicationsTests(PostgresFixture postgres) : IAsyncLifet
     };
 
     private readonly RecordingOtpSender _otp = new();
-    private readonly RecordingApplicationMailer _mailer = new();
     private readonly FakeTimeProvider _time = new(Start);
     private CvIaApiFactory _factory = null!;
 
@@ -72,8 +68,6 @@ public sealed class JobApplicationsTests(PostgresFixture postgres) : IAsyncLifet
         {
             services.RemoveAll<IOtpSender>();
             services.AddSingleton<IOtpSender>(_otp);
-            services.RemoveAll<IApplicationMailer>();
-            services.AddSingleton<IApplicationMailer>(_mailer);
             services.RemoveAll<TimeProvider>();
             services.AddSingleton<TimeProvider>(_time);
             services.RemoveAll<IHostedService>();
@@ -83,7 +77,7 @@ public sealed class JobApplicationsTests(PostgresFixture postgres) : IAsyncLifet
     public async ValueTask DisposeAsync() => await _factory.DisposeAsync();
 
     [Fact]
-    public async Task UC090_a_candidate_applies_by_email_with_the_tailored_cv_and_follows_it()
+    public async Task UC090_the_email_a_candidate_sent_is_noted_once_and_followed()
     {
         var access = await SignUpWithGlobalCv();
         var cvId = await ReadyTailoredCv(access);
@@ -96,7 +90,6 @@ public sealed class JobApplicationsTests(PostgresFixture postgres) : IAsyncLifet
         Assert.Equal("recrutement@sotrac.cm", draft.GetProperty("recipientEmail").GetString());
         Assert.Equal("+237699000000", draft.GetProperty("recipientPhone").GetString());
         Assert.Equal("Candidature : Comptable confirmé, Awa Ngono", draft.GetProperty("subject").GetString());
-        Assert.Equal("612345678@mail.cm", draft.GetProperty("replyTo").GetString());
         Assert.False(draft.GetProperty("hasLetter").GetBoolean());
 
         var (id, sendId) = (Guid.CreateVersion7(), Guid.CreateVersion7());
@@ -104,12 +97,6 @@ public sealed class JobApplicationsTests(PostgresFixture postgres) : IAsyncLifet
         Assert.Equal(HttpStatusCode.Created, sent.StatusCode);
         using var again = await Apply(access, offerId, cvId, id: id, sendId: sendId, recipient: "recrutement@sotrac.cm");
         Assert.Equal(HttpStatusCode.Created, again.StatusCode);
-
-        var mail = Assert.Single(_mailer.Sent);
-        Assert.Equal(("recrutement@sotrac.cm", "612345678@mail.cm", "Awa Ngono"), (mail.To, mail.ReplyTo, mail.SenderName));
-        var attachment = Assert.Single(mail.Attachments);
-        Assert.Equal("Awa_Ngono_CV.pdf", attachment.FileName);
-        Assert.True(attachment.Content.AsSpan().StartsWith("%PDF"u8));
 
         var list = await List(access);
         Assert.Equal(1, list.GetProperty("sentThisMonth").GetInt32());
@@ -130,109 +117,97 @@ public sealed class JobApplicationsTests(PostgresFixture postgres) : IAsyncLifet
         var offerId = await ReadyOffer(access);
         using var first = await Apply(access, offerId, null, channel: "whatsapp", recipient: "");
         Assert.Equal(HttpStatusCode.Created, first.StatusCode);
-        Assert.Empty(_mailer.Sent);
 
         await AssertRefused(HttpStatusCode.Conflict, "APPLICATION_ALREADY_EXISTS", await Apply(access, offerId, null));
-        Assert.Empty(_mailer.Sent);
     }
 
     [Fact]
-    public async Task UC090_R8_when_the_email_does_not_leave_nothing_is_shown_as_sent_and_the_candidate_can_retry()
+    public async Task UC090_R2_the_id_of_an_application_is_not_reused_for_another_offer()
+    {
+        var access = await SignUpWithGlobalCv();
+        var id = Guid.CreateVersion7();
+        using var first = await Apply(access, await ReadyOffer(access), null, id: id);
+
+        await AssertRefused(HttpStatusCode.Conflict, "APPLICATION_ALREADY_EXISTS", await Apply(access, await ReadyOffer(access), null, id: id));
+    }
+
+    [Fact]
+    public async Task UC090_R2_simultaneous_sends_for_one_offer_note_only_one()
     {
         var access = await SignUpWithGlobalCv();
         var offerId = await ReadyOffer(access);
-        _mailer.FailWith = new ApplicationNotSent();
 
-        await AssertRefused(HttpStatusCode.ServiceUnavailable, "APPLICATION_NOT_SENT", await Apply(access, offerId, null));
-        Assert.Equal(0, (await List(access)).GetProperty("sent").GetArrayLength());
+        var answers = await Task.WhenAll(Enumerable.Range(0, 5).Select(_ => Apply(access, offerId, null)));
 
-        _mailer.FailWith = null;
-        using var retried = await Apply(access, offerId, null);
-        Assert.Equal(HttpStatusCode.Created, retried.StatusCode);
-        Assert.Single(_mailer.Sent);
+        Assert.Single(answers, a => a.StatusCode == HttpStatusCode.Created);
+        foreach (var refused in answers.Where(a => a.StatusCode != HttpStatusCode.Created))
+        {
+            await AssertRefused(HttpStatusCode.Conflict, "APPLICATION_ALREADY_EXISTS", refused);
+        }
+
+        Assert.Equal(1, (await List(access)).GetProperty("sent").GetArrayLength());
     }
 
     [Fact]
-    public async Task UC090_R7_an_email_that_may_have_left_still_counts_in_the_daily_limit()
+    public async Task UC090_R3_a_send_is_by_email_or_whatsapp_and_an_older_one_by_their_site_stays_readable()
     {
         var access = await SignUpWithGlobalCv();
         var offerId = await ReadyOffer(access);
-        _mailer.CutAfterSending = true;
-        for (var i = 0; i < 10; i++)
-        {
-            await AssertRefused(HttpStatusCode.ServiceUnavailable, "APPLICATION_SEND_UNCERTAIN", await Apply(access, offerId, null));
-        }
+        using var bySite = await Apply(access, offerId, null, channel: "site", recipient: "https://sotrac.cm/jobs");
+        Assert.Equal(HttpStatusCode.BadRequest, bySite.StatusCode);
 
-        Assert.Equal(0, (await List(access)).GetProperty("sent").GetArrayLength());
-        await AssertRefused(HttpStatusCode.UnprocessableEntity, "APPLICATION_DAILY_LIMIT", await Apply(access, offerId, null));
-        Assert.Equal(10, _mailer.Sent.Count);
+        var id = Guid.CreateVersion7();
+        using var sent = await Apply(access, offerId, null, id: id);
+        await Sql("UPDATE job_application_sends SET channel = 'site', recipient = 'https://sotrac.cm/jobs'");
 
-        // Couper la requête n'arrête pas une remise commencée.
-        Assert.False(_mailer.WasCancellable);
-
-        // Passé 24 heures, ces envois ne servent plus : ils sont effacés.
-        _time.Advance(TimeSpan.FromHours(25));
-        await _factory.Services.GetRequiredService<ExpiredContactsPurger>().RunOnce(TestContext.Current.CancellationToken);
-        using var scope = _factory.Services.CreateScope();
-        Assert.Equal(0, await scope.ServiceProvider.GetRequiredService<CvIaDbContext>().JobApplicationSends.CountAsync(TestContext.Current.CancellationToken));
+        Assert.Equal("site", (await Read(access, $"/api/v1/me/applications/{id}")).GetProperty("sends")[0].GetProperty("channel").GetString());
+        using var step = await Step(access, id, "refused", null);
+        Assert.Equal(HttpStatusCode.OK, step.StatusCode);
     }
 
     [Fact]
-    public async Task UC090_R7_simultaneous_emails_do_not_pass_the_daily_limit()
-    {
-        var access = await SignUpWithGlobalCv();
-        var offers = new List<Guid>();
-        for (var i = 0; i < 13; i++)
-        {
-            offers.Add(await ReadyOffer(access));
-        }
-
-        var answers = await Task.WhenAll(offers.Select(offerId => Apply(access, offerId, null)));
-
-        Assert.Equal(10, answers.Count(a => a.StatusCode == HttpStatusCode.Created));
-        Assert.Equal(3, answers.Count(a => a.StatusCode == HttpStatusCode.UnprocessableEntity));
-        Assert.Equal(10, _mailer.Sent.Count);
-        foreach (var answer in answers)
-        {
-            answer.Dispose();
-        }
-    }
-
-    [Fact]
-    public async Task UC090_R6_without_a_verified_email_the_email_is_refused_but_whatsapp_works()
+    public async Task UC090_R6_applying_needs_no_verified_email()
     {
         var access = await SignUpWithGlobalCv();
         await Sql("UPDATE user_emails SET verified_at = NULL");
-        var offerId = await ReadyOffer(access);
 
-        Assert.Equal(JsonValueKind.Null, (await Read(access, $"/api/v1/me/job-offers/{offerId}/application-draft")).GetProperty("replyTo").ValueKind);
-        await AssertRefused(HttpStatusCode.UnprocessableEntity, "APPLICATION_EMAIL_NOT_VERIFIED", await Apply(access, offerId, null));
-        using var whatsApp = await Apply(access, offerId, null, channel: "whatsapp", recipient: "+237699000000");
-        Assert.Equal(HttpStatusCode.Created, whatsApp.StatusCode);
+        using var sent = await Apply(access, await ReadyOffer(access), null);
+
+        Assert.Equal(HttpStatusCode.Created, sent.StatusCode);
     }
 
     [Fact]
-    public async Task UC090_R7_the_daily_limit_also_counts_the_deleted_applications()
+    public async Task UC091_R5_deleting_an_application_leaves_nothing_and_the_offer_can_be_applied_to_again()
     {
         var access = await SignUpWithGlobalCv();
         var offerId = await ReadyOffer(access);
-        for (var i = 0; i < 10; i++)
-        {
-            var id = Guid.CreateVersion7();
-            using var sent = await Apply(access, offerId, null, id: id);
-            Assert.Equal(HttpStatusCode.Created, sent.StatusCode);
-            using var deleted = await Send(access, HttpMethod.Delete, $"/api/v1/me/applications/{id}");
-            Assert.Equal(HttpStatusCode.NoContent, deleted.StatusCode);
-        }
+        var id = Guid.CreateVersion7();
+        using var sent = await Apply(access, offerId, null, id: id);
+        using var step = await Step(access, id, "refused", null);
 
-        await AssertRefused(HttpStatusCode.UnprocessableEntity, "APPLICATION_DAILY_LIMIT", await Apply(access, offerId, null));
-        Assert.Equal(10, _mailer.Sent.Count);
+        using var deleted = await Send(access, HttpMethod.Delete, $"/api/v1/me/applications/{id}");
 
-        // UC-091 R5 : il ne reste que la date et le canal de chaque envoi.
+        Assert.Equal(HttpStatusCode.NoContent, deleted.StatusCode);
         using var scope = _factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<CvIaDbContext>();
-        Assert.Equal(10, await db.JobApplicationSends.CountAsync(s => s.Recipient == "" && s.ApplicationId == null, TestContext.Current.CancellationToken));
+        Assert.Equal(0, await db.JobApplicationSends.CountAsync(TestContext.Current.CancellationToken));
         Assert.Equal(0, await db.JobApplicationMessages.CountAsync(TestContext.Current.CancellationToken));
+        Assert.Equal(0, await db.JobApplicationSteps.CountAsync(TestContext.Current.CancellationToken));
+        using var again = await Apply(access, offerId, null);
+        Assert.Equal(HttpStatusCode.Created, again.StatusCode);
+    }
+
+    [Fact]
+    public async Task A_send_left_without_its_application_is_purged()
+    {
+        var access = await SignUpWithGlobalCv();
+        using var sent = await Apply(access, await ReadyOffer(access), null);
+        await Sql("UPDATE job_application_sends SET application_id = NULL");
+
+        await _factory.Services.GetRequiredService<ExpiredContactsPurger>().RunOnce(TestContext.Current.CancellationToken);
+
+        using var scope = _factory.Services.CreateScope();
+        Assert.Equal(0, await scope.ServiceProvider.GetRequiredService<CvIaDbContext>().JobApplicationSends.CountAsync(TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -274,7 +249,6 @@ public sealed class JobApplicationsTests(PostgresFixture postgres) : IAsyncLifet
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, answer.StatusCode);
         Assert.Equal(code, (await Body(answer)).GetProperty("code").GetString());
-        Assert.Empty(_mailer.Sent);
     }
 
     [Fact]
@@ -308,7 +282,7 @@ public sealed class JobApplicationsTests(PostgresFixture postgres) : IAsyncLifet
     }
 
     [Fact]
-    public async Task UC092_after_7_days_a_follow_up_is_due_and_sent_with_the_cv()
+    public async Task UC092_after_7_days_a_follow_up_is_due_even_without_the_cv_that_was_sent()
     {
         var access = await SignUpWithGlobalCv();
         var cvId = await ReadyTailoredCv(access);
@@ -319,7 +293,6 @@ public sealed class JobApplicationsTests(PostgresFixture postgres) : IAsyncLifet
         }
 
         await AssertRefused(HttpStatusCode.UnprocessableEntity, "FOLLOW_UP_TOO_SOON", await FollowUp(access, id));
-        Assert.Single(_mailer.Sent);
 
         // Le CV adapté supprimé depuis : le CV global le remplace.
         using (await Send(access, HttpMethod.Delete, $"/api/v1/me/tailored-cvs/{cvId}"))
@@ -335,8 +308,6 @@ public sealed class JobApplicationsTests(PostgresFixture postgres) : IAsyncLifet
 
         using var followed = await FollowUp(access, id);
         Assert.Equal(HttpStatusCode.OK, followed.StatusCode);
-        Assert.Equal(2, _mailer.Sent.Count);
-        Assert.Single(_mailer.Sent[^1].Attachments);
         var card = (await List(access)).GetProperty("sent")[0];
         Assert.False(card.GetProperty("isFollowUpDue").GetBoolean());
         Assert.Equal(2, card.GetProperty("sends").GetInt32());
@@ -375,29 +346,9 @@ public sealed class JobApplicationsTests(PostgresFixture postgres) : IAsyncLifet
         await AssertRefused(HttpStatusCode.NotFound, "JOB_OFFER_NOT_FOUND", await Apply(stranger, offerId, null));
         await AssertRefused(HttpStatusCode.NotFound, "TAILORED_CV_NOT_FOUND", await Apply(stranger, strangerOffer, cvId));
 
-        // Un id déjà pris par un autre compte : 409, et aucun e-mail ne part.
+        // Un id déjà pris par un autre compte : 409.
         using var taken = await Apply(stranger, strangerOffer, null, id: id);
         Assert.Equal(HttpStatusCode.Conflict, taken.StatusCode);
-        Assert.Single(_mailer.Sent);
-    }
-
-    [Fact]
-    public void UC090_R9_the_email_says_who_wrote_it_and_the_answer_goes_to_the_candidate()
-    {
-        var mail = SmtpApplicationMailer.Build(
-            new ApplicationMail("Awa Ngono <pirate@mail.cm>", "awa@mail.cm", "rh@sotrac.cm", "Candidature", "Bonjour", false,
-                [new ApplicationAttachment("Awa_Ngono_CV.pdf", "application/pdf", "%PDF"u8.ToArray())]),
-            "CV IA <no-reply@cvia.local>");
-
-        Assert.Equal("no-reply@cvia.local", Assert.Single(mail.From.Mailboxes).Address);
-        Assert.Equal("Awa Ngono piratemail.cm via CV IA", Assert.Single(mail.From.Mailboxes).Name);
-        Assert.Equal("awa@mail.cm", Assert.Single(mail.ReplyTo.Mailboxes).Address);
-        Assert.Equal("rh@sotrac.cm", Assert.Single(mail.To.Mailboxes).Address);
-        Assert.NotNull(mail.TextBody);
-        Assert.StartsWith("Bonjour\n\nMessage écrit par", mail.TextBody.ReplaceLineEndings("\n"), StringComparison.Ordinal);
-        Assert.Contains("awa@mail.cm", mail.TextBody, StringComparison.Ordinal);
-        Assert.Null(mail.HtmlBody);
-        Assert.Single(mail.Attachments);
     }
 
     private Task<HttpResponseMessage> Apply(
@@ -414,7 +365,6 @@ public sealed class JobApplicationsTests(PostgresFixture postgres) : IAsyncLifet
             recipient,
             subject = "Candidature",
             body,
-            withLetter = false,
         }));
     }
 
@@ -455,34 +405,6 @@ public sealed class JobApplicationsTests(PostgresFixture postgres) : IAsyncLifet
     {
         using var scope = _factory.Services.CreateScope();
         await scope.ServiceProvider.GetRequiredService<CvIaDbContext>().Database.ExecuteSqlRawAsync(sql, TestContext.Current.CancellationToken);
-    }
-
-    private sealed class RecordingApplicationMailer : IApplicationMailer
-    {
-        public List<ApplicationMail> Sent { get; } = [];
-
-        public Exception? FailWith { get; set; }
-
-        /// <summary>Le serveur accepte le message, puis la connexion tombe avant sa réponse.</summary>
-        public bool CutAfterSending { get; set; }
-
-        public bool WasCancellable { get; private set; }
-
-        public Task Send(ApplicationMail mail, CancellationToken cancellationToken)
-        {
-            if (FailWith is not null)
-            {
-                throw FailWith;
-            }
-
-            WasCancellable |= cancellationToken.CanBeCanceled;
-            lock (Sent)
-            {
-                Sent.Add(mail);
-            }
-
-            return CutAfterSending ? throw new OperationCanceledException() : Task.CompletedTask;
-        }
     }
 
     private async Task<Guid> ReadyTailoredCv(string access)

@@ -1,3 +1,4 @@
+import { PageLoader } from "@/components/feedback/Loaders";
 import {
   GuidedQuestionsIllustration,
   ImportFileIllustration,
@@ -9,10 +10,8 @@ import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { CV_IMPORT_COST } from "../../../models/cvCosts";
 import { TextField } from "../cv-editor/fields";
 import { DrawnTick } from "../first-cv/components/DrawnTick";
-import {
-  FirstCvLayout,
-  FirstCvSkeleton,
-} from "../first-cv/components/FirstCvLayout";
+import { FirstCvLayout } from "../first-cv/components/FirstCvLayout";
+import { FirstCvScreen } from "../first-cv/components/FirstCvScreen";
 import { OptionCard } from "../first-cv/components/OptionCard";
 import { PickOrWrite } from "../first-cv/components/PickOrWrite";
 import { QuestionFrame } from "../first-cv/components/QuestionFrame";
@@ -25,31 +24,36 @@ export function WelcomePageView() {
   const { formatMessage } = useI18n();
   const page = useWelcomePage();
 
-  if (page.isError)
-    return (
-      <QueryError
-        error={page.error}
-        onRetry={page.retry}
-        isRetrying={page.isRetrying}
-      />
-    );
-  if (page.isLoading || !page.document) return <FirstCvSkeleton />;
+  const isReady = !page.isLoading && !!page.document;
 
   return (
-    <FirstCvLayout
+    <FirstCvScreen
       title={formatMessage({ id: "firstCv.welcomeTitle" })}
-      stages={page.stages}
-      stage={page.stage}
-      isUnsaved={page.isUnsaved}
-      paper={{
-        document: page.document,
-        focus: page.paperFocus,
-        pending: page.pendingSections,
-      }}
-      actions={<Actions page={page} />}
+      rail={{ stages: page.stages, current: page.stage }}
+      isRequired
+      actions={isReady && <Actions page={page} />}
     >
-      <Question key={page.step} page={page} />
-    </FirstCvLayout>
+      {page.isError ? (
+        <QueryError
+          error={page.error}
+          onRetry={page.retry}
+          isRetrying={page.isRetrying}
+        />
+      ) : page.isLoading || !page.document ? (
+        <PageLoader label={formatMessage({ id: "loading.answers" })} />
+      ) : (
+        <FirstCvLayout
+          isUnsaved={page.isUnsaved}
+          paper={{
+            document: page.document,
+            focus: page.paperFocus,
+            pending: page.pendingSections,
+          }}
+        >
+          <Question key={page.step} page={page} />
+        </FirstCvLayout>
+      )}
+    </FirstCvScreen>
   );
 }
 
@@ -90,6 +94,7 @@ function Question({ page }: { page: WelcomePageBehavior }) {
             placeholder={formatMessage({ id: "firstCv.job.placeholder" })}
             value={identity.headline}
             choices={page.occupations}
+            limit={6}
             onChange={(headline) => page.change({ headline })}
           />
         </QuestionFrame>
@@ -103,13 +108,14 @@ function Question({ page }: { page: WelcomePageBehavior }) {
         >
           <PickOrWrite
             groupLabel={formatMessage({ id: "firstCv.contact.city" })}
-            fieldLabel={formatMessage({ id: "firstCv.contact.city" })}
+            fieldLabel={formatMessage({ id: "firstCv.contact.cityOther" })}
             placeholder={formatMessage({
               id: "firstCv.contact.cityPlaceholder",
             })}
             value={identity.city}
             choices={page.cities}
             limit={5}
+            isTitled
             onChange={(city) => page.change({ city })}
           />
           <TextField
@@ -198,6 +204,7 @@ function Actions({ page }: { page: WelcomePageBehavior }) {
       <StepActions
         label={formatMessage({ id: "firstCv.photo.keep" })}
         pending={photo.pending}
+        pendingLabel={formatMessage({ id: "loading.photoSave" })}
         onContinue={photo.save}
         onBack={photo.cropper.cancel}
         backLabel={formatMessage({ id: "firstCv.photo.cancel" })}

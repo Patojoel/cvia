@@ -1,12 +1,12 @@
 import { BrushIcon, CameraIcon, ImageIcon, WalletIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 
+import { PageLoader } from "@/components/feedback/Loaders";
 import { AppShellActionBar } from "@/components/app-shell";
 import { RetouchPhotoIllustration } from "@/components/illustrations";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { QueryError } from "@/components/ui/query-error";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
@@ -29,12 +29,7 @@ export function RetouchPageView() {
   }
 
   if (page.isLoading) {
-    return (
-      <section className="flex flex-1 flex-col gap-4">
-        <Skeleton className="h-8 w-2/3" />
-        <Skeleton className="mx-auto aspect-square w-40 rounded-2xl" />
-      </section>
-    );
+    return <PageLoader label={formatMessage({ id: "loading.photo" })} />;
   }
 
   if (!page.photoVersion) {
@@ -133,7 +128,10 @@ export function RetouchPageView() {
             type="button"
             size="lg"
             className="w-full md:w-auto md:px-8"
-            disabled={!page.canAfford || page.pending}
+            disabled={!page.canAfford}
+            pendingLabel={
+              page.pending && formatMessage({ id: "loading.retouch" })
+            }
             onClick={page.start}
           >
             <BrushIcon aria-hidden="true" />

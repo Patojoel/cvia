@@ -20,3 +20,15 @@ internal sealed class CvChoiceListRecord
     public string Kind { get; set; } = "";
     public string[] Choices { get; set; } = [];
 }
+
+/// <summary>UC-093 : les propositions de l'assistant pour un métier, un pays et une langue, gardées pour tous.</summary>
+internal sealed class OccupationSuggestionRecord
+{
+    public string CountryCode { get; set; } = "";
+    public string Language { get; set; } = "";
+    public string TitleKey { get; set; } = "";
+    public string[] Tasks { get; set; } = [];
+    public string[] Skills { get; set; } = [];
+    public string[] Degrees { get; set; } = [];
+    public DateTimeOffset CreatedAt { get; set; }
+}

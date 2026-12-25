@@ -1,8 +1,8 @@
 import { SearchIcon } from "lucide-react";
 import { useId } from "react";
 
+import { MascotFace } from "@/components/mascot";
 import { InputGroup, InputGroupInput } from "@/components/ui/input-group";
-import { Spinner } from "@/components/ui/spinner";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
 import { useHomeOfferLink } from "./useHomeOfferLink";
@@ -43,7 +43,7 @@ export function HomeOfferLink() {
           className="grid size-11 shrink-0 place-items-center rounded-full bg-highlight text-highlight-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring"
         >
           {link.pending ? (
-            <Spinner />
+            <MascotFace className="size-8" />
           ) : (
             <SearchIcon className="size-5.5" aria-hidden="true" />
           )}

@@ -73,7 +73,7 @@ export function useLayoutPage() {
     defaultCvLanguage(appLanguage),
   );
   const [panel, setPanel] = useState<Panel>("template");
-  const [pending, setPending] = useState<CvFileKind | null>(null);
+  const [pending, setPending] = useState<CvFileKind | "share" | null>(null);
   const [done, setDone] = useState<Done>(null);
   const [error, setError] = useState<ErrorState | null>(null);
 
@@ -110,9 +110,12 @@ export function useLayoutPage() {
       setError(result.payload ?? { kind: "unknown" });
   };
 
-  const fetchFile = async (kind: CvFileKind): Promise<string | null> => {
+  const fetchFile = async (
+    kind: CvFileKind,
+    action: CvFileKind | "share" = kind,
+  ): Promise<string | null> => {
     if (!settings) return null;
-    setPending(kind);
+    setPending(action);
     setError(null);
     setDone(null);
     const result = await dispatch(
@@ -134,7 +137,7 @@ export function useLayoutPage() {
   };
 
   const share = async () => {
-    const url = await fetchFile("pdf");
+    const url = await fetchFile("pdf", "share");
     if (!url) return;
     const name = cvFileName(fullName, "pdf");
     const blob = await (await fetch(url)).blob();

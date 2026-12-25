@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 
+import { Mascot, type MascotMood } from "@/components/mascot";
 import { AppShellActionBar, AppShellHeaderTitle } from "@/components/app-shell";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
@@ -14,6 +15,14 @@ const REVEAL_TITLES = [
   "tailoring.live.reveal.1",
   "tailoring.live.reveal.2",
 ] as const;
+
+/** Elle écrit, relit, puis se réjouit : son attitude suit la vraie étape. */
+const moodOf = (live: LiveTailoringBehavior): MascotMood =>
+  live.phase === "done"
+    ? "yes"
+    : live.phase === "writing" && live.stage === "review"
+      ? "read"
+      : "write";
 
 /** UC-069 R9 : l'écran bleu où le CV s'écrit, qu'on peut quitter à tout moment. */
 export function LiveTailoringView({
@@ -38,12 +47,15 @@ export function LiveTailoringView({
   return (
     <section className="-mx-3 -mt-9 flex flex-1 flex-col gap-4 bg-header px-4 pt-11 text-header-foreground md:mx-auto md:my-0 md:w-full md:max-w-2xl md:flex-none md:rounded-3xl md:p-6">
       <AppShellHeaderTitle>{title}</AppShellHeaderTitle>
-      <h2
-        aria-live="polite"
-        className="flex min-h-[2.2em] items-end text-[1.875rem] leading-[1.1] font-extrabold text-balance"
-      >
-        {headline}
-      </h2>
+      <div className="flex items-end gap-2">
+        <h2
+          aria-live="polite"
+          className="flex min-h-[2.2em] min-w-0 flex-1 items-end text-[1.75rem] leading-[1.1] font-extrabold text-balance"
+        >
+          {headline}
+        </h2>
+        <Mascot mood={moodOf(live)} className="-mb-4 w-24" />
+      </div>
       <LiveSheet live={live} />
 
       <ol

@@ -1,6 +1,7 @@
 import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { Outlet } from "react-router-dom";
 
+import { RouteLoader } from "@/components/feedback/RouteLoader";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 
 import { AppBreadcrumbs } from "./AppBreadcrumbs";
@@ -69,6 +70,7 @@ export function AppShell({
           </HeaderSlotsContext>
         </div>
 
+        <RouteLoader />
         <MobileTabBar config={config} />
       </SidebarInset>
     </SidebarProvider>

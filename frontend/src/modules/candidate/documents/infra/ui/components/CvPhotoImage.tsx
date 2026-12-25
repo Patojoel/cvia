@@ -1,6 +1,7 @@
 import { UserRoundIcon } from "lucide-react";
 
-import { Skeleton } from "@/components/ui/skeleton";
+import { MascotFace } from "@/components/mascot";
+import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { cn } from "@/shared/lib/utils";
 
 import type { CvPhotoVariant } from "../../../models/CvPhoto";
@@ -21,9 +22,23 @@ export function CvPhotoImage({
   alt: string;
   className?: string;
 }) {
+  const { formatMessage } = useI18n();
   const image = useGetMyCvPhotoImageQuery({ variant, version });
   if (image.isLoading)
-    return <Skeleton className={cn("aspect-square", className)} />;
+    return (
+      <span
+        role="status"
+        className={cn(
+          "flex aspect-square items-center justify-center bg-muted",
+          className,
+        )}
+      >
+        <MascotFace className="size-3/5 max-w-20" />
+        <span className="sr-only">
+          {formatMessage({ id: "loading.photo" })}
+        </span>
+      </span>
+    );
   if (!image.data)
     return (
       <span

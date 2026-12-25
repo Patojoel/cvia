@@ -11,6 +11,8 @@ import {
 import { useId } from "react";
 import { Link } from "react-router-dom";
 
+import { MascotFace } from "@/components/mascot";
+import { PageLoader } from "@/components/feedback/Loaders";
 import {
   AppShellActionBar,
   AppShellHeaderTitle,
@@ -32,8 +34,6 @@ import {
   listRowClassName,
 } from "@/components/ui/list-group";
 import { QueryError } from "@/components/ui/query-error";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Spinner } from "@/components/ui/spinner";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
@@ -54,12 +54,7 @@ export function ApplicationPageView() {
   const page = useApplicationPage();
 
   if (page.isLoading)
-    return (
-      <section className="flex flex-col gap-3">
-        <Skeleton className="h-40 rounded-2xl" />
-        <Skeleton className="h-32 rounded-2xl" />
-      </section>
-    );
+    return <PageLoader label={formatMessage({ id: "loading.application" })} />;
   if (page.isError || !page.application)
     return (
       <QueryError
@@ -168,7 +163,12 @@ function Progress({ page }: Props) {
         <h2 id={titleId} className="text-base font-semibold">
           {formatMessage({ id: "applications.detail.where" })}
         </h2>
-        {page.pending === "step" && <Spinner />}
+        {page.pending === "step" && (
+          <span role="status" className="flex items-center gap-1.5 text-sm">
+            <MascotFace />
+            {formatMessage({ id: "loading.save" })}
+          </span>
+        )}
       </div>
       <StageBar stage={stage} />
       <Tabs
@@ -254,15 +254,14 @@ function Note({ page }: Props) {
         </FieldDescription>
         {note.isChanged && (
           <Button
+            pendingLabel={
+              page.pending === "note" && formatMessage({ id: "loading.save" })
+            }
             variant="secondary"
             disabled={page.pending !== null}
             onClick={note.save}
           >
-            {page.pending === "note" ? (
-              <Spinner />
-            ) : (
-              <SaveIcon aria-hidden="true" />
-            )}
+            <SaveIcon aria-hidden="true" />
             {formatMessage({ id: "applications.detail.saveNote" })}
           </Button>
         )}

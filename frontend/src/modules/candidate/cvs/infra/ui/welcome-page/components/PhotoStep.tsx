@@ -1,9 +1,9 @@
 import { Trash2Icon } from "lucide-react";
 
+import { BlockLoader } from "@/components/feedback/Loaders";
 import { PortraitPhotoIllustration } from "@/components/illustrations";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { CvPhotoImage } from "@/modules/candidate/documents/infra/ui/components/CvPhotoImage";
 import { PhotoCropper } from "@/modules/candidate/documents/infra/ui/photo-page/components/PhotoCropper";
@@ -41,7 +41,7 @@ export function PhotoStep({
           onZoom={cropper.zoom}
         />
       ) : photo.isLoading ? (
-        <Skeleton className="mx-auto size-40 rounded-2xl" />
+        <BlockLoader label={formatMessage({ id: "loading.photo" })} />
       ) : (
         <div className="surface flex flex-col items-center gap-3 p-3">
           {photo.photoVersion ? (
@@ -59,6 +59,9 @@ export function PhotoStep({
           </div>
           {photo.photo && (
             <Button
+              pendingLabel={
+                photo.pending && formatMessage({ id: "loading.photoRemove" })
+              }
               type="button"
               variant="ghost"
               disabled={photo.pending}

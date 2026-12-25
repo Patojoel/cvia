@@ -157,7 +157,9 @@ function FarCards({ tailor }: { tailor: TailorOfferBehavior }) {
           <Button
             variant="link"
             className="px-0"
-            disabled={tailor.sending}
+            pendingLabel={
+              tailor.sending && formatMessage({ id: "loading.adapt" })
+            }
             onClick={tailor.generate}
           >
             {formatMessage({

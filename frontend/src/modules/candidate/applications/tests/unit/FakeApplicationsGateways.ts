@@ -32,7 +32,6 @@ export class FakeApplicationsReadGateway implements ApplicationsReadGateway {
     whatsAppBody: "Bonjour",
     cvLanguage: "fr",
     hasLetter: false,
-    replyTo: "awa@mail.cm",
   };
   draftsRead: { offerId: string; tailoredCvId: string | null }[] = [];
   calls = { list: 0, one: 0 };

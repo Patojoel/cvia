@@ -1,6 +1,6 @@
 ---
 name: frontend-components
-description: "Composants et écrans du frontend CV IA (React 19, Tailwind v4, shadcn/ui sur Base UI, lucide-react) : où placer un composant, séparation vue / hook, styles par tokens et cva, 4 états (Skeleton, Busy, QueryError, Empty), formulaires react-hook-form + Zod avec les composants Field, aides reliées par aria-describedby, accessibilité, mobile first 360 px, illustrations. À charger avant de créer ou modifier un composant ou un écran. Adapté du skill vossou."
+description: "Composants et écrans du frontend CV IA (React 19, Tailwind v4, shadcn/ui sur Base UI, lucide-react) : où placer un composant, séparation vue / hook, styles par tokens et cva, 4 états (mascotte, Busy, QueryError, Empty), formulaires react-hook-form + Zod avec les composants Field, aides reliées par aria-describedby, accessibilité, mobile first 360 px, illustrations. À charger avant de créer ou modifier un composant ou un écran. Adapté du skill vossou."
 ---
 
 # Composants et écrans
@@ -43,11 +43,11 @@ infra/ui/<feature>/
 
 | Situation | Composant | Règle |
 |---|---|---|
-| 1er chargement | `Skeleton` à la forme du contenu | jamais d'écran blanc ni de chargeur plein écran |
+| 1er chargement | `PageLoader` (écran), `BlockLoader` (partie), `TaskLoader` (IA), `PaperLoader` (CV) | la mascotte et l'action en mots simples, jamais « Chargement » ; ni `Skeleton` ni `Spinner` |
 | Relecture avec données | `<Busy busy={isRefetching}>` | garde les données, `aria-busy` |
 | Erreur | `<QueryError error onRetry isRetrying />` | prioritaire sur une ancienne donnée ; dit quoi faire |
 | Vide (lecture finie) | `Empty` (+ illustration) | dit pourquoi et l'action suivante |
-| Bouton d'action | `Button` désactivé + `Spinner` | pas de double envoi |
+| Bouton, tuile, ligne de liste | `pendingLabel="On enregistre"` | désactivé tout seul : pas de double envoi |
 
 Un état n'est affiché que s'il demande quelque chose à l'utilisateur (ex. le service ne répond pas).
 

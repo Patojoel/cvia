@@ -1,3 +1,4 @@
+using CvIa.Domain.Cv;
 using CvIa.Infrastructure.Identity.Persistence;
 
 using Microsoft.EntityFrameworkCore;
@@ -72,4 +73,28 @@ internal sealed class CvChoiceListRecordConfiguration : IEntityTypeConfiguration
 
     private static CvChoiceListRecord Cameroon(string language, string kind, string[] choices) =>
         new() { CountryCode = "CM", Language = language, Kind = kind, Choices = choices };
+}
+
+internal sealed class OccupationSuggestionRecordConfiguration : IEntityTypeConfiguration<OccupationSuggestionRecord>
+{
+    public void Configure(EntityTypeBuilder<OccupationSuggestionRecord> builder)
+    {
+        builder.ToTable("occupation_suggestions", table =>
+        {
+            table.HasCheckConstraint("ck_occupation_suggestions_language", "language IN ('fr','en')");
+            table.HasCheckConstraint("ck_occupation_suggestions_title", $"char_length(title_key) <= {JobChoicesRules.MaxTitle}");
+            table.HasCheckConstraint(
+                "ck_occupation_suggestions_sizes",
+                $"cardinality(tasks) <= {JobChoicesRules.MaxTasks} AND cardinality(skills) <= {JobChoicesRules.MaxSkills} AND cardinality(degrees) <= {JobChoicesRules.MaxDegrees}");
+        });
+        builder.HasKey(s => new { s.CountryCode, s.Language, s.TitleKey });
+        builder.Property(s => s.CountryCode).HasColumnType("char(2)").ValueGeneratedNever();
+        builder.Property(s => s.Language).HasColumnType("text").ValueGeneratedNever();
+        builder.Property(s => s.TitleKey).HasColumnType("text").ValueGeneratedNever();
+        builder.Property(s => s.Tasks).HasColumnType("text[]").IsRequired();
+        builder.Property(s => s.Skills).HasColumnType("text[]").IsRequired();
+        builder.Property(s => s.Degrees).HasColumnType("text[]").IsRequired();
+        builder.Property(s => s.CreatedAt).HasColumnType("timestamptz");
+        builder.HasOne<CountryRecord>().WithMany().HasForeignKey(s => s.CountryCode).OnDelete(DeleteBehavior.Restrict);
+    }
 }

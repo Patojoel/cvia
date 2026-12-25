@@ -7,13 +7,11 @@ using Microsoft.EntityFrameworkCore;
 namespace CvIa.Infrastructure.JobApplications.Persistence;
 
 /// <summary>
-/// Une candidature s'insère (INSERT strict), puis change avec la <c>version</c> lue. Envois et étapes ne font que s'ajouter ; un envoi qui
-/// n'est pas parti est retiré, et la candidature avec lui s'il était seul.
+/// Une candidature s'insère (INSERT strict), puis change avec la <c>version</c> lue. Envois et étapes ne font que
+/// s'ajouter.
 /// </summary>
 internal sealed class EfJobApplicationRepository(CvIaDbContext db) : IJobApplicationRepository
 {
-    private static readonly string EmailChannel = ApplicationChannels.ToText(ApplicationChannel.Email);
-
     public async Task<JobApplication?> FindOfOwner(Guid userId, Guid id, CancellationToken cancellationToken)
     {
         var record = await db.JobApplications.SingleOrDefaultAsync(a => a.Id == id && a.UserId == userId, cancellationToken);
@@ -36,15 +34,7 @@ internal sealed class EfJobApplicationRepository(CvIaDbContext db) : IJobApplica
     public Task<bool> ExistsForOffer(Guid userId, Guid offerId, CancellationToken cancellationToken) =>
         db.JobApplications.AnyAsync(a => a.UserId == userId && a.OfferId == offerId, cancellationToken);
 
-    public async Task<int> LockAndCountEmailsSince(Guid userId, DateTimeOffset since, CancellationToken cancellationToken)
-    {
-        var lockKey = BitConverter.ToInt64(userId.ToByteArray(), 8);
-        await db.Database.ExecuteSqlAsync($"SELECT pg_advisory_xact_lock({lockKey})", cancellationToken);
-        return await db.JobApplicationSends.CountAsync(
-            s => s.UserId == userId && s.SentAt >= since && s.Channel == EmailChannel, cancellationToken);
-    }
-
-    public async Task Save(JobApplication application, CancellationToken cancellationToken)
+    public Task Save(JobApplication application, CancellationToken cancellationToken)
     {
         if (application.IsNew)
         {
@@ -61,47 +51,23 @@ internal sealed class EfJobApplicationRepository(CvIaDbContext db) : IJobApplica
         else
         {
             var record = Tracked(application);
-            await Detach(SendsOf(application.Id).Where(s => application.UncertainSends.Contains(s.Id)).ToList(), application.UserId, cancellationToken);
-            if (application.Sends.Count == 0)
-            {
-                db.JobApplicationSends.RemoveRange(SendsOf(application.Id));
-                db.JobApplicationSteps.RemoveRange(StepsOf(application.Id));
-                db.JobApplications.Remove(record);
-                return;
-            }
-
             record.Note = application.Note;
             record.Version = application.Version + 1;
         }
 
         WriteSends(application);
         WriteSteps(application);
+        return Task.CompletedTask;
     }
 
-    public async Task Delete(JobApplication application, CancellationToken cancellationToken)
+    public Task Delete(JobApplication application, CancellationToken cancellationToken)
     {
+        // Les messages partent avec leur envoi (clé étrangère en cascade).
         var record = Tracked(application);
-        await Detach(SendsOf(application.Id), application.UserId, cancellationToken);
+        db.JobApplicationSends.RemoveRange(SendsOf(application.Id));
         db.JobApplicationSteps.RemoveRange(StepsOf(application.Id));
         db.JobApplications.Remove(record);
-    }
-
-    /// <summary>Ne garde de ces envois que leur date et leur canal, pour la limite du jour.</summary>
-    private async Task Detach(List<JobApplicationSendRecord> sends, Guid userId, CancellationToken cancellationToken)
-    {
-        if (sends.Count == 0)
-        {
-            return;
-        }
-
-        var sendIds = sends.Select(s => s.Id).ToList();
-        db.JobApplicationMessages.RemoveRange(await db.JobApplicationMessages
-            .Where(m => m.UserId == userId && sendIds.Contains(m.SendId)).ToListAsync(cancellationToken));
-        foreach (var send in sends)
-        {
-            send.ApplicationId = null;
-            send.Recipient = "";
-        }
+        return Task.CompletedTask;
     }
 
     private JobApplicationRecord Tracked(JobApplication application)
@@ -114,7 +80,6 @@ internal sealed class EfJobApplicationRepository(CvIaDbContext db) : IJobApplica
     private void WriteSends(JobApplication application)
     {
         var existing = SendsOf(application.Id);
-        db.JobApplicationSends.RemoveRange(existing.Where(s => !application.HasSend(s.Id)));
         foreach (var send in application.Sends.Where(send => existing.All(s => s.Id != send.Id)))
         {
             db.JobApplicationSends.Add(new JobApplicationSendRecord

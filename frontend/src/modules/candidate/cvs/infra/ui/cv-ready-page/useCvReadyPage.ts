@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 import { useAppDispatch } from "@/app/store/hooks";
+import { toast } from "@/components/ui/toast";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { useCvPaperSettings } from "@/modules/candidate/documents/infra/ui/components/useCvPaperSettings";
 import { documentsErrorMessage } from "@/modules/candidate/documents/infra/ui/documentsErrorMessage";
@@ -17,10 +18,17 @@ import { candidatePaths } from "../../../../routes/candidateRoutes";
 import { firstNameOf } from "../../../models/firstCvFlow";
 import { useGetMyGlobalCvQuery } from "../../api/cvsApi";
 
-/** UC-038 : le CV est prêt : le voir, le télécharger, puis l'adapter à une offre. */
+/** Le temps de lire le message à l'accueil, sans se presser. */
+const DOWNLOADED_NOTICE_MS = 8_000;
+
+/**
+ * UC-038 : le CV est prêt : le voir, le télécharger, puis l'adapter à une offre.
+ * Une fois le fichier sur l'appareil, le parcours est fini : on passe à l'accueil.
+ */
 export function useCvReadyPage() {
   // 1. Paramètres et outils
   const dispatch = useAppDispatch();
+  const navigate = useNavigate();
   const { formatMessage } = useI18n();
   const [params] = useSearchParams();
   const offerId = params.get("offer");
@@ -31,10 +39,30 @@ export function useCvReadyPage() {
 
   // 3. État local
   const [isDownloading, setIsDownloading] = useState(false);
-  const [isDownloaded, setIsDownloaded] = useState(false);
   const [error, setError] = useState<ErrorState | null>(null);
 
+  // 4. Valeurs dérivées
+  const offerHref = offerId
+    ? candidatePaths.offer(offerId)
+    : candidatePaths.newOffer;
+
   // 5. Actions
+  /** L'accueil dit où est le fichier ; venu d'une offre, il permet d'y revenir. */
+  const finish = () => {
+    toast.add({
+      type: "success",
+      title: formatMessage({ id: "firstCv.ready.downloaded" }),
+      timeout: DOWNLOADED_NOTICE_MS,
+      actionProps: offerId
+        ? {
+            children: formatMessage({ id: "firstCv.ready.backToOffer" }),
+            onClick: () => void navigate(offerHref),
+          }
+        : undefined,
+    });
+    void navigate(candidatePaths.home, { replace: true });
+  };
+
   const download = async () => {
     if (!paper.options || !query.data) return;
     setIsDownloading(true);
@@ -47,7 +75,7 @@ export function useCvReadyPage() {
       const { fullName } = query.data.document.identity;
       saveFile(result.payload.url, cvFileName(fullName, "pdf"));
       releaseFile(result.payload.url);
-      setIsDownloaded(true);
+      finish();
     } else setError(result.payload ?? { kind: "unknown" });
   };
 
@@ -61,12 +89,9 @@ export function useCvReadyPage() {
     firstName: query.data ? firstNameOf(query.data.document) : "",
     /** Venu d'une offre : on y retourne ; sinon, on en ajoute une. */
     hasOffer: offerId !== null,
-    offerHref: offerId
-      ? candidatePaths.offer(offerId)
-      : candidatePaths.newOffer,
+    offerHref,
     canDownload: !!paper.options && !isDownloading,
     isDownloading,
-    isDownloaded,
     errorMessage: error ? documentsErrorMessage(error, formatMessage) : null,
     download: () => void download(),
   };

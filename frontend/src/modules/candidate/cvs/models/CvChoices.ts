@@ -14,6 +14,13 @@ export interface CvChoices {
   languages: string[];
 }
 
+/** UC-093 : ce que l'assistant propose pour un métier écrit ; des listes vides si ce n'en est pas un. */
+export interface JobChoices {
+  tasks: string[];
+  skills: string[];
+  degrees: string[];
+}
+
 export const NO_CHOICES: CvChoices = {
   occupations: [],
   cities: [],
@@ -56,26 +63,75 @@ export const occupationOf = (
   );
 };
 
-const unique = (values: string[]): string[] => [...new Set(values)];
+/** Le métier préparé qui porte exactement ce nom ; « Secrétaire médicale » n'est pas « Secrétaire ». */
+export const exactOccupation = (
+  choices: CvChoices,
+  title: string,
+): Occupation | undefined =>
+  choices.occupations.find((o) =>
+    titlesOf(o).some((known) => plain(known) === plain(title)),
+  );
+
+/** Sans doublon, sans tenir compte des accents ni des majuscules ; la première forme reste. */
+const unique = (values: readonly string[]): string[] => {
+  const seen = new Set<string>();
+  return values.filter((value) => {
+    const key = plain(value);
+    return !seen.has(key) && !!seen.add(key);
+  });
+};
+
+/**
+ * UC-093 R2 : ce qu'on propose pour un métier. Préparé sous ce nom : ses
+ * réponses d'abord, elles ne bougent pas quand celles de l'assistant arrivent.
+ * Sinon celles de l'assistant ; à défaut (R7), celles du métier le plus proche.
+ */
+const proposed = (
+  choices: CvChoices,
+  title: string,
+  suggested: JobChoices | undefined,
+  list: "tasks" | "skills",
+): string[] => {
+  const exact = exactOccupation(choices, title)?.[list];
+  const own = suggested?.[list] ?? [];
+  if (exact) return [...exact, ...own];
+  return own.length > 0 ? own : (occupationOf(choices, title)?.[list] ?? []);
+};
 
 /** Les tâches à cocher pour un poste : celles du métier, puis celles que le candidat a ajoutées. */
 export const taskChoices = (
   choices: CvChoices,
   title: string,
   chosen: readonly string[],
+  suggested?: JobChoices,
 ): string[] =>
-  unique([...(occupationOf(choices, title)?.tasks ?? []), ...chosen]);
+  unique([...proposed(choices, title, suggested, "tasks"), ...chosen]);
 
 /** Les atouts à cocher : ceux des métiers exercés puis du métier recherché, puis les siens. */
 export const skillChoices = (
   choices: CvChoices,
   titles: readonly string[],
   chosen: readonly string[],
+  suggestedFor: (title: string) => JobChoices | undefined = () => undefined,
 ): string[] =>
   unique([
-    ...titles.flatMap((title) => occupationOf(choices, title)?.skills ?? []),
+    ...titles.flatMap((title) =>
+      proposed(choices, title, suggestedFor(title), "skills"),
+    ),
     ...chosen,
   ]);
+
+/** Les diplômes généraux du pays, sans ceux déjà proposés pour le métier ; le sien reste visible. */
+export const otherDegrees = (
+  choices: CvChoices,
+  jobDegrees: readonly string[],
+  chosen: string | undefined,
+): string[] =>
+  unique([
+    ...jobDegrees,
+    ...(chosen ? [chosen] : []),
+    ...choices.degrees,
+  ]).slice(jobDegrees.length);
 
 /** Les réponses qui contiennent ce qui est écrit ; toutes si rien ne correspond ou si la réponse est complète. */
 export const matchingChoices = (

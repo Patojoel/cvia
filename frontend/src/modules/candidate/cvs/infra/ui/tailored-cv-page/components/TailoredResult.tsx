@@ -162,6 +162,9 @@ export function ResultActions({ page }: { page: TailoredCvPageBehavior }) {
   return (
     <TileGrid>
       <Tile
+        pendingLabel={
+          page.pending === "pdf" && formatMessage({ id: "loading.pdf" })
+        }
         icon={FileTextIcon}
         tone="red"
         label={formatMessage({ id: "tailoring.result.pdf" })}
@@ -170,6 +173,9 @@ export function ResultActions({ page }: { page: TailoredCvPageBehavior }) {
         disabled={busy}
       />
       <Tile
+        pendingLabel={
+          page.pending === "docx" && formatMessage({ id: "loading.word" })
+        }
         icon={FileTypeIcon}
         tone="blue"
         label={formatMessage({ id: "tailoring.result.word" })}
@@ -201,6 +207,10 @@ export function ResultActions({ page }: { page: TailoredCvPageBehavior }) {
           disabled={busy}
           render={
             <Tile
+              pendingLabel={
+                page.pending === "duplicate" &&
+                formatMessage({ id: "loading.duplicate" })
+              }
               icon={EllipsisIcon}
               tone="teal"
               label={formatMessage({ id: "tailoring.result.more" })}

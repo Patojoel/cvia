@@ -12,10 +12,7 @@ import {
   candidatePaths,
   GLOBAL_CV_CHOICE,
 } from "../../../../routes/candidateRoutes";
-import {
-  needsNewSend,
-  type ApplicationContent,
-} from "../../../models/ApplicationMessage";
+import type { ApplicationContent } from "../../../models/ApplicationMessage";
 import { sendApplicationAsync } from "../../../usecases/send-application/SendApplicationAsync";
 import { useGetApplicationDraftQuery } from "../../api/applicationsApi";
 import { useDialCode } from "../message-composer/useDialCode";
@@ -48,8 +45,8 @@ export function useApplyPage() {
   );
   const country = useDialCode();
 
-  // 3. État local : les ids restent les mêmes tant que l'envoi n'a pas été refusé.
-  const [ids, setIds] = useState(newIds);
+  // 3. État local : les mêmes ids à chaque essai, l'envoi n'est noté qu'une fois.
+  const [ids] = useState(newIds);
 
   // 4. Valeurs dérivées
   const sheet = offerQuery.data?.sheet ?? null;
@@ -58,7 +55,6 @@ export function useApplyPage() {
   // 5. Actions
   const send = async (
     content: ApplicationContent,
-    withLetter: boolean,
   ): Promise<ErrorState | null> => {
     const result = await dispatch(
       sendApplicationAsync({
@@ -66,7 +62,6 @@ export function useApplyPage() {
         offerId,
         tailoredCvId,
         content,
-        withLetter,
       }),
     );
     if (sendApplicationAsync.fulfilled.match(result)) {
@@ -75,9 +70,7 @@ export function useApplyPage() {
       });
       return null;
     }
-    const error = result.payload ?? { kind: "unknown" };
-    if (needsNewSend(error)) setIds(newIds());
-    return error;
+    return result.payload ?? { kind: "unknown" };
   };
 
   // 7. Contrat rendu à la vue

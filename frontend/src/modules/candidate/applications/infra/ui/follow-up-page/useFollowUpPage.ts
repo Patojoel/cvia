@@ -7,10 +7,7 @@ import type { ErrorState } from "@/shared/errors/getErrorState";
 import { generateUuid } from "@/shared/utils/generateUuid";
 
 import { candidatePaths } from "../../../../routes/candidateRoutes";
-import {
-  needsNewSend,
-  type ApplicationContent,
-} from "../../../models/ApplicationMessage";
+import type { ApplicationContent } from "../../../models/ApplicationMessage";
 import { sendFollowUpAsync } from "../../../usecases/send-follow-up/SendFollowUpAsync";
 import {
   useGetFollowUpDraftQuery,
@@ -18,7 +15,7 @@ import {
 } from "../../api/applicationsApi";
 import { useDialCode } from "../message-composer/useDialCode";
 
-/** UC-092 : la relance proposée, à relire puis à envoyer avec le même CV. */
+/** UC-092 : la relance proposée, à relire, à envoyer avec le même CV, puis à noter. */
 export function useFollowUpPage() {
   // 1. Paramètres et outils
   const { applicationId = "" } = useParams();
@@ -32,7 +29,7 @@ export function useFollowUpPage() {
   const country = useDialCode();
 
   // 3. État local
-  const [sendId, setSendId] = useState(generateUuid);
+  const [sendId] = useState(generateUuid);
 
   // 4. Valeurs dérivées
   const application = applicationQuery.data;
@@ -51,9 +48,7 @@ export function useFollowUpPage() {
       });
       return null;
     }
-    const error = result.payload ?? { kind: "unknown" };
-    if (needsNewSend(error)) setSendId(generateUuid());
-    return error;
+    return result.payload ?? { kind: "unknown" };
   };
 
   // 7. Contrat rendu à la vue

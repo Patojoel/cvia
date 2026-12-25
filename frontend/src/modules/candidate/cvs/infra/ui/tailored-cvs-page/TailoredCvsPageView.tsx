@@ -1,6 +1,7 @@
 import { FileTextIcon, PlusIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 
+import { PageLoader } from "@/components/feedback/Loaders";
 import { AppShellHero } from "@/components/app-shell";
 import { TailorCvIllustration } from "@/components/illustrations";
 import { buttonVariants } from "@/components/ui/button";
@@ -14,7 +15,6 @@ import {
 } from "@/components/ui/empty";
 import { Pill } from "@/components/ui/pill";
 import { QueryError } from "@/components/ui/query-error";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { cn } from "@/shared/lib/utils";
 
@@ -30,15 +30,11 @@ const cardClassName =
 
 /** Mes CV : un CV adapté par offre, en cartes, sous le CV global dont ils partent. */
 export function TailoredCvsPageView() {
+  const { formatMessage } = useI18n();
   const page = useTailoredCvsPage();
 
   if (page.isInitialLoading) {
-    return (
-      <section className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <Skeleton className="h-28 rounded-xl" />
-        <Skeleton className="h-28 rounded-xl" />
-      </section>
-    );
+    return <PageLoader label={formatMessage({ id: "loading.cvs" })} />;
   }
 
   if (page.isError) {

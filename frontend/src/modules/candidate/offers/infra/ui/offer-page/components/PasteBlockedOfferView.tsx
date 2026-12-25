@@ -5,7 +5,6 @@ import { AppShellActionBar } from "@/components/app-shell";
 import { OfferTextIllustration } from "@/components/illustrations";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Spinner } from "@/components/ui/spinner";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
 import { usePasteBlockedOffer } from "./usePasteBlockedOffer";
@@ -60,12 +59,15 @@ export function PasteBlockedOfferView() {
               {formatMessage({ id: "offers.blocked.open" })}
             </a>
           )}
-          <Button size="lg" disabled={blocked.pending} onClick={blocked.paste}>
-            {blocked.pending ? (
-              <Spinner />
-            ) : (
-              <ClipboardPasteIcon aria-hidden="true" />
-            )}
+          <Button
+            pendingLabel={
+              blocked.pending && formatMessage({ id: "loading.paste" })
+            }
+            size="lg"
+            disabled={blocked.pending}
+            onClick={blocked.paste}
+          >
+            <ClipboardPasteIcon aria-hidden="true" />
             {formatMessage({ id: "offers.blocked.paste" })}
           </Button>
         </div>

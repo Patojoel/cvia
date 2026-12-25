@@ -23,6 +23,7 @@ export function useCodeStep(
   const dispatch = useAppDispatch();
   const [code, setCode] = useState("");
   const [pending, setPending] = useState(false);
+  const [isResending, setIsResending] = useState(false);
   const [error, setError] = useState<ErrorState | null>(null);
   const [resent, setResent] = useState(false);
   const { remaining, restart } = useCountdown(sent.resendAfterSeconds);
@@ -55,6 +56,8 @@ export function useCodeStep(
   };
 
   const resend = async () => {
+    if (isResending) return;
+    setIsResending(true);
     setError(null);
     setResent(false);
     const result = await dispatch(
@@ -64,6 +67,7 @@ export function useCodeStep(
         channel: sent.channel,
       }),
     );
+    setIsResending(false);
     if (requestPhoneNumberCodeAsync.fulfilled.match(result)) {
       setResent(true);
       setCode("");
@@ -84,6 +88,7 @@ export function useCodeStep(
     setCode,
     complete: code.length === OTP_LENGTH,
     pending,
+    isResending,
     error,
     /** « Code renvoyé » ne s'affiche qu'en l'absence d'erreur. */
     resent: resent && !error,

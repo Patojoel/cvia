@@ -1,11 +1,13 @@
+import { PageLoader } from "@/components/feedback/Loaders";
 import { QueryError } from "@/components/ui/query-error";
-import { Skeleton } from "@/components/ui/skeleton";
+import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
 import { useGetMyGlobalCvQuery } from "../../api/cvsApi";
 import { CvStudioView } from "./components/CvStudioView";
 
 /** UC-036 : modifier son CV global avec l'aperçu en direct. */
 export function CvEditPageView() {
+  const { formatMessage } = useI18n();
   const query = useGetMyGlobalCvQuery();
 
   if (query.isError) {
@@ -19,12 +21,7 @@ export function CvEditPageView() {
   }
 
   if (!query.data) {
-    return (
-      <section className="flex flex-col gap-3">
-        <Skeleton className="h-10 w-full rounded-xl" />
-        <Skeleton className="h-64 w-full rounded-xl" />
-      </section>
-    );
+    return <PageLoader label={formatMessage({ id: "loading.cv" })} />;
   }
 
   return (

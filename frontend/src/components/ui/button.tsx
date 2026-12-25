@@ -1,6 +1,7 @@
 import { Button as ButtonPrimitive } from "@base-ui/react/button";
 import { cva, type VariantProps } from "class-variance-authority";
 
+import { MascotFace } from "@/components/mascot";
 import { cn } from "@/shared/lib/utils";
 
 /**
@@ -8,7 +9,7 @@ import { cn } from "@/shared/lib/utils";
  * (CLAUDE.md, principes d'interface) : pas de taille plus petite.
  */
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center gap-2 rounded-full border bg-clip-padding font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5",
+  "group/button inline-flex shrink-0 items-center justify-center gap-2 rounded-full border bg-clip-padding font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/40 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 disabled:data-pending:opacity-100 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5",
   {
     variants: {
       variant: {
@@ -37,18 +38,48 @@ const buttonVariants = cva(
   },
 );
 
+/**
+ * `pendingLabel` : l'action est en cours. Le bouton ne se touche plus, le visage
+ * de la mascotte et ce texte (« On enregistre ») prennent la place du contenu ;
+ * un bouton d'icône ne montre que le visage et garde le texte pour les lecteurs
+ * d'écran.
+ */
 function Button({
   className,
   variant = "default",
   size = "default",
+  pendingLabel,
+  disabled,
+  children,
   ...props
-}: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
+}: ButtonPrimitive.Props &
+  VariantProps<typeof buttonVariants> & {
+    pendingLabel?: string | false | null;
+  }) {
+  const isPending = !!pendingLabel;
   return (
     <ButtonPrimitive
       data-slot="button"
+      data-pending={isPending ? "" : undefined}
+      aria-busy={isPending || undefined}
+      disabled={disabled || isPending}
       className={cn(buttonVariants({ variant, size, className }))}
       {...props}
-    />
+    >
+      {isPending ? (
+        <>
+          <MascotFace className="-my-1" />
+          <span
+            aria-live="polite"
+            className={size === "icon" ? "sr-only" : "truncate"}
+          >
+            {pendingLabel}
+          </span>
+        </>
+      ) : (
+        children
+      )}
+    </ButtonPrimitive>
   );
 }
 

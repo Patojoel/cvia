@@ -10,7 +10,6 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { Spinner } from "@/components/ui/spinner";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
 import type { PushToGlobalBehavior } from "./usePushToGlobal";
@@ -61,15 +60,12 @@ export function PushToGlobalSheetView({
             </Alert>
           )}
           <Button
+            pendingLabel={push.saving && formatMessage({ id: "loading.save" })}
             size="lg"
             disabled={push.count === 0 || push.saving}
             onClick={push.confirm}
           >
-            {push.saving ? (
-              <Spinner />
-            ) : (
-              <ArrowUpFromLineIcon aria-hidden="true" />
-            )}
+            <ArrowUpFromLineIcon aria-hidden="true" />
             {formatMessage({
               id: "cvs.push.confirm",
               values: { count: push.count },

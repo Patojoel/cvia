@@ -22,7 +22,6 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
@@ -163,8 +162,13 @@ export function OfferSheetFormView({ form }: { form: OfferSheetFormBehavior }) {
         )}
 
         <SheetFooter>
-          <Button size="lg" disabled={!form.canSave} onClick={form.save}>
-            {form.pending ? <Spinner /> : <SaveIcon aria-hidden="true" />}
+          <Button
+            pendingLabel={form.pending && formatMessage({ id: "loading.save" })}
+            size="lg"
+            disabled={!form.canSave}
+            onClick={form.save}
+          >
+            <SaveIcon aria-hidden="true" />
             {formatMessage({ id: "offers.sheet.save" })}
           </Button>
         </SheetFooter>

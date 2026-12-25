@@ -1,5 +1,6 @@
 import { PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
 
+import { BlockLoader } from "@/components/feedback/Loaders";
 import {
   GraduationIllustration,
   WorkBagIllustration,
@@ -60,7 +61,7 @@ export function WorkJobQuestion({ page }: QuestionProps) {
       <PickOrWrite
         groupLabel={formatMessage({ id: "firstCv.stage.work" })}
         fieldLabel={formatMessage({ id: "firstCv.work.job.label" })}
-        placeholder={formatMessage({ id: "firstCv.job.placeholder" })}
+        placeholder={formatMessage({ id: "firstCv.work.job.placeholder" })}
         value={job?.title ?? ""}
         choices={titles}
         limit={6}
@@ -123,6 +124,14 @@ export function WorkTasksQuestion({ page }: QuestionProps) {
       title={formatMessage({ id: "firstCv.work.tasks.title" })}
       hint={formatMessage({ id: "firstCv.work.tasks.hint" })}
     >
+      {work.isSearchingTasks && (
+        <BlockLoader
+          label={formatMessage({
+            id: "loading.jobTasks",
+            values: { job: work.job?.title ?? "" },
+          })}
+        />
+      )}
       <ChoiceChips
         label={formatMessage({ id: "firstCv.work.tasks.title" })}
         choices={work.tasks}
@@ -130,7 +139,13 @@ export function WorkTasksQuestion({ page }: QuestionProps) {
         onToggle={work.toggleTask}
         isList
       />
-      <AddOwnAnswer onAdd={work.addTask} />
+      <AddOwnAnswer
+        label={formatMessage({ id: "firstCv.work.tasks.other" })}
+        placeholder={formatMessage({
+          id: "firstCv.work.tasks.otherPlaceholder",
+        })}
+        onAdd={work.addTask}
+      />
     </QuestionFrame>
   );
 }

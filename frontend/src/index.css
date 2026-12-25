@@ -251,8 +251,17 @@ h6 {
   letter-spacing: var(--heading-tracking);
 }
 
-/* Lecture d'un CV : un trait parcourt la feuille */
+/* Lecture d'un CV : un trait parcourt la feuille ; attente : une barre qui avance */
 @theme {
+  --animate-loading-bar: loading-bar 1.3s ease-in-out infinite;
+  @keyframes loading-bar {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(250%);
+    }
+  }
   --animate-scan: scan 2.2s ease-in-out infinite alternate;
   @keyframes scan {
     from {

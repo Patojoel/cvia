@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
 import { useCountryName } from "@/lib/i18n/hooks/useCountryName";
 import type { ErrorState } from "@/shared/errors/getErrorState";
@@ -28,8 +28,10 @@ export function usePhoneForm(flow: AuthFlowBehavior) {
   const [referralCode, setReferralCode] = useState(
     authLocalStorage.getReferralCode() ?? "",
   );
-  const [triedOnce, setTriedOnce] = useState(false);
+  /** Ce que le candidat a tenté : Google ne demande pas de numéro, il ne signale donc que l'accord. */
+  const [tried, setTried] = useState<"code" | "google" | null>(null);
   const [pending, setPending] = useState(false);
+  const [isOpeningGoogle, setIsOpeningGoogle] = useState(false);
   const [serverError, setServerError] = useState<ErrorState | null>(
     isKnownAuthCode(flow.redirectError)
       ? { kind: "business", code: flow.redirectError }
@@ -56,7 +58,7 @@ export function usePhoneForm(flow: AuthFlowBehavior) {
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    setTriedOnce(true);
+    setTried("code");
     setServerError(null);
     if (!country || !canSendCode(problems)) return;
 
@@ -71,10 +73,18 @@ export function usePhoneForm(flow: AuthFlowBehavior) {
     setServerError(error);
   };
 
+  // « Retour » depuis Google peut rendre cette page telle qu'elle était : le bouton redevient libre.
+  useEffect(() => {
+    const free = () => setIsOpeningGoogle(false);
+    window.addEventListener("pageshow", free);
+    return () => window.removeEventListener("pageshow", free);
+  }, []);
+
   const startGoogle = () => {
-    setTriedOnce(true);
+    setTried("google");
     if (!country || !canStartGoogle(problems)) return;
     keepReferralCode();
+    setIsOpeningGoogle(true);
     flow.startGoogle(country.code);
   };
 
@@ -99,11 +109,12 @@ export function usePhoneForm(flow: AuthFlowBehavior) {
     setReferralCode: (value: string) => setReferralCode(value.trim()),
     /** Erreurs à afficher, champ par champ. */
     shown: {
-      phone: triedOnce && problems.phone,
-      consent: triedOnce && problems.consent,
+      phone: tried === "code" && problems.phone,
+      consent: tried !== null && problems.consent,
       referralCode: problems.referralCode,
     },
     pending,
+    isOpeningGoogle,
     serverError,
     submit,
     startGoogle,

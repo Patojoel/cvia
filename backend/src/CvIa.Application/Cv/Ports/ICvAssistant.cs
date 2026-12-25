@@ -27,6 +27,12 @@ public interface ICvAssistant
     Task<IReadOnlyList<CvDocument>> Improve(CvDocument cv, CvImproveRequest request, CancellationToken cancellationToken);
 
     /// <summary>
+    /// UC-093 : les tâches, les compétences et les diplômes d'un métier dans un pays. Le métier est une donnée écrite par un candidat ; un
+    /// texte qui n'en est pas un donne des listes vides. Filtré ensuite par <see cref="JobChoicesRules.Keep"/>.
+    /// </summary>
+    Task<JobChoices> SuggestForJob(JobChoicesSubject subject, CancellationToken cancellationToken);
+
+    /// <summary>
     /// UC-068 : ce que l'offre demande, avec les repères du CV (<see cref="CvLines"/>) qui le prouvent, ou une question à poser. Filtré
     /// ensuite par <see cref="OfferComparisonRules.Keep"/>.
     /// </summary>

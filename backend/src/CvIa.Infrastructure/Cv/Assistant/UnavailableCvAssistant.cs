@@ -17,6 +17,8 @@ internal sealed class UnavailableCvAssistant : ICvAssistant
 
     public Task<IReadOnlyList<CvDocument>> Improve(CvDocument cv, CvImproveRequest request, CancellationToken cancellationToken) => throw new AiUnavailable();
 
+    public Task<JobChoices> SuggestForJob(JobChoicesSubject subject, CancellationToken cancellationToken) => throw new AiUnavailable();
+
     public Task<IReadOnlyList<OfferDemandProposal>> Compare(CvDocument cv, CvTailorRequest request, CancellationToken cancellationToken) => throw new AiUnavailable();
 
     public Task<WrittenProfile> TailorProfile(CvDocument cv, CvTailorRequest request, CancellationToken cancellationToken) => throw new AiUnavailable();

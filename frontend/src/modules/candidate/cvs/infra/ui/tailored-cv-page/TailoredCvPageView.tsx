@@ -1,11 +1,12 @@
 import { FileTextIcon, ListChecksIcon, SendIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 
+import { Mascot } from "@/components/mascot";
+import { PageLoader } from "@/components/feedback/Loaders";
 import { AppShellActionBar, AppShellHeaderTitle } from "@/components/app-shell";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
 import { QueryError } from "@/components/ui/query-error";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
 import { PushToGlobalSheetView } from "../push-to-global/PushToGlobalSheetView";
@@ -27,12 +28,7 @@ export function TailoredCvPageView() {
   const page = useTailoredCvPage();
 
   if (page.isLoading)
-    return (
-      <section className="flex flex-1 flex-col gap-4">
-        <Skeleton className="h-8 w-2/3" />
-        <Skeleton className="aspect-[595/842] w-full rounded-xl" />
-      </section>
-    );
+    return <PageLoader label={formatMessage({ id: "loading.cv" })} />;
 
   if (page.isError)
     return (
@@ -55,6 +51,7 @@ export function TailoredCvPageView() {
   if (page.failure !== null)
     return (
       <section className="flex flex-1 flex-col gap-4 py-6">
+        <Mascot mood="sorry" className="mx-auto w-32" />
         <h2 className="text-center text-xl">
           {formatMessage({ id: "cvs.tailored.failed.title" })}
         </h2>

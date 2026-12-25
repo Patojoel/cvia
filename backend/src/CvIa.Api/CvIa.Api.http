@@ -247,6 +247,14 @@ Cookie: cvia_at=COLLER_LE_COOKIE
   "step": "skills"
 }
 
+### UC-093 : les réponses proposées pour un métier (gratuit)
+POST {{baseUrl}}/api/v1/me/cv/choices/job
+Content-Type: application/json
+X-CvIa-Request: 1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+{ "title": "Logisticien", "language": "fr" }
+
 ### UC-032 : proposer une reformulation (comprise dans le parcours)
 POST {{baseUrl}}/api/v1/me/cv/rewrites
 Content-Type: application/json
@@ -641,13 +649,13 @@ Cookie: cvia_at=COLLER_LE_COOKIE
 GET {{baseUrl}}/api/v1/me/job-offers/0194f000-0000-7000-8000-000000000050/application-draft?tailoredCvId=0194f000-0000-7000-8000-000000000060
 Cookie: cvia_at=COLLER_LE_COOKIE
 
-### UC-090 : postuler par e-mail (part vers Mailpit en local, http://localhost:8026)
+### UC-090 : noter une candidature envoyée par e-mail (le candidat l'envoie depuis sa messagerie)
 POST {{baseUrl}}/api/v1/me/applications
 Content-Type: application/json
 X-CvIa-Request: 1
 Cookie: cvia_at=COLLER_LE_COOKIE
 
-{ "id": "0194f000-0000-7000-8000-000000000090", "sendId": "0194f000-0000-7000-8000-000000000091", "offerId": "0194f000-0000-7000-8000-000000000050", "tailoredCvId": "0194f000-0000-7000-8000-000000000060", "channel": "email", "recipient": "recrutement@example.com", "subject": "Candidature : Comptable", "body": "Madame, Monsieur,\n\nVoici mon CV.", "withLetter": false }
+{ "id": "0194f000-0000-7000-8000-000000000090", "sendId": "0194f000-0000-7000-8000-000000000091", "offerId": "0194f000-0000-7000-8000-000000000050", "tailoredCvId": "0194f000-0000-7000-8000-000000000060", "channel": "email", "recipient": "recrutement@example.com", "subject": "Candidature : Comptable", "body": "Madame, Monsieur,\n\nVoici mon CV." }
 
 ### UC-091 : suivre ses candidatures
 GET {{baseUrl}}/api/v1/me/applications
@@ -661,7 +669,7 @@ Cookie: cvia_at=COLLER_LE_COOKIE
 GET {{baseUrl}}/api/v1/me/applications/0194f000-0000-7000-8000-000000000090/follow-up-draft
 Cookie: cvia_at=COLLER_LE_COOKIE
 
-### UC-092 : relancer
+### UC-092 : noter une relance envoyée
 POST {{baseUrl}}/api/v1/me/applications/0194f000-0000-7000-8000-000000000090/follow-ups
 Content-Type: application/json
 X-CvIa-Request: 1

@@ -1,6 +1,7 @@
 import { PlusIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 
+import { PageLoader } from "@/components/feedback/Loaders";
 import { AppShellHero } from "@/components/app-shell";
 import { Busy } from "@/components/feedback/Busy";
 import { SendApplicationIllustration } from "@/components/illustrations";
@@ -15,7 +16,6 @@ import {
 } from "@/components/ui/empty";
 import { Pill } from "@/components/ui/pill";
 import { QueryError } from "@/components/ui/query-error";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { cn } from "@/shared/lib/utils";
 
@@ -32,16 +32,11 @@ const focusClassName =
 
 /** UC-091 : mes candidatures, de l'entretien à venir à la réponse reçue. */
 export function ApplicationsPageView() {
+  const { formatMessage } = useI18n();
   const page = useApplicationsPage();
 
   if (page.isLoading)
-    return (
-      <section className="flex flex-col gap-3">
-        <Skeleton className="h-28 rounded-2xl" />
-        <Skeleton className="h-24 rounded-2xl" />
-        <Skeleton className="h-24 rounded-2xl" />
-      </section>
-    );
+    return <PageLoader label={formatMessage({ id: "loading.applications" })} />;
   if (page.isError)
     return (
       <QueryError

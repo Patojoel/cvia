@@ -31,7 +31,7 @@ Validé par le user le 2026-12-24 : variante A de la maquette « Premier CV guid
 1. **Bienvenue** (étapes Nom, Métier, Contact, Photo), puis « Avez-vous déjà un CV ? » : Non, je le crée (gratuit) ; Oui, j'en ai un (3 crédits) ; Plus tard.
 2. **Création** (étapes Travail, Études, Atouts, Langues, Modèle). Travail : déjà travaillé ? ; quel travail et chez qui ; années ; tâches à cocher ; résumé avec Corriger ou Ajouter un travail.
 3. **Import** : photo ou fichier, lecture, puis les étapes de la création remplies, « Oui, c'est ça » ou « Corriger ».
-4. **Fin** : le CV en grand, Télécharger, puis « Vous avez vu une offre ? ».
+4. **Fin** : le CV en grand, Télécharger, puis « Vous avez vu une offre ? ». Une fois le CV téléchargé, on passe à l'accueil, qui dit où est le fichier (et permet de revenir à l'offre, si l'on en venait) ; « Aller à l'accueil » y mène aussi sans télécharger (demande du user, 2026-12-24).
 
 L'aperçu du CV reste en haut et montre la dernière réponse ; un bouton lit la question à voix haute.
 

@@ -8,7 +8,6 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { Spinner } from "@/components/ui/spinner";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { authErrorMessage } from "@/modules/auth/infra/ui/authErrorMessage";
 import type { SessionUser } from "@/modules/auth/models/SessionUser";
@@ -101,14 +100,13 @@ export function DeleteAccountSheet({
                 type="submit"
                 size="lg"
                 variant="destructive"
-                disabled={!sheet.complete || sheet.pending}
+                disabled={!sheet.complete}
+                pendingLabel={
+                  sheet.pending &&
+                  formatMessage({ id: "pages.profile.deleteSheet.deleting" })
+                }
               >
-                {sheet.pending && <Spinner aria-hidden="true" />}
-                {formatMessage({
-                  id: sheet.pending
-                    ? "pages.profile.deleteSheet.deleting"
-                    : "pages.profile.deleteSheet.confirm",
-                })}
+                {formatMessage({ id: "pages.profile.deleteSheet.confirm" })}
               </Button>
             </>
           )}
@@ -121,16 +119,16 @@ export function DeleteAccountSheet({
                 variant={sheet.codeSent ? "ghost" : "destructive"}
                 onClick={sheet.sendCode}
                 disabled={sheet.pending}
+                pendingLabel={
+                  !sheet.codeSent &&
+                  sheet.pending &&
+                  formatMessage({ id: "pages.profile.deleteSheet.sending" })
+                }
               >
-                {!sheet.codeSent && sheet.pending && (
-                  <Spinner aria-hidden="true" />
-                )}
                 {formatMessage({
                   id: sheet.codeSent
                     ? "auth.otp.resend"
-                    : sheet.pending
-                      ? "pages.profile.deleteSheet.sending"
-                      : "pages.profile.deleteSheet.sendCode",
+                    : "pages.profile.deleteSheet.sendCode",
                 })}
               </Button>
             ) : (

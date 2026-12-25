@@ -53,6 +53,23 @@ internal sealed partial class ScriptedCvAssistant : ICvAssistant
         return Task.FromResult(document);
     }
 
+    /// <summary>UC-093 : des propositions qui nomment le métier, pour les reconnaître à l'écran ; « azerty » n'en est pas un.</summary>
+    public Task<JobChoices> SuggestForJob(JobChoicesSubject subject, CancellationToken cancellationToken)
+    {
+        var job = subject.Title;
+        return Task.FromResult(subject.Key.Contains("azerty", StringComparison.Ordinal)
+            ? JobChoices.None
+            : subject.Language == "en"
+                ? new JobChoices(
+                    [$"Prepare the work ({job})", "Follow up requests", "Check the quality of the work", "Work with the team", "Report to the manager"],
+                    [$"Practice ({Clip(job, 26)})", "Organisation", "Accuracy", "Teamwork", "Punctuality", "Autonomy"],
+                    [$"Training ({job})", "Bachelor's degree", "Short course"])
+                : new JobChoices(
+                    [$"Préparer le travail ({job})", "Suivre les demandes", "Contrôler la qualité du travail", "Travailler avec l'équipe", "Rendre compte au responsable"],
+                    [$"Pratique ({Clip(job, 26)})", "Organisation", "Rigueur", "Travail en équipe", "Ponctualité", "Autonomie"],
+                    [$"Formation ({job})", "Licence", "Formation courte"]));
+    }
+
     /// <summary>
     /// UC-047 : deux variantes sans rien ajouter. La première met en forme (phrases, majuscules, compétences triées), la seconde inverse
     /// l'ordre des phrases et des éléments.

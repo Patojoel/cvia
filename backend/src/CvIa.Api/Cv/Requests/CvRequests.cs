@@ -50,6 +50,18 @@ public sealed record ConfirmCvImportRequest
     public required CvDocument Document { get; init; }
 }
 
+/// <summary>UC-093 : un métier touché ou écrit, et la langue du CV (fr ou en).</summary>
+public sealed record SuggestJobChoicesRequest
+{
+    [Required]
+    [MaxLength(120)]
+    public required string Title { get; init; }
+
+    [Required]
+    [RegularExpression("^(fr|en)$")]
+    public required string Language { get; init; }
+}
+
 /// <summary>UC-032 : le texte à reformuler.</summary>
 public sealed record RewriteTextRequest
 {

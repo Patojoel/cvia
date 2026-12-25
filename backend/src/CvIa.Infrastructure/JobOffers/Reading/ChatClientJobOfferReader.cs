@@ -52,7 +52,7 @@ internal sealed partial class ChatClientJobOfferReader(IChatClient chat, ILogger
         ChatMessage[] messages = [new(ChatRole.System, JobOfferReaderPrompts.Read), new(ChatRole.User, contents)];
         try
         {
-            var response = await chat.GetResponseAsync(messages, new ChatOptions { ResponseFormat = Format, Temperature = 0.1f }, cancellationToken);
+            var response = await chat.GetResponseAsync(messages, new ChatOptions { ResponseFormat = Format }, cancellationToken);
             LogCall(logger, JobOfferReaderPrompts.Version, response.Usage?.InputTokenCount, response.Usage?.OutputTokenCount);
             return response.Text;
         }

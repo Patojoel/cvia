@@ -15,6 +15,12 @@ import {
 import { useId } from "react";
 import { Link } from "react-router-dom";
 
+import { Mascot } from "@/components/mascot";
+import {
+  PageLoader,
+  BlockLoader,
+  TaskLoader,
+} from "@/components/feedback/Loaders";
 import {
   AppShellActionBar,
   AppShellHeaderTitle,
@@ -32,8 +38,6 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Spinner } from "@/components/ui/spinner";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { Tile, TileGrid } from "@/components/ui/tile-grid";
@@ -48,12 +52,7 @@ export function LetterPageView() {
   const page = useLetterPage();
 
   if (page.isLoading)
-    return (
-      <section className="flex flex-1 flex-col gap-4">
-        <Skeleton className="h-8 w-2/3" />
-        <Skeleton className="h-80 w-full rounded-xl" />
-      </section>
-    );
+    return <PageLoader label={formatMessage({ id: "loading.letterOpen" })} />;
 
   if (page.isError)
     return (
@@ -133,16 +132,11 @@ function NoLetter({ page }: { page: LetterPageBehavior }) {
 function Writing() {
   const { formatMessage } = useI18n();
   return (
-    <div className="flex flex-col items-center gap-4 py-6 text-center">
-      <CoverLetterIllustration />
-      <Spinner className="size-8" />
-      <h2 className="text-base font-medium" aria-live="polite">
-        {formatMessage({ id: "cvs.letter.writing.title" })}
-      </h2>
-      <p className="text-sm text-muted-foreground">
-        {formatMessage({ id: "cvs.letter.writing.text" })}
-      </p>
-    </div>
+    <TaskLoader
+      mood="write"
+      label={formatMessage({ id: "cvs.letter.writing.title" })}
+      hint={formatMessage({ id: "cvs.letter.writing.text" })}
+    />
   );
 }
 
@@ -150,6 +144,7 @@ function Failed({ page }: { page: LetterPageBehavior }) {
   const { formatMessage } = useI18n();
   return (
     <div className="flex flex-1 flex-col gap-3">
+      <Mascot mood="sorry" className="mx-auto w-32" />
       <Alert variant="destructive">
         <AlertDescription>{page.failure}</AlertDescription>
       </Alert>
@@ -231,6 +226,9 @@ function Ready({ page, body }: { page: LetterPageBehavior; body: string }) {
               type="submit"
               size="lg"
               disabled={!page.edit.isValid || !page.edit.isChanged || busy}
+              pendingLabel={
+                page.pending === "save" && formatMessage({ id: "loading.save" })
+              }
             >
               <CheckIcon aria-hidden="true" />
               {formatMessage({ id: "cvs.letter.editSave" })}
@@ -309,6 +307,10 @@ function Ready({ page, body }: { page: LetterPageBehavior; body: string }) {
           <AppShellActionBar>
             <div className="flex w-full gap-2 md:justify-end">
               <Button
+                pendingLabel={
+                  page.pending === "docx" &&
+                  formatMessage({ id: "loading.word" })
+                }
                 size="lg"
                 variant="outline"
                 className="w-24 md:w-auto"
@@ -318,6 +320,9 @@ function Ready({ page, body }: { page: LetterPageBehavior; body: string }) {
                 {formatMessage({ id: "cvs.letter.word" })}
               </Button>
               <Button
+                pendingLabel={
+                  page.pending === "pdf" && formatMessage({ id: "loading.pdf" })
+                }
                 className="min-w-0 flex-1 px-3 md:flex-none md:px-6"
                 size="lg"
                 disabled={busy}
@@ -382,16 +387,16 @@ function RequestSheet({ page }: { page: LetterPageBehavior }) {
           )}
           {sheet.canAfford ? (
             <Button
+              pendingLabel={
+                page.pending === "request" &&
+                formatMessage({ id: "loading.letter" })
+              }
               size="lg"
               disabled={page.pending === "request"}
               onClick={sheet.confirm}
               aria-describedby="letter-balance"
             >
-              {page.pending === "request" ? (
-                <Spinner />
-              ) : (
-                <MailIcon aria-hidden="true" />
-              )}
+              <MailIcon aria-hidden="true" />
               {formatMessage({
                 id: "cvs.letter.write",
                 values: { count: sheet.cost },
@@ -441,7 +446,9 @@ function VersionsSheet({ page }: { page: LetterPageBehavior }) {
           </SheetDescription>
         </SheetHeader>
         <div className="flex max-h-[60vh] flex-col gap-2 overflow-y-auto px-4 pb-6">
-          {sheet.isLoading && <Skeleton className="h-14 w-full" />}
+          {sheet.isLoading && (
+            <BlockLoader label={formatMessage({ id: "loading.versions" })} />
+          )}
           {page.errorMessage && (
             <Alert variant="destructive">
               <AlertDescription>{page.errorMessage}</AlertDescription>
@@ -476,6 +483,10 @@ function VersionsSheet({ page }: { page: LetterPageBehavior }) {
                   <Button
                     variant="outline"
                     disabled={page.pending !== null}
+                    pendingLabel={
+                      sheet.restoringId === row.id &&
+                      formatMessage({ id: "loading.restore" })
+                    }
                     onClick={() => sheet.restore(row.id)}
                   >
                     <RotateCcwIcon aria-hidden="true" />

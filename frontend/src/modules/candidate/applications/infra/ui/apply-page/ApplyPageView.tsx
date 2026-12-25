@@ -1,6 +1,6 @@
+import { PageLoader } from "@/components/feedback/Loaders";
 import { AppShellHeaderTitle, AppShellHero } from "@/components/app-shell";
 import { QueryError } from "@/components/ui/query-error";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
 import { MessageComposerView } from "../message-composer/MessageComposerView";
@@ -21,12 +21,7 @@ export function ApplyPageView() {
       />
     );
   if (page.isLoading)
-    return (
-      <section className="flex flex-1 flex-col gap-3">
-        <Skeleton className="h-8 w-2/3" />
-        <Skeleton className="h-96 rounded-2xl" />
-      </section>
-    );
+    return <PageLoader label={formatMessage({ id: "loading.message" })} />;
 
   return (
     <section className="flex flex-1 flex-col gap-3">
@@ -49,7 +44,6 @@ export function ApplyPageView() {
           )}
           <MessageComposerView
             title={formatMessage({ id: "applications.compose.title" })}
-            sendLabel={formatMessage({ id: "applications.compose.send" })}
             draft={page.draft}
             dialCode={page.dialCode}
             tailoredCvId={page.tailoredCvId}

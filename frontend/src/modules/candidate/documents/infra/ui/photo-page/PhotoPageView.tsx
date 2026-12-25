@@ -1,11 +1,11 @@
 import { BrushIcon, CheckIcon, Trash2Icon, XIcon } from "lucide-react";
+import { PageLoader } from "@/components/feedback/Loaders";
 import { AppShellActionBar } from "@/components/app-shell";
 import { PortraitPhotoIllustration } from "@/components/illustrations";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { ListGroup, ListRow } from "@/components/ui/list-group";
 import { QueryError } from "@/components/ui/query-error";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
 import { CvPhotoImage } from "../components/CvPhotoImage";
@@ -61,7 +61,9 @@ export function PhotoPageView() {
               type="button"
               size="lg"
               className="w-full md:w-auto md:px-8"
-              disabled={page.pending}
+              pendingLabel={
+                page.pending && formatMessage({ id: "loading.photoSave" })
+              }
               onClick={page.save}
             >
               <CheckIcon aria-hidden="true" />
@@ -87,7 +89,7 @@ export function PhotoPageView() {
   return (
     <section className="flex flex-1 flex-col gap-4">
       {page.isLoading ? (
-        <Skeleton className="mx-auto aspect-square w-full max-w-xs rounded-2xl" />
+        <PageLoader label={formatMessage({ id: "loading.photo" })} />
       ) : page.photo && page.photoVersion ? (
         <>
           <CvPhotoImage
@@ -111,7 +113,9 @@ export function PhotoPageView() {
               icon={Trash2Icon}
               tone="destructive"
               title={formatMessage({ id: "documents.photo.remove" })}
-              disabled={page.pending}
+              pendingLabel={
+                page.pending && formatMessage({ id: "loading.photoRemove" })
+              }
               onClick={page.remove}
             />
           </ListGroup>

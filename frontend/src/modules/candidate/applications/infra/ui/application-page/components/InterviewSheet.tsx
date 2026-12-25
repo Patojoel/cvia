@@ -12,7 +12,6 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { Spinner } from "@/components/ui/spinner";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
 import type { ApplicationPageBehavior } from "../useApplicationPage";
@@ -78,8 +77,13 @@ export function InterviewSheet({
               <AlertDescription>{errorMessage}</AlertDescription>
             </Alert>
           )}
-          <Button type="submit" size="lg" disabled={!sheet.canSave}>
-            {isSaving ? <Spinner /> : <CalendarCheckIcon aria-hidden="true" />}
+          <Button
+            pendingLabel={isSaving && formatMessage({ id: "loading.save" })}
+            type="submit"
+            size="lg"
+            disabled={!sheet.canSave}
+          >
+            <CalendarCheckIcon aria-hidden="true" />
             {formatMessage({ id: "applications.interview.save" })}
           </Button>
         </form>

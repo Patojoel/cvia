@@ -1,6 +1,7 @@
 import { ChevronDownIcon, RotateCwIcon } from "lucide-react";
 import { useId } from "react";
 
+import { PageLoader } from "@/components/feedback/Loaders";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -31,8 +32,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Spinner } from "@/components/ui/spinner";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { cn } from "@/shared/lib/utils";
@@ -80,13 +79,7 @@ export function PhoneForm({ flow, className }: PhoneFormProps) {
 
   const { country } = form;
   if (!country) {
-    return (
-      <div className={cn("flex flex-col gap-5", className)} aria-busy="true">
-        <Skeleton className="h-12 w-full rounded-xl" />
-        <Skeleton className="h-12 w-full rounded-xl" />
-        <Skeleton className="h-12 w-full rounded-xl" />
-      </div>
-    );
+    return <PageLoader label={formatMessage({ id: "loading.countries" })} />;
   }
 
   return (
@@ -240,17 +233,20 @@ export function PhoneForm({ flow, className }: PhoneFormProps) {
         type="submit"
         size="lg"
         className="w-full"
-        disabled={form.pending}
+        pendingLabel={
+          form.pending && formatMessage({ id: "auth.phone.sending" })
+        }
       >
-        {form.pending && <Spinner aria-hidden="true" />}
-        {formatMessage({
-          id: form.pending ? "auth.phone.sending" : "auth.phone.submit",
-        })}
+        {formatMessage({ id: "auth.phone.submit" })}
       </Button>
 
       <FieldSeparator>{formatMessage({ id: "auth.phone.or" })}</FieldSeparator>
 
-      <GoogleButton onClick={form.startGoogle} disabled={form.pending} />
+      <GoogleButton
+        onClick={form.startGoogle}
+        disabled={form.pending}
+        isOpening={form.isOpeningGoogle}
+      />
     </form>
   );
 }

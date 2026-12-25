@@ -10,7 +10,6 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { Progress, ProgressLabel } from "@/components/ui/progress";
-import { Spinner } from "@/components/ui/spinner";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
 import { TextField } from "../cv-editor/fields";
@@ -85,23 +84,25 @@ export function AssistedTextView(props: {
             type="button"
             variant="outline"
             onClick={voice.start}
-            disabled={assist.transcribing}
+            pendingLabel={
+              assist.transcribing &&
+              formatMessage({ id: "cvs.voice.transcribing" })
+            }
           >
-            {assist.transcribing ? <Spinner /> : <MicIcon />}
-            {formatMessage({
-              id: assist.transcribing
-                ? "cvs.voice.transcribing"
-                : "cvs.voice.start",
-            })}
+            <MicIcon />
+            {formatMessage({ id: "cvs.voice.start" })}
           </Button>
         )}
         <Button
+          pendingLabel={
+            assist.rewriting && formatMessage({ id: "loading.rewrite" })
+          }
           type="button"
           variant="outline"
           onClick={assist.rewrite}
           disabled={!assist.canRewrite}
         >
-          {assist.rewriting ? <Spinner /> : <PenLineIcon />}
+          <PenLineIcon />
           {formatMessage({ id: "cvs.rewrite.ask" })}
         </Button>
       </div>

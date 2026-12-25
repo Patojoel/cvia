@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 
-import { persistor } from "@/app/store/create-store";
 import { useAppDispatch } from "@/app/store/hooks";
 import { LANGUAGE_OPTIONS } from "@/components/ui/language-toggle";
 import { THEME_OPTIONS } from "@/components/ui/theme-toggle";
@@ -14,6 +13,7 @@ import {
   useListCountriesQuery,
 } from "@/modules/auth/infra/api/authApi";
 import { goToGoogle } from "@/modules/auth/infra/ui/googleIntent";
+import { useAccountActions } from "@/modules/auth/infra/ui/useAccountActions";
 import {
   isEmailPending,
   mayAddPhoneNumber,
@@ -22,11 +22,7 @@ import {
   otherOpenCountries,
   pendingEmailOf,
 } from "@/modules/auth/models/SessionUser";
-import { toUiLanguage } from "@/modules/auth/models/UiLanguage";
-import { AUTH_ROUTES } from "@/modules/auth/routes/authRoutes";
 import { changeCountryAsync } from "@/modules/auth/usecases/change-country/ChangeCountryAsync";
-import { changeUiLanguageAsync } from "@/modules/auth/usecases/change-ui-language/ChangeUiLanguageAsync";
-import { logOutAsync } from "@/modules/auth/usecases/log-out/LogOutAsync";
 
 import { useGetMyCreditsQuery } from "../../../../credits/infra/api/creditsApi";
 import {
@@ -39,16 +35,15 @@ import {
  * numéro, e-mail) et déconnexion de ce téléphone.
  */
 export function useProfilePage() {
-  const { language, setLanguage, formatNumber } = useI18n();
+  const { formatNumber } = useI18n();
+  const { language, chooseLanguage, loggingOut, logOut } = useAccountActions();
   const { theme, setTheme } = useTheme();
   const countryName = useCountryName();
   const { data: me } = useGetMeQuery();
   const { data: countries } = useListCountriesQuery();
   const credits = useGetMyCreditsQuery();
   const dispatch = useAppDispatch();
-  const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
-  const [loggingOut, setLoggingOut] = useState(false);
   const [emailOpen, setEmailOpen] = useState(false);
   const [phoneOpen, setPhoneOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -79,24 +74,11 @@ export function useProfilePage() {
   };
   const countryChoices = otherOpenCountries(countries, me);
 
-  /** UC-006 : seul ce téléphone est déconnecté ; ses données locales sont effacées, sauf la langue. */
-  const logOut = async () => {
-    setLoggingOut(true);
-    await dispatch(logOutAsync());
-    await persistor.purge();
-    navigate(AUTH_ROUTES.base, { replace: true });
-  };
-
   return {
     language,
     languageLabel:
       LANGUAGE_OPTIONS.find(({ value }) => value === language)?.label ?? "",
-    /** UC-007a : l'écran change tout de suite, le compte suit (R4 à R7). */
-    chooseLanguage: (value: unknown) => {
-      if (value !== "Fr" && value !== "En") return;
-      setLanguage(value);
-      void dispatch(changeUiLanguageAsync({ uiLanguage: toUiLanguage(value) }));
-    },
+    chooseLanguage,
     theme,
     themeLabelId: THEME_OPTIONS.find(({ value }) => value === theme)?.labelId,
     chooseTheme: (value: unknown) => {
@@ -137,7 +119,7 @@ export function useProfilePage() {
     deleteSheet: { open: deleteOpen, setOpen: setDeleteOpen },
     emailSheet: { open: emailOpen, setOpen: setEmailOpen },
     loggingOut,
-    logOut: () => void logOut(),
+    logOut,
   };
 }
 

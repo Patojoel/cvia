@@ -2,14 +2,13 @@ import { ChevronLeftIcon } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 
+import { PageLoader } from "@/components/feedback/Loaders";
 import { AppShellActionBar, AppShellHeaderTitle } from "@/components/app-shell";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { Pill } from "@/components/ui/pill";
 import { QueryError } from "@/components/ui/query-error";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Spinner } from "@/components/ui/spinner";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { cn } from "@/shared/lib/utils";
 
@@ -30,12 +29,7 @@ export function OfferQuestionsPageView() {
   }, [page.step]);
 
   if (page.isLoading)
-    return (
-      <section className="flex flex-1 flex-col gap-4">
-        <Skeleton className="h-44 w-full rounded-3xl" />
-        <Skeleton className="h-64 w-full rounded-3xl" />
-      </section>
-    );
+    return <PageLoader label={formatMessage({ id: "loading.questions" })} />;
 
   if (page.isError)
     return (
@@ -245,10 +239,15 @@ function Actions({ page }: { page: OfferQuestionsPageBehavior }) {
     <Button
       size="lg"
       className="w-full md:w-auto md:px-8"
-      disabled={!page.canContinue || page.busy || page.isOutdated}
+      disabled={!page.canContinue || page.isOutdated}
+      pendingLabel={
+        page.busy &&
+        formatMessage({
+          id: page.willTailor ? "loading.adapt" : "loading.save",
+        })
+      }
       onClick={page.next}
     >
-      {page.busy && <Spinner />}
       {formatMessage({
         id: !page.isLast
           ? "tailoring.questions.next"

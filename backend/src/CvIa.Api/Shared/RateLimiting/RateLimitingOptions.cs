@@ -47,6 +47,10 @@ public sealed class RateLimitingOptions
     [Range(1, 1_000)]
     public int OfferComparisonsPerUserPerHour { get; set; } = 30;
 
+    /// <summary>UC-093 : métiers cherchés par compte et par heure, gratuits ; un premier CV en demande rarement plus de cinq.</summary>
+    [Range(1, 1_000)]
+    public int JobChoicesPerUserPerHour { get; set; } = 20;
+
     /// <summary>Reformulations et transcriptions par compte et par heure : comprises dans le prix du parcours (UC-031 R5), donc bornées.</summary>
     [Range(1, 10_000)]
     public int AssistantRequestsPerUserPerHour { get; set; } = 60;
@@ -59,7 +63,7 @@ public sealed class RateLimitingOptions
     [Range(1, 10_000)]
     public int CvEditsPerUserPerHour { get; set; } = 300;
 
-    /// <summary>UC-090, UC-092 : candidatures et relances envoyées par compte et par heure (filet ; la règle métier est de 10 e-mails sur 24 h).</summary>
+    /// <summary>UC-090, UC-092 : candidatures et relances notées par compte et par heure.</summary>
     [Range(1, 1_000)]
     public int ApplicationsPerUserPerHour { get; set; } = 30;
 

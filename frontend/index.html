@@ -1,12 +1,18 @@
-  <!doctype html>
+<!doctype html>
 <html lang="fr">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
     <meta name="theme-color" content="#2f4fb4" />
-    <meta name="description" content="Créez votre CV et adaptez-le à chaque offre d'emploi." />
+    <meta
+      name="description"
+      content="Créez votre CV et adaptez-le à chaque offre d'emploi."
+    />
     <title>CV IA</title>
     <script>
       // Applique le thème avant le premier affichage (voir src/lib/theme/config/theme-config.ts).
@@ -24,9 +30,40 @@
         document.documentElement.classList.toggle("dark", isDark);
       })();
     </script>
+    <style>
+      body {
+        margin: 0;
+      }
+      .splash {
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        background: #f9fafc;
+        color: #141b2b;
+        font:
+          700 20px system-ui,
+          sans-serif;
+      }
+      .splash p {
+        margin: 0;
+      }
+      .dark .splash {
+        background: #0b0f19;
+        color: #f3f5fb;
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- Le temps de télécharger l'application : la mascotte (public/mascot.svg), remplacée par React. -->
+    <div id="root">
+      <div class="splash" role="status">
+        <img src="/mascot.svg" alt="" width="160" height="200" />
+        <p>CV IA</p>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -6,13 +6,13 @@ import {
   Share2Icon,
 } from "lucide-react";
 
+import { PaperLoader } from "@/components/feedback/Loaders";
 import { AppShellActionBar } from "@/components/app-shell";
 import { Busy } from "@/components/feedback/Busy";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { QueryError } from "@/components/ui/query-error";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
@@ -44,7 +44,7 @@ export function LayoutPageView() {
       <div className="-mx-3 bg-muted/60 px-3 py-3 md:sticky md:top-18 md:mx-0 md:rounded-xl">
         <div className="mx-auto w-full max-w-72 md:max-w-md">
           {page.isLoading || page.preview.isLoading ? (
-            <Skeleton className="aspect-[210/297] w-full" />
+            <PaperLoader />
           ) : page.preview.isError ? (
             <QueryError
               error={page.preview.error}
@@ -103,6 +103,9 @@ export function LayoutPageView() {
       <AppShellActionBar className="md:col-span-2">
         <div className="flex w-full gap-2 md:w-auto">
           <Button
+            pendingLabel={
+              page.pending === "pdf" && formatMessage({ id: "loading.pdf" })
+            }
             type="button"
             size="lg"
             className="flex-1 md:flex-none md:px-8"
@@ -113,6 +116,9 @@ export function LayoutPageView() {
             {formatMessage({ id: "documents.layout.pdf" })}
           </Button>
           <Button
+            pendingLabel={
+              page.pending === "docx" && formatMessage({ id: "loading.word" })
+            }
             type="button"
             size="lg"
             variant="outline"
@@ -129,6 +135,9 @@ export function LayoutPageView() {
             variant="outline"
             aria-label={formatMessage({ id: "documents.download.share" })}
             disabled={page.pending !== null}
+            pendingLabel={
+              page.pending === "share" && formatMessage({ id: "loading.file" })
+            }
             onClick={page.share}
           >
             <Share2Icon aria-hidden="true" />

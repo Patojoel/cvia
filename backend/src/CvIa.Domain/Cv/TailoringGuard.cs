@@ -35,6 +35,11 @@ internal sealed partial class TailoringGuard(string cvText, IReadOnlyList<string
         && Tokens(written).Where(IsName).All(IsKnown)
         && !absentDemands.Any(demand => Mentions(written, demand) && !Mentions(source, demand));
 
+    /// <summary>
+    /// UC-069 R4 : « Aide à la mise à jour » ne devient pas « Mise à jour ». Le candidat a seulement aidé, la ligne écrite doit le dire aussi.
+    /// </summary>
+    public static bool ClaimsAloneWhatWasHelped(string source, string written) => Help().IsMatch(source) && !Help().IsMatch(written);
+
     /// <summary>Un lien ou une adresse e-mail.</summary>
     public static bool HasAddress(string text) => Address().IsMatch(text);
 
@@ -60,6 +65,9 @@ internal sealed partial class TailoringGuard(string cvText, IReadOnlyList<string
 
     private static IEnumerable<string> Tokens(string text) => Token().Matches(text).Select(match => match.Value);
 
+    [GeneratedRegex(@"\b(?:aid(?:e|er|é|és|ée|ais|ait|ant) (?:à|a|aux?|pour|sur)\b|aid(?:er|é|ais|ait)\b|particip|contribu|help(?:ed|ing)?\b|assist(?:er|é|ed|ing) |occasion)", RegexOptions.IgnoreCase)]
+    private static partial Regex Help();
+
     [GeneratedRegex(@"[\p{L}\p{Nd}]+[+#]*")]
     private static partial Regex Token();
 
@@ -67,6 +75,6 @@ internal sealed partial class TailoringGuard(string cvText, IReadOnlyList<string
     private static partial Regex Named();
 
     // Tout « mot.ext », sauf les noms d'outils qui s'écrivent ainsi.
-    [GeneratedRegex(@"\S*://\S*|\bwww\.\S*|\S*@\S*|\b(?!(?:asp|ado|vb)\.net\b|[a-z]+\.js\b)[a-z0-9-]+\.[a-z]{2,}\b(?:/\S*)?", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"\S*://\S*|\bwww\.\S*|\S*@\S*|\b(?!(?:asp|ado|vb)\.net\b|[a-z]+\.js\b)[\p{L}\p{Nd}-]+\.\p{L}{2,}\b(?:/\S*)?", RegexOptions.IgnoreCase)]
     private static partial Regex Address();
 }

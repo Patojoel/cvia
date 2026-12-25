@@ -3,17 +3,14 @@ import { CheckIcon } from "lucide-react";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { cn } from "@/shared/lib/utils";
 
-import type {
-  CreationStage,
-  WelcomeStage,
-} from "../../../../models/firstCvFlow";
+import type { FirstCvStage } from "../../../../models/firstCvFlow";
 
 /** Les étapes numérotées : faites (cochées), en cours, à venir. */
 export function StepRail({
   stages,
   current,
 }: {
-  stages: readonly (WelcomeStage | CreationStage)[];
+  stages: readonly FirstCvStage[];
   current: number;
 }) {
   const { formatMessage } = useI18n();
@@ -34,21 +31,18 @@ export function StepRail({
               isCurrent ? "font-semibold" : "font-medium",
               // Le trait qui relie à l'étape précédente.
               index > 0 &&
-                "before:absolute before:top-3.5 before:right-[calc(50%+1.125rem)] before:left-[calc(-50%+1.125rem)] before:h-0.5 before:rounded-full before:bg-header-foreground/35 md:before:bg-border",
-              index > 0 &&
-                index <= current &&
-                "before:bg-highlight md:before:bg-highlight",
+                "before:absolute before:top-3.5 before:right-[calc(50%+1.125rem)] before:left-[calc(-50%+1.125rem)] before:h-0.5 before:rounded-full before:bg-header-foreground/35",
+              index > 0 && index <= current && "before:bg-highlight",
             )}
           >
             <span
               className={cn(
                 "flex size-7 items-center justify-center rounded-full text-sm font-semibold",
                 isDone && "bg-highlight text-highlight-foreground",
-                isCurrent &&
-                  "bg-header-foreground text-header md:bg-primary md:text-primary-foreground",
+                isCurrent && "bg-header-foreground text-header",
                 !isDone &&
                   !isCurrent &&
-                  "bg-header-muted text-header-foreground md:bg-muted md:text-muted-foreground",
+                  "bg-header-muted text-header-foreground",
               )}
             >
               {isDone ? (

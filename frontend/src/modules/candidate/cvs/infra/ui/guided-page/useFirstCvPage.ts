@@ -11,8 +11,10 @@ import { generateUuid } from "@/shared/utils/generateUuid";
 
 import { candidatePaths } from "../../../../routes/candidateRoutes";
 import {
+  exactOccupation,
   matchingChoices,
   occupationTitles,
+  otherDegrees,
   skillChoices,
   taskChoices,
   toggleChoice,
@@ -48,6 +50,7 @@ import { createGlobalCvAsync } from "../../../usecases/create-global-cv/CreateGl
 import { cvsErrorMessage } from "../cvsErrorMessage";
 import { useCvChoices } from "../first-cv/useCvChoices";
 import { useCvDraft } from "../first-cv/useCvDraft";
+import { useJobChoices } from "../first-cv/useJobChoices";
 
 /**
  * UC-038 et UC-039 : créer son CV en cinq étapes, gratuitement et sans IA.
@@ -93,6 +96,17 @@ export function useFirstCvPage() {
   const education = document?.educations[0];
   const missing = document ? missingAnswer(step, document, experience) : null;
   const template = chosenTemplate ?? paper.options?.template;
+
+  // UC-093 : le métier recherché tout de suite ; un travail, une fois son écran
+  // quitté (pas à chaque lettre). La réponse arrive pendant la question des années.
+  const headline = document?.identity.headline ?? "";
+  const workTitles = jobs
+    .filter((_, at) => step !== "work.job" || at !== index)
+    .map((job) => job.title);
+  const jobChoices = useJobChoices([headline, ...workTitles]);
+  const isSearching = (title: string) =>
+    jobChoices.isLoading(title) && !exactOccupation(choices, title);
+  const jobDegrees = jobChoices.for(headline)?.degrees ?? [];
 
   const levels = [
     formatMessage({ id: "firstCv.languages.basic" }),
@@ -175,7 +189,6 @@ export function useFirstCvPage() {
     isRetrying: draft.isRetrying,
     retry: draft.retry,
     isUnsaved: draft.isUnsaved,
-    quitHref: candidatePaths.home,
     document,
     step,
     isCheck,
@@ -236,8 +249,15 @@ export function useFirstCvPage() {
       setYear: (field: "start" | "end", year: number) =>
         experience && changeWork(setYear(experience, field, year, thisYear)),
       tasks: experience
-        ? taskChoices(choices, experience.title, experience.missions)
+        ? taskChoices(
+            choices,
+            experience.title,
+            experience.missions,
+            jobChoices.for(experience.title),
+          )
         : [],
+      /** L'assistant cherche les tâches de ce métier. */
+      isSearchingTasks: !!experience && isSearching(experience.title),
       toggleTask: (task: string) =>
         experience &&
         changeWork({ missions: toggleChoice(experience.missions, task) }),
@@ -250,12 +270,17 @@ export function useFirstCvPage() {
     studies: {
       education,
       others: document?.educations.slice(1).map((e) => e.degree) ?? [],
-      degrees:
-        education?.degree && !choices.degrees.includes(education.degree)
-          ? [education.degree, ...choices.degrees]
-          : choices.degrees,
+      job: headline,
+      jobDegrees,
+      isSearchingDegrees: jobChoices.isLoading(headline),
+      otherDegrees: otherDegrees(choices, jobDegrees, education?.degree),
       choose: (degree: string) =>
         document && change(chooseDegree(document, degree, thisYear)),
+      /** Un diplôme qui n'est pas dans la liste ; écrit deux fois, il reste. */
+      write: (degree: string) =>
+        document &&
+        education?.degree !== degree &&
+        change(chooseDegree(document, degree, thisYear)),
       changeSchool: (school: string) =>
         document && change(updateEducation(document, { school })),
       year: yearOf(education?.year ?? "", thisYear),
@@ -268,10 +293,12 @@ export function useFirstCvPage() {
       choices: document
         ? skillChoices(
             choices,
-            [...jobs.map((job) => job.title), document.identity.headline],
+            [...jobs.map((job) => job.title), headline],
             document.skills,
+            jobChoices.for,
           )
         : [],
+      isSearching: [headline, ...workTitles].some(isSearching),
       left: document ? skillsLeft(document) : SKILLS_GOAL,
       goal: SKILLS_GOAL,
       toggle: (skill: string) =>

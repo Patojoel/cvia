@@ -13,7 +13,7 @@ import {
   type CvImprovement,
   type ImprovableSection,
 } from "../../../models/cvImprovement";
-import type { CvChoices } from "../../../models/CvChoices";
+import type { CvChoices, JobChoices } from "../../../models/CvChoices";
 import type { CreateGlobalCvCommand } from "../../../usecases/create-global-cv/CreateGlobalCvCommand";
 import type { RequestCvImprovementCommand } from "../../../usecases/request-cv-improvement/RequestCvImprovementCommand";
 import type { EditGlobalCvCommand } from "../../../usecases/edit-global-cv/EditGlobalCvCommand";
@@ -30,6 +30,8 @@ export type EditGlobalCvApiRequest = Schemas["EditGlobalCvRequest"];
 export type EditGlobalCvApiDto = Schemas["EditGlobalCvResponse"];
 export type CreateGlobalCvApiRequest = Schemas["CreateGlobalCvRequest"];
 export type CvChoicesApiDto = Schemas["CvChoicesReadModel"];
+export type JobChoicesApiRequest = Schemas["SuggestJobChoicesRequest"];
+export type JobChoicesApiDto = Schemas["SuggestJobChoicesResponse"];
 export type RewriteTextApiRequest = Schemas["RewriteTextRequest"];
 export type RewriteTextApiDto = Schemas["RewriteTextResponse"];
 export type TranscribeAudioApiDto = Schemas["TranscribeAudioResponse"];
@@ -109,6 +111,12 @@ export const CvsFactory = {
   toCreateApi: (command: CreateGlobalCvCommand): CreateGlobalCvApiRequest => ({
     id: command.id,
     document: CvsFactory.toDocumentApi(command.document),
+  }),
+
+  jobChoicesFromApi: (dto: JobChoicesApiDto): JobChoices => ({
+    tasks: [...dto.tasks],
+    skills: [...dto.skills],
+    degrees: [...dto.degrees],
   }),
 
   choicesFromApi: (dto: CvChoicesApiDto): CvChoices => ({

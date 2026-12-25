@@ -1,15 +1,12 @@
 import { WalletIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 
+import { Mascot } from "@/components/mascot";
+import { PageLoader, LoadingBar } from "@/components/feedback/Loaders";
 import { AppShellActionBar } from "@/components/app-shell";
-import {
-  PhoneApprovalIllustration,
-  TopUpIllustration,
-} from "@/components/illustrations";
+import { PhoneApprovalIllustration } from "@/components/illustrations";
 import { buttonVariants } from "@/components/ui/button";
 import { QueryError } from "@/components/ui/query-error";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Spinner } from "@/components/ui/spinner";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
 import { candidatePaths } from "../../../../routes/candidateRoutes";
@@ -52,16 +49,7 @@ export function PaymentStatusPageView() {
   }
 
   if (page.isInitialLoading || !page.payment || !page.status) {
-    return (
-      <section
-        className="flex flex-col items-center gap-3 py-6"
-        aria-busy="true"
-      >
-        <Skeleton className="h-28 w-36 rounded-2xl" />
-        <Skeleton className="h-6 w-56" />
-        <Skeleton className="h-4 w-64" />
-      </section>
-    );
+    return <PageLoader label={formatMessage({ id: "loading.payment" })} />;
   }
 
   const { status, payment } = page;
@@ -71,10 +59,16 @@ export function PaymentStatusPageView() {
       className="flex flex-1 flex-col items-center justify-center gap-3 text-center"
       aria-live="polite"
     >
-      {status === "confirmed" ? (
-        <TopUpIllustration />
+      {status === "pending" ? (
+        <div className="flex items-end justify-center">
+          <PhoneApprovalIllustration refused={false} />
+          <Mascot mood="wait" className="-ml-6 w-28" />
+        </div>
       ) : (
-        <PhoneApprovalIllustration refused={status !== "pending"} />
+        <Mascot
+          mood={status === "confirmed" ? "yes" : "sorry"}
+          className="w-40"
+        />
       )}
       <h2 className="text-xl">
         {formatMessage({ id: `pages.credits.payment.${status}.title` })}
@@ -89,9 +83,7 @@ export function PaymentStatusPageView() {
           },
         })}
       </p>
-      {status === "pending" && (
-        <Spinner className="size-6 text-primary" aria-hidden="true" />
-      )}
+      {status === "pending" && <LoadingBar />}
 
       <AppShellActionBar>
         <Link

@@ -22,7 +22,8 @@ import {
   internationalPhone,
   isMessageComplete,
   isRecipientValid,
-  needsNewSend,
+  mailUrls,
+  offerPage,
   whatsAppUrl,
 } from "../../models/ApplicationMessage";
 import { deleteApplicationAsync } from "../../usecases/delete-application/DeleteApplicationAsync";
@@ -61,7 +62,6 @@ const command: SendApplicationCommand = {
     subject: "Candidature",
     body: "Bonjour",
   },
-  withLetter: true,
 };
 
 describe("Suivi des candidatures", () => {
@@ -177,20 +177,39 @@ describe("Message d'une candidature", () => {
         recipient: "rh@sotrac.cm",
       }),
     ).toBe(false);
-    expect(isMessageComplete({ ...content, channel: "site" })).toBe(true);
+    expect(isMessageComplete({ ...content, channel: "whatsapp" })).toBe(true);
   });
 
-  it("ne renouvelle l'envoi qu'après un refus du serveur d'e-mail", () => {
-    expect(needsNewSend({ code: "APPLICATION_NOT_SENT" })).toBe(true);
-    expect(needsNewSend({ code: "APPLICATION_SEND_UNCERTAIN" })).toBe(true);
-    expect(needsNewSend({})).toBe(false);
+  it("ouvre l'e-mail avec l'adresse, l'objet et le message déjà écrits", () => {
+    const { app, gmail } = mailUrls({
+      recipient: " rh+cv@sotrac.cm ",
+      subject: "Candidature :\r\nComptable & caisse",
+      body: "Madame,\nVoici mon CV à jour ?",
+    });
+
+    expect(app).toBe(
+      "mailto:rh%2Bcv@sotrac.cm?subject=Candidature%20%3A%20Comptable%20%26%20caisse&body=Madame%2C%0D%0AVoici%20mon%20CV%20%C3%A0%20jour%20%3F",
+    );
+    const compose = new URL(gmail);
+    expect(compose.host).toBe("mail.google.com");
+    expect(Object.fromEntries(compose.searchParams)).toMatchObject({
+      to: "rh+cv@sotrac.cm",
+      su: "Candidature : Comptable & caisse",
+      body: "Madame,\r\nVoici mon CV à jour ?",
+    });
   });
 
-  it("n'envoie la lettre que par e-mail, et l'objet aussi", () => {
+  it("n'ouvre l'annonce que si son adresse est une page web", () => {
+    expect(offerPage("https://sotrac.cm/jobs")).toBe("https://sotrac.cm/jobs");
+    expect(offerPage("")).toBeNull();
+    expect(offerPage("javascript:alert(1)")).toBeNull();
+  });
+
+  it("note l'objet d'un e-mail, et un numéro sans espaces", () => {
     expect(ApplicationsFactory.toSendApi(command)).toMatchObject({
+      channel: "email",
       recipient: "rh@sotrac.cm",
       subject: "Candidature",
-      withLetter: true,
     });
     expect(
       ApplicationsFactory.toSendApi({
@@ -201,11 +220,42 @@ describe("Message d'une candidature", () => {
           recipient: "+237 699 00 00 00",
         },
       }),
-    ).toMatchObject({
-      recipient: "+237699000000",
-      subject: "",
-      withLetter: false,
-    });
+    ).toMatchObject({ recipient: "+237699000000", subject: "" });
+  });
+
+  it("relit un ancien envoi par leur site, sans le proposer pour un nouveau", () => {
+    const draft = { ...new FakeApplicationsReadGateway().draft };
+    expect(
+      ApplicationsFactory.draftFromApi({ ...draft, channel: "site" }).channel,
+    ).toBe("email");
+    expect(
+      ApplicationsFactory.fromApi({
+        id: "app-1",
+        offerId: "offer-1",
+        tailoredCvId: null,
+        title: "",
+        company: "",
+        location: "",
+        deadline: null,
+        steps: [],
+        stage: "sent",
+        interviewAt: null,
+        isFollowUpDue: false,
+        canFollowUp: false,
+        note: "",
+        version: 0,
+        sends: [
+          {
+            id: "send-1",
+            channel: "site",
+            recipient: "https://sotrac.cm/jobs",
+            subject: "",
+            body: "Bonjour",
+            sentAt: at(20),
+          },
+        ],
+      }).sends[0]?.channel,
+    ).toBe("site");
   });
 });
 
@@ -242,14 +292,16 @@ describe("Candidatures : lectures et écritures", () => {
       applicationsApi.endpoints.listMyApplications.initiate(),
     );
     write.refuse = new HttpException({
-      status: 422,
+      status: 409,
       message: "Refus",
-      code: "APPLICATION_DAILY_LIMIT",
+      code: "APPLICATION_ALREADY_EXISTS",
     });
 
     const result = await dispatch(sendApplicationAsync(command));
 
-    expect(result.payload).toMatchObject({ code: "APPLICATION_DAILY_LIMIT" });
+    expect(result.payload).toMatchObject({
+      code: "APPLICATION_ALREADY_EXISTS",
+    });
     expect(read.calls.list).toBe(1);
   });
 

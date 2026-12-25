@@ -1,5 +1,6 @@
 import { AppShellHero } from "@/components/app-shell";
 import { Busy } from "@/components/feedback/Busy";
+import { MascotFace } from "@/components/mascot";
 import {
   Accordion,
   AccordionContent,
@@ -8,7 +9,6 @@ import {
 } from "@/components/ui/accordion";
 import { ListGroup } from "@/components/ui/list-group";
 import { QueryError } from "@/components/ui/query-error";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
 import { CreditPacksSection } from "./components/CreditPacksSection";
@@ -40,7 +40,13 @@ export function CreditsPageView() {
           >
             <p>{formatMessage({ id: "pages.credits.balanceLabel" })}</p>
             {page.isInitialLoading || !data ? (
-              <Skeleton className="my-1 h-10 w-40 bg-header-muted md:bg-muted" />
+              <p
+                role="status"
+                className="flex h-12 items-center gap-2 text-base font-semibold"
+              >
+                <MascotFace className="size-9" />
+                {formatMessage({ id: "loading.credits" })}
+              </p>
             ) : (
               <p
                 className="text-[2rem] leading-tight font-semibold"

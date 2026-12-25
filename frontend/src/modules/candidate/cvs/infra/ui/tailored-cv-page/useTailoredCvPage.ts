@@ -96,6 +96,7 @@ export function useTailoredCvPage() {
   const [pending, setPending] = useState<
     CvFileKind | "rename" | "duplicate" | "delete" | "restore" | null
   >(null);
+  const [restoringId, setRestoringId] = useState<string | null>(null);
   const [error, setError] = useState<ErrorState | null>(null);
 
   // 4. Valeurs dérivées : les titres du CV dans sa langue (R7).
@@ -175,6 +176,7 @@ export function useTailoredCvPage() {
   };
 
   const restore = async (versionId: string) => {
+    setRestoringId(versionId);
     const done = await run("restore", async () => {
       const result = await dispatch(
         restoreTailoredCvVersionAsync({ tailoredCvId, versionId }),
@@ -258,6 +260,8 @@ export function useTailoredCvPage() {
         }),
         canRestore: canRestoreVersion(versionsQuery.data ?? [], version.id),
       })),
+      /** La ligne en train de revenir. */
+      restoringId: pending === "restore" ? restoringId : null,
       restore: (versionId: string) => void restore(versionId),
     },
     remove: {

@@ -18,6 +18,7 @@ export function useOtpForm(
 ) {
   const [code, setCode] = useState("");
   const [pending, setPending] = useState(false);
+  const [isResending, setIsResending] = useState(false);
   const [error, setError] = useState<ErrorState | null>(null);
   const [resent, setResent] = useState(false);
   const { remaining, restart } = useCountdown(flow.resendAfterSeconds);
@@ -42,9 +43,12 @@ export function useOtpForm(
   };
 
   const resend = async () => {
+    if (isResending) return;
+    setIsResending(true);
     setError(null);
     setResent(false);
     const result = await flow.resend();
+    setIsResending(false);
     if (result.ok) {
       setResent(true);
       setCode("");
@@ -68,6 +72,7 @@ export function useOtpForm(
     setCode,
     complete: code.length === OTP_LENGTH,
     pending,
+    isResending,
     error,
     /** « Code renvoyé » ne s'affiche qu'en l'absence d'erreur. */
     resent: resent && !error,

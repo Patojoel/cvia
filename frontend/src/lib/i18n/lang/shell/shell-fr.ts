@@ -18,10 +18,6 @@ export const shellFrLang = {
   "appShell.logout": "Se déconnecter",
 
   "appShell.breadcrumb": "Fil d'Ariane",
-  "crumb.guided": "Créer mon CV",
-  "crumb.import": "Importer",
-  "crumb.importReview": "Vérifier",
-  "crumb.aiJob": "En cours",
   "crumb.apply": "Postuler",
   "crumb.application": "Candidature",
   "crumb.applicationSent": "Envoyée",

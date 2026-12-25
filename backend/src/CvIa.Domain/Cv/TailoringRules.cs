@@ -81,12 +81,16 @@ public static partial class TailoringRules
         }
     }
 
-    /// <summary>Un chiffre d'une mission (« environ 300 par mois ») a disparu : c'est ce qu'un recruteur retient.</summary>
-    public static bool LosesFigures(CvDocument cv, IReadOnlyList<WrittenLine> lines)
+    /// <summary>Un chiffre (« environ 300 par mois ») ou une aide (« helped to update ») a disparu d'une mission.</summary>
+    public static bool LosesFacts(CvDocument cv, IReadOnlyList<WrittenLine> lines)
     {
         ArgumentNullException.ThrowIfNull(lines);
         var known = CvLines.Of(cv).ToDictionary(line => line.Id, line => line.Text, StringComparer.Ordinal);
-        return lines.Any(line => line.Kind == CvLineKinds.Mission && CvFacts.AddsNumbers(line.Text, string.Join(' ', line.From.Where(known.ContainsKey).Select(id => known[id]))));
+        return lines.Where(line => line.Kind == CvLineKinds.Mission).Any(line =>
+        {
+            var source = string.Join(' ', line.From.Where(known.ContainsKey).Select(id => known[id]));
+            return CvFacts.AddsNumbers(line.Text, source) || TailoringGuard.ClaimsAloneWhatWasHelped(source, line.Text);
+        });
     }
 
     /// <summary>« Assistant comptable (H/F) » donne « Assistant comptable ».</summary>
@@ -179,7 +183,8 @@ public static partial class TailoringRules
                 }
 
                 var before = sources.Select(id => _known[id]).ToList();
-                if (_guard.AllowsSentence($"{string.Join('\n', before)}\n{job.Start} {job.End}", line.Text, CvDocumentRules.LongText))
+                if (_guard.AllowsSentence($"{string.Join('\n', before)}\n{job.Start} {job.End}", line.Text, CvDocumentRules.LongText)
+                    && !TailoringGuard.ClaimsAloneWhatWasHelped(string.Join('\n', before), line.Text))
                 {
                     missions.Add(line.Text);
                     MissionChanged(index, before, line.Text, line.Demand);

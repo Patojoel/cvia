@@ -16,7 +16,11 @@ export default defineConfig({
     VitePWA({
       registerType: "autoUpdate",
       // Icônes générées depuis public/favicon.svg (npm run pwa:assets).
-      includeAssets: ["favicon.svg", "apple-touch-icon-180x180.png"],
+      includeAssets: [
+        "favicon.svg",
+        "mascot.svg",
+        "apple-touch-icon-180x180.png",
+      ],
       manifest: {
         name: "CV IA",
         short_name: "CV IA",
@@ -84,6 +88,8 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["src/**/*.test.ts"],
+    // Lue par `mascotSplash.test.ts`, qui écrit public/mascot.svg.
+    css: { include: [/mascot\.css/] },
     env: { VITE_API_BASE_URL: "http://localhost:5180/api/v1" },
   },
 });

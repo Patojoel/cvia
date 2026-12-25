@@ -13,8 +13,8 @@ internal sealed class JobApplicationRecord
 }
 
 /// <summary>
-/// Un envoi (le premier, puis les relances). Quand sa candidature est supprimée, il reste sans candidature ni destinataire : il compte
-/// encore dans la limite du jour (UC-090 R7).
+/// Un envoi (le premier, puis les relances). Il part avec sa candidature ; celui qu'une offre supprimée laisse sans candidature est effacé par
+/// <see cref="ExpiredContactsPurger"/>.
 /// </summary>
 internal sealed class JobApplicationSendRecord
 {

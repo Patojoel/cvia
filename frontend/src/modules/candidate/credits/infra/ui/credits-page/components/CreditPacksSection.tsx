@@ -1,8 +1,8 @@
 import { Link } from "react-router-dom";
 
+import { BlockLoader } from "@/components/feedback/Loaders";
 import { Busy } from "@/components/feedback/Busy";
 import { QueryError } from "@/components/ui/query-error";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { cn } from "@/shared/lib/utils";
 
@@ -34,11 +34,10 @@ export function CreditPacksSection() {
           isRetrying={section.isRetrying}
         />
       ) : section.isInitialLoading ? (
-        <div className="grid grid-cols-3 gap-1.5" aria-busy="true">
-          <Skeleton className="h-31 rounded-xl" />
-          <Skeleton className="h-31 rounded-xl" />
-          <Skeleton className="h-31 rounded-xl" />
-        </div>
+        <BlockLoader
+          label={formatMessage({ id: "loading.packs" })}
+          className="shadow-none"
+        />
       ) : section.isClosed ? (
         <p className="px-1.5 pb-2 text-sm text-muted-foreground">
           {formatMessage({ id: "pages.credits.packs.closed" })}

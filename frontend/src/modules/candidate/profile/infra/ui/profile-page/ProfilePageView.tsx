@@ -225,7 +225,9 @@ export function ProfilePageView() {
         <ListRow
           icon={LogOutIcon}
           tone="destructive"
-          title={formatMessage({ id: "pages.profile.logOut" })}
+          title={formatMessage({
+            id: page.loggingOut ? "loading.logOut" : "pages.profile.logOut",
+          })}
           description={formatMessage({ id: "pages.profile.logOutHint" })}
           onClick={page.logOut}
           disabled={page.loggingOut}

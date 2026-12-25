@@ -1,17 +1,13 @@
 import {
   CheckIcon,
-  DownloadIcon,
-  ExternalLinkIcon,
   FileTextIcon,
   MailIcon,
   MessageCircleIcon,
-  SendIcon,
 } from "lucide-react";
 import { useId } from "react";
-import { Link } from "react-router-dom";
 
 import { AppShellActionBar } from "@/components/app-shell";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -21,16 +17,12 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Spinner } from "@/components/ui/spinner";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { cn } from "@/shared/lib/utils";
 
-import {
-  APPLICATION_CHANNELS,
-  type ApplicationChannel,
-} from "../../../models/Application";
+import { SEND_CHANNELS, type SendChannel } from "../../../models/Application";
 import { BODY_MAX, SUBJECT_MAX } from "../../../models/ApplicationMessage";
 import {
   useMessageComposer,
@@ -57,21 +49,13 @@ const RECIPIENT = {
     missing: null,
     invalid: "applications.compose.invalidPhone",
   },
-  site: {
-    type: "url",
-    label: "applications.compose.toSite",
-    hint: "applications.compose.toSiteHint",
-    missing: null,
-    invalid: "applications.compose.invalidSite",
-  },
 } as const;
 
-/** La lettre dans son enveloppe : le message à relire, ce qui part avec, puis l'envoi. */
+/** La lettre dans son enveloppe : le message à relire, ce qui part avec, puis l'application qui l'envoie. */
 export function MessageComposerView({
   title,
-  sendLabel,
   ...options
-}: MessageComposerOptions & { title: string; sendLabel: string }) {
+}: MessageComposerOptions & { title: string }) {
   const { formatMessage } = useI18n();
   const composer = useMessageComposer(options);
   const titleId = useId();
@@ -85,13 +69,13 @@ export function MessageComposerView({
         <Tabs
           value={composer.channel}
           onValueChange={(value) =>
-            composer.selectChannel(value as ApplicationChannel)
+            composer.selectChannel(value as SendChannel)
           }
         >
           <TabsList
             aria-label={formatMessage({ id: "applications.compose.by" })}
           >
-            {APPLICATION_CHANNELS.map((channel) => (
+            {SEND_CHANNELS.map((channel) => (
               <TabsTrigger key={channel} value={channel}>
                 {formatMessage({ id: `applications.channel.${channel}` })}
               </TabsTrigger>
@@ -99,28 +83,16 @@ export function MessageComposerView({
           </TabsList>
         </Tabs>
 
-        {composer.needsEmail && (
-          <Alert role="note" className="surface border-0">
-            <MailIcon aria-hidden="true" />
-            <AlertTitle>
-              {formatMessage({ id: "applications.compose.noEmailTitle" })}
-            </AlertTitle>
-            <AlertDescription>
-              {formatMessage({ id: "applications.compose.noEmailText" })}
-            </AlertDescription>
-          </Alert>
-        )}
-
         <section aria-labelledby={titleId}>
           <Sheet composer={composer} />
           <Envelope composer={composer} />
         </section>
-
-        <Status composer={composer} />
       </div>
 
+      {/* Ce qui reste à faire se lit au-dessus des boutons, sans faire défiler la lettre. */}
       <AppShellActionBar>
-        <Actions composer={composer} sendLabel={sendLabel} />
+        <Status composer={composer} />
+        <Actions composer={composer} />
       </AppShellActionBar>
     </>
   );
@@ -171,6 +143,16 @@ function Sheet({ composer }: Props) {
               {formatMessage({ id: problem ?? recipient.hint! })}
             </FieldDescription>
           ) : null}
+          {composer.recipientState === "missing" && composer.offerHref && (
+            <a
+              href={composer.offerHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center text-[0.9375rem] font-semibold text-primary underline-offset-4 hover:underline"
+            >
+              {formatMessage({ id: "applications.compose.openOffer" })}
+            </a>
+          )}
         </div>
       </Field>
 
@@ -273,12 +255,7 @@ function Envelope({ composer }: Props) {
           )}
         </div>
         <p className="text-center text-sm">
-          {formatMessage({ id: "applications.compose.consent" })}{" "}
-          {composer.replyTo &&
-            formatMessage({
-              id: "applications.compose.replyTo",
-              values: { email: composer.replyTo },
-            })}
+          {formatMessage({ id: "applications.compose.consent" })}
         </p>
       </div>
     </div>
@@ -288,109 +265,109 @@ function Envelope({ composer }: Props) {
 /** Ce qui vient de se passer, ou ce qui bloque. */
 function Status({ composer }: Props) {
   const { formatMessage } = useI18n();
-  if (composer.errorMessage || composer.fileFailed)
+  const problem =
+    composer.errorMessage ??
+    (composer.filesStatus === "failed"
+      ? formatMessage({ id: "applications.compose.fileFailed" })
+      : null);
+  if (problem)
     return (
-      <Alert variant="destructive">
-        <AlertDescription>
-          {composer.errorMessage ??
-            formatMessage({ id: "applications.compose.fileFailed" })}
-        </AlertDescription>
+      <Alert variant="destructive" className="mb-2 max-w-md">
+        <AlertDescription>{problem}</AlertDescription>
       </Alert>
     );
-  if (!composer.prepared) return null;
+  if (!composer.opened) return null;
   return (
-    <Alert role="status" className="surface border-0">
-      <CheckIcon aria-hidden="true" />
-      <AlertDescription>
-        {formatMessage({
-          id:
-            composer.prepared === "shared"
-              ? "applications.compose.shared"
-              : composer.channel === "site"
-                ? "applications.compose.preparedSite"
-                : "applications.compose.preparedWhatsApp",
-        })}
-      </AlertDescription>
-    </Alert>
-  );
-}
-
-function Actions({ composer, sendLabel }: Props & { sendLabel: string }) {
-  const { formatMessage } = useI18n();
-
-  if (composer.needsEmail)
-    return (
-      <Link
-        to={composer.profileHref}
-        className={buttonVariants({
-          size: "lg",
-          className: "w-full md:w-auto md:px-8",
-        })}
-      >
-        <MailIcon aria-hidden="true" />
-        {formatMessage({ id: "applications.compose.noEmailAction" })}
-      </Link>
-    );
-
-  if (composer.channel === "email")
-    return (
-      <Button
-        size="lg"
-        className="w-full md:w-auto md:px-8"
-        disabled={!composer.canSend}
-        onClick={composer.send}
-      >
-        {composer.pending === "send" ? (
-          <Spinner />
-        ) : (
-          <SendIcon aria-hidden="true" />
+    <div role="status" className="flex max-w-md gap-2 pb-2 text-sm">
+      <CheckIcon
+        className="mt-0.5 size-5 shrink-0 text-success"
+        aria-hidden="true"
+      />
+      <div>
+        <p>
+          {composer.opened === "shared"
+            ? formatMessage({ id: "applications.compose.shared" })
+            : formatMessage({
+                id:
+                  composer.channel === "email"
+                    ? "applications.compose.preparedEmail"
+                    : "applications.compose.preparedWhatsApp",
+                values: { files: composer.letter?.isJoined ? 2 : 1 },
+              })}
+        </p>
+        {composer.channel === "email" && composer.canOpen && (
+          <a
+            href={composer.gmailHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline"
+          >
+            {formatMessage({ id: "applications.compose.openGmail" })}
+          </a>
         )}
-        {sendLabel}
-      </Button>
-    );
-
-  return (
-    <div className="flex w-full gap-2 md:w-auto">
-      <OpenAction composer={composer} />
-      <Button
-        size="lg"
-        variant={composer.prepared ? "default" : "outline"}
-        className="flex-auto px-3 md:px-6"
-        disabled={!composer.canSend}
-        onClick={composer.send}
-      >
-        {composer.pending === "send" && <Spinner />}
-        {formatMessage({ id: "applications.compose.markSent" })}
-      </Button>
+      </div>
     </div>
   );
 }
 
-/** Ouvrir WhatsApp ou leur page, avec le CV prêt sur le téléphone. */
+function Actions({ composer }: Props) {
+  const { formatMessage } = useI18n();
+  return (
+    <div className="flex w-full gap-2 md:w-auto">
+      <OpenAction composer={composer} />
+      {composer.filesStatus !== "loading" && (
+        <Button
+          pendingLabel={
+            composer.isSaving && formatMessage({ id: "loading.save" })
+          }
+          size="lg"
+          variant={composer.opened ? "default" : "outline"}
+          className="flex-auto px-3 md:px-6"
+          disabled={!composer.canMarkSent}
+          onClick={composer.markSent}
+        >
+          {formatMessage({ id: "applications.compose.markSent" })}
+        </Button>
+      )}
+    </div>
+  );
+}
+
+/** Ouvrir l'e-mail ou WhatsApp, le message écrit et les fichiers sur l'appareil. */
 function OpenAction({ composer }: Props) {
   const { formatMessage } = useI18n();
-  const isWhatsApp = composer.channel === "whatsapp";
-  const variant = composer.prepared ? "outline" : "default";
+  const variant = composer.opened ? "outline" : "default";
   const className = "flex-auto px-3 md:px-6";
-  const Icon = isWhatsApp ? MessageCircleIcon : ExternalLinkIcon;
-  const label = formatMessage({
-    id: isWhatsApp
-      ? "applications.compose.openWhatsApp"
-      : composer.openHref
-        ? "applications.compose.openSite"
-        : "applications.compose.prepare",
-  });
+  const isEmail = composer.channel === "email";
+  const Icon = isEmail ? MailIcon : MessageCircleIcon;
+  const label = (
+    <>
+      <Icon aria-hidden="true" className="max-[25rem]:hidden" />
+      {formatMessage({
+        id: isEmail
+          ? "applications.compose.openEmail"
+          : "applications.compose.openWhatsApp",
+      })}
+    </>
+  );
 
-  if (composer.openHref && !composer.shares && composer.canOpen)
+  if (composer.filesStatus === "failed")
+    return (
+      <Button size="lg" className={className} onClick={composer.retryFiles}>
+        {formatMessage({ id: "common.retry" })}
+      </Button>
+    );
+
+  if (composer.filesStatus === "ready" && composer.canOpen && !composer.shares)
     return (
       <a
         href={composer.openHref}
-        target="_blank"
+        // L'e-mail s'ouvre depuis cette page : un onglet de plus resterait vide.
+        target={isEmail ? undefined : "_blank"}
         rel="noopener noreferrer"
-        onClick={composer.prepare}
+        onClick={composer.open}
         className={buttonVariants({ size: "lg", variant, className })}
       >
-        <Icon aria-hidden="true" className="max-[25rem]:hidden" />
         {label}
       </a>
     );
@@ -398,18 +375,15 @@ function OpenAction({ composer }: Props) {
   return (
     <Button
       size="lg"
+      pendingLabel={
+        composer.filesStatus === "loading" &&
+        formatMessage({ id: "loading.file" })
+      }
       variant={variant}
       className={className}
-      disabled={!composer.canOpen}
-      onClick={composer.shares ? composer.share : composer.prepare}
+      disabled={composer.filesStatus === "loading" || !composer.canOpen}
+      onClick={composer.share}
     >
-      {composer.pending === "file" ? (
-        <Spinner />
-      ) : composer.openHref ? (
-        <Icon aria-hidden="true" className="max-[25rem]:hidden" />
-      ) : (
-        <DownloadIcon aria-hidden="true" />
-      )}
       {label}
     </Button>
   );

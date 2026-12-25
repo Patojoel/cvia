@@ -14,6 +14,7 @@ using CvIa.Application.Cv.Commands.RequestCvImprovement;
 using CvIa.Application.Cv.Commands.RewriteText;
 using CvIa.Application.Cv.Commands.SaveCvDraft;
 using CvIa.Application.Cv.Commands.StartCvImport;
+using CvIa.Application.Cv.Commands.SuggestJobChoices;
 using CvIa.Application.Cv.Commands.TranscribeAudio;
 using CvIa.Application.Cv.Queries.GetMyCvChoices;
 using CvIa.Application.Cv.Queries.GetMyCvDraft;
@@ -148,6 +149,18 @@ public static class CvEndpoints
 
     private static void MapAssistant(RouteGroupBuilder cv)
     {
+        // UC-093 : gratuit ; un métier déjà demandé répond sans l'IA (R5).
+        cv.MapPost("/choices/job", (SuggestJobChoicesRequest body, ICurrentUser user, ICommandDispatcher commands, CancellationToken ct) =>
+                commands.Send(CvMappers.ToCommand(body, user), ct))
+            .RequireRateLimiting(RateLimitPolicies.JobChoicesPerUser)
+            .WithName("SuggestJobChoices")
+            .WithSummary("Proposer les tâches, compétences et diplômes d'un métier ; listes vides si ce n'en est pas un")
+            .Produces<SuggestJobChoicesResponse>()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests)
+            .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+
         // UC-032 : comprise dans le prix du parcours (R5), proposée et jamais appliquée par le serveur (R6).
         cv.MapPost("/rewrites", (RewriteTextRequest body, ICurrentUser user, ICommandDispatcher commands, CancellationToken ct) =>
                 commands.Send(CvMappers.ToCommand(body, user), ct))

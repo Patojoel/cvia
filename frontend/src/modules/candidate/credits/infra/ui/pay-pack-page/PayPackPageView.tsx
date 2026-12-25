@@ -2,6 +2,7 @@ import { ChevronLeftIcon, SmartphoneIcon } from "lucide-react";
 import { useId } from "react";
 import { Link } from "react-router-dom";
 
+import { PageLoader } from "@/components/feedback/Loaders";
 import {
   AppShellActionBar,
   AppShellHeaderTitle,
@@ -25,8 +26,6 @@ import {
   InputGroupInput,
 } from "@/components/ui/input-group";
 import { QueryError } from "@/components/ui/query-error";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Spinner } from "@/components/ui/spinner";
 import { Tile } from "@/components/ui/tile-grid";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
@@ -53,13 +52,7 @@ export function PayPackPageView() {
   }
 
   if (page.isInitialLoading) {
-    return (
-      <section className="flex flex-1 flex-col gap-4" aria-busy="true">
-        <Skeleton className="h-24 rounded-2xl" />
-        <Skeleton className="h-12 rounded-xl" />
-        <Skeleton className="h-12 rounded-xl" />
-      </section>
-    );
+    return <PageLoader label={formatMessage({ id: "loading.payment" })} />;
   }
 
   const blocked = page.isPhoneRequired
@@ -212,15 +205,15 @@ export function PayPackPageView() {
           form={FORM_ID}
           size="lg"
           className="w-full md:w-auto md:px-8"
-          disabled={page.pending}
+          pendingLabel={
+            page.pending &&
+            formatMessage({ id: "pages.credits.payment.sending" })
+          }
         >
-          {page.pending && <Spinner aria-hidden="true" />}
-          {page.pending
-            ? formatMessage({ id: "pages.credits.payment.sending" })
-            : formatMessage({
-                id: "pages.credits.payment.submit",
-                values: { price: page.priceLabel },
-              })}
+          {formatMessage({
+            id: "pages.credits.payment.submit",
+            values: { price: page.priceLabel },
+          })}
         </Button>
       </AppShellActionBar>
     </section>

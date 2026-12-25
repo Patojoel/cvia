@@ -1,0 +1,327 @@
+/*
+ * La mascotte : sept attitudes (`data-mood`), par des angles d'articulation et
+ * des transformations seulement (aucun recalcul de page, léger sur un téléphone
+ * d'entrée de gamme). Dessin dans `Mascot.tsx`.
+ */
+.mascot {
+  display: block;
+  overflow: visible;
+  --lu: 14deg;
+  --lf: -8deg;
+  --ru: -14deg;
+  --rf: 8deg;
+  --hd: 0deg;
+  --px: 0px;
+  --py: 0px;
+  --bl: 0deg;
+  --by: 0px;
+}
+.mascot g {
+  transform-origin: 0 0;
+}
+.mascot .lu {
+  transform: rotate(var(--lu));
+}
+.mascot .lf {
+  transform: rotate(var(--lf));
+}
+.mascot .ru {
+  transform: rotate(var(--ru));
+}
+.mascot .rf {
+  transform: rotate(var(--rf));
+}
+.mascot .hd {
+  transform: rotate(var(--hd));
+}
+.mascot .pu {
+  transform: translate(var(--px), var(--py));
+}
+.mascot .bl {
+  transform: translateY(var(--by)) rotate(var(--bl));
+}
+.mascot .br {
+  transform: translateY(var(--by)) rotate(calc(var(--bl) * -1));
+}
+.mascot :is(.lu, .lf, .ru, .rf, .hd, .pu, .bl, .br) {
+  transition: transform 0.45s cubic-bezier(0.3, 1.35, 0.5, 1);
+}
+.mascot .x {
+  display: none;
+}
+.mascot .ey {
+  animation: mascot-blink 4.2s infinite;
+}
+.mascot .bob {
+  animation: mascot-bob 2.6s ease-in-out infinite;
+}
+.mascot[data-mood="hello"] {
+  --lu: 38deg;
+  --lf: -84deg;
+  --ru: -112deg;
+  --rf: -46deg;
+  --hd: -5deg;
+}
+.mascot[data-mood="hello"] .rw {
+  animation: mascot-wave 0.55s ease-in-out infinite alternate;
+}
+.mascot[data-mood="walk"] {
+  --lu: 0deg;
+  --lf: -34deg;
+  --ru: 0deg;
+  --rf: 34deg;
+}
+.mascot[data-mood="walk"] .lw {
+  animation: mascot-swing 0.42s ease-in-out infinite alternate;
+}
+.mascot[data-mood="walk"] .rw0 {
+  animation: mascot-swing 0.42s ease-in-out infinite alternate;
+}
+.mascot[data-mood="walk"] .ll {
+  animation: mascot-step 0.42s ease-in-out infinite alternate-reverse;
+}
+.mascot[data-mood="walk"] .rl {
+  animation: mascot-step 0.42s ease-in-out infinite alternate;
+}
+.mascot[data-mood="walk"] .all {
+  animation: mascot-hop 0.42s ease-in-out infinite;
+}
+.mascot[data-mood="read"] {
+  --lu: 30deg;
+  --lf: -80deg;
+  --ru: -115deg;
+  --rf: -96deg;
+  --hd: 3deg;
+  --py: 1px;
+  --by: -2px;
+}
+.mascot[data-mood="read"] .pu2 {
+  animation: mascot-scan 1.8s ease-in-out infinite;
+}
+.mascot[data-mood="read"] .rw0 {
+  animation: mascot-lens 1.8s ease-in-out infinite;
+}
+.mascot[data-mood="write"] {
+  --lu: 8deg;
+  --lf: -82deg;
+  --ru: -16deg;
+  --rf: 78deg;
+  --hd: 4deg;
+  --py: 5px;
+}
+.mascot[data-mood="write"] .rw {
+  animation: mascot-scribble 0.32s ease-in-out infinite alternate;
+}
+.mascot[data-mood="wait"] {
+  --lu: -6deg;
+  --lf: -100deg;
+  --ru: -42deg;
+  --rf: 86deg;
+  --hd: -5deg;
+  --px: -3px;
+  --py: 4px;
+  --by: -4px;
+}
+.mascot[data-mood="wait"] .rl {
+  animation: mascot-tap 0.6s ease-in-out infinite;
+}
+.mascot[data-mood="yes"] {
+  --lu: 148deg;
+  --lf: 14deg;
+  --ru: -148deg;
+  --rf: -14deg;
+  --by: -4px;
+}
+.mascot[data-mood="yes"] .all {
+  animation: mascot-jump 0.7s cubic-bezier(0.3, 0, 0.4, 1) infinite;
+}
+.mascot[data-mood="yes"] .gr {
+  animation: mascot-ground 0.7s cubic-bezier(0.3, 0, 0.4, 1) infinite;
+}
+.mascot[data-mood="sorry"] {
+  --lu: 26deg;
+  --lf: 58deg;
+  --ru: -26deg;
+  --rf: -58deg;
+  --hd: 6deg;
+  --bl: -20deg;
+  --by: -1px;
+  --py: 3px;
+}
+.mascot[data-mood="sorry"] .bob {
+  animation: mascot-no 1.6s ease-in-out infinite;
+}
+.mascot:is([data-mood="hello"], [data-mood="yes"]) .m-open,
+.mascot:is([data-mood="walk"], [data-mood="write"]) .m-smile,
+.mascot[data-mood="read"] .m-o,
+.mascot[data-mood="wait"] .m-flat,
+.mascot[data-mood="sorry"] .m-sad {
+  display: inline;
+}
+.mascot[data-mood="yes"] .joy {
+  display: inline;
+}
+.mascot[data-mood="yes"] .ey {
+  display: none;
+}
+.mascot[data-mood="read"] .p-lens,
+.mascot[data-mood="write"] :is(.p-pen, .p-pad),
+.mascot[data-mood="wait"] .p-watch,
+.mascot[data-mood="sorry"] .p-drop {
+  display: inline;
+}
+.mascot .palm {
+  display: none;
+}
+.mascot .fist {
+  display: inline;
+}
+.mascot:is([data-mood="yes"], [data-mood="sorry"]) .palm,
+.mascot[data-mood="hello"] .r-arm .palm {
+  display: inline;
+}
+.mascot:is([data-mood="yes"], [data-mood="sorry"]) .fist,
+.mascot[data-mood="hello"] .r-arm .fist {
+  display: none;
+}
+.mascot .p-drop {
+  animation: mascot-drop 1.6s ease-in infinite;
+}
+@keyframes mascot-blink {
+  0%,
+  93%,
+  100% {
+    transform: scaleY(1);
+  }
+  96.5% {
+    transform: scaleY(0.06);
+  }
+}
+@keyframes mascot-bob {
+  50% {
+    transform: rotate(1.6deg) translateY(-1.5px);
+  }
+}
+@keyframes mascot-wave {
+  from {
+    transform: rotate(-20deg);
+  }
+  to {
+    transform: rotate(22deg);
+  }
+}
+@keyframes mascot-swing {
+  from {
+    transform: rotate(-30deg);
+  }
+  to {
+    transform: rotate(30deg);
+  }
+}
+@keyframes mascot-step {
+  from {
+    transform: rotate(-24deg);
+  }
+  to {
+    transform: rotate(24deg);
+  }
+}
+@keyframes mascot-hop {
+  50% {
+    transform: translateY(-4px);
+  }
+}
+@keyframes mascot-scan {
+  0%,
+  100% {
+    transform: translateX(-4px);
+  }
+  50% {
+    transform: translateX(4px);
+  }
+}
+@keyframes mascot-lens {
+  0%,
+  100% {
+    transform: rotate(-5deg);
+  }
+  50% {
+    transform: rotate(5deg);
+  }
+}
+@keyframes mascot-scribble {
+  from {
+    transform: rotate(-7deg);
+  }
+  to {
+    transform: rotate(7deg);
+  }
+}
+@keyframes mascot-tap {
+  0%,
+  55%,
+  100% {
+    transform: rotate(0);
+  }
+  25% {
+    transform: rotate(-13deg);
+  }
+}
+@keyframes mascot-jump {
+  0%,
+  100% {
+    transform: translateY(0) scale(1.03, 0.96);
+  }
+  45% {
+    transform: translateY(-22px);
+  }
+  85% {
+    transform: translateY(0);
+  }
+}
+@keyframes mascot-ground {
+  45% {
+    transform: scale(0.7);
+  }
+}
+@keyframes mascot-no {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+@keyframes mascot-drop {
+  0% {
+    transform: translateY(-4px);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(16px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mascot * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+/* Le visage seul bouge plus : dans un bouton, il doit se remarquer. */
+.mascot-face .bob {
+  animation: mascot-nod 0.9s ease-in-out infinite;
+}
+@keyframes mascot-nod {
+  0%,
+  100% {
+    transform: rotate(-7deg);
+  }
+  50% {
+    transform: rotate(7deg) translateY(-4px);
+  }
+}

@@ -2,6 +2,7 @@ import { applicationsFrLang } from "./applications/applications-fr";
 import { authFrLang } from "./auth/auth-fr";
 import { creditsFrLang } from "./credits/credits-fr";
 import { cvsFrLang } from "./cvs/cvs-fr";
+import { loadingFrLang } from "./loading/loading-fr";
 import { offersFrLang } from "./offers/offers-fr";
 import { tailoringFrLang } from "./tailoring/tailoring-fr";
 import { firstCvFrLang } from "./first-cv/first-cv-fr";
@@ -26,6 +27,7 @@ export const FR_LOCALE_MESSAGE = {
   ...firstCvFrLang,
   ...documentsFrLang,
   ...offersFrLang,
+  ...loadingFrLang,
   ...tailoringFrLang,
 } as const;
 

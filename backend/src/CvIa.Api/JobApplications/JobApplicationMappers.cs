@@ -12,7 +12,7 @@ internal static class JobApplicationMappers
 {
     public static SendApplicationCommand ToCommand(SendApplicationRequest body, ICurrentUser user) =>
         new(user.UserId, body.Id, body.SendId, body.OfferId, body.TailoredCvId,
-            new ApplicationContent(ApplicationChannels.Parse(body.Channel), body.Recipient, body.Subject, body.Body), body.WithLetter);
+            new ApplicationContent(ApplicationChannels.Parse(body.Channel), body.Recipient, body.Subject, body.Body));
 
     public static SendFollowUpCommand ToCommand(Guid applicationId, SendFollowUpRequest body, ICurrentUser user) =>
         new(user.UserId, applicationId, body.SendId,

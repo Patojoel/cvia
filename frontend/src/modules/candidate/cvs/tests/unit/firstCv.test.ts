@@ -15,6 +15,8 @@ import {
   toggleChoice,
   withChoice,
   type CvChoices,
+  otherDegrees,
+  type JobChoices,
 } from "../../models/CvChoices";
 import {
   emptyCvDocument,
@@ -272,6 +274,96 @@ describe("Les réponses proposées (UC-039)", () => {
       "Douala",
       "Bafoussam",
     ]);
+  });
+});
+
+describe("Des choix qui suivent le métier (UC-093)", () => {
+  const medical: JobChoices = {
+    tasks: ["Accueillir les patients", "Prendre les rendez-vous"],
+    skills: ["Vocabulaire médical", "Excel"],
+    degrees: ["BTS Secrétariat médical", "Licence"],
+  };
+
+  it("R2 : un métier écrit a ses tâches, pas celles du métier le plus proche", () => {
+    expect(taskChoices(CHOICES, "Aide-comptable", [], medical)).toEqual(
+      medical.tasks,
+    );
+  });
+
+  it("un métier préparé garde ses réponses en tête ; celles de l'assistant s'ajoutent sans doublon", () => {
+    const suggested = {
+      ...medical,
+      tasks: ["saisir les FACTURES", "Préparer la paie"],
+    };
+    expect(taskChoices(CHOICES, "comptable", [], suggested)).toEqual([
+      "Saisir les factures",
+      "Préparer la paie",
+    ]);
+  });
+
+  it("R7 : sans réponse de l'assistant, les choix préparés les plus proches", () => {
+    expect(taskChoices(CHOICES, "Aide-comptable", [], undefined)).toEqual([
+      "Saisir les factures",
+    ]);
+    expect(
+      taskChoices(CHOICES, "Pilote", ["Voler"], {
+        tasks: [],
+        skills: [],
+        degrees: [],
+      }),
+    ).toEqual(["Voler"]);
+  });
+
+  it("R2 : les atouts viennent de chaque métier exercé, puis du métier recherché", () => {
+    expect(
+      skillChoices(
+        CHOICES,
+        ["Secrétaire médicale", "Vendeuse"],
+        ["Écoute"],
+        (title) => (title === "Secrétaire médicale" ? medical : undefined),
+      ),
+    ).toEqual([
+      "Vocabulaire médical",
+      "Excel",
+      "Accueil",
+      "Mobile Money",
+      "Écoute",
+    ]);
+  });
+
+  it("les diplômes du pays ne répètent pas ceux du métier ; un diplôme écrit reste visible", () => {
+    const choices = { ...CHOICES, degrees: ["BTS", "Licence", "Master"] };
+    expect(otherDegrees(choices, medical.degrees, "Brevet de pilote")).toEqual([
+      "Brevet de pilote",
+      "BTS",
+      "Master",
+    ]);
+    expect(otherDegrees(choices, medical.degrees, "Licence")).toEqual([
+      "BTS",
+      "Master",
+    ]);
+    expect(otherDegrees(choices, [], undefined)).toEqual(choices.degrees);
+  });
+
+  it("un métier ne se demande qu'une fois", async () => {
+    const read = new FakeCvsReadGateway();
+    read.jobChoices.set("Logisticien", medical);
+    const { store } = createTestStore({
+      candidate: { cvs: { cvsReadGateway: read } },
+    });
+    const ask = () =>
+      store.dispatch(
+        cvsApi.endpoints.getJobChoices.initiate({
+          title: "Logisticien",
+          language: "fr",
+        }),
+      );
+
+    await ask();
+    const again = await ask();
+
+    expect(again.data).toEqual(medical);
+    expect(read.jobsAsked).toEqual(["Logisticien"]);
   });
 });
 

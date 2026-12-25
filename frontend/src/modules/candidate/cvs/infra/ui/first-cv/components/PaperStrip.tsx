@@ -1,13 +1,13 @@
 import { Maximize2Icon } from "lucide-react";
 import { useRef } from "react";
 
+import { PaperLoader } from "@/components/feedback/Loaders";
 import {
   Sheet,
   SheetContent,
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { CvPaper } from "@/modules/candidate/documents/infra/ui/components/CvPaper";
 import { useCvPaperSettings } from "@/modules/candidate/documents/infra/ui/components/useCvPaperSettings";
@@ -36,9 +36,7 @@ export function PaperStrip({ document, focus, pending }: PaperStripProps) {
   const label = formatMessage({ id: "firstCv.paperLabel" });
 
   if (!paper.options)
-    return (
-      <Skeleton className="h-30 w-full rounded-2xl md:aspect-[595/842] md:h-auto" />
-    );
+    return <PaperLoader className="h-30 rounded-2xl max-md:aspect-auto" />;
 
   const props = {
     document,

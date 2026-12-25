@@ -4,6 +4,7 @@ export const cvsApiRoutes = {
   myCvDraft: "me/cv/draft",
   myCvChoices: (language: string) =>
     `me/cv/choices?language=${encodeURIComponent(language)}`,
+  jobChoices: "me/cv/choices/job",
   rewrites: "me/cv/rewrites",
   transcriptions: "me/cv/transcriptions",
   imports: "me/cv/imports",

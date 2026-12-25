@@ -27,13 +27,14 @@ public sealed class JobApplicationTests
         Assert.Throws<ApplicationRecipientInvalid>(() => ApplicationRules.CheckRecipient(ApplicationChannel.Email, typed));
 
     [Fact]
-    public void UC090_R5_whatsapp_takes_an_international_number_or_none_and_the_site_a_public_page()
+    public void UC090_R5_whatsapp_takes_an_international_number_or_none()
     {
         Assert.Equal("+237699000000", ApplicationRules.CheckRecipient(ApplicationChannel.WhatsApp, "+237 699 00-00-00"));
         Assert.Equal("", ApplicationRules.CheckRecipient(ApplicationChannel.WhatsApp, " "));
         Assert.Throws<ApplicationRecipientInvalid>(() => ApplicationRules.CheckRecipient(ApplicationChannel.WhatsApp, "699000000"));
-        Assert.Equal("https://sotrac.cm/jobs", ApplicationRules.CheckRecipient(ApplicationChannel.Site, "https://sotrac.cm/jobs"));
-        Assert.Throws<ApplicationRecipientInvalid>(() => ApplicationRules.CheckRecipient(ApplicationChannel.Site, "javascript:alert(1)"));
+
+        // UC-090 R3 : plus aucun envoi par leur site.
+        Assert.Throws<ApplicationRecipientInvalid>(() => ApplicationRules.CheckRecipient(ApplicationChannel.Site, "https://sotrac.cm/jobs"));
     }
 
     [Fact]
@@ -47,13 +48,6 @@ public sealed class JobApplicationTests
         Assert.Throws<ApplicationMessageInvalid>(() => ApplicationRules.CheckMessage(ApplicationChannel.Email, "Objet", " \n "));
         Assert.Throws<ApplicationMessageInvalid>(() => ApplicationRules.CheckMessage(ApplicationChannel.WhatsApp, "", new string('a', 4_001)));
         Assert.Equal("", ApplicationRules.CheckMessage(ApplicationChannel.WhatsApp, "Objet", "Bonjour").Subject);
-    }
-
-    [Fact]
-    public void UC090_R7_the_11th_email_of_the_day_is_refused()
-    {
-        ApplicationRules.CheckDailyLimit(9);
-        Assert.Throws<ApplicationDailyLimit>(() => ApplicationRules.CheckDailyLimit(10));
     }
 
     [Fact]
@@ -116,14 +110,6 @@ public sealed class JobApplicationTests
         Assert.Throws<ApplicationStepInvalid>(() => ApplicationStep.Create(id, "interview", Now.AddYears(3), Now));
         Assert.Throws<ApplicationStepInvalid>(() => ApplicationStep.Create(id, "refused", Now, Now));
         Assert.Throws<ApplicationStepInvalid>(() => ApplicationStep.Create(id, "sent", null, Now));
-    }
-
-    [Fact]
-    public void UC090_R8_an_email_that_did_not_leave_is_withdrawn()
-    {
-        var application = Open();
-        application.Withdraw(application.Sends[0].Id, mayHaveLeft: false);
-        Assert.Empty(application.Sends);
     }
 
     [Fact]

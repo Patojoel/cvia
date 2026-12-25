@@ -1,12 +1,11 @@
 import { Link } from "react-router-dom";
 
+import { PageLoader, PaperLoader } from "@/components/feedback/Loaders";
 import { AppShellActionBar, AppShellHero } from "@/components/app-shell";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { QueryError } from "@/components/ui/query-error";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Spinner } from "@/components/ui/spinner";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { CvPaper } from "@/modules/candidate/documents/infra/ui/components/CvPaper";
@@ -24,13 +23,7 @@ export function TailoringChangesPageView() {
   const page = useTailoringChangesPage();
 
   if (page.isLoading)
-    return (
-      <section className="flex flex-1 flex-col gap-3">
-        <Skeleton className="h-11 w-full rounded-full" />
-        <Skeleton className="h-36 w-full rounded-2xl" />
-        <Skeleton className="h-36 w-full rounded-2xl" />
-      </section>
-    );
+    return <PageLoader label={formatMessage({ id: "loading.changes" })} />;
 
   if (page.isError)
     return (
@@ -91,7 +84,7 @@ export function TailoringChangesPageView() {
               label={formatMessage({ id: "cvs.tailored.previewLabel" })}
             />
           ) : (
-            <Skeleton className="aspect-[595/842] w-full" />
+            <PaperLoader />
           )}
         </div>
 
@@ -121,12 +114,12 @@ export function TailoringChangesPageView() {
 
       <AppShellActionBar>
         <Button
+          pendingLabel={page.saving && formatMessage({ id: "loading.save" })}
           size="lg"
           className="w-full md:w-auto md:px-8"
           disabled={page.saving}
           onClick={page.save}
         >
-          {page.saving && <Spinner />}
           {page.keptCount === 0
             ? formatMessage({ id: "tailoring.changes.ok" })
             : formatMessage({

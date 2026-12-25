@@ -1,5 +1,5 @@
+import { BlockLoader, PaperLoader } from "@/components/feedback/Loaders";
 import { Progress } from "@/components/ui/progress";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { CvPaper } from "@/modules/candidate/documents/infra/ui/components/CvPaper";
 import { cn } from "@/shared/lib/utils";
@@ -31,14 +31,44 @@ export function StudiesQuestion({ page }: QuestionProps) {
           isCheck && education ? "firstCv.fromImport" : "firstCv.studies.hint",
       })}
     >
+      {studies.isSearchingDegrees && (
+        <BlockLoader label={formatMessage({ id: "loading.jobDegrees" })} />
+      )}
+      {studies.jobDegrees.length > 0 && (
+        <>
+          <h3 className="text-[0.9375rem]">
+            {formatMessage({
+              id: "firstCv.studies.forJob",
+              values: { job: studies.job },
+            })}
+          </h3>
+          <ChoiceChips
+            label={formatMessage({
+              id: "firstCv.studies.forJob",
+              values: { job: studies.job },
+            })}
+            choices={studies.jobDegrees}
+            chosen={education ? [education.degree] : []}
+            onToggle={studies.choose}
+          />
+          <h3 className="pt-1 text-[0.9375rem]">
+            {formatMessage({ id: "firstCv.studies.all" })}
+          </h3>
+        </>
+      )}
       <ChoiceChips
         label={formatMessage({ id: "firstCv.studies.title" })}
-        choices={studies.degrees}
+        choices={studies.otherDegrees}
         chosen={education ? [education.degree] : []}
-        limit={12}
+        limit={studies.jobDegrees.length > 0 ? 5 : 12}
         onToggle={studies.choose}
       />
-      {education ? (
+      <AddOwnAnswer
+        label={formatMessage({ id: "firstCv.studies.other" })}
+        placeholder={formatMessage({ id: "firstCv.studies.otherPlaceholder" })}
+        onAdd={studies.write}
+      />
+      {education && (
         <>
           <TextField
             label={formatMessage({ id: "firstCv.studies.school" })}
@@ -55,8 +85,6 @@ export function StudiesQuestion({ page }: QuestionProps) {
             onChange={studies.setYear}
           />
         </>
-      ) : (
-        <AddOwnAnswer onAdd={studies.choose} />
       )}
       {studies.others.length > 0 && (
         <p className="text-sm text-muted-foreground">
@@ -91,6 +119,9 @@ export function SkillsQuestion({ page }: QuestionProps) {
         tone={skills.left === 0 ? "success" : "primary"}
         aria-label={formatMessage({ id: "firstCv.skills.progress" })}
       />
+      {skills.isSearching && (
+        <BlockLoader label={formatMessage({ id: "loading.jobSkills" })} />
+      )}
       <ChoiceChips
         label={formatMessage({ id: "firstCv.skills.title" })}
         choices={skills.choices}
@@ -98,7 +129,11 @@ export function SkillsQuestion({ page }: QuestionProps) {
         limit={12}
         onToggle={skills.toggle}
       />
-      <AddOwnAnswer onAdd={skills.add} />
+      <AddOwnAnswer
+        label={formatMessage({ id: "firstCv.skills.other" })}
+        placeholder={formatMessage({ id: "firstCv.skills.otherPlaceholder" })}
+        onAdd={skills.add}
+      />
     </QuestionFrame>
   );
 }
@@ -149,6 +184,9 @@ export function LanguagesQuestion({ page }: QuestionProps) {
       ))}
       <AddOwnAnswer
         label={formatMessage({ id: "firstCv.languages.other" })}
+        placeholder={formatMessage({
+          id: "firstCv.languages.otherPlaceholder",
+        })}
         onAdd={languages.add}
       />
     </QuestionFrame>
@@ -169,7 +207,7 @@ export function TemplateQuestion({ page }: QuestionProps) {
         aria-label={formatMessage({ id: "firstCv.layout.title" })}
         className="grid grid-cols-2 gap-3 md:grid-cols-4"
       >
-        {!paper.options && <Skeleton className="aspect-[595/842]" />}
+        {!paper.options && <PaperLoader />}
         {paper.options &&
           templates.map((option) => {
             const name = formatMessage({ id: `documents.templates.${option}` });

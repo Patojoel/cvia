@@ -6,7 +6,7 @@ import {
 import type { SendApplicationResponse } from "../send-application/SendApplicationResponse";
 import type { SendFollowUpCommand } from "./SendFollowUpCommand";
 
-/** UC-092 : envoyer la relance, ou noter celle déjà envoyée. */
+/** UC-092 : noter la relance que le candidat vient d'envoyer. */
 export const sendFollowUpAsync = createAppAsyncThunk<
   SendApplicationResponse,
   SendFollowUpCommand

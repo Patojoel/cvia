@@ -1,28 +1,22 @@
-using CvIa.Application.JobApplications.Commands.RecordFollowUp;
-using CvIa.Application.JobApplications.Ports;
-using CvIa.Application.JobApplications.Queries.GetMyApplication;
 using CvIa.Application.Shared;
 using CvIa.Domain.JobApplications;
+using CvIa.Domain.JobApplications.Errors;
 
 namespace CvIa.Application.JobApplications.Commands.SendFollowUp;
 
-/// <summary>UC-092 : mêmes étapes que le premier envoi. Un CV adapté supprimé depuis est remplacé par le CV global.</summary>
-public sealed class SendFollowUpHandler(ICommandDispatcher commands, IQueryDispatcher queries, IApplicationMailer mailer)
+/// <summary>UC-092 : la même relance reçue deux fois ne se note qu'une fois.</summary>
+public sealed class SendFollowUpHandler(IJobApplicationRepository applications, TimeProvider clock)
     : ICommandHandler<SendFollowUpCommand, ApplicationSentResponse>
 {
     public async Task<ApplicationSentResponse> Handle(SendFollowUpCommand command, CancellationToken cancellationToken)
     {
-        var application = await queries.Send(new GetMyApplicationQuery(command.UserId, command.ApplicationId), cancellationToken);
-        ApplicationMail? mail = null;
-        if (command.Content.Channel == ApplicationChannel.Email)
+        var application = await applications.FindOfOwner(command.UserId, command.ApplicationId, cancellationToken) ?? throw new ApplicationNotFound();
+        if (!application.HasSend(command.SendId))
         {
-            var source = await ApplicationSource.Load(queries, command.UserId, application.OfferId, application.TailoredCvId, cancellationToken);
-            mail = await ApplicationMailComposer.Compose(queries, command.UserId, source, command.Content, withLetter: false, cancellationToken);
+            application.FollowUp(command.Content.ToSend(command.SendId, clock.GetUtcNow()));
+            await applications.Save(application, cancellationToken);
         }
 
-        var recorded = await commands.Send(
-            new RecordFollowUpCommand(command.UserId, command.ApplicationId, command.SendId, command.Content), cancellationToken);
-        await ApplicationDelivery.Deliver(commands, mailer, command.UserId, command.ApplicationId, command.SendId, recorded, mail);
         return new ApplicationSentResponse(command.ApplicationId, command.SendId);
     }
 }

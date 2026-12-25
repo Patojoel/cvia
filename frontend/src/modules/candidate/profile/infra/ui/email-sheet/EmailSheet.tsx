@@ -11,7 +11,6 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { Spinner } from "@/components/ui/spinner";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { authErrorMessage } from "@/modules/auth/infra/ui/authErrorMessage";
 import type { ErrorState } from "@/shared/errors/getErrorState";
@@ -98,8 +97,14 @@ export function EmailSheet({
             )}
           </Field>
 
-          <Button type="submit" size="lg" disabled={sheet.pending}>
-            {sheet.pending && <Spinner aria-hidden="true" />}
+          <Button
+            pendingLabel={
+              sheet.pending && formatMessage({ id: "loading.send" })
+            }
+            type="submit"
+            size="lg"
+            disabled={sheet.pending}
+          >
             {formatMessage({ id: "pages.profile.emailSheet.submit" })}
           </Button>
         </form>

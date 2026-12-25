@@ -1,5 +1,4 @@
-import { CircleAlertIcon } from "lucide-react";
-
+import { Mascot } from "@/components/mascot";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import type { ErrorKind, ErrorState } from "@/shared/errors/getErrorState";
@@ -26,17 +25,16 @@ export function QueryError({
   return (
     <div
       role="alert"
-      className="flex flex-col items-start gap-3 rounded-lg border border-destructive/30 bg-destructive/5 p-4"
+      className="surface flex flex-col items-center gap-3 p-4 text-center"
     >
-      <p className="flex gap-2 text-sm">
-        <CircleAlertIcon
-          className="mt-0.5 size-4 shrink-0 text-destructive"
-          aria-hidden="true"
-        />
-        {formatMessage({ id: `errors.${kind}` })}
-      </p>
+      <Mascot mood="sorry" className="w-28" />
+      <p className="max-w-sm">{formatMessage({ id: `errors.${kind}` })}</p>
       {onRetry && (
-        <Button variant="outline" disabled={isRetrying} onClick={onRetry}>
+        <Button
+          variant="outline"
+          pendingLabel={isRetrying && formatMessage({ id: "loading.retry" })}
+          onClick={onRetry}
+        >
           {formatMessage({ id: "common.retry" })}
         </Button>
       )}

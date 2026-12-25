@@ -1,11 +1,10 @@
+import { PageLoader } from "@/components/feedback/Loaders";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { QueryError } from "@/components/ui/query-error";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
-import {
-  FirstCvLayout,
-  FirstCvSkeleton,
-} from "../first-cv/components/FirstCvLayout";
+import { FirstCvLayout } from "../first-cv/components/FirstCvLayout";
+import { FirstCvScreen } from "../first-cv/components/FirstCvScreen";
 import { StepActions } from "../first-cv/components/StepActions";
 import {
   LanguagesQuestion,
@@ -45,15 +44,27 @@ export function FirstCvPageView() {
   const { formatMessage } = useI18n();
   const page = useFirstCvPage();
 
+  const screen = {
+    title: formatMessage({ id: "firstCv.createTitle" }),
+    rail: { stages: page.stages, current: page.stage },
+  };
+
   if (page.isError)
     return (
-      <QueryError
-        error={page.loadError}
-        onRetry={page.retry}
-        isRetrying={page.isRetrying}
-      />
+      <FirstCvScreen {...screen}>
+        <QueryError
+          error={page.loadError}
+          onRetry={page.retry}
+          isRetrying={page.isRetrying}
+        />
+      </FirstCvScreen>
     );
-  if (page.isLoading || !page.document) return <FirstCvSkeleton />;
+  if (page.isLoading || !page.document)
+    return (
+      <FirstCvScreen {...screen}>
+        <PageLoader label={formatMessage({ id: "loading.answers" })} />
+      </FirstCvScreen>
+    );
 
   const Question = QUESTIONS[page.step];
   const label = formatMessage({
@@ -70,39 +81,40 @@ export function FirstCvPageView() {
   });
 
   return (
-    <FirstCvLayout
-      title={formatMessage({ id: "firstCv.createTitle" })}
-      stages={page.stages}
-      stage={page.stage}
-      isUnsaved={page.isUnsaved}
-      quitHref={page.quitHref}
-      paper={
-        page.step === "layout.template"
-          ? null
-          : {
-              document: page.document,
-              focus: page.paperFocus,
-              pending: page.pendingSections,
-            }
-      }
+    <FirstCvScreen
+      {...screen}
       actions={
         page.step === "work.any" ? null : (
           <StepActions
             label={label}
             missing={page.missing}
             pending={page.isCreating}
+            pendingLabel={formatMessage({ id: "loading.createCv" })}
             onContinue={page.next}
             onBack={page.back}
           />
         )
       }
     >
-      <Question key={page.step} page={page} />
-      {page.errorMessage && (
-        <Alert variant="destructive">
-          <AlertDescription>{page.errorMessage}</AlertDescription>
-        </Alert>
-      )}
-    </FirstCvLayout>
+      <FirstCvLayout
+        isUnsaved={page.isUnsaved}
+        paper={
+          page.step === "layout.template"
+            ? null
+            : {
+                document: page.document,
+                focus: page.paperFocus,
+                pending: page.pendingSections,
+              }
+        }
+      >
+        <Question key={page.step} page={page} />
+        {page.errorMessage && (
+          <Alert variant="destructive">
+            <AlertDescription>{page.errorMessage}</AlertDescription>
+          </Alert>
+        )}
+      </FirstCvLayout>
+    </FirstCvScreen>
   );
 }

@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace CvIa.Api.JobApplications;
 
-/// <summary>UC-090 : postuler. Les ids viennent du front (UUID v7) ; sans <see cref="TailoredCvId"/>, le CV global part.</summary>
+/// <summary>UC-090 : noter la candidature envoyée par le candidat. Les ids viennent du front (UUID v7) ; sans <see cref="TailoredCvId"/>, c'est le CV global.</summary>
 public sealed record SendApplicationRequest
 {
     [Required]
@@ -16,17 +16,17 @@ public sealed record SendApplicationRequest
 
     public Guid? TailoredCvId { get; init; }
 
-    /// <summary>email (envoyé par CV IA), whatsapp ou site (déjà envoyé par le candidat).</summary>
+    /// <summary>L'application par laquelle le candidat a envoyé : email ou whatsapp.</summary>
     [Required]
-    [RegularExpression("^(email|whatsapp|site)$")]
+    [RegularExpression("^(email|whatsapp)$")]
     public required string Channel { get; init; }
 
-    /// <summary>L'adresse, le numéro international ou la page de l'employeur ; vide permis pour whatsapp et site.</summary>
+    /// <summary>L'adresse ou le numéro international de l'employeur ; vide permis pour whatsapp.</summary>
     [Required(AllowEmptyStrings = true)]
-    [MaxLength(2048)]
+    [MaxLength(254)]
     public required string Recipient { get; init; }
 
-    /// <summary>L'objet de l'e-mail ; ignoré ailleurs.</summary>
+    /// <summary>L'objet de l'e-mail ; ignoré pour whatsapp.</summary>
     [Required(AllowEmptyStrings = true)]
     [MaxLength(300)]
     public required string Subject { get; init; }
@@ -34,9 +34,6 @@ public sealed record SendApplicationRequest
     [Required]
     [MaxLength(6000)]
     public required string Body { get; init; }
-
-    /// <summary>Joindre la lettre du CV adapté (e-mail seulement).</summary>
-    public bool WithLetter { get; init; }
 }
 
 /// <summary>UC-092 : relancer. Mêmes champs que le premier envoi, sans l'offre ni le CV.</summary>
@@ -46,11 +43,11 @@ public sealed record SendFollowUpRequest
     public required Guid SendId { get; init; }
 
     [Required]
-    [RegularExpression("^(email|whatsapp|site)$")]
+    [RegularExpression("^(email|whatsapp)$")]
     public required string Channel { get; init; }
 
     [Required(AllowEmptyStrings = true)]
-    [MaxLength(2048)]
+    [MaxLength(254)]
     public required string Recipient { get; init; }
 
     [Required(AllowEmptyStrings = true)]

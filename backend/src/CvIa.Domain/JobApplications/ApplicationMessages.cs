@@ -130,4 +130,18 @@ public sealed record ApplicationFacts(
     string LastJobTitle,
     string LastJobCompany,
     bool IsCurrentJob,
-    IReadOnlyList<string> MatchedSkills);
+    IReadOnlyList<string> MatchedSkills)
+{
+    /// <summary>Chaque fait sur une ligne, sans caractère invisible : l'annonce est un texte non fiable, et le message part tel quel (UC-090 R3).</summary>
+    public ApplicationFacts Clean() => this with
+    {
+        OfferTitle = ApplicationRules.OneLine(OfferTitle),
+        FullName = ApplicationRules.OneLine(FullName),
+        Headline = ApplicationRules.OneLine(Headline),
+        City = ApplicationRules.OneLine(City),
+        Phone = ApplicationRules.OneLine(Phone),
+        LastJobTitle = ApplicationRules.OneLine(LastJobTitle),
+        LastJobCompany = ApplicationRules.OneLine(LastJobCompany),
+        MatchedSkills = [.. MatchedSkills.Select(ApplicationRules.OneLine)],
+    };
+}

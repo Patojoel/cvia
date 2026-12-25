@@ -44,6 +44,10 @@ export const CREATION_STAGES = [
 ] as const;
 export type WelcomeStage = (typeof WELCOME_STAGES)[number];
 export type CreationStage = (typeof CREATION_STAGES)[number];
+/** UC-034 : montrer son CV, le laisser lire, puis vérifier. */
+export const IMPORT_STAGES = ["file", "read", "check"] as const;
+export type ImportStage = (typeof IMPORT_STAGES)[number];
+export type FirstCvStage = WelcomeStage | CreationStage | ImportStage;
 
 /** Le rang de l'étape en cours ; après la dernière, toutes sont cochées. */
 export const welcomeStageIndex = (step: WelcomeStep): number =>

@@ -11,7 +11,6 @@ public sealed class JobApplication : AggregateRoot
 {
     private readonly List<ApplicationSend> _sends;
     private readonly List<ApplicationStep> _steps;
-    private readonly List<Guid> _uncertainSends = [];
 
     private JobApplication(Guid id, Guid userId, Guid offerId, Guid? tailoredCvId, ApplicationSend first)
         : base(id)
@@ -53,9 +52,6 @@ public sealed class JobApplication : AggregateRoot
 
     public IReadOnlyList<ApplicationStep> Steps => _steps;
 
-    /// <summary>Les envois retirés à l'instant dont on ne sait pas s'ils sont partis.</summary>
-    public IReadOnlyList<Guid> UncertainSends => _uncertainSends;
-
     public string Stage => ApplicationRules.StageOf(_steps.MaxBy(step => step.RecordedAt)?.Kind);
 
     /// <summary>UC-090 : la candidature et son premier envoi.</summary>
@@ -92,18 +88,6 @@ public sealed class JobApplication : AggregateRoot
         }
 
         _sends.Add(send);
-    }
-
-    /// <summary>
-    /// UC-090 R8 : l'e-mail n'est pas parti, son envoi est retiré. Sans aucun envoi, la candidature n'existe plus. S'il a pu partir
-    /// (<paramref name="mayHaveLeft"/>), il continue de compter dans la limite du jour.
-    /// </summary>
-    public void Withdraw(Guid sendId, bool mayHaveLeft)
-    {
-        if (_sends.RemoveAll(send => send.Id == sendId) > 0 && mayHaveLeft)
-        {
-            _uncertainSends.Add(sendId);
-        }
     }
 
     /// <summary>UC-091 R2 : la dernière étape notée fait foi. Une étape déjà notée (renvoi du front) n'est pas ajoutée deux fois.</summary>
@@ -151,7 +135,7 @@ public sealed record ApplicationStep(Guid Id, string Kind, DateTimeOffset? Occur
     }
 }
 
-/// <summary>Par où part la candidature : un contrat stocké en base.</summary>
+/// <summary>Par où part la candidature : un contrat stocké en base. <see cref="Site"/> ne sert plus qu'à relire les envois notés avant son retrait.</summary>
 public enum ApplicationChannel
 {
     Email,

@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 
 import { AppShellActionBar } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { ApplyAction } from "@/modules/candidate/applications/infra/ui/components/ApplyAction";
 
@@ -42,9 +41,6 @@ export function TailorOfferView({
   return (
     <>
       <ComparisonHero comparison={comparison} employer={employer} />
-      {comparison.state === "comparing" && (
-        <Skeleton className="h-36 w-full rounded-[1.125rem]" />
-      )}
       {comparison.state === "ready" && <DemandCards tailor={tailor} />}
       {comparison.state === "noGlobalCv" && fallback}
       {comparison.state === "unavailable" && (
@@ -84,7 +80,11 @@ function Unavailable({
   return (
     <section className="surface flex flex-col items-start gap-2 p-3.5 text-sm md:p-4">
       <p>{formatMessage({ id: "tailoring.failed.text" })}</p>
-      <Button variant="secondary" onClick={onRetry} disabled={isRetrying}>
+      <Button
+        variant="secondary"
+        onClick={onRetry}
+        pendingLabel={isRetrying && formatMessage({ id: "loading.match" })}
+      >
         {formatMessage({ id: "tailoring.failed.retry" })}
       </Button>
     </section>

@@ -29,7 +29,9 @@ export function ServiceStatusNotice() {
       </p>
       <Button
         variant="outline"
-        disabled={status.isRetrying}
+        pendingLabel={
+          status.isRetrying && formatMessage({ id: "loading.retry" })
+        }
         onClick={status.retry}
       >
         {formatMessage({ id: "common.retry" })}

@@ -467,6 +467,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/cv/choices/job": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Proposer les tâches, compétences et diplômes d'un métier ; listes vides si ce n'en est pas un */
+        post: operations["SuggestJobChoices"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/cv/rewrites": {
         parameters: {
             query?: never;
@@ -1184,7 +1201,7 @@ export interface paths {
         /** Suivre ses candidatures : à envoyer et envoyées */
         get: operations["ListMyApplications"];
         put?: never;
-        /** Postuler à une offre, par e-mail, ou noter un envoi fait par WhatsApp ou sur leur site */
+        /** Noter une candidature envoyée par e-mail ou par WhatsApp */
         post: operations["SendApplication"];
         delete?: never;
         options?: never;
@@ -1236,7 +1253,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Relancer un employeur (24 h entre deux envois, 3 relances au plus) */
+        /** Noter une relance envoyée (24 h entre deux envois, 3 relances au plus) */
         post: operations["SendFollowUp"];
         delete?: never;
         options?: never;
@@ -1330,9 +1347,9 @@ export interface components {
             stage: string;
         };
         /**
-         * @description Le message proposé, à relire. string ApplicationDraftReadModel.Channel : la manière proposée d'après l'annonce. string ApplicationDraftReadModel.RecipientEmail,
-         *     string ApplicationDraftReadModel.RecipientPhone et string ApplicationDraftReadModel.OfferUrl : vides si l'annonce ne les donne pas. string? ApplicationDraftReadModel.ReplyTo : l'adresse vérifiée du
-         *     compte, `null` sinon (l'e-mail est alors refusé, UC-090 R6).
+         * @description Le message proposé, à relire. string ApplicationDraftReadModel.Channel : la manière proposée d'après l'annonce. string ApplicationDraftReadModel.RecipientEmail et
+         *     string ApplicationDraftReadModel.RecipientPhone : vides si l'annonce ne les donne pas. string ApplicationDraftReadModel.OfferUrl : la page que l'annonce donne pour postuler, pour
+         *     y chercher un contact. bool ApplicationDraftReadModel.HasLetter : la lettre du CV adapté est écrite.
          */
         ApplicationDraftReadModel: {
             channel: string;
@@ -1344,7 +1361,6 @@ export interface components {
             whatsAppBody: string;
             cvLanguage: string;
             hasLetter: boolean;
-            replyTo: null | string;
         };
         /**
          * @description Une candidature. string ApplicationReadModel.Stage : `sent`, `interview` (avec DateTimeOffset? ApplicationReadModel.InterviewAt), `refused` ou `accepted`.
@@ -1384,7 +1400,7 @@ export interface components {
             /** Format: date-time */
             sentAt: string;
         };
-        /** @description La candidature et son envoi, une fois partis. */
+        /** @description La candidature et son envoi, une fois notés. */
         ApplicationSentResponse: {
             /** Format: uuid */
             applicationId: string;
@@ -2335,7 +2351,7 @@ export interface components {
             textColor: null | string;
             background: null | string;
         };
-        /** @description UC-090 : postuler. Les ids viennent du front (UUID v7) ; sans Guid? SendApplicationRequest.TailoredCvId, le CV global part. */
+        /** @description UC-090 : noter la candidature envoyée par le candidat. Les ids viennent du front (UUID v7) ; sans Guid? SendApplicationRequest.TailoredCvId, c'est le CV global. */
         SendApplicationRequest: {
             /** Format: uuid */
             id: string;
@@ -2345,15 +2361,13 @@ export interface components {
             offerId: string;
             /** Format: uuid */
             tailoredCvId?: null | string;
-            /** @description email (envoyé par CV IA), whatsapp ou site (déjà envoyé par le candidat). */
+            /** @description L'application par laquelle le candidat a envoyé : email ou whatsapp. */
             channel: string;
-            /** @description L'adresse, le numéro international ou la page de l'employeur ; vide permis pour whatsapp et site. */
+            /** @description L'adresse ou le numéro international de l'employeur ; vide permis pour whatsapp. */
             recipient: string;
-            /** @description L'objet de l'e-mail ; ignoré ailleurs. */
+            /** @description L'objet de l'e-mail ; ignoré pour whatsapp. */
             subject: string;
             body: string;
-            /** @description Joindre la lettre du CV adapté (e-mail seulement). */
-            withLetter?: boolean;
         };
         /** @description UC-092 : relancer. Mêmes champs que le premier envoi, sans l'offre ni le CV. */
         SendFollowUpRequest: {
@@ -2469,6 +2483,17 @@ export interface components {
             id: string;
             /** @description Le texte de l'annonce, copié tel quel. */
             text: string;
+        };
+        /** @description UC-093 : un métier touché ou écrit, et la langue du CV (fr ou en). */
+        SuggestJobChoicesRequest: {
+            title: string;
+            language: string;
+        };
+        /** @description Trois listes vides : rien à proposer, le candidat écrit ses réponses (R8). */
+        SuggestJobChoicesResponse: {
+            tasks: string[];
+            skills: string[];
+            degrees: string[];
         };
         /**
          * @description Un CV adapté. string TailoredCvReadModel.Status : `generating`, `ready` ou `failed` (avec string? TailoredCvReadModel.ErrorCode). Prêt : le document,
@@ -4258,6 +4283,66 @@ export interface operations {
             };
             /** @description Too Many Requests */
             429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    SuggestJobChoices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SuggestJobChoicesRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuggestJobChoicesResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6987,15 +7072,6 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
-            /** @description Service Unavailable */
-            503: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
         };
     };
     GetMyApplication: {
@@ -7151,15 +7227,6 @@ export interface operations {
             };
             /** @description Too Many Requests */
             429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Service Unavailable */
-            503: {
                 headers: {
                     [name: string]: unknown;
                 };

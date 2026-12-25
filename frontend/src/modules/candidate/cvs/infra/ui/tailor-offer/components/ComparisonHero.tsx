@@ -1,5 +1,5 @@
+import { Mascot } from "@/components/mascot";
 import { AppShellHero } from "@/components/app-shell";
-import { Spinner } from "@/components/ui/spinner";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { cn } from "@/shared/lib/utils";
 
@@ -62,7 +62,7 @@ export function ComparisonHero({
       )}
       {state === "comparing" && (
         <div role="status" className="flex items-center gap-3 px-1 py-3">
-          <Spinner className="size-7 shrink-0" />
+          <Mascot mood="read" className="w-20" />
           <span className="flex flex-col">
             <span className="text-lg leading-tight font-semibold">
               {formatMessage({ id: "tailoring.comparing.title" })}

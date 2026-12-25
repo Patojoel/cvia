@@ -1,7 +1,7 @@
 import { api, gatewayQuery } from "@/app/store/api";
 
 import type { AiJob } from "../../models/AiJob";
-import type { CvChoices } from "../../models/CvChoices";
+import type { CvChoices, JobChoices } from "../../models/CvChoices";
 import type { CvDocument } from "../../models/CvDocument";
 import type { CvImprovement } from "../../models/cvImprovement";
 import type { CvDraft, GlobalCv } from "../../models/GlobalCv";
@@ -24,6 +24,16 @@ export const cvsApi = api.injectEndpoints({
     getMyCvChoices: build.query<CvChoices, "fr" | "en">({
       queryFn: gatewayQuery(({ candidate }, language, signal) =>
         candidate.cvs.cvsReadGateway.getMyCvChoices(language, signal),
+      ),
+      keepUnusedDataFor: 3600,
+    }),
+    // UC-093 : un métier ne se redemande pas pendant la création.
+    getJobChoices: build.query<
+      JobChoices,
+      { title: string; language: "fr" | "en" }
+    >({
+      queryFn: gatewayQuery(({ candidate }, { title, language }, signal) =>
+        candidate.cvs.cvsReadGateway.getJobChoices(title, language, signal),
       ),
       keepUnusedDataFor: 3600,
     }),

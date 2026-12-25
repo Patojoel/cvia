@@ -1,14 +1,14 @@
 import { CheckIcon, MinusIcon } from "lucide-react";
 
-import { AppShellActionBar } from "@/components/app-shell";
+import { PageLoader } from "@/components/feedback/Loaders";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
 import { QueryError } from "@/components/ui/query-error";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Spinner } from "@/components/ui/spinner";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
+import { IMPORT_STAGES } from "../../../models/firstCvFlow";
+import { FirstCvScreen } from "../first-cv/components/FirstCvScreen";
 import { PaperCard } from "../first-cv/components/PaperCard";
+import { StepActions } from "../first-cv/components/StepActions";
 import { useImportReviewPage } from "./useImportReviewPage";
 
 /** E07 : « Votre CV est lu » : ce qui a été trouvé, puis la vérification étape par étape. */
@@ -16,20 +16,29 @@ export function ImportReviewPageView() {
   const { formatMessage } = useI18n();
   const page = useImportReviewPage();
 
+  const screen = {
+    title: formatMessage({ id: "firstCv.importTitle" }),
+    rail: { stages: IMPORT_STAGES, current: 2 },
+  };
+
   if (page.isError)
     return (
-      <QueryError
-        error={page.loadError}
-        onRetry={page.retry}
-        isRetrying={page.isRetrying}
-      />
+      <FirstCvScreen {...screen}>
+        <QueryError
+          error={page.loadError}
+          onRetry={page.retry}
+          isRetrying={page.isRetrying}
+        />
+      </FirstCvScreen>
     );
   if (!page.document)
     return (
-      <section className="flex flex-1 flex-col gap-3">
-        <Skeleton className="h-8 w-48" />
-        <Skeleton className="h-64 w-full rounded-2xl" />
-      </section>
+      <FirstCvScreen {...screen}>
+        <PageLoader
+          label={formatMessage({ id: "loading.answers" })}
+          mood="read"
+        />
+      </FirstCvScreen>
     );
 
   const { document } = page;
@@ -50,7 +59,16 @@ export function ImportReviewPageView() {
   ];
 
   return (
-    <section className="flex flex-1 flex-col gap-3">
+    <FirstCvScreen
+      {...screen}
+      actions={
+        <StepActions
+          label={formatMessage({ id: "firstCv.read.check" })}
+          pending={page.pending}
+          onContinue={page.check}
+        />
+      }
+    >
       <div className="flex flex-col gap-1">
         <h2 className="text-[1.375rem] leading-tight">
           {formatMessage({ id: "firstCv.read.title" })}
@@ -89,17 +107,6 @@ export function ImportReviewPageView() {
           <AlertDescription>{page.errorMessage}</AlertDescription>
         </Alert>
       )}
-      <AppShellActionBar>
-        <Button
-          size="lg"
-          className="w-full md:w-auto md:px-8"
-          disabled={page.pending}
-          onClick={page.check}
-        >
-          {page.pending && <Spinner />}
-          {formatMessage({ id: "firstCv.read.check" })}
-        </Button>
-      </AppShellActionBar>
-    </section>
+    </FirstCvScreen>
   );
 }

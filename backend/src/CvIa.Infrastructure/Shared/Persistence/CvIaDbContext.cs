@@ -88,6 +88,8 @@ public sealed class CvIaDbContext(DbContextOptions<CvIaDbContext> options) : DbC
 
     internal DbSet<CvChoiceListRecord> CvChoiceLists => Set<CvChoiceListRecord>();
 
+    internal DbSet<OccupationSuggestionRecord> OccupationSuggestions => Set<OccupationSuggestionRecord>();
+
     internal DbSet<CvImportRecord> CvImports => Set<CvImportRecord>();
 
     internal DbSet<CvImprovementRecord> CvImprovements => Set<CvImprovementRecord>();

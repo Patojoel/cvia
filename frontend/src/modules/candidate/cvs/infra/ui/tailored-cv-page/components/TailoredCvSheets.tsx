@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { useId } from "react";
 
+import { BlockLoader } from "@/components/feedback/Loaders";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
@@ -18,7 +19,6 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
 import type { TailoredCvPageBehavior } from "../useTailoredCvPage";
@@ -108,7 +108,12 @@ function RenameSheet({
               })}
             </FieldDescription>
           </Field>
-          <Button type="submit" size="lg" disabled={!rename.isValid || pending}>
+          <Button
+            type="submit"
+            size="lg"
+            disabled={!rename.isValid}
+            pendingLabel={pending && formatMessage({ id: "loading.rename" })}
+          >
             <SaveIcon aria-hidden="true" />
             {formatMessage({ id: "cvs.tailored.renameConfirm" })}
           </Button>
@@ -149,7 +154,7 @@ function DeleteSheet({
             type="button"
             size="lg"
             variant="destructive"
-            disabled={pending}
+            pendingLabel={pending && formatMessage({ id: "loading.delete" })}
             onClick={remove.confirm}
           >
             <Trash2Icon aria-hidden="true" />
@@ -185,7 +190,9 @@ function VersionsSheet({ page }: { page: TailoredCvPageBehavior }) {
           </SheetDescription>
         </SheetHeader>
         <div className="flex max-h-[60vh] flex-col gap-2 overflow-y-auto px-4 pb-6">
-          {sheet.isLoading && <Skeleton className="h-14 w-full" />}
+          {sheet.isLoading && (
+            <BlockLoader label={formatMessage({ id: "loading.versions" })} />
+          )}
           {page.errorMessage && (
             <Alert variant="destructive">
               <AlertDescription>{page.errorMessage}</AlertDescription>
@@ -218,6 +225,10 @@ function VersionsSheet({ page }: { page: TailoredCvPageBehavior }) {
                   <Button
                     variant="outline"
                     disabled={page.pending !== null}
+                    pendingLabel={
+                      sheet.restoringId === row.id &&
+                      formatMessage({ id: "loading.restore" })
+                    }
                     onClick={() => sheet.restore(row.id)}
                   >
                     <RotateCcwIcon aria-hidden="true" />

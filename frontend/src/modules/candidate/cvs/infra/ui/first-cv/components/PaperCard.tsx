@@ -1,12 +1,12 @@
 import { Maximize2Icon } from "lucide-react";
 
+import { PaperLoader } from "@/components/feedback/Loaders";
 import {
   Sheet,
   SheetContent,
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { CvPaper } from "@/modules/candidate/documents/infra/ui/components/CvPaper";
 import { useCvPaperSettings } from "@/modules/candidate/documents/infra/ui/components/useCvPaperSettings";
@@ -18,7 +18,8 @@ export function PaperCard({ document }: { document: CvDocument }) {
   const { formatMessage } = useI18n();
   const paper = useCvPaperSettings();
   const label = formatMessage({ id: "firstCv.paperLabel" });
-  if (!paper.options) return <Skeleton className="h-60 rounded-2xl" />;
+  if (!paper.options)
+    return <PaperLoader className="aspect-auto h-60 rounded-2xl" />;
 
   const sheet = (
     <CvPaper

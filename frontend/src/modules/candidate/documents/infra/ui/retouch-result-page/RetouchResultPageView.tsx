@@ -1,11 +1,11 @@
 import { CameraIcon, CheckIcon } from "lucide-react";
 
+import { PageLoader, PaperLoader } from "@/components/feedback/Loaders";
 import { AppShellActionBar } from "@/components/app-shell";
 import { RetouchPhotoIllustration } from "@/components/illustrations";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { QueryError } from "@/components/ui/query-error";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
@@ -29,12 +29,7 @@ export function RetouchResultPageView() {
   }
 
   if (page.isLoading) {
-    return (
-      <section className="flex flex-1 flex-col gap-3">
-        <Skeleton className="h-10 w-full rounded-xl" />
-        <Skeleton className="aspect-[595/842] w-full" />
-      </section>
-    );
+    return <PageLoader label={formatMessage({ id: "loading.photo" })} />;
   }
 
   if (!page.version) {
@@ -100,7 +95,7 @@ export function RetouchResultPageView() {
               label={formatMessage({ id: "documents.retouchResult.title" })}
             />
           ) : (
-            <Skeleton className="aspect-[595/842] w-full" />
+            <PaperLoader />
           )}
         </div>
       </div>
@@ -116,7 +111,9 @@ export function RetouchResultPageView() {
           type="button"
           size="lg"
           className="w-full md:w-auto md:px-8"
-          disabled={page.pending}
+          pendingLabel={
+            page.pending && formatMessage({ id: "loading.photoSave" })
+          }
           onClick={page.keepShown}
         >
           <CheckIcon aria-hidden="true" />

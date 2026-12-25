@@ -11,6 +11,8 @@ import { buttonVariants } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
 import { candidatePaths } from "../../../../routes/candidateRoutes";
+import { IMPORT_STAGES } from "../../../models/firstCvFlow";
+import { FirstCvScreen } from "../first-cv/components/FirstCvScreen";
 import { OptionCard } from "../first-cv/components/OptionCard";
 import { StepActions } from "../first-cv/components/StepActions";
 import { useImportPage } from "./useImportPage";
@@ -45,7 +47,22 @@ export function ImportPageView() {
   ] as const;
 
   return (
-    <section className="flex flex-1 flex-col gap-3">
+    <FirstCvScreen
+      title={formatMessage({ id: "firstCv.importTitle" })}
+      rail={{ stages: IMPORT_STAGES, current: 0 }}
+      actions={
+        <StepActions
+          label={formatMessage({ id: "cvs.import.start", values: { cost } })}
+          missing={
+            page.file ? null : formatMessage({ id: "cvs.import.missing" })
+          }
+          isBlocked={!page.canStart}
+          pending={page.pending}
+          pendingLabel={formatMessage({ id: "loading.importCv" })}
+          onContinue={page.start}
+        />
+      }
+    >
       <div className="flex flex-col gap-1">
         <h2 className="text-[1.375rem] leading-tight">
           {formatMessage({ id: "cvs.import.title" })}
@@ -142,14 +159,6 @@ export function ImportPageView() {
           <AlertDescription>{page.errorMessage}</AlertDescription>
         </Alert>
       )}
-
-      <StepActions
-        label={formatMessage({ id: "cvs.import.start", values: { cost } })}
-        missing={page.file ? null : formatMessage({ id: "cvs.import.missing" })}
-        isBlocked={!page.canStart}
-        pending={page.pending}
-        onContinue={page.start}
-      />
-    </section>
+    </FirstCvScreen>
   );
 }

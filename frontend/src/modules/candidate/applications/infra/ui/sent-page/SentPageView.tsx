@@ -1,10 +1,10 @@
 import { PlusIcon, SendIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 
+import { PageLoader } from "@/components/feedback/Loaders";
 import { AppShellActionBar } from "@/components/app-shell";
 import { buttonVariants } from "@/components/ui/button";
 import { QueryError } from "@/components/ui/query-error";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
 import { DateBlock } from "../components/DateBlock";
@@ -25,7 +25,7 @@ export function SentPageView() {
       />
     );
   if (page.isLoading || !page.ticket)
-    return <Skeleton className="h-96 rounded-2xl" />;
+    return <PageLoader label={formatMessage({ id: "loading.application" })} />;
 
   const { ticket } = page;
   return (

@@ -8,6 +8,8 @@ import { LanguageProvider } from "@/app/providers/LanguageProvider";
 import { ThemeProvider } from "@/app/providers/ThemeProvider";
 import { persistor, store } from "@/app/store/create-store";
 
+import { AppLoader } from "@/components/feedback/Loaders";
+
 import App from "./App";
 import "./index.css";
 
@@ -19,7 +21,7 @@ createRoot(document.getElementById("root")!).render(
     <ThemeProvider>
       <LanguageProvider>
         <Provider store={store}>
-          <PersistGate loading={null} persistor={persistor}>
+          <PersistGate loading={<AppLoader />} persistor={persistor}>
             <App appStore={store} />
           </PersistGate>
         </Provider>

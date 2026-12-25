@@ -2,8 +2,6 @@ using System.Text;
 using System.Text.RegularExpressions;
 
 using CvIa.Domain.JobApplications.Errors;
-using CvIa.Domain.JobOffers;
-using CvIa.Domain.JobOffers.Errors;
 
 namespace CvIa.Domain.JobApplications;
 
@@ -15,10 +13,6 @@ public static partial class ApplicationRules
     public const int MaxNote = 2_000;
     public const int MaxFollowUps = 3;
 
-    /// <summary>UC-090 R7 : e-mails sur les dernières 24 heures, par compte.</summary>
-    public const int DailyEmails = 10;
-
-    public static readonly TimeSpan DailyWindow = TimeSpan.FromHours(24);
     public static readonly TimeSpan MinBetweenSends = TimeSpan.FromHours(24);
     public static readonly TimeSpan FollowUpAfter = TimeSpan.FromDays(7);
     public static readonly TimeSpan InterviewWindow = TimeSpan.FromDays(366);
@@ -34,18 +28,9 @@ public static partial class ApplicationRules
     public static bool IsFollowUpDue(string stage, int sends, DateTimeOffset lastSentAt, DateTimeOffset now) =>
         stage == ApplicationStages.Sent && sends <= MaxFollowUps && now - lastSentAt >= FollowUpAfter;
 
-    /// <summary>UC-090 R7 : refuse le 11e e-mail des dernières 24 heures.</summary>
-    public static void CheckDailyLimit(int emailsInWindow)
-    {
-        if (emailsInWindow >= DailyEmails)
-        {
-            throw new ApplicationDailyLimit();
-        }
-    }
-
     /// <summary>
     /// R5 : un seul destinataire. E-mail : une adresse simple, sans rien qui en ajouterait une autre. WhatsApp : un numéro international, ou
-    /// vide (le candidat choisit le contact dans WhatsApp). Leur site : une page web publique, ou vide.
+    /// vide (le candidat choisit le contact dans WhatsApp). Rien ne part plus par leur site.
     /// </summary>
     public static string CheckRecipient(ApplicationChannel channel, string recipient)
     {
@@ -59,27 +44,23 @@ public static partial class ApplicationRules
                 clean = PhoneSeparators().Replace(clean, "");
                 return clean.Length == 0 || Phone().IsMatch(clean) ? clean : throw new ApplicationRecipientInvalid();
             default:
-                try
-                {
-                    return clean.Length == 0 ? "" : JobOfferLinks.Normalize(clean);
-                }
-                catch (JobOfferLinkInvalid)
-                {
-                    throw new ApplicationRecipientInvalid();
-                }
+                throw new ApplicationRecipientInvalid();
         }
     }
 
-    /// <summary>Le message nettoyé. Un e-mail a un objet, sur une seule ligne ; les autres canaux n'en ont pas.</summary>
+    /// <summary>Le message nettoyé. Un e-mail a un objet, sur une seule ligne ; WhatsApp n'en a pas.</summary>
     public static ApplicationMessage CheckMessage(ApplicationChannel channel, string subject, string body)
     {
-        var cleanSubject = channel == ApplicationChannel.Email ? Lines(subject).Replace('\n', ' ') : "";
+        var cleanSubject = channel == ApplicationChannel.Email ? OneLine(subject) : "";
         var cleanBody = Lines(body);
         var valid = cleanSubject.Length <= MaxSubject
             && (channel != ApplicationChannel.Email || cleanSubject.Length > 0)
             && cleanBody.Length is > 0 and <= MaxBody;
         return valid ? new ApplicationMessage(cleanSubject, cleanBody) : throw new ApplicationMessageInvalid();
     }
+
+    /// <summary>Le même nettoyage que <see cref="Lines"/>, sur une seule ligne.</summary>
+    public static string OneLine(string text) => Lines(text).Replace('\n', ' ');
 
     /// <summary>Un texte libre sans caractère de contrôle, invisible ni de direction ; deux lignes vides de suite au plus.</summary>
     public static string Lines(string text)

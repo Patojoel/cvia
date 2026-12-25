@@ -71,37 +71,28 @@ export const applicationsEnLang: Record<
   "applications.compose.toPhone": "WhatsApp number",
   "applications.compose.toPhoneHint":
     "With the country code, for example +237. Empty: you choose the contact in WhatsApp.",
-  "applications.compose.toSite": "Address of their page",
-  "applications.compose.toSiteHint":
-    "Your message is copied and your CV downloaded: just drop them into their form.",
   "applications.compose.emailMissing":
     "The offer gives no address. Write the employer's one.",
   "applications.compose.invalidEmail":
     "One address only, like jobs@company.cm.",
   "applications.compose.invalidPhone":
     "Write the number with its country code, like +237 6 99 00 00 00.",
-  "applications.compose.invalidSite": "The address starts with https://.",
   "applications.compose.subject": "Subject",
   "applications.compose.message": "Message",
   "applications.compose.adaptedCv": "Tailored CV",
   "applications.compose.globalCv": "Main CV",
   "applications.compose.letter": "Letter",
-  "applications.compose.consent": "Nothing leaves without your say.",
-  "applications.compose.replyTo": "The answer will arrive at {email}.",
-  "applications.compose.noEmailTitle": "Confirm your email first",
-  "applications.compose.noEmailText":
-    "The employer must be able to answer you. Add your address in your profile, or apply by WhatsApp.",
-  "applications.compose.noEmailAction": "Add my email",
-  "applications.compose.send": "Send my application",
-  "applications.compose.sendFollowUp": "Send my follow-up",
-  "applications.compose.openWhatsApp": "Open WhatsApp",
-  "applications.compose.openSite": "Open their page",
-  "applications.compose.prepare": "Copy and download",
-  "applications.compose.markSent": "I sent it",
+  "applications.compose.consent":
+    "Nothing leaves from here: you are the one who sends it.",
+  "applications.compose.openEmail": "Open my email",
+  "applications.compose.openOffer": "Look in the job ad",
+  "applications.compose.openGmail": "Nothing opened? Write it in Gmail",
+  "applications.compose.preparedEmail":
+    "{files, plural, one {Your CV is downloaded: attach it to the email.} other {Your CV and your letter are downloaded: attach them to the email.}} Once the email is sent, come back and tap “I sent it”.",
   "applications.compose.preparedWhatsApp":
-    "Your CV is downloaded: attach it to the chat. Then come back and tap “I sent it”.",
-  "applications.compose.preparedSite":
-    "Your message is copied and your CV downloaded. Then come back and tap “I sent it”.",
+    "{files, plural, one {Your CV is downloaded: attach it to the chat.} other {Your CV and your letter are downloaded: attach them to the chat.}} Then come back and tap “I sent it”.",
+  "applications.compose.openWhatsApp": "Open WhatsApp",
+  "applications.compose.markSent": "I sent it",
   "applications.compose.shared":
     "Once the message is gone, tap “I sent it” to follow this application.",
   "applications.compose.fileFailed":
@@ -170,18 +161,10 @@ export const applicationsEnLang: Record<
     "This application no longer exists. Go back to the list.",
   "applications.errors.APPLICATION_ALREADY_EXISTS":
     "You have already applied for this job. Open it in your applications to follow up.",
-  "applications.errors.APPLICATION_EMAIL_NOT_VERIFIED":
-    "Confirm your email in your profile first: the employer must be able to answer you.",
   "applications.errors.APPLICATION_RECIPIENT_INVALID":
     "This recipient is not valid. Correct it, then try again.",
   "applications.errors.APPLICATION_MESSAGE_INVALID":
     "The message is empty or too long (4,000 characters at most).",
-  "applications.errors.APPLICATION_DAILY_LIMIT":
-    "You sent 10 emails in 24 hours, which is the limit. Try again tomorrow, or apply by WhatsApp.",
-  "applications.errors.APPLICATION_NOT_SENT":
-    "The email could not leave. Your message is kept: try again in a moment.",
-  "applications.errors.APPLICATION_SEND_UNCERTAIN":
-    "We do not know whether the email left. Wait a few minutes before trying again, so it is not sent twice.",
   "applications.errors.APPLICATION_CLOSED":
     "The employer has already answered: there is nothing left to follow up.",
   "applications.errors.FOLLOW_UP_TOO_SOON":

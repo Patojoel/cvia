@@ -5,6 +5,7 @@ import {
   Trash2Icon,
 } from "lucide-react";
 
+import { PaperLoader } from "@/components/feedback/Loaders";
 import {
   AppShellActionBar,
   AppShellHeaderTitle,
@@ -19,7 +20,6 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { CvPaper } from "@/modules/candidate/documents/infra/ui/components/CvPaper";
@@ -122,7 +122,10 @@ export function CvStudioView({ target }: { target: StudioTarget }) {
             type="button"
             size="lg"
             className="px-7"
-            disabled={!studio.dirty || studio.saving}
+            disabled={!studio.dirty}
+            pendingLabel={
+              studio.saving && formatMessage({ id: "loading.save" })
+            }
             onClick={studio.save}
           >
             <CheckIcon aria-hidden="true" />
@@ -145,8 +148,7 @@ function Paper({
   highlight?: boolean;
 }) {
   const { formatMessage } = useI18n();
-  if (!studio.paper.options)
-    return <Skeleton className="aspect-[595/842] w-full" />;
+  if (!studio.paper.options) return <PaperLoader />;
   return (
     <CvPaper
       document={studio.document}
@@ -209,7 +211,9 @@ function LeaveSheet({ studio }: { studio: CvStudioBehavior }) {
           <Button
             type="button"
             size="lg"
-            disabled={studio.saving}
+            pendingLabel={
+              studio.saving && formatMessage({ id: "loading.save" })
+            }
             onClick={() => void studio.leave.saveAndLeave()}
           >
             <CheckIcon aria-hidden="true" />

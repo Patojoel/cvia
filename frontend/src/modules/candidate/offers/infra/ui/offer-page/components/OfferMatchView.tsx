@@ -1,12 +1,12 @@
 import { FilePlusIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 
+import { BlockLoader } from "@/components/feedback/Loaders";
 import { Busy } from "@/components/feedback/Busy";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { PillList } from "@/components/ui/pill";
 import { Progress } from "@/components/ui/progress";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
 import { scoreTone } from "../../../../../cvs/models/TailoredCv";
@@ -17,7 +17,8 @@ export function OfferMatchView({ offerId }: { offerId: string }) {
   const { formatMessage } = useI18n();
   const view = useOfferMatch(offerId);
 
-  if (view.isLoading) return <Skeleton className="h-32 w-full rounded-xl" />;
+  if (view.isLoading)
+    return <BlockLoader label={formatMessage({ id: "loading.match" })} />;
 
   if (view.noGlobalCv)
     return (
@@ -43,7 +44,9 @@ export function OfferMatchView({ offerId }: { offerId: string }) {
           <Button
             variant="outline"
             onClick={view.retry}
-            disabled={view.isRetrying}
+            pendingLabel={
+              view.isRetrying && formatMessage({ id: "loading.retry" })
+            }
           >
             {formatMessage({ id: "common.retry" })}
           </Button>

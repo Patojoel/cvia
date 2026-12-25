@@ -39,6 +39,7 @@ internal static class RateLimitingExtensions
             limiter.AddPolicy(RateLimitPolicies.JobOffersPerUser, context => PerUser(context, settings.Value.JobOffersPerUserPerHour, TimeSpan.FromHours(1)));
             limiter.AddPolicy(RateLimitPolicies.OfferComparisonsPerUser, context => PerUser(context, settings.Value.OfferComparisonsPerUserPerHour, TimeSpan.FromHours(1)));
             limiter.AddPolicy(RateLimitPolicies.AssistantPerUser, context => PerUser(context, settings.Value.AssistantRequestsPerUserPerHour, TimeSpan.FromHours(1)));
+            limiter.AddPolicy(RateLimitPolicies.JobChoicesPerUser, context => PerUser(context, settings.Value.JobChoicesPerUserPerHour, TimeSpan.FromHours(1)));
             limiter.AddPolicy(RateLimitPolicies.DocumentsPerUser, context => PerUser(context, settings.Value.DocumentRequestsPerUserPerHour, TimeSpan.FromHours(1)));
             limiter.AddPolicy(RateLimitPolicies.CvEditsPerUser, context => PerUser(context, settings.Value.CvEditsPerUserPerHour, TimeSpan.FromHours(1)));
             limiter.AddPolicy(RateLimitPolicies.ApplicationsPerUser, context => PerUser(context, settings.Value.ApplicationsPerUserPerHour, TimeSpan.FromHours(1)));
@@ -114,7 +115,7 @@ internal static class RateLimitingExtensions
     private static TimeSpan WindowOf(HttpContext context) =>
         context.GetEndpoint()?.Metadata.GetMetadata<EnableRateLimitingAttribute>()?.PolicyName is RateLimitPolicies.OtpPerIp or RateLimitPolicies.EmailPerUser or RateLimitPolicies.PaymentsPerUser
                 or RateLimitPolicies.AiJobsPerUser or RateLimitPolicies.JobOffersPerUser or RateLimitPolicies.AssistantPerUser or RateLimitPolicies.DocumentsPerUser
-                or RateLimitPolicies.CvEditsPerUser or RateLimitPolicies.ApplicationsPerUser or RateLimitPolicies.OfferComparisonsPerUser
+                or RateLimitPolicies.CvEditsPerUser or RateLimitPolicies.ApplicationsPerUser or RateLimitPolicies.OfferComparisonsPerUser or RateLimitPolicies.JobChoicesPerUser
             ? TimeSpan.FromHours(1)
             : TimeSpan.FromMinutes(1);
 

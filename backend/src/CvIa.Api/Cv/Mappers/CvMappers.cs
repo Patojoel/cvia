@@ -7,6 +7,7 @@ using CvIa.Application.Cv.Commands.RequestCvImprovement;
 using CvIa.Application.Cv.Commands.RequestPhotoRetouch;
 using CvIa.Application.Cv.Commands.RewriteText;
 using CvIa.Application.Cv.Commands.SaveCvDraft;
+using CvIa.Application.Cv.Commands.SuggestJobChoices;
 using CvIa.Application.Cv.Ports;
 using CvIa.Application.Cv.Queries.GetMyCvPhoto;
 using CvIa.Application.Cv.Queries.GetMyCvPhotoImage;
@@ -26,6 +27,9 @@ internal static class CvMappers
         new(user.UserId, importId, body.Document);
 
     // La validation de la requête n'a laissé passer que les deux genres connus.
+    public static SuggestJobChoicesCommand ToCommand(SuggestJobChoicesRequest body, ICurrentUser user) =>
+        new(user.UserId, body.Title, body.Language);
+
     public static RewriteTextCommand ToCommand(RewriteTextRequest body, ICurrentUser user) =>
         new(user.UserId, body.Text, body.Kind == "summary" ? RewriteKind.Summary : RewriteKind.Missions, body.Language);
 

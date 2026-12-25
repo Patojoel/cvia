@@ -156,6 +156,18 @@ public sealed class ChatClientCvAssistantTests : IDisposable
         await Assert.ThrowsAsync<AiOutputRejected>(() => Assistant().TailorLines(cv, TailoringSteps.Skills, request, TestContext.Current.CancellationToken));
     }
 
+    [Fact]
+    public async Task UC093_R6_only_the_job_the_country_and_the_language_are_sent()
+    {
+        _chat.Answer("""{"tasks":["Suivre les livraisons"],"skills":["Excel"],"degrees":["Licence en logistique"]}""");
+
+        var choices = await Assistant().SuggestForJob(JobChoicesRules.SubjectOf("CM", "fr", "Logisticien")!, TestContext.Current.CancellationToken);
+
+        Assert.Equal(["Suivre les livraisons"], choices.Tasks);
+        Assert.Equal("<donnees>\nLogisticien\n</donnees>", _chat.LastMessages![1].Text);
+        Assert.Contains("CM", _chat.LastMessages![0].Text, StringComparison.Ordinal);
+    }
+
     private sealed class FakeChatClient : IChatClient
     {
         private string _answer = "";

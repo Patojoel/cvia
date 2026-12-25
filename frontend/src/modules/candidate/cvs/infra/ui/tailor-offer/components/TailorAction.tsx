@@ -4,7 +4,6 @@ import { Link } from "react-router-dom";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Pill } from "@/components/ui/pill";
-import { Spinner } from "@/components/ui/spinner";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
 import type { TailorOfferBehavior } from "../useTailorOffer";
@@ -68,7 +67,9 @@ export function TailorAction({ tailor }: { tailor: TailorOfferBehavior }) {
         <Button
           variant="ghost"
           className="w-full text-primary md:w-auto"
-          disabled={tailor.sending}
+          pendingLabel={
+            tailor.sending && formatMessage({ id: "loading.adapt" })
+          }
           onClick={tailor.generate}
         >
           {formatMessage({
@@ -124,23 +125,22 @@ export function GenerateButton({
       size="lg"
       variant={variant}
       className={`${WIDE} md:order-2`}
-      disabled={tailor.sending || tailor.isComparing || !tailor.canAfford}
+      disabled={!tailor.canAfford}
+      pendingLabel={
+        tailor.isComparing
+          ? formatMessage({ id: "tailoring.comparing.cta" })
+          : tailor.sending && formatMessage({ id: "loading.adapt" })
+      }
       onClick={tailor.generate}
       aria-describedby={secondary ? undefined : "tailor-balance"}
     >
-      {tailor.sending || tailor.isComparing ? (
-        <Spinner />
-      ) : (
-        <FilePenLineIcon aria-hidden="true" />
-      )}
+      <FilePenLineIcon aria-hidden="true" />
       {formatMessage({
-        id: tailor.isComparing
-          ? "tailoring.comparing.cta"
-          : secondary
-            ? "tailoring.cta.again"
-            : tailor.withLetter
-              ? "tailoring.cta.tailorWithLetter"
-              : "tailoring.cta.tailor",
+        id: secondary
+          ? "tailoring.cta.again"
+          : tailor.withLetter
+            ? "tailoring.cta.tailorWithLetter"
+            : "tailoring.cta.tailor",
       })}
       <Pill tone="highlight">
         {formatMessage({ id: "cvs.cost", values: { count: tailor.cost } })}

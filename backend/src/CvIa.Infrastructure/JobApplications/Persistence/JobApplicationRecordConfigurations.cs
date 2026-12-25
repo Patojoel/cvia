@@ -10,6 +10,8 @@ namespace CvIa.Infrastructure.JobApplications.Persistence;
 
 internal sealed class JobApplicationRecordConfiguration : IEntityTypeConfiguration<JobApplicationRecord>
 {
+    public const string OnePerOfferIndex = "ux_job_applications_user_offer";
+
     public void Configure(EntityTypeBuilder<JobApplicationRecord> builder)
     {
         builder.ToTable("job_applications");
@@ -23,7 +25,7 @@ internal sealed class JobApplicationRecordConfiguration : IEntityTypeConfigurati
         builder.Property(a => a.Version).HasColumnType("integer").IsConcurrencyToken();
 
         // UC-090 R2 : une candidature par offre ; l'index sert aussi à la liste du compte.
-        builder.HasIndex(a => new { a.UserId, a.OfferId }).IsUnique().HasDatabaseName("ux_job_applications_user_offer");
+        builder.HasIndex(a => new { a.UserId, a.OfferId }).IsUnique().HasDatabaseName(OnePerOfferIndex);
         builder.HasIndex(a => a.OfferId).HasDatabaseName("ix_job_applications_offer");
         builder.HasIndex(a => a.TailoredCvId).HasDatabaseName("ix_job_applications_tailored_cv");
         builder.HasOne<UserRecord>().WithMany().HasForeignKey(a => a.UserId).OnDelete(DeleteBehavior.Cascade);

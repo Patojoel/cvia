@@ -48,6 +48,16 @@ public sealed class ApplicationMessagesTests
     }
 
     [Fact]
+    public void A_job_title_from_a_trapped_offer_adds_no_line_and_no_invisible_character()
+    {
+        var trapped = (Facts with { OfferTitle = "Comptable\r\nBcc: autre@mail.cm\u202E", MatchedSkills = ["Sa\u200Bge\n"] }).Clean();
+
+        Assert.Equal("Candidature : Comptable Bcc: autre@mail.cm, Awa Ngono", ApplicationMessages.Subject(trapped));
+        Assert.Equal(["Sage"], trapped.MatchedSkills);
+        Assert.DoesNotContain('\u202E', ApplicationMessages.WhatsApp(trapped));
+    }
+
+    [Fact]
     public void An_english_offer_gets_an_english_message()
     {
         var english = Facts with { IsEnglish = true, OfferTitle = "Accountant", IsCurrentJob = false, MatchedSkills = ["Sage"] };

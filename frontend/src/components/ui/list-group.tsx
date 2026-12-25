@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 
+import { MascotFace } from "@/components/mascot";
 import { cn } from "@/shared/lib/utils";
 
 import { tileToneClassName, type TileTone } from "./tile-tone";
@@ -88,8 +89,10 @@ function ListRowBody({
   );
 }
 
-type ListRowProps = ListRowBodyProps &
-  Omit<ComponentProps<"button">, "title" | "value">;
+type ListRowProps = ListRowBodyProps & {
+  /** L'action est en cours : la mascotte et ce texte remplacent la ligne. */
+  pendingLabel?: string | false | null;
+} & Omit<ComponentProps<"button">, "title" | "value">;
 
 /** Ligne cliquable d'une `ListGroup`. */
 function ListRow({
@@ -100,25 +103,39 @@ function ListRow({
   trailing,
   tone,
   iconTone,
+  pendingLabel,
+  disabled,
   className,
   ...props
 }: ListRowProps) {
+  const isPending = !!pendingLabel;
   return (
     <li className="not-last:border-b">
       <button
         type="button"
+        aria-busy={isPending || undefined}
+        disabled={disabled || isPending}
         className={cn(listRowClassName, className)}
         {...props}
       >
-        <ListRowBody
-          icon={icon}
-          title={title}
-          description={description}
-          value={value}
-          trailing={trailing}
-          tone={tone}
-          iconTone={iconTone}
-        />
+        {isPending ? (
+          <>
+            <MascotFace className="-mx-1" />
+            <span aria-live="polite" className="text-sm font-medium">
+              {pendingLabel}
+            </span>
+          </>
+        ) : (
+          <ListRowBody
+            icon={icon}
+            title={title}
+            description={description}
+            value={value}
+            trailing={trailing}
+            tone={tone}
+            iconTone={iconTone}
+          />
+        )}
       </button>
     </li>
   );

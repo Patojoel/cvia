@@ -9,10 +9,10 @@ import {
 import { lazy, Suspense } from "react";
 import { Link } from "react-router-dom";
 
+import { BlockLoader } from "@/components/feedback/Loaders";
 import { AppShellHeaderAction, AppShellHero } from "@/components/app-shell";
 import { QueryError } from "@/components/ui/query-error";
 import { useSidebar } from "@/components/ui/sidebar";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Tile, TileGrid } from "@/components/ui/tile-grid";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { ServiceStatusNotice } from "@/modules/system/status/infra/ui/service-status/ServiceStatusNotice";
@@ -70,7 +70,11 @@ export function HomePageView() {
       >
         <LatestCvs latest={home.latest} />
         {showCvCard && home.globalCv && (
-          <Suspense fallback={<Skeleton className="h-56 rounded-2xl" />}>
+          <Suspense
+            fallback={
+              <BlockLoader label={formatMessage({ id: "loading.cv" })} />
+            }
+          >
             <HomeGlobalCvCard globalCv={home.globalCv} />
           </Suspense>
         )}
@@ -144,7 +148,8 @@ function Tiles({ home }: { home: HomePageBehavior }) {
 function LatestCvs({ latest }: { latest: HomePageBehavior["latest"] }) {
   const { formatMessage } = useI18n();
 
-  if (latest.isLoading) return <Skeleton className="h-40 rounded-2xl" />;
+  if (latest.isLoading)
+    return <BlockLoader label={formatMessage({ id: "loading.cvs" })} />;
   if (latest.isError)
     return (
       <QueryError

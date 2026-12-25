@@ -96,7 +96,7 @@ export const authCacheInvalidations = [
 - Chaque écran ou bloc interactif = `<Feature>View.tsx` (présentation) + `use<Feature>.ts` (comportement), qui exporte `type <Feature>Behavior = ReturnType<typeof use<Feature>>` (skill `frontend-feature-hooks`).
 - **Aucune règle métier dans le JSX** : elle vit dans `models/` (fonction pure, testée).
 - Hooks partagés à réutiliser : `useCountryName` (`lib/i18n/hooks`, nom de pays par `Intl.DisplayNames`), `useCountdown` (`shared/hooks`, délai de renvoi d'un code). Un ref DOM (focus) reste dans la vue et se passe au hook : un hook ne rend jamais un ref dans son objet (règle `react-hooks/refs`).
-- 4 états, toujours (skill `frontend-components`) : 1er chargement `Skeleton` ; relecture `Busy` ; erreur `QueryError` avec « Réessayer » ; vide `Empty` avec l'action suivante.
+- 4 états, toujours (skill `frontend-components`) : 1er chargement par la mascotte (`PageLoader`, `BlockLoader`…) ; relecture `Busy` ; erreur `QueryError` avec « Réessayer » ; vide `Empty` avec l'action suivante.
 - Une action principale par écran, en bas (`AppShellActionBar`) ; **coût en crédits sur chaque bouton payant, avant le clic**.
 - Tailles tactiles 44 px minimum, champs de 48 px en texte 16 px ; contrastes AA.
 - Les informations secondaires se replient (`accordion`), les choix en onglets (`tabs`), les réglages en listes groupées (`list-group`).

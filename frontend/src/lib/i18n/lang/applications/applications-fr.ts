@@ -67,37 +67,28 @@ export const applicationsFrLang = {
   "applications.compose.toPhone": "Numéro WhatsApp",
   "applications.compose.toPhoneHint":
     "Avec l'indicatif, par exemple +237. Vide : vous choisissez le contact dans WhatsApp.",
-  "applications.compose.toSite": "Adresse de leur page",
-  "applications.compose.toSiteHint":
-    "Votre message est copié et votre CV téléchargé : il reste à les déposer dans leur formulaire.",
   "applications.compose.emailMissing":
     "L'annonce ne donne pas d'adresse. Écrivez celle de l'employeur.",
   "applications.compose.invalidEmail":
     "Une seule adresse, comme recrutement@entreprise.cm.",
   "applications.compose.invalidPhone":
     "Écrivez le numéro avec son indicatif, comme +237 6 99 00 00 00.",
-  "applications.compose.invalidSite": "L'adresse commence par https://.",
   "applications.compose.subject": "Objet",
   "applications.compose.message": "Message",
   "applications.compose.adaptedCv": "CV adapté",
   "applications.compose.globalCv": "CV global",
   "applications.compose.letter": "Lettre",
-  "applications.compose.consent": "Rien ne part sans votre accord.",
-  "applications.compose.replyTo": "La réponse arrivera à {email}.",
-  "applications.compose.noEmailTitle": "Confirmez d'abord votre e-mail",
-  "applications.compose.noEmailText":
-    "L'employeur doit pouvoir vous répondre. Ajoutez votre adresse dans votre profil, ou postulez par WhatsApp.",
-  "applications.compose.noEmailAction": "Ajouter mon e-mail",
-  "applications.compose.send": "Envoyer ma candidature",
-  "applications.compose.sendFollowUp": "Envoyer ma relance",
-  "applications.compose.openWhatsApp": "Ouvrir WhatsApp",
-  "applications.compose.openSite": "Ouvrir leur page",
-  "applications.compose.prepare": "Copier et télécharger",
-  "applications.compose.markSent": "C'est envoyé",
+  "applications.compose.consent":
+    "Rien ne part d'ici : c'est vous qui envoyez.",
+  "applications.compose.openEmail": "Ouvrir mon e-mail",
+  "applications.compose.openOffer": "Chercher dans l'annonce",
+  "applications.compose.openGmail": "Rien ne s'est ouvert ? Écrire dans Gmail",
+  "applications.compose.preparedEmail":
+    "{files, plural, one {Votre CV est téléchargé : joignez-le à l'e-mail.} other {Votre CV et votre lettre sont téléchargés : joignez-les à l'e-mail.}} Une fois l'e-mail envoyé, revenez toucher « C'est envoyé ».",
   "applications.compose.preparedWhatsApp":
-    "Votre CV est téléchargé : joignez-le dans la conversation. Revenez ensuite toucher « C'est envoyé ».",
-  "applications.compose.preparedSite":
-    "Votre message est copié et votre CV téléchargé. Revenez ensuite toucher « C'est envoyé ».",
+    "{files, plural, one {Votre CV est téléchargé : joignez-le dans la conversation.} other {Votre CV et votre lettre sont téléchargés : joignez-les dans la conversation.}} Revenez ensuite toucher « C'est envoyé ».",
+  "applications.compose.openWhatsApp": "Ouvrir WhatsApp",
+  "applications.compose.markSent": "C'est envoyé",
   "applications.compose.shared":
     "Une fois le message parti, touchez « C'est envoyé » pour suivre cette candidature.",
   "applications.compose.fileFailed":
@@ -167,18 +158,10 @@ export const applicationsFrLang = {
     "Cette candidature n'existe plus. Revenez à la liste.",
   "applications.errors.APPLICATION_ALREADY_EXISTS":
     "Vous avez déjà postulé à cette offre. Ouvrez-la dans vos candidatures pour relancer.",
-  "applications.errors.APPLICATION_EMAIL_NOT_VERIFIED":
-    "Confirmez d'abord votre e-mail dans votre profil : l'employeur doit pouvoir vous répondre.",
   "applications.errors.APPLICATION_RECIPIENT_INVALID":
     "Ce destinataire n'est pas valable. Corrigez-le, puis réessayez.",
   "applications.errors.APPLICATION_MESSAGE_INVALID":
     "Le message est vide ou trop long (4 000 caractères au plus).",
-  "applications.errors.APPLICATION_DAILY_LIMIT":
-    "Vous avez envoyé 10 e-mails en 24 heures, c'est la limite. Réessayez demain, ou postulez par WhatsApp.",
-  "applications.errors.APPLICATION_NOT_SENT":
-    "L'e-mail n'a pas pu partir. Votre message est gardé : réessayez dans un instant.",
-  "applications.errors.APPLICATION_SEND_UNCERTAIN":
-    "Nous ne savons pas si l'e-mail est parti. Attendez quelques minutes avant de réessayer, pour ne pas l'envoyer deux fois.",
   "applications.errors.APPLICATION_CLOSED":
     "L'employeur a déjà répondu : il n'y a plus rien à relancer.",
   "applications.errors.FOLLOW_UP_TOO_SOON":

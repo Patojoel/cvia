@@ -2,6 +2,7 @@ import { applicationsEnLang } from "./applications/applications-en";
 import { authEnLang } from "./auth/auth-en";
 import { creditsEnLang } from "./credits/credits-en";
 import { cvsEnLang } from "./cvs/cvs-en";
+import { loadingEnLang } from "./loading/loading-en";
 import { offersEnLang } from "./offers/offers-en";
 import { tailoringEnLang } from "./tailoring/tailoring-en";
 import { firstCvEnLang } from "./first-cv/first-cv-en";
@@ -26,5 +27,6 @@ export const EN_LOCALE_MESSAGE: Record<LocalMessage, string> = {
   ...firstCvEnLang,
   ...documentsEnLang,
   ...offersEnLang,
+  ...loadingEnLang,
   ...tailoringEnLang,
 };

@@ -1,13 +1,9 @@
-import {
-  CircleAlertIcon,
-  MailCheckIcon,
-  MailIcon,
-  RotateCwIcon,
-} from "lucide-react";
+import { MailIcon, RotateCwIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 
+import { Mascot } from "@/components/mascot";
+import { PageLoader } from "@/components/feedback/Loaders";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Spinner } from "@/components/ui/spinner";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { CANDIDATE_ROUTES } from "@/modules/candidate/routes/candidateRoutes";
 
@@ -27,18 +23,15 @@ export function EmailConfirmView() {
       <meta name="referrer" content="no-referrer" />
 
       {confirmation.step === "checking" && (
-        <p
-          role="status"
-          className="flex items-center gap-2 text-muted-foreground"
-        >
-          <Spinner aria-hidden="true" />
-          {formatMessage({ id: "auth.emailConfirm.checking" })}
-        </p>
+        <PageLoader
+          mood="read"
+          label={formatMessage({ id: "auth.emailConfirm.checking" })}
+        />
       )}
 
       {confirmation.step === "confirmed" && (
         <>
-          <MailCheckIcon aria-hidden="true" className="size-12 text-primary" />
+          <Mascot mood="yes" className="w-36" />
           <h1 className="text-xl">
             {formatMessage({ id: "auth.emailConfirm.successTitle" })}
           </h1>
@@ -50,10 +43,7 @@ export function EmailConfirmView() {
 
       {confirmation.step === "failed" && (
         <>
-          <CircleAlertIcon
-            aria-hidden="true"
-            className="size-12 text-destructive"
-          />
+          <Mascot mood="sorry" className="w-36" />
           <h1 className="text-xl">
             {formatMessage({ id: "auth.emailConfirm.failedTitle" })}
           </h1>

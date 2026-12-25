@@ -75,6 +75,7 @@ export function useLetterPage() {
   const [draft, setDraft] = useState<string | null>(null);
   const [pending, setPending] = useState<Pending>(null);
   const [copied, setCopied] = useState(false);
+  const [restoringId, setRestoringId] = useState<string | null>(null);
   const [error, setError] = useState<ErrorState | null>(null);
 
   // 4. Valeurs dérivées
@@ -145,6 +146,7 @@ export function useLetterPage() {
   };
 
   const restore = async (versionId: string) => {
+    setRestoringId(versionId);
     setPending("restore");
     setError(null);
     const result = await dispatch(
@@ -252,6 +254,8 @@ export function useLetterPage() {
         }),
         canRestore: canRestoreVersion(versions, version.id),
       })),
+      /** La ligne en train de revenir. */
+      restoringId: pending === "restore" ? restoringId : null,
       restore: (versionId: string) => void restore(versionId),
     },
   };

@@ -148,6 +148,79 @@ public sealed class FirstCvTests(PostgresFixture postgres) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task UC093_R1_R5_a_written_job_gives_its_choices_and_the_assistant_is_asked_once_for_everyone()
+    {
+        var access = await SignUp();
+        var other = await SignUp("698765432");
+
+        using var first = await Send(access, HttpMethod.Post, CvUrl + "/choices/job", Job("Logisticien"));
+        using var second = await Send(other, HttpMethod.Post, CvUrl + "/choices/job", Job(" LOGISTICIEN"));
+
+        Assert.Equal(HttpStatusCode.OK, first.StatusCode);
+        var choices = await Body(first);
+        Assert.Contains("Préparer le travail (Logisticien)", Strings(choices.GetProperty("tasks")));
+        Assert.NotEmpty(Strings(choices.GetProperty("skills")));
+        Assert.Contains("Formation (Logisticien)", Strings(choices.GetProperty("degrees")));
+        // La même réponse, telle que gardée : celle du premier, pas une nouvelle au nom écrit autrement.
+        Assert.Equal(choices.GetRawText(), (await Body(second)).GetRawText());
+    }
+
+    [Fact]
+    public async Task UC093_R8_a_text_that_is_not_a_job_gives_nothing_and_a_bad_request_is_refused()
+    {
+        var access = await SignUp();
+
+        using var nothing = await Send(access, HttpMethod.Post, CvUrl + "/choices/job", Job("azerty"));
+        using var tooShort = await Send(access, HttpMethod.Post, CvUrl + "/choices/job", Job("a"));
+        using var language = await Send(access, HttpMethod.Post, CvUrl + "/choices/job", """{"title":"Logisticien","language":"de"}""");
+        using var anonymous = await Send(null, HttpMethod.Post, CvUrl + "/choices/job", Job("Logisticien"));
+
+        Assert.Empty(Strings((await Body(nothing)).GetProperty("tasks")));
+        Assert.Empty(Strings((await Body(tooShort)).GetProperty("degrees")));
+        Assert.Equal(HttpStatusCode.BadRequest, language.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, anonymous.StatusCode);
+    }
+
+    [Fact]
+    public async Task UC093_R5_an_old_answer_and_an_answer_the_rules_refuse_are_asked_again()
+    {
+        var access = await SignUp();
+        await using (var scope = _factory.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<CvIa.Infrastructure.Shared.Persistence.CvIaDbContext>();
+            await Microsoft.EntityFrameworkCore.RelationalDatabaseFacadeExtensions.ExecuteSqlRawAsync(db.Database, """
+                INSERT INTO occupation_suggestions VALUES
+                ('CM', 'fr', 'logisticien', ARRAY['Vieille réponse','Vieille ligne','Vieux texte'], ARRAY[]::text[], ARRAY[]::text[], now() - interval '91 days'),
+                ('CM', 'fr', 'pharmacien', ARRAY['Voir www.exemple.com','Gerer les stocks','Conseiller'], ARRAY[]::text[], ARRAY[]::text[], now())
+                """, TestContext.Current.CancellationToken);
+        }
+
+        using var old = await Send(access, HttpMethod.Post, CvUrl + "/choices/job", Job("Logisticien"));
+        using var refused = await Send(access, HttpMethod.Post, CvUrl + "/choices/job", Job("Pharmacien"));
+
+        Assert.Contains("Préparer le travail (Logisticien)", Strings((await Body(old)).GetProperty("tasks")));
+        Assert.Contains("Préparer le travail (Pharmacien)", Strings((await Body(refused)).GetProperty("tasks")));
+    }
+
+    [Fact]
+    public async Task UC093_R5_two_candidates_at_the_same_time_keep_one_answer()
+    {
+        var repositoryCalls = Enumerable.Range(0, 4).Select(async i =>
+        {
+            await using var scope = _factory.Services.CreateAsyncScope();
+            await scope.ServiceProvider.GetRequiredService<CvIa.Domain.Cv.IJobChoicesRepository>().Keep(
+                CvIa.Domain.Cv.JobChoicesRules.SubjectOf("CM", "fr", "Pharmacien")!, new([$"Réponse {(char)('a' + i)}"], [], []), TestContext.Current.CancellationToken);
+        });
+
+        await Task.WhenAll(repositoryCalls);
+
+        await using var read = _factory.Services.CreateAsyncScope();
+        var kept = await read.ServiceProvider.GetRequiredService<CvIa.Domain.Cv.IJobChoicesRepository>().Find(
+            CvIa.Domain.Cv.JobChoicesRules.SubjectOf("CM", "fr", "pharmacien")!, TestContext.Current.CancellationToken);
+        Assert.Single(kept!.Tasks);
+    }
+
+    [Fact]
     public async Task Creating_a_cv_and_reading_the_choices_need_a_signed_in_user()
     {
         using var create = await Send(null, HttpMethod.Post, CvUrl, Create(Guid.CreateVersion7()));
@@ -158,6 +231,8 @@ public sealed class FirstCvTests(PostgresFixture postgres) : IAsyncLifetime
     }
 
     // --- Mise en place ---
+
+    private static string Job(string title) => JsonSerializer.Serialize(new { title, language = "fr" });
 
     private static string Document(string name = "Awa Ngono") => $$"""
         {"identity":{"fullName":"{{name}}","headline":"Comptable","city":"Douala","phone":"+237612345678","email":""},"summary":"",

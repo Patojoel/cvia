@@ -28,7 +28,7 @@ public static class JobApplicationsEndpoints
 
         var applications = api.MapGroup("/me/applications").WithTags("JobApplications").RequireAuthorization();
 
-        // UC-090 : par e-mail, le message part avant la réponse. Le même « sendId » renvoyé ne fait rien repartir.
+        // UC-090 : le candidat a envoyé lui-même. Le même « sendId » renvoyé rend la même réponse.
         applications.MapPost("", async (SendApplicationRequest body, ICurrentUser user, ICommandDispatcher commands, CancellationToken ct) =>
                 {
                     var response = await commands.Send(JobApplicationMappers.ToCommand(body, user), ct);
@@ -36,13 +36,12 @@ public static class JobApplicationsEndpoints
                 })
             .RequireRateLimiting(RateLimitPolicies.ApplicationsPerUser)
             .WithName("SendApplication")
-            .WithSummary("Postuler à une offre, par e-mail, ou noter un envoi fait par WhatsApp ou sur leur site")
+            .WithSummary("Noter une candidature envoyée par e-mail ou par WhatsApp")
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status409Conflict)
             .ProducesProblem(StatusCodes.Status422UnprocessableEntity)
-            .ProducesProblem(StatusCodes.Status429TooManyRequests)
-            .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+            .ProducesProblem(StatusCodes.Status429TooManyRequests);
 
         applications.MapGet("", (ICurrentUser user, IQueryDispatcher queries, CancellationToken ct) =>
                 queries.Send(new ListMyApplicationsQuery(user.UserId), ct))
@@ -70,14 +69,13 @@ public static class JobApplicationsEndpoints
                 commands.Send(JobApplicationMappers.ToCommand(applicationId, body, user), ct))
             .RequireRateLimiting(RateLimitPolicies.ApplicationsPerUser)
             .WithName("SendFollowUp")
-            .WithSummary("Relancer un employeur (24 h entre deux envois, 3 relances au plus)")
+            .WithSummary("Noter une relance envoyée (24 h entre deux envois, 3 relances au plus)")
             .Produces<ApplicationSentResponse>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status409Conflict)
             .ProducesProblem(StatusCodes.Status422UnprocessableEntity)
-            .ProducesProblem(StatusCodes.Status429TooManyRequests)
-            .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
+            .ProducesProblem(StatusCodes.Status429TooManyRequests);
 
         applications.MapPost("/{applicationId:guid}/steps", (
                 Guid applicationId, RecordApplicationStepRequest body, ICurrentUser user, ICommandDispatcher commands, CancellationToken ct) =>

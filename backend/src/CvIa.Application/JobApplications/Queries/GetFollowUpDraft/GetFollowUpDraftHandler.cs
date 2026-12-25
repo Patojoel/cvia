@@ -1,4 +1,3 @@
-using CvIa.Application.Identity.Queries.GetMe;
 using CvIa.Application.JobApplications.Queries.GetMyApplication;
 using CvIa.Application.Shared;
 using CvIa.Domain.JobApplications;
@@ -12,12 +11,11 @@ public sealed class GetFollowUpDraftHandler(IQueryDispatcher queries) : IQueryHa
     {
         var application = await queries.Send(new GetMyApplicationQuery(query.UserId, query.ApplicationId), cancellationToken);
         var source = await ApplicationSource.Load(queries, query.UserId, application.OfferId, application.TailoredCvId, cancellationToken);
-        var me = await queries.Send(new GetMeQuery(query.UserId), cancellationToken);
         var contact = source.Sheet.Contact ?? JobOfferContact.None;
         var last = application.Sends[^1];
         var body = ApplicationMessages.FollowUp(source.Facts, application.Sends[0].SentAt);
         return new ApplicationDraftReadModel(
-            last.Channel,
+            last.Channel == ApplicationChannels.ToText(ApplicationChannel.WhatsApp) ? last.Channel : ApplicationChannels.ToText(ApplicationChannel.Email),
             LastRecipient(application, ApplicationChannel.Email) ?? contact.Email,
             LastRecipient(application, ApplicationChannel.WhatsApp) ?? contact.Phone,
             contact.Url,
@@ -25,8 +23,7 @@ public sealed class GetFollowUpDraftHandler(IQueryDispatcher queries) : IQueryHa
             body,
             body,
             source.CvLanguage,
-            HasLetter: false,
-            me.EmailVerified ? me.Email : null);
+            HasLetter: false);
     }
 
     private static string? LastRecipient(ApplicationReadModel application, ApplicationChannel channel) =>

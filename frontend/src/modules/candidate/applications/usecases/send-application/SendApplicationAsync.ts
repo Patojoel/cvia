@@ -6,7 +6,7 @@ import {
 import type { SendApplicationCommand } from "./SendApplicationCommand";
 import type { SendApplicationResponse } from "./SendApplicationResponse";
 
-/** UC-090 : envoyer la candidature, ou noter celle déjà envoyée. */
+/** UC-090 : noter la candidature que le candidat vient d'envoyer. */
 export const sendApplicationAsync = createAppAsyncThunk<
   SendApplicationResponse,
   SendApplicationCommand

@@ -1,5 +1,6 @@
-using CvIa.Application.Identity.Queries.GetMe;
+using CvIa.Application.Cv.Queries.GetMyCoverLetter;
 using CvIa.Application.Shared;
+using CvIa.Domain.Cv.Errors;
 using CvIa.Domain.JobApplications;
 using CvIa.Domain.JobOffers;
 
@@ -10,15 +11,8 @@ public sealed class GetApplicationDraftHandler(IQueryDispatcher queries) : IQuer
     public async Task<ApplicationDraftReadModel> Handle(GetApplicationDraftQuery query, CancellationToken cancellationToken)
     {
         var source = await ApplicationSource.Load(queries, query.UserId, query.OfferId, query.TailoredCvId, cancellationToken);
-        var me = await queries.Send(new GetMeQuery(query.UserId), cancellationToken);
         var contact = source.Sheet.Contact ?? JobOfferContact.None;
-        var channel = contact switch
-        {
-            { Email.Length: > 0 } => ApplicationChannel.Email,
-            { Phone.Length: > 0 } => ApplicationChannel.WhatsApp,
-            { Url.Length: > 0 } => ApplicationChannel.Site,
-            _ => ApplicationChannel.Email,
-        };
+        var channel = contact is { Email.Length: 0, Phone.Length: > 0 } ? ApplicationChannel.WhatsApp : ApplicationChannel.Email;
         return new ApplicationDraftReadModel(
             ApplicationChannels.ToText(channel),
             contact.Email,
@@ -28,7 +22,23 @@ public sealed class GetApplicationDraftHandler(IQueryDispatcher queries) : IQuer
             ApplicationMessages.Email(source.Facts),
             ApplicationMessages.WhatsApp(source.Facts),
             source.CvLanguage,
-            await ApplicationMailComposer.HasLetter(queries, query.UserId, query.TailoredCvId, cancellationToken),
-            me.EmailVerified ? me.Email : null);
+            await HasLetter(query.UserId, query.TailoredCvId, cancellationToken));
+    }
+
+    private async Task<bool> HasLetter(Guid userId, Guid? tailoredCvId, CancellationToken cancellationToken)
+    {
+        if (tailoredCvId is not { } id)
+        {
+            return false;
+        }
+
+        try
+        {
+            return (await queries.Send(new GetMyCoverLetterQuery(userId, id), cancellationToken)).Body is not null;
+        }
+        catch (CoverLetterNotFound)
+        {
+            return false;
+        }
     }
 }

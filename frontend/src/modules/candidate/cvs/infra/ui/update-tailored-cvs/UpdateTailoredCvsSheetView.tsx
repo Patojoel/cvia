@@ -10,7 +10,6 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { Spinner } from "@/components/ui/spinner";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
 import type { UpdateTailoredCvsBehavior } from "./useUpdateTailoredCvs";
@@ -59,11 +58,14 @@ export function UpdateTailoredCvsSheetView({
             </Alert>
           )}
           <Button
+            pendingLabel={
+              update.saving && formatMessage({ id: "loading.update" })
+            }
             size="lg"
             disabled={update.count === 0 || update.saving}
             onClick={update.confirm}
           >
-            {update.saving ? <Spinner /> : <RefreshCwIcon aria-hidden="true" />}
+            <RefreshCwIcon aria-hidden="true" />
             {formatMessage({
               id: "cvs.updates.confirm",
               values: { count: update.count },

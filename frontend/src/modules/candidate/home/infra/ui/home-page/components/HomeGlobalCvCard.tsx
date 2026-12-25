@@ -1,9 +1,9 @@
 import { DownloadIcon, PencilIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 
+import { PaperLoader } from "@/components/feedback/Loaders";
 import { buttonVariants } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { CvPaper } from "@/modules/candidate/documents/infra/ui/components/CvPaper";
 import { useCvPaperSettings } from "@/modules/candidate/documents/infra/ui/components/useCvPaperSettings";
@@ -35,7 +35,7 @@ export function HomeGlobalCvCard({ globalCv }: { globalCv: GlobalCv }) {
               label={formatMessage({ id: "cvs.overview.previewLabel" })}
             />
           ) : (
-            <Skeleton className="aspect-[595/842] w-full" />
+            <PaperLoader />
           )}
         </div>
         <div className="flex min-w-0 flex-1 flex-col justify-between gap-3">

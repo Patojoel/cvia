@@ -6,4 +6,6 @@ internal sealed class InMemoryCountryRepository(params Country[] countries) : IC
 {
     public Task<Country?> Find(string code, CancellationToken cancellationToken) =>
         Task.FromResult(countries.FirstOrDefault(country => country.Code == code));
+
+    public Task Save(Country country, CancellationToken cancellationToken) => Task.CompletedTask;
 }

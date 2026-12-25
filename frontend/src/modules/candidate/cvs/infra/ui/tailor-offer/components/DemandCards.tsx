@@ -5,9 +5,12 @@ import { PillList } from "@/components/ui/pill";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
 import type { OfferDemand } from "../../../../models/OfferComparison";
+import { ScoreNotice } from "../../score/components/ScoreNotice";
+import { ScoreRows } from "../../score/components/ScoreRows";
+import { ScoreSheet } from "../../score/components/ScoreSheet";
 import type { TailorOfferBehavior } from "../useTailorOffer";
 
-/** UC-068 : ce qui reste à préciser, ce qui est déjà dans le CV, ce qui n'y sera pas. */
+/** UC-068, UC-094 : ce qui reste à préciser, à renforcer, déjà prouvé, et ce qui n'y sera pas. */
 export function DemandCards({ tailor }: { tailor: TailorOfferBehavior }) {
   const { comparison } = tailor;
   return comparison.isFar ? (
@@ -15,8 +18,9 @@ export function DemandCards({ tailor }: { tailor: TailorOfferBehavior }) {
   ) : (
     <>
       {comparison.pending.length > 0 && <PendingCard tailor={tailor} />}
-      <FoundCard tailor={tailor} />
+      <ReviewCards tailor={tailor} />
       {comparison.never.length > 0 && <NeverCard tailor={tailor} />}
+      {comparison.score && <ScoreSheet parts={comparison.score.parts} />}
     </>
   );
 }
@@ -63,37 +67,40 @@ function DemandPills({ demands }: { demands: readonly OfferDemand[] }) {
   );
 }
 
-function FoundCard({ tailor }: { tailor: TailorOfferBehavior }) {
+function ReviewCards({ tailor }: { tailor: TailorOfferBehavior }) {
   const { formatMessage } = useI18n();
-  const { found } = tailor.comparison;
+  const { review, retry, isRetrying } = tailor.comparison;
+  if (!review)
+    return (
+      <ScoreNotice
+        phase="unavailable"
+        value={null}
+        subject="offer"
+        retry={retry}
+        isRetrying={isRetrying}
+      />
+    );
   return (
-    <section className="surface px-3.5 pt-3 pb-1 md:px-4">
-      <h3 className="text-base">
-        {formatMessage({ id: "tailoring.already.title" })}
-      </h3>
-      {found.length === 0 ? (
-        <p className="py-2.5 text-sm text-muted-foreground">
-          {formatMessage({ id: "tailoring.already.none" })}
-        </p>
-      ) : (
-        <ul className="divide-y">
-          {found.map((demand) => (
-            <li
-              key={demand.label}
-              className="flex items-baseline justify-between gap-3 py-2.5"
-            >
-              <span className="min-w-0 text-[0.9375rem] font-semibold">
-                {demand.label}
-              </span>
-              <span className="max-w-[45%] shrink-0 truncate text-[0.8125rem] text-muted-foreground">
-                {demand.place ||
-                  formatMessage({ id: `tailoring.source.${demand.source}` })}
-              </span>
-            </li>
-          ))}
-        </ul>
+    <>
+      {review.toStrengthen.length > 0 && (
+        <section className="surface px-3 pt-3 pb-1 md:px-4">
+          <h3 className="text-base">
+            {formatMessage({ id: "score.strengthen" })}
+          </h3>
+          <ScoreRows rows={review.toStrengthen} />
+        </section>
       )}
-    </section>
+      <section className="surface px-3 pt-3 pb-1 md:px-4">
+        <h3 className="text-base">{formatMessage({ id: "score.proven" })}</h3>
+        {review.proven.length === 0 ? (
+          <p className="py-2.5 text-sm text-muted-foreground">
+            {formatMessage({ id: "score.provenNone" })}
+          </p>
+        ) : (
+          <ScoreRows rows={review.proven} />
+        )}
+      </section>
+    </>
   );
 }
 
@@ -149,6 +156,9 @@ function FarCards({ tailor }: { tailor: TailorOfferBehavior }) {
           })}
         </p>
       </section>
+      {tailor.comparison.score && (
+        <ScoreSheet parts={tailor.comparison.score.parts} />
+      )}
       <div className="flex flex-wrap items-center justify-between gap-x-3 px-1">
         <p className="text-sm text-muted-foreground">
           {formatMessage({ id: "tailoring.far.noDebit" })}

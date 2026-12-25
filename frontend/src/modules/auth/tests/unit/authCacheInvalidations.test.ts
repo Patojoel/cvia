@@ -23,6 +23,7 @@ const ME: SessionUser = {
   email: null,
   emailVerified: false,
   hasGoogleSignIn: false,
+  isAdmin: false,
 };
 
 /** Store de test avec le compte déjà lu une fois. */

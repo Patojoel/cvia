@@ -183,4 +183,24 @@ export const applicationsEnLang: Record<
     "This application changed on another device. Read it again, then try again.",
   "applications.errors.TOO_MANY_REQUESTS":
     "Too many sends in a short time. Try again in an hour.",
+  "applications.compose.copy": "Copy the message",
+  "applications.compose.copied": "Message copied",
+  "applications.compose.copyRefused":
+    "Copying did not work. Select the text by hand.",
+  "applications.written.title": "Write a tailored message",
+  "applications.written.action": "Write my message",
+  "applications.written.refund": "Your credit is returned if writing fails.",
+  "applications.written.notEnough": "You need 1 credit to write a message.",
+  "applications.written.willReplace": "Your current message will be replaced.",
+  "applications.written.ready": "Your new message is ready. Read it over.",
+  "applications.written.failed":
+    "The message could not be written. Your credit is returned: you can try again.",
+  "applications.written.unreadable":
+    "Your message cannot be shown. Check your connection.",
+  "applications.errors.WRITTEN_MESSAGE_NOT_FOUND":
+    "This message no longer exists. Ask for a new one.",
+  "applications.errors.INSUFFICIENT_CREDITS":
+    "Your balance is too low. Top up your credits, then try again.",
+  "applications.errors.AI_TOO_MANY_REJECTIONS":
+    "Too many requests were rejected today. No credit was taken. Try again tomorrow.",
 };

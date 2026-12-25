@@ -96,7 +96,10 @@ export function CvChoiceView({
             title={option.title}
             hint={option.hint}
           >
-            {option.score !== null && (
+            {option.score === null && (
+              <Pill>{formatMessage({ id: "score.soon" })}</Pill>
+            )}
+            {typeof option.score === "number" && (
               <Pill tone={scoreTone(option.score)}>
                 {formatMessage({
                   id: "cvs.score",

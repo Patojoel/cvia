@@ -6,6 +6,7 @@ import {
   formatAllowsPhoto,
   photoShown,
 } from "../../models/CvLayout";
+import { emptyCvDocument } from "../../../cvs/models/CvDocument";
 import { paperContent, paperPeriod, paperTheme } from "../../models/CvPaper";
 import {
   colorRefusal,
@@ -286,5 +287,57 @@ describe("Réglages de l'apparence (UC-048)", () => {
     expect(
       contrast(refusal?.suggestion ?? "", "#FFFFFF"),
     ).toBeGreaterThanOrEqual(MIN_TEXT_CONTRAST);
+  });
+});
+
+describe("Format Europass (UC-099)", () => {
+  const cv = {
+    ...emptyCvDocument(),
+    identity: {
+      ...emptyCvDocument().identity,
+      birthDate: "1995-03-12",
+      nationality: "Camerounaise",
+      maritalStatus: "Mariée",
+    },
+    summary: "Comptable",
+    experiences: [
+      {
+        title: "Comptable",
+        company: "Sotrac",
+        city: "",
+        start: "",
+        end: "",
+        missions: [],
+      },
+    ],
+    educations: [{ degree: "BTS", school: "", city: "", year: "2016" }],
+    skills: ["Paie"],
+    languages: [{ name: "Anglais", level: "B2" }],
+    referees: [{ name: "M. Ndi", role: "", organization: "", contact: "" }],
+  };
+  const content = paperContent(cv, {
+    format: "europass",
+    showPhoto: true,
+    hasPhoto: true,
+    language: "fr",
+  });
+
+  it("suit l'ordre et les titres du PDF", () => {
+    expect(content.sections.map((section) => section.title)).toEqual([
+      "Informations personnelles",
+      "À propos de moi",
+      "Expérience professionnelle",
+      "Formation",
+      "Compétences linguistiques",
+      "Compétences",
+    ]);
+  });
+
+  it("montre la naissance et la nationalité, jamais la situation familiale", () => {
+    expect(content.sections[0]?.items).toEqual([
+      "Date de naissance : 12 mars 1995",
+      "Nationalité : Camerounaise",
+    ]);
+    expect(content.showsPhoto).toBe(true);
   });
 });

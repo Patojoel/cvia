@@ -1,11 +1,11 @@
-import { Mascot } from "@/components/mascot";
 import { AppShellHero } from "@/components/app-shell";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { cn } from "@/shared/lib/utils";
 
+import { ScoreNumber } from "../../score/components/ScoreNumber";
 import type { OfferComparisonBehavior } from "../useOfferComparison";
 
-/** UC-068 : en tête de l'offre, combien de ses demandes sont dans le CV. */
+/** UC-094 : en tête de l'offre, le score du CV global sur cette offre. */
 export function ComparisonHero({
   comparison,
   employer,
@@ -15,7 +15,8 @@ export function ComparisonHero({
 }) {
   const { formatMessage } = useI18n();
   const found = comparison.found.length;
-  const { total, state } = comparison;
+  const { total, state, score } = comparison;
+  const caption = formatMessage({ id: "score.outOfGlobal" });
 
   if (state === "ready" && comparison.isFar)
     return (
@@ -24,12 +25,13 @@ export function ComparisonHero({
         <h2 className="text-[1.75rem] leading-[1.1] font-extrabold">
           {formatMessage({ id: "tailoring.far.title" })}
         </h2>
+        <ScoreNumber value={score?.value ?? null} caption={caption} />
         <div aria-hidden="true" className="flex gap-1.5 md:max-w-xl">
           {Array.from({ length: total }, (_, index) => (
             <span
               key={index}
               className={cn(
-                "h-11 flex-1 rounded-xl",
+                "h-3 flex-1 rounded-full",
                 index < found ? "bg-highlight" : "bg-header-muted md:bg-muted",
               )}
             />
@@ -45,33 +47,10 @@ export function ComparisonHero({
     );
 
   return (
-    <AppShellHero overlap>
+    <AppShellHero overlap={state === "ready"}>
       <Employer name={employer} />
-      {state === "ready" && (
-        <div className="flex items-end gap-3 px-1 pt-2 pb-1.5">
-          <p className="text-[5.5rem] leading-[0.78] font-extrabold tracking-tighter text-highlight tabular-nums md:text-primary">
-            {found}
-          </p>
-          <h2 className="text-xl leading-tight font-semibold">
-            {formatMessage({
-              id: "tailoring.found.title",
-              values: { found, total },
-            })}
-          </h2>
-        </div>
-      )}
-      {state === "comparing" && (
-        <div role="status" className="flex items-center gap-3 px-1 py-3">
-          <Mascot mood="read" className="w-20" />
-          <span className="flex flex-col">
-            <span className="text-lg leading-tight font-semibold">
-              {formatMessage({ id: "tailoring.comparing.title" })}
-            </span>
-            <span className="text-sm">
-              {formatMessage({ id: "tailoring.comparing.text" })}
-            </span>
-          </span>
-        </div>
+      {(state === "ready" || state === "unavailable") && (
+        <ScoreNumber value={score?.value ?? null} caption={caption} />
       )}
     </AppShellHero>
   );

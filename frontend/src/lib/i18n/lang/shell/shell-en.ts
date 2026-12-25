@@ -11,6 +11,7 @@ export const shellEnLang: Record<keyof typeof shellFrLang, string> = {
   "nav.credits": "Credits",
   "nav.profile": "Profile",
 
+  "nav.admin": "Administration",
   "appShell.sidebar": "Navigation menu",
   "appShell.sidebarDescription": "All pages of the application.",
   "appShell.toggleSidebar": "Show or hide the menu",
@@ -37,4 +38,7 @@ export const shellEnLang: Record<keyof typeof shellFrLang, string> = {
   "crumb.retouchResult": "Result",
   "crumb.payPack": "Payment",
   "crumb.payment": "Payment status",
+  "crumb.referral": "Referral",
+  "crumb.portfolio": "Portfolio",
+  "crumb.project": "Project",
 };

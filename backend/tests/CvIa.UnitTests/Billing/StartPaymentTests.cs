@@ -78,6 +78,16 @@ public sealed class StartPaymentTests
     }
 
     [Fact]
+    public async Task UC079_R2_a_withdrawn_pack_is_unavailable()
+    {
+        _catalog.Packs.Clear();
+        _catalog.Withdrawn.Add((StandardId, "CM"));
+
+        await Assert.ThrowsAsync<CreditPackUnavailable>(() => Start());
+        Assert.Empty(_provider.Requested);
+    }
+
+    [Fact]
     public async Task S4_R4_a_method_closed_in_the_account_country_is_refused()
     {
         await Assert.ThrowsAsync<PaymentMethodUnavailable>(() => Start(method: PaymentMethod.OrangeMoney));
@@ -169,16 +179,27 @@ public sealed class StartPaymentTests
         Assert.Empty(_payments.Saved);
     }
 
+    [Theory]
+    [InlineData(30, 2_000)]
+    [InlineData(35, 2_500)]
+    public async Task UC078_R4_a_pack_that_changed_since_it_was_shown_is_not_paid(int shownCredits, long shownPrice)
+    {
+        await Assert.ThrowsAsync<CreditPackChanged>(() => Start(shownCredits: shownCredits, shownPrice: shownPrice));
+
+        Assert.Empty(_payments.Saved);
+        Assert.Empty(_provider.Requested);
+    }
+
     private readonly HandlersCommandDispatcher _commands = new();
     private readonly SequentialIdGenerator _ids = new();
 
-    private Task<StartPaymentResponse> Start(string key = "key-1", PaymentMethod method = PaymentMethod.MtnMomo, string payer = "699887766")
+    private Task<StartPaymentResponse> Start(string key = "key-1", PaymentMethod method = PaymentMethod.MtnMomo, string payer = "699887766", int shownCredits = 30, long shownPrice = 2_500)
     {
         _commands
             .Register(new RequestPaymentHandler(_queries, _catalog, _payments, _provider, _ids, _time))
             .Register(new RecordPaymentLaunchHandler(_payments))
             .Register(new SettlePaymentHandler(_payments, _time));
         return new StartPaymentHandler(_commands, _provider)
-            .Handle(new StartPaymentCommand(UserId, key, StandardId, method, payer), TestContext.Current.CancellationToken);
+            .Handle(new StartPaymentCommand(UserId, key, StandardId, shownCredits, shownPrice, method, payer), TestContext.Current.CancellationToken);
     }
 }

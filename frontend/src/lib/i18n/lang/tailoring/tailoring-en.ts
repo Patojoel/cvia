@@ -1,28 +1,14 @@
 export const tailoringEnLang = {
-  "tailoring.comparing.title": "We are comparing the offer with your CV",
-  "tailoring.comparing.text": "A few seconds. It is free.",
   "tailoring.comparing.cta": "Comparing",
-  "tailoring.found.title":
-    "{found, plural, one {requirement out of {total} is in your CV} other {requirements out of {total} are in your CV}}",
   "tailoring.pending.title":
     "{count, plural, one {# point to clarify} other {# points to clarify}}",
   "tailoring.pending.text":
     "You may have done this without writing it down. Tell us, and your CV will mention it.",
   "tailoring.pending.answer": "Answer",
-  "tailoring.already.title": "Already in your CV",
-  "tailoring.already.none": "Nothing yet.",
   "tailoring.never.title": "Not in your CV",
   "tailoring.never.text":
     "Your CV will not mention it. Prepare an answer for the interview.",
   "tailoring.never.review": "Review my answers",
-  "tailoring.source.experience": "Experience",
-  "tailoring.source.education": "Education",
-  "tailoring.source.project": "Project",
-  "tailoring.source.volunteering": "Volunteering",
-  "tailoring.source.languages": "Languages",
-  "tailoring.source.interests": "Interests",
-  "tailoring.source.skills": "Skills",
-  "tailoring.source.summary": "Summary",
   "tailoring.far.title": "This offer is far from your CV",
   "tailoring.far.count":
     "{found, plural, =0 {None of the {total} requirements is in your CV} one {# requirement out of {total} is in your CV} other {# requirements out of {total} are in your CV}}",
@@ -32,9 +18,6 @@ export const tailoringEnLang = {
     "{count, plural, one {Answer # short question.} other {Answer # short questions.}} Without answers, the tailored CV will change little: we never write what you have not done.",
   "tailoring.far.noDebit": "No credit has been charged.",
   "tailoring.far.other": "Try another offer",
-  "tailoring.failed.text":
-    "The detailed comparison is not available right now. You can still tailor your CV.",
-  "tailoring.failed.retry": "Compare again",
   "tailoring.settings.title": "Your tailored CV",
   "tailoring.settings.letter": "Cover letter",
   "tailoring.settings.letterHint":
@@ -102,7 +85,10 @@ export const tailoringEnLang = {
   "tailoring.result.pdfHint": "To send",
   "tailoring.result.word": "Word",
   "tailoring.result.wordHint": "To edit",
+  "tailoring.result.letterHint": "For the offer",
+  "tailoring.result.versionsHint": "Go back",
   "tailoring.result.more": "More",
+  "tailoring.result.moreHint": "Other actions",
   "tailoring.group.top": "Title and summary",
   "tailoring.group.experience": "Experience",
   "tailoring.group.skills": "Skills",
@@ -152,9 +138,6 @@ export const tailoringEnLang = {
   "tailoring.changes.ok": "All good",
   "tailoring.changes.save":
     "{count, plural, one {Save, # text kept} other {Save, # texts kept}}",
-  "tailoring.missing.title": "Still missing: {list}",
-  "tailoring.missing.text":
-    "The offer asks for it, your CV does not mention it. Prepare an answer for the interview.",
   "cvs.errors.TAILORING_UNCHANGED":
     "Your CV would hardly have changed for this offer, so we chose not to charge you. Add detail to your experience, then try again.",
   "cvs.errors.OFFER_ANSWERS_INVALID":

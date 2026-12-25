@@ -2,14 +2,22 @@ using CvIa.Application.Shared;
 using CvIa.Infrastructure.Admin;
 using CvIa.Infrastructure.Billing;
 using CvIa.Infrastructure.Cv;
+using CvIa.Infrastructure.DataExport;
 using CvIa.Infrastructure.Documents;
 using CvIa.Infrastructure.Identity;
+using CvIa.Infrastructure.JobAlerts;
 using CvIa.Infrastructure.JobApplications;
 using CvIa.Infrastructure.JobOffers;
+using CvIa.Infrastructure.JobSearches;
+using CvIa.Infrastructure.Notifications;
+using CvIa.Infrastructure.Portfolios;
+using CvIa.Infrastructure.Referrals;
 using CvIa.Infrastructure.Shared;
 using CvIa.Infrastructure.Shared.DomainEvents;
+using CvIa.Infrastructure.Shared.Images;
 using CvIa.Infrastructure.Shared.Outbox;
 using CvIa.Infrastructure.Shared.Persistence;
+using CvIa.Infrastructure.Sharing;
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -40,18 +48,28 @@ public static class DependencyInjection
         services.AddScoped<IQueryDispatcher, QueryDispatcher>();
 
         services.AddOptions<OutboxOptions>().BindConfiguration(OutboxOptions.SectionName).ValidateDataAnnotations().ValidateOnStart();
-        services.AddSingleton(CvIntegrationEvents.Register(BillingIntegrationEvents.Register(IdentityIntegrationEvents.Register(new IntegrationEventTypes()))));
+        services.AddSingleton(PortfoliosIntegrationEvents.Register(ReferralsIntegrationEvents.Register(
+            CvIntegrationEvents.Register(BillingIntegrationEvents.Register(IdentityIntegrationEvents.Register(new IntegrationEventTypes()))))));
         services.AddScoped<OutboxWriter>();
         services.AddSingleton<OutboxProcessor>();
         services.AddHostedService<OutboxRelay>();
+        services.AddSingleton<RenderingLimit>();
+        services.AddSingleton<ImageRedrawer>();
 
         services.AddIdentityInfrastructure();
+        services.AddDataExportInfrastructure();
         services.AddBillingInfrastructure();
         services.AddAiInfrastructure();
         services.AddCvInfrastructure();
         services.AddDocumentsInfrastructure();
         services.AddJobOffersInfrastructure();
+        services.AddJobSearchesInfrastructure();
         services.AddJobApplicationsInfrastructure();
+        services.AddPortfoliosInfrastructure();
+        services.AddSharingInfrastructure();
+        services.AddReferralsInfrastructure();
+        services.AddJobAlertsInfrastructure();
+        services.AddNotificationsInfrastructure();
         services.AddAdminInfrastructure();
 
         services.AddSingleton(TimeProvider.System);

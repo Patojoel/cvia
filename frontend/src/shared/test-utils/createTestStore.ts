@@ -7,9 +7,30 @@ import type { AppDispatch } from "@/app/store/create-store";
 import type { AppStartListening } from "@/app/store/listener";
 import { rootReducer } from "@/app/store/root-reducer";
 import {
+  FakeAccountsReadGateway,
+  FakeAccountsWriteGateway,
+} from "@/modules/admin/accounts/tests/unit/FakeAccountsGateways";
+import {
+  FakeAiReadGateway,
+  FakeAiWriteGateway,
+} from "@/modules/admin/ai/tests/unit/FakeAiGateways";
+import { FakeAuditReadGateway } from "@/modules/admin/audit/tests/unit/FakeAuditReadGateway";
+import {
+  FakeBillingReadGateway,
+  FakeBillingWriteGateway,
+} from "@/modules/admin/billing/tests/unit/FakeBillingGateways";
+import { registerAdminInvalidations } from "@/modules/admin/config/adminCacheInvalidations";
+import type { AdminDependencies } from "@/modules/admin/config/AdminDependencies";
+import { FakeMetricsReadGateway } from "@/modules/admin/metrics/tests/unit/FakeMetricsReadGateway";
+import {
   FakeAuthReadGateway,
   FakeAuthWriteGateway,
 } from "@/modules/auth/tests/unit/FakeAuthGateways";
+import {
+  FakeAlertsReadGateway,
+  FakeAlertsWriteGateway,
+  FakePushDevice,
+} from "@/modules/candidate/alerts/tests/unit/FakeAlertsGateways";
 import {
   FakeApplicationsReadGateway,
   FakeApplicationsWriteGateway,
@@ -25,8 +46,23 @@ import {
 } from "@/modules/candidate/cvs/tests/unit/FakeTailoredCvsGateways";
 import { FakeDocumentsReadGateway } from "@/modules/candidate/documents/tests/unit/FakeDocumentsReadGateway";
 import { FakeDocumentsWriteGateway } from "@/modules/candidate/documents/tests/unit/FakeDocumentsWriteGateway";
+import {
+  FakeJobSearchesReadGateway,
+  FakeJobSearchesWriteGateway,
+} from "@/modules/candidate/job-searches/tests/unit/FakeJobSearchesGateways";
 import { FakeOffersReadGateway } from "@/modules/candidate/offers/tests/unit/FakeOffersReadGateway";
 import { FakeOffersWriteGateway } from "@/modules/candidate/offers/tests/unit/FakeOffersWriteGateway";
+import {
+  FakePortfolioReadGateway,
+  FakePortfolioWriteGateway,
+} from "@/modules/candidate/portfolio/tests/unit/FakePortfolioGateways";
+import { FakeReferralReadGateway } from "@/modules/candidate/referral/tests/unit/FakeReferralReadGateway";
+import {
+  FakeSharingReadGateway,
+  FakeSharingWriteGateway,
+} from "@/modules/candidate/sharing/tests/unit/FakeSharingGateways";
+import type { PublicDependencies } from "@/modules/public/config/PublicDependencies";
+import { FakePublicPagesReadGateway } from "@/modules/public/pages/tests/unit/FakePublicPagesReadGateway";
 import type { SystemDependencies } from "@/modules/system/config/SystemDependencies";
 import { FakeStatusReadGateway } from "@/modules/system/status/tests/unit/FakeStatusReadGateway";
 
@@ -34,8 +70,10 @@ type ModulesOverrides<T> = { [M in keyof T]?: Partial<T[M]> };
 
 /** Les gateways à remplacer ; les autres sont des fakes neutres. */
 export interface TestDependencies {
+  admin?: ModulesOverrides<AdminDependencies>;
   auth?: Partial<AppDependencies["auth"]>;
   candidate?: ModulesOverrides<CandidateDependencies>;
+  public?: ModulesOverrides<PublicDependencies>;
   system?: ModulesOverrides<SystemDependencies>;
 }
 
@@ -46,12 +84,43 @@ export interface TestDependencies {
  */
 export function createTestStore(overrides: TestDependencies = {}) {
   const dependencies: AppDependencies = {
+    admin: {
+      accounts: {
+        accountsReadGateway: new FakeAccountsReadGateway(),
+        accountsWriteGateway: new FakeAccountsWriteGateway(),
+        ...overrides.admin?.accounts,
+      },
+      ai: {
+        aiReadGateway: new FakeAiReadGateway(),
+        aiWriteGateway: new FakeAiWriteGateway(),
+        ...overrides.admin?.ai,
+      },
+      billing: {
+        billingReadGateway: new FakeBillingReadGateway(),
+        billingWriteGateway: new FakeBillingWriteGateway(),
+        ...overrides.admin?.billing,
+      },
+      audit: {
+        auditReadGateway: new FakeAuditReadGateway(),
+        ...overrides.admin?.audit,
+      },
+      metrics: {
+        metricsReadGateway: new FakeMetricsReadGateway(),
+        ...overrides.admin?.metrics,
+      },
+    },
     auth: {
       authReadGateway: new FakeAuthReadGateway(),
       authWriteGateway: new FakeAuthWriteGateway(),
       ...overrides.auth,
     },
     candidate: {
+      alerts: {
+        alertsReadGateway: new FakeAlertsReadGateway(),
+        alertsWriteGateway: new FakeAlertsWriteGateway(),
+        pushDevice: new FakePushDevice(),
+        ...overrides.candidate?.alerts,
+      },
       applications: {
         applicationsReadGateway: new FakeApplicationsReadGateway(),
         applicationsWriteGateway: new FakeApplicationsWriteGateway(),
@@ -74,10 +143,35 @@ export function createTestStore(overrides: TestDependencies = {}) {
         documentsWriteGateway: new FakeDocumentsWriteGateway(),
         ...overrides.candidate?.documents,
       },
+      jobSearches: {
+        jobSearchesReadGateway: new FakeJobSearchesReadGateway(),
+        jobSearchesWriteGateway: new FakeJobSearchesWriteGateway(),
+        ...overrides.candidate?.jobSearches,
+      },
       offers: {
         offersReadGateway: new FakeOffersReadGateway(),
         offersWriteGateway: new FakeOffersWriteGateway(),
         ...overrides.candidate?.offers,
+      },
+      portfolio: {
+        portfolioReadGateway: new FakePortfolioReadGateway(),
+        portfolioWriteGateway: new FakePortfolioWriteGateway(),
+        ...overrides.candidate?.portfolio,
+      },
+      referral: {
+        referralReadGateway: new FakeReferralReadGateway(),
+        ...overrides.candidate?.referral,
+      },
+      sharing: {
+        sharingReadGateway: new FakeSharingReadGateway(),
+        sharingWriteGateway: new FakeSharingWriteGateway(),
+        ...overrides.candidate?.sharing,
+      },
+    },
+    public: {
+      pages: {
+        publicPagesReadGateway: new FakePublicPagesReadGateway(),
+        ...overrides.public?.pages,
       },
     },
     system: {
@@ -90,6 +184,7 @@ export function createTestStore(overrides: TestDependencies = {}) {
 
   const listener = createListenerMiddleware();
   registerCacheInvalidations(listener.startListening as AppStartListening);
+  registerAdminInvalidations(listener.startListening as AppStartListening);
 
   const store = configureStore({
     reducer: rootReducer,

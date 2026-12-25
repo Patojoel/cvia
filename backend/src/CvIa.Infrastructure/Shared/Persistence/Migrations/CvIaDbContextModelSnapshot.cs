@@ -95,6 +95,149 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CvIa.Infrastructure.Ai.Persistence.ActivePromptVersionRecord", b =>
+                {
+                    b.Property<string>("Prompt")
+                        .HasColumnType("text")
+                        .HasColumnName("prompt");
+
+                    b.Property<DateTimeOffset>("ActivatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("activated_at");
+
+                    b.Property<string>("ActiveVersion")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("text")
+                        .HasColumnName("active_version");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Prompt")
+                        .HasName("pk_active_prompt_versions");
+
+                    b.ToTable("active_prompt_versions", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Prompt = "cv-assistant",
+                            ActivatedAt = new DateTimeOffset(new DateTime(2026, 12, 25, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            ActiveVersion = "cv-assistant/v8",
+                            Version = 0
+                        },
+                        new
+                        {
+                            Prompt = "job-offer-reader",
+                            ActivatedAt = new DateTimeOffset(new DateTime(2026, 12, 25, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            ActiveVersion = "job-offer-reader/v2",
+                            Version = 0
+                        },
+                        new
+                        {
+                            Prompt = "photo-retouch",
+                            ActivatedAt = new DateTimeOffset(new DateTime(2026, 12, 25, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            ActiveVersion = "photo-retouch/v1",
+                            Version = 0
+                        });
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Ai.Persistence.AiCallRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("action");
+
+                    b.Property<DateTimeOffset>("CalledAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("called_at");
+
+                    b.Property<string>("CountryCode")
+                        .HasColumnType("char(2)")
+                        .HasColumnName("country_code");
+
+                    b.Property<Guid?>("JobId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("job_id");
+
+                    b.Property<string>("UiLanguage")
+                        .HasMaxLength(2)
+                        .HasColumnType("text")
+                        .HasColumnName("ui_language");
+
+                    b.Property<Guid?>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ai_calls");
+
+                    b.HasIndex("CalledAt")
+                        .HasDatabaseName("ix_ai_calls_called_at");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_ai_calls_user");
+
+                    b.ToTable("ai_calls", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_ai_calls_action", "action IN ('cv.rewrite','cv.transcribe','cv.read','cv.compose','cv.improve','cv.job_choices','cv.offer_grid','cv.offer_judge','cv.review','cv.rank_offers','cv.tailor_profile','cv.tailor_experiences','cv.tailor_skills','cv.tailor_check','cv.translate','cv.letter','cv.message','portfolio.describe','offer.read','photo.retouch')");
+
+                            t.HasCheckConstraint("ck_ai_calls_ui_language", "ui_language IN ('fr','en')");
+                        });
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Ai.Persistence.AiCallResultRecord", b =>
+                {
+                    b.Property<Guid>("CallId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("call_id");
+
+                    b.Property<long?>("CostUsdMicros")
+                        .HasColumnType("bigint")
+                        .HasColumnName("cost_usd_micros");
+
+                    b.Property<int?>("InputTokens")
+                        .HasColumnType("integer")
+                        .HasColumnName("input_tokens");
+
+                    b.Property<string>("Model")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("model");
+
+                    b.Property<string>("Outcome")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("outcome");
+
+                    b.Property<int?>("OutputTokens")
+                        .HasColumnType("integer")
+                        .HasColumnName("output_tokens");
+
+                    b.Property<string>("PromptVersion")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("prompt_version");
+
+                    b.HasKey("CallId")
+                        .HasName("pk_ai_call_results");
+
+                    b.ToTable("ai_call_results", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_ai_call_results_cost", "cost_usd_micros IS NULL OR cost_usd_micros >= 0");
+
+                            t.HasCheckConstraint("ck_ai_call_results_outcome", "outcome IN ('succeeded','output_rejected','fabrication_rejected','provider_failed')");
+                        });
+                });
+
             modelBuilder.Entity("CvIa.Infrastructure.Ai.Persistence.AiJobCompletedStepRecord", b =>
                 {
                     b.Property<Guid>("JobId")
@@ -197,6 +340,52 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                     b.ToTable("ai_jobs", (string)null);
                 });
 
+            modelBuilder.Entity("CvIa.Infrastructure.Ai.Persistence.AiModelPriceRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<long>("InputUsdMicrosPerMtok")
+                        .HasColumnType("bigint")
+                        .HasColumnName("input_usd_micros_per_mtok");
+
+                    b.Property<string>("Model")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("model");
+
+                    b.Property<long>("OutputUsdMicrosPerMtok")
+                        .HasColumnType("bigint")
+                        .HasColumnName("output_usd_micros_per_mtok");
+
+                    b.Property<DateTimeOffset>("ValidFrom")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("valid_from");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ai_model_prices");
+
+                    b.HasIndex("Model", "ValidFrom")
+                        .IsUnique()
+                        .HasDatabaseName("ux_ai_model_prices_model_from");
+
+                    b.ToTable("ai_model_prices", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_ai_model_prices_amounts", "input_usd_micros_per_mtok >= 0 AND output_usd_micros_per_mtok >= 0");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("0193d5a0-0000-7000-8000-0000000a1000"),
+                            InputUsdMicrosPerMtok = 100000L,
+                            Model = "scripted",
+                            OutputUsdMicrosPerMtok = 400000L,
+                            ValidFrom = new DateTimeOffset(new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
+                        });
+                });
+
             modelBuilder.Entity("CvIa.Infrastructure.Billing.Persistence.BillingCountryRecord", b =>
                 {
                     b.Property<string>("CountryCode")
@@ -208,6 +397,15 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         .HasColumnType("char(3)")
                         .HasColumnName("currency");
 
+                    b.Property<Guid?>("FeaturedPackId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("featured_pack_id");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
                     b.Property<int>("WelcomeBonusCredits")
                         .HasColumnType("integer")
                         .HasColumnName("welcome_bonus_credits");
@@ -215,11 +413,14 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                     b.HasKey("CountryCode")
                         .HasName("pk_billing_countries");
 
+                    b.HasIndex("CountryCode", "FeaturedPackId")
+                        .HasDatabaseName("ix_billing_countries_country_code_featured_pack_id");
+
                     b.ToTable("billing_countries", null, t =>
                         {
                             t.HasCheckConstraint("ck_billing_countries_currency", "currency ~ '^[A-Z]{3}$'");
 
-                            t.HasCheckConstraint("ck_billing_countries_welcome_bonus_credits", "welcome_bonus_credits >= 0");
+                            t.HasCheckConstraint("ck_billing_countries_welcome_bonus_credits", "welcome_bonus_credits BETWEEN 0 AND 20");
                         });
 
                     b.HasData(
@@ -227,7 +428,48 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         {
                             CountryCode = "CM",
                             Currency = "XAF",
+                            Version = 0,
                             WelcomeBonusCredits = 5
+                        });
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Billing.Persistence.CreditAdjustmentRecord", b =>
+                {
+                    b.Property<Guid>("EntryId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("entry_id");
+
+                    b.Property<Guid>("AdminId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("admin_id");
+
+                    b.Property<string>("IdempotencyKey")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("idempotency_key");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("reason");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("EntryId")
+                        .HasName("pk_credit_adjustments");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_credit_adjustments_user_id");
+
+                    b.HasIndex("AdminId", "IdempotencyKey")
+                        .IsUnique()
+                        .HasDatabaseName("ux_credit_adjustments_admin_key");
+
+                    b.ToTable("credit_adjustments", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_credit_adjustments_reason", "reason IN ('task_refund', 'uncredited_payment', 'commercial_gesture', 'error_reversal')");
                         });
                 });
 
@@ -296,8 +538,8 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         .HasName("pk_credit_entries");
 
                     b.HasIndex("ExpiresAt")
-                        .HasDatabaseName("ix_credit_entries_welcome_expires")
-                        .HasFilter("kind = 'welcome_bonus'");
+                        .HasDatabaseName("ix_credit_entries_offered_expires")
+                        .HasFilter("expires_at IS NOT NULL");
 
                     b.HasIndex("Kind", "SourceId")
                         .IsUnique()
@@ -312,7 +554,33 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         {
                             t.HasCheckConstraint("ck_credit_entries_amount", "amount <> 0 OR kind = 'expiry'");
 
-                            t.HasCheckConstraint("ck_credit_entries_kind", "kind IN ('welcome_bonus', 'purchase', 'expiry', 'debit', 'refund')");
+                            t.HasCheckConstraint("ck_credit_entries_kind", "kind IN ('welcome_bonus', 'referral_bonus', 'purchase', 'expiry', 'debit', 'refund', 'adjustment')");
+                        });
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Billing.Persistence.CreditPackNameRecord", b =>
+                {
+                    b.Property<Guid>("PackId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("pack_id");
+
+                    b.Property<string>("Language")
+                        .HasColumnType("text")
+                        .HasColumnName("language");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.HasKey("PackId", "Language")
+                        .HasName("pk_credit_pack_names");
+
+                    b.ToTable("credit_pack_names", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_credit_pack_names_language", "language IN ('fr','en')");
+
+                            t.HasCheckConstraint("ck_credit_pack_names_name", "char_length(name) BETWEEN 1 AND 40");
                         });
                 });
 
@@ -321,11 +589,6 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
                         .HasColumnName("id");
-
-                    b.Property<string>("Code")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("code");
 
                     b.Property<string>("CountryCode")
                         .IsRequired()
@@ -336,9 +599,9 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("credits");
 
-                    b.Property<bool>("IsFeatured")
+                    b.Property<bool>("IsOnSale")
                         .HasColumnType("boolean")
-                        .HasColumnName("is_featured");
+                        .HasColumnName("is_on_sale");
 
                     b.Property<short>("Position")
                         .HasColumnType("smallint")
@@ -351,24 +614,15 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("pk_credit_packs");
 
-                    b.HasIndex("CountryCode")
-                        .IsUnique()
-                        .HasDatabaseName("ux_credit_packs_featured")
-                        .HasFilter("is_featured");
-
-                    b.HasIndex("CountryCode", "Code")
-                        .IsUnique()
-                        .HasDatabaseName("ux_credit_packs_country_code");
+                    b.HasAlternateKey("CountryCode", "Id")
+                        .HasName("ak_credit_packs_country_code_id");
 
                     b.HasIndex("CountryCode", "Position")
-                        .IsUnique()
-                        .HasDatabaseName("ux_credit_packs_country_position");
+                        .HasDatabaseName("ix_credit_packs_country_position");
 
                     b.ToTable("credit_packs", null, t =>
                         {
-                            t.HasCheckConstraint("ck_credit_packs_code", "code ~ '^[a-z][a-z0-9_]{0,31}$'");
-
-                            t.HasCheckConstraint("ck_credit_packs_credits", "credits > 0");
+                            t.HasCheckConstraint("ck_credit_packs_credits", "credits BETWEEN 1 AND 1000");
 
                             t.HasCheckConstraint("ck_credit_packs_price_minor", "price_minor > 0");
                         });
@@ -377,30 +631,27 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         new
                         {
                             Id = new Guid("0193f2c0-0000-7000-8000-000000000001"),
-                            Code = "discovery",
                             CountryCode = "CM",
                             Credits = 10,
-                            IsFeatured = false,
+                            IsOnSale = true,
                             Position = (short)1,
                             PriceMinor = 1000L
                         },
                         new
                         {
                             Id = new Guid("0193f2c0-0000-7000-8000-000000000002"),
-                            Code = "standard",
                             CountryCode = "CM",
                             Credits = 30,
-                            IsFeatured = true,
+                            IsOnSale = true,
                             Position = (short)2,
                             PriceMinor = 2500L
                         },
                         new
                         {
                             Id = new Guid("0193f2c0-0000-7000-8000-000000000003"),
-                            Code = "pro",
                             CountryCode = "CM",
                             Credits = 70,
-                            IsFeatured = false,
+                            IsOnSale = true,
                             Position = (short)3,
                             PriceMinor = 5000L
                         });
@@ -601,6 +852,11 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         .HasColumnType("text")
                         .HasColumnName("method");
 
+                    b.Property<bool>("IsOpen")
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true)
+                        .HasColumnName("is_open");
+
                     b.Property<short>("Position")
                         .HasColumnType("smallint")
                         .HasColumnName("position");
@@ -627,6 +883,7 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         {
                             CountryCode = "CM",
                             Method = "mtn_momo",
+                            IsOpen = true,
                             Position = (short)1,
                             Provider = "simulator"
                         },
@@ -634,6 +891,7 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         {
                             CountryCode = "CM",
                             Method = "orange_money",
+                            IsOpen = true,
                             Position = (short)2,
                             Provider = "simulator"
                         });
@@ -730,6 +988,45 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                     b.ToTable("payment_states", null, t =>
                         {
                             t.HasCheckConstraint("ck_payment_states_step", "step IN ('paid')");
+                        });
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Billing.Persistence.UsdExchangeRateRecord", b =>
+                {
+                    b.Property<string>("Currency")
+                        .HasColumnType("char(3)")
+                        .HasColumnName("currency");
+
+                    b.Property<long>("MinorPerUsd")
+                        .HasColumnType("bigint")
+                        .HasColumnName("minor_per_usd");
+
+                    b.Property<DateTimeOffset>("SetAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("set_at");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Currency")
+                        .HasName("pk_usd_exchange_rates");
+
+                    b.ToTable("usd_exchange_rates", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_usd_exchange_rates_currency", "currency ~ '^[A-Z]{3}$'");
+
+                            t.HasCheckConstraint("ck_usd_exchange_rates_minor_per_usd", "minor_per_usd > 0");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            Currency = "XAF",
+                            MinorPerUsd = 600L,
+                            SetAt = new DateTimeOffset(new DateTime(2026, 12, 25, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Version = 0
                         });
                 });
 
@@ -1134,6 +1431,52 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         .HasDatabaseName("ux_global_cvs_user");
 
                     b.ToTable("global_cvs", (string)null);
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Cv.Persistence.GlobalCvScoreRecord", b =>
+                {
+                    b.Property<Guid>("CvId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("global_cv_id");
+
+                    b.Property<Guid?>("JobId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("job_id");
+
+                    b.Property<DateTimeOffset>("RequestedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("requested_at");
+
+                    b.Property<string>("Result")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("result");
+
+                    b.Property<string>("SourceHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("text")
+                        .HasColumnName("source_hash");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("CvId")
+                        .HasName("pk_global_cv_scores");
+
+                    b.HasIndex("JobId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_global_cv_scores_job");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_global_cv_scores_user");
+
+                    b.ToTable("global_cv_scores", (string)null);
                 });
 
             modelBuilder.Entity("CvIa.Infrastructure.Cv.Persistence.OccupationRecord", b =>
@@ -1865,10 +2208,6 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("offer_id");
 
-                    b.Property<string>("Demands")
-                        .HasColumnType("jsonb")
-                        .HasColumnName("demands");
-
                     b.Property<Guid>("JobId")
                         .HasColumnType("uuid")
                         .HasColumnName("job_id");
@@ -1876,6 +2215,10 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                     b.Property<DateTimeOffset>("RequestedAt")
                         .HasColumnType("timestamptz")
                         .HasColumnName("requested_at");
+
+                    b.Property<string>("Score")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("score");
 
                     b.Property<string>("SourceHash")
                         .IsRequired()
@@ -1903,6 +2246,40 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         .HasDatabaseName("ix_offer_comparisons_user");
 
                     b.ToTable("offer_comparisons", (string)null);
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Cv.Persistence.OfferGridRecord", b =>
+                {
+                    b.Property<Guid>("OfferId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("offer_id");
+
+                    b.Property<string>("Grid")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("grid");
+
+                    b.Property<DateTimeOffset>("ReadAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("read_at");
+
+                    b.Property<string>("SheetHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("text")
+                        .HasColumnName("sheet_hash");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("OfferId")
+                        .HasName("pk_offer_grids");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_offer_grids_user");
+
+                    b.ToTable("offer_grids", (string)null);
                 });
 
             modelBuilder.Entity("CvIa.Infrastructure.Cv.Persistence.TailoredCvCompletedStepRecord", b =>
@@ -1957,11 +2334,11 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("schema_version");
 
-                    b.Property<int>("ScoreAfter")
+                    b.Property<int?>("ScoreAfter")
                         .HasColumnType("integer")
                         .HasColumnName("score_after");
 
-                    b.Property<int>("ScoreBefore")
+                    b.Property<int?>("ScoreBefore")
                         .HasColumnType("integer")
                         .HasColumnName("score_before");
 
@@ -1997,7 +2374,7 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("job_id");
 
-                    b.Property<Guid>("OfferId")
+                    b.Property<Guid?>("OfferId")
                         .HasColumnType("uuid")
                         .HasColumnName("offer_id");
 
@@ -2030,6 +2407,52 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         .HasDatabaseName("ix_tailored_cvs_user_created");
 
                     b.ToTable("tailored_cvs", (string)null);
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Cv.Persistence.TailoredCvScoreRecord", b =>
+                {
+                    b.Property<Guid>("CvId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tailored_cv_id");
+
+                    b.Property<Guid?>("JobId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("job_id");
+
+                    b.Property<DateTimeOffset>("RequestedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("requested_at");
+
+                    b.Property<string>("Result")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("result");
+
+                    b.Property<string>("SourceHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("text")
+                        .HasColumnName("source_hash");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("CvId")
+                        .HasName("pk_tailored_cv_scores");
+
+                    b.HasIndex("JobId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_tailored_cv_scores_job");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_tailored_cv_scores_user");
+
+                    b.ToTable("tailored_cv_scores", (string)null);
                 });
 
             modelBuilder.Entity("CvIa.Infrastructure.Cv.Persistence.TailoredCvSourceRecord", b =>
@@ -2151,7 +2574,7 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
 
                     b.ToTable("cv_layouts", null, t =>
                         {
-                            t.HasCheckConstraint("ck_cv_layouts_format", "format IN ('africa_fr', 'africa_en', 'france', 'canada', 'usa')");
+                            t.HasCheckConstraint("ck_cv_layouts_format", "format IN ('africa_fr', 'africa_en', 'france', 'canada', 'usa', 'europass')");
 
                             t.HasCheckConstraint("ck_cv_layouts_template", "template IN ('classic', 'modern', 'compact', 'elegant')");
                         });
@@ -2254,7 +2677,7 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
 
                     b.ToTable("document_countries", null, t =>
                         {
-                            t.HasCheckConstraint("ck_document_countries_default_format", "default_format IN ('africa_fr', 'africa_en', 'france', 'canada', 'usa')");
+                            t.HasCheckConstraint("ck_document_countries_default_format", "default_format IN ('africa_fr', 'africa_en', 'france', 'canada', 'usa', 'europass')");
                         });
 
                     b.HasData(
@@ -2463,6 +2886,11 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         .HasColumnType("text[]")
                         .HasColumnName("otp_channels");
 
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
                     b.HasKey("Code")
                         .HasName("pk_countries");
 
@@ -2481,7 +2909,8 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                             DialCode = "237",
                             IsActive = true,
                             NationalNumberLength = (short)9,
-                            OtpChannels = new[] { "sms" }
+                            OtpChannels = new[] { "sms" },
+                            Version = 0
                         },
                         new
                         {
@@ -2490,7 +2919,8 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                             DialCode = "225",
                             IsActive = false,
                             NationalNumberLength = (short)10,
-                            OtpChannels = new[] { "sms" }
+                            OtpChannels = new[] { "sms" },
+                            Version = 0
                         },
                         new
                         {
@@ -2499,7 +2929,8 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                             DialCode = "221",
                             IsActive = false,
                             NationalNumberLength = (short)9,
-                            OtpChannels = new[] { "sms" }
+                            OtpChannels = new[] { "sms" },
+                            Version = 0
                         },
                         new
                         {
@@ -2508,7 +2939,8 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                             DialCode = "234",
                             IsActive = false,
                             NationalNumberLength = (short)10,
-                            OtpChannels = new[] { "sms" }
+                            OtpChannels = new[] { "sms" },
+                            Version = 0
                         },
                         new
                         {
@@ -2517,7 +2949,8 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                             DialCode = "233",
                             IsActive = false,
                             NationalNumberLength = (short)9,
-                            OtpChannels = new[] { "sms" }
+                            OtpChannels = new[] { "sms" },
+                            Version = 0
                         });
                 });
 
@@ -3063,6 +3496,140 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                     b.ToTable("user_registrations", (string)null);
                 });
 
+            modelBuilder.Entity("CvIa.Infrastructure.JobAlerts.Persistence.AlertSearchRecord", b =>
+                {
+                    b.Property<string>("QueryHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("text")
+                        .HasColumnName("query_hash");
+
+                    b.Property<string>("Postings")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("postings");
+
+                    b.Property<DateTimeOffset>("SearchedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("searched_at");
+
+                    b.HasKey("QueryHash")
+                        .HasName("pk_alert_searches");
+
+                    b.HasIndex("SearchedAt")
+                        .HasDatabaseName("ix_alert_searches_searched");
+
+                    b.ToTable("alert_searches", (string)null);
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.JobAlerts.Persistence.JobAlertOfferRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AlertId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("alert_id");
+
+                    b.Property<DateTimeOffset>("FoundAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("found_at");
+
+                    b.Property<string>("Level")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("text")
+                        .HasColumnName("level");
+
+                    b.Property<string>("Posting")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("posting");
+
+                    b.Property<string>("UrlHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("text")
+                        .HasColumnName("url_hash");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_job_alert_offers");
+
+                    b.HasIndex("AlertId")
+                        .HasDatabaseName("ix_job_alert_offers_alert");
+
+                    b.HasIndex("FoundAt")
+                        .HasDatabaseName("ix_job_alert_offers_found");
+
+                    b.HasIndex("UserId", "FoundAt")
+                        .HasDatabaseName("ix_job_alert_offers_user_found");
+
+                    b.HasIndex("UserId", "UrlHash")
+                        .IsUnique()
+                        .HasDatabaseName("ux_job_alert_offers_user_url");
+
+                    b.ToTable("job_alert_offers", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_job_alert_offers_level", "level IN ('very_close','close','far')");
+                        });
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.JobAlerts.Persistence.JobAlertRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("ContractType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("text")
+                        .HasColumnName("contract_type");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Job")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("text")
+                        .HasColumnName("job");
+
+                    b.Property<string>("MinLevel")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("text")
+                        .HasColumnName("min_level");
+
+                    b.Property<string>("Town")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("text")
+                        .HasColumnName("town");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_job_alerts");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_job_alerts_user");
+
+                    b.ToTable("job_alerts", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_job_alerts_contract_type", "contract_type IN ('','cdi','cdd','internship','freelance','temporary')");
+
+                            t.HasCheckConstraint("ck_job_alerts_min_level", "min_level IN ('very_close','close')");
+                        });
+                });
+
             modelBuilder.Entity("CvIa.Infrastructure.JobApplications.Persistence.JobApplicationMessageRecord", b =>
                 {
                     b.Property<Guid>("SendId")
@@ -3231,6 +3798,59 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CvIa.Infrastructure.JobApplications.Persistence.WrittenMessageRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Body")
+                        .HasMaxLength(4000)
+                        .HasColumnType("text")
+                        .HasColumnName("body");
+
+                    b.Property<string>("Channel")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("text")
+                        .HasColumnName("channel");
+
+                    b.Property<Guid>("JobId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("job_id");
+
+                    b.Property<Guid>("OfferId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("offer_id");
+
+                    b.Property<string>("Subject")
+                        .HasMaxLength(150)
+                        .HasColumnType("text")
+                        .HasColumnName("subject");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_written_messages");
+
+                    b.HasIndex("JobId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_written_messages_job");
+
+                    b.HasIndex("OfferId")
+                        .HasDatabaseName("ix_written_messages_offer");
+
+                    b.HasIndex("UserId", "OfferId")
+                        .HasDatabaseName("ix_written_messages_user_offer");
+
+                    b.ToTable("written_messages", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_written_messages_channel", "channel IN ('email','whatsapp')");
+                        });
+                });
+
             modelBuilder.Entity("CvIa.Infrastructure.JobOffers.Persistence.JobOfferLinkReadingRecord", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3318,7 +3938,7 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
 
                     b.ToTable("job_offers", null, t =>
                         {
-                            t.HasCheckConstraint("ck_job_offers_source", "source IN ('text','image','link')");
+                            t.HasCheckConstraint("ck_job_offers_source", "source IN ('text','image','link','search')");
                         });
                 });
 
@@ -3356,6 +3976,421 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                     b.ToTable("job_offer_sheets", null, t =>
                         {
                             t.HasCheckConstraint("ck_job_offer_sheets_language", "language IN ('fr','en')");
+                        });
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.JobSearches.Persistence.JobSearchRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("JobId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("job_id");
+
+                    b.Property<string>("Query")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("query");
+
+                    b.Property<string>("QueryHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("text")
+                        .HasColumnName("query_hash");
+
+                    b.Property<DateTimeOffset>("RequestedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("requested_at");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_job_searches");
+
+                    b.HasIndex("JobId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_job_searches_job");
+
+                    b.HasIndex("RequestedAt")
+                        .HasDatabaseName("ix_job_searches_requested");
+
+                    b.HasIndex("UserId", "RequestedAt")
+                        .HasDatabaseName("ix_job_searches_user_requested");
+
+                    b.ToTable("job_searches", (string)null);
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.JobSearches.Persistence.JobSearchResultRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Level")
+                        .HasMaxLength(10)
+                        .HasColumnType("text")
+                        .HasColumnName("level");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer")
+                        .HasColumnName("position");
+
+                    b.Property<string>("Posting")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("posting");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("text")
+                        .HasColumnName("reason");
+
+                    b.Property<Guid>("SearchId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("search_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_job_search_results");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_job_search_results_user_id");
+
+                    b.HasIndex("SearchId", "Position")
+                        .IsUnique()
+                        .HasDatabaseName("ux_job_search_results_search_position");
+
+                    b.ToTable("job_search_results", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_job_search_results_level", "level IN ('very_close','close','far')");
+                        });
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Notifications.Persistence.DailyNoticeRecord", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("date")
+                        .HasColumnName("day");
+
+                    b.Property<int>("Deadlines")
+                        .HasColumnType("integer")
+                        .HasColumnName("deadlines");
+
+                    b.Property<int>("Offers")
+                        .HasColumnType("integer")
+                        .HasColumnName("offers");
+
+                    b.Property<DateTimeOffset>("RecordedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("recorded_at");
+
+                    b.HasKey("UserId", "Day")
+                        .HasName("pk_daily_notices");
+
+                    b.ToTable("daily_notices", (string)null);
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Notifications.Persistence.DeadlineReminderOptoutRecord", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.HasKey("UserId")
+                        .HasName("pk_deadline_reminder_optouts");
+
+                    b.ToTable("deadline_reminder_optouts", (string)null);
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Notifications.Persistence.PushSubscriptionRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Endpoint")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("text")
+                        .HasColumnName("endpoint");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_push_subscriptions");
+
+                    b.HasIndex("Endpoint")
+                        .IsUnique()
+                        .HasDatabaseName("ux_push_subscriptions_endpoint");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_push_subscriptions_user");
+
+                    b.ToTable("push_subscriptions", (string)null);
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Portfolios.Persistence.PortfolioImageRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<byte[]>("Content")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("content");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer")
+                        .HasColumnName("position");
+
+                    b.Property<Guid>("ProjectId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("project_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_portfolio_images");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_portfolio_images_user");
+
+                    b.HasIndex("ProjectId", "Position")
+                        .HasDatabaseName("ix_portfolio_images_project_position");
+
+                    b.ToTable("portfolio_images", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_portfolio_images_size", "octet_length(content) <= 2097152");
+                        });
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Portfolios.Persistence.PortfolioProjectRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(1200)
+                        .HasColumnType("text")
+                        .HasColumnName("description");
+
+                    b.PrimitiveCollection<string[]>("Links")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("links");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer")
+                        .HasColumnName("position");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("text")
+                        .HasColumnName("role");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("text")
+                        .HasColumnName("title");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_portfolio_projects");
+
+                    b.HasIndex("UserId", "Position")
+                        .HasDatabaseName("ix_portfolio_projects_user_position");
+
+                    b.ToTable("portfolio_projects", (string)null);
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Portfolios.Persistence.PortfolioRecord", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<string>("Intro")
+                        .IsRequired()
+                        .HasMaxLength(600)
+                        .HasColumnType("text")
+                        .HasColumnName("intro");
+
+                    b.Property<string>("Template")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("text")
+                        .HasColumnName("template");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("updated_at");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("UserId")
+                        .HasName("pk_portfolios");
+
+                    b.ToTable("portfolios", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_portfolios_template", "template IN ('developer', 'designer', 'communication', 'architecture', 'photo_video', 'general')");
+                        });
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Portfolios.Persistence.ProjectDescriptionRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("JobId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("job_id");
+
+                    b.Property<string>("Text")
+                        .HasMaxLength(1200)
+                        .HasColumnType("text")
+                        .HasColumnName("text");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_project_descriptions");
+
+                    b.HasIndex("JobId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_project_descriptions_job");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_project_descriptions_user");
+
+                    b.ToTable("project_descriptions", (string)null);
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Referrals.Persistence.ReferralCodeRecord", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("text")
+                        .HasColumnName("code");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.HasKey("UserId")
+                        .HasName("pk_referral_codes");
+
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasDatabaseName("ux_referral_codes_code");
+
+                    b.ToTable("referral_codes", (string)null);
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Referrals.Persistence.ReferralRecord", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<DateTimeOffset>("ReferredAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("referred_at");
+
+                    b.Property<Guid>("ReferrerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("referrer_id");
+
+                    b.HasKey("UserId")
+                        .HasName("pk_referrals");
+
+                    b.HasIndex("ReferrerId", "ReferredAt")
+                        .IsDescending(false, true)
+                        .HasDatabaseName("ix_referrals_referrer");
+
+                    b.ToTable("referrals", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_referrals_not_self", "user_id <> referrer_id");
+                        });
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Referrals.Persistence.ReferralRewardRecord", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<int>("Credits")
+                        .HasColumnType("integer")
+                        .HasColumnName("credits");
+
+                    b.Property<Guid>("PaymentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("payment_id");
+
+                    b.Property<int>("ReferrerCredits")
+                        .HasColumnType("integer")
+                        .HasColumnName("referrer_credits");
+
+                    b.Property<Guid>("ReferrerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("referrer_id");
+
+                    b.Property<DateTimeOffset>("RewardedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("rewarded_at");
+
+                    b.HasKey("UserId")
+                        .HasName("pk_referral_rewards");
+
+                    b.HasIndex("ReferrerId", "RewardedAt")
+                        .HasDatabaseName("ix_referral_rewards_referrer");
+
+                    b.ToTable("referral_rewards", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_referral_rewards_credits", "credits > 0 AND referrer_credits >= 0");
                         });
                 });
 
@@ -3425,6 +4460,64 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                     b.ToTable("processed_events", (string)null);
                 });
 
+            modelBuilder.Entity("CvIa.Infrastructure.Sharing.Persistence.PublicLinkRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("text")
+                        .HasColumnName("kind");
+
+                    b.Property<bool>("ShowsPhone")
+                        .HasColumnType("boolean")
+                        .HasColumnName("shows_phone");
+
+                    b.Property<Guid?>("TailoredCvId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tailored_cv_id");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasMaxLength(22)
+                        .HasColumnType("text")
+                        .HasColumnName("token");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_public_links");
+
+                    b.HasIndex("TailoredCvId")
+                        .HasDatabaseName("ix_public_links_tailored_cv");
+
+                    b.HasIndex("Token")
+                        .IsUnique()
+                        .HasDatabaseName("ux_public_links_token");
+
+                    b.HasIndex("UserId", "Kind", "TailoredCvId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_public_links_page");
+
+                    NpgsqlIndexBuilderExtensions.AreNullsDistinct(b.HasIndex("UserId", "Kind", "TailoredCvId"), false);
+
+                    b.ToTable("public_links", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_public_links_kind", "kind IN ('cv', 'portfolio')");
+
+                            t.HasCheckConstraint("ck_public_links_page", "kind = 'cv' OR tailored_cv_id IS NULL");
+                        });
+                });
+
             modelBuilder.Entity("CvIa.Infrastructure.Admin.Persistence.AdminAuditChangeRecord", b =>
                 {
                     b.HasOne("CvIa.Infrastructure.Admin.Persistence.AdminAuditEntryRecord", null)
@@ -3433,6 +4526,25 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_admin_audit_changes_admin_audit_entries_entry_id");
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Ai.Persistence.AiCallRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.Identity.Persistence.UserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_ai_calls_users_user_id");
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Ai.Persistence.AiCallResultRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.Ai.Persistence.AiCallRecord", null)
+                        .WithOne()
+                        .HasForeignKey("CvIa.Infrastructure.Ai.Persistence.AiCallResultRecord", "CallId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_ai_call_results_ai_calls_call_id");
                 });
 
             modelBuilder.Entity("CvIa.Infrastructure.Ai.Persistence.AiJobCompletedStepRecord", b =>
@@ -3487,6 +4599,30 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_billing_countries_countries_country_code");
+
+                    b.HasOne("CvIa.Infrastructure.Billing.Persistence.CreditPackRecord", null)
+                        .WithMany()
+                        .HasForeignKey("CountryCode", "FeaturedPackId")
+                        .HasPrincipalKey("CountryCode", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_billing_countries_credit_packs_country_code_featured_pack_id");
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Billing.Persistence.CreditAdjustmentRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.Billing.Persistence.CreditEntryRecord", null)
+                        .WithOne()
+                        .HasForeignKey("CvIa.Infrastructure.Billing.Persistence.CreditAdjustmentRecord", "EntryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_credit_adjustments_credit_entries_entry_id");
+
+                    b.HasOne("CvIa.Infrastructure.Identity.Persistence.UserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_credit_adjustments_users_user_id");
                 });
 
             modelBuilder.Entity("CvIa.Infrastructure.Billing.Persistence.CreditBalanceRecord", b =>
@@ -3507,6 +4643,16 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_credit_entries_users_user_id");
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Billing.Persistence.CreditPackNameRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.Billing.Persistence.CreditPackRecord", null)
+                        .WithMany()
+                        .HasForeignKey("PackId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_credit_pack_names_credit_packs_pack_id");
                 });
 
             modelBuilder.Entity("CvIa.Infrastructure.Billing.Persistence.CreditPackRecord", b =>
@@ -3717,6 +4863,29 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         .HasConstraintName("fk_global_cvs_users_user_id");
                 });
 
+            modelBuilder.Entity("CvIa.Infrastructure.Cv.Persistence.GlobalCvScoreRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.Cv.Persistence.GlobalCvRecord", null)
+                        .WithOne()
+                        .HasForeignKey("CvIa.Infrastructure.Cv.Persistence.GlobalCvScoreRecord", "CvId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_global_cv_scores_global_cvs_global_cv_id");
+
+                    b.HasOne("CvIa.Infrastructure.Ai.Persistence.AiJobRecord", null)
+                        .WithMany()
+                        .HasForeignKey("JobId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_global_cv_scores_ai_jobs_job_id");
+
+                    b.HasOne("CvIa.Infrastructure.Identity.Persistence.UserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_global_cv_scores_users_user_id");
+                });
+
             modelBuilder.Entity("CvIa.Infrastructure.Cv.Persistence.OccupationRecord", b =>
                 {
                     b.HasOne("CvIa.Infrastructure.Identity.Persistence.CountryRecord", null)
@@ -3778,6 +4947,23 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         .HasConstraintName("fk_offer_comparisons_users_user_id");
                 });
 
+            modelBuilder.Entity("CvIa.Infrastructure.Cv.Persistence.OfferGridRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.JobOffers.Persistence.JobOfferRecord", null)
+                        .WithOne()
+                        .HasForeignKey("CvIa.Infrastructure.Cv.Persistence.OfferGridRecord", "OfferId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_offer_grids_job_offers_offer_id");
+
+                    b.HasOne("CvIa.Infrastructure.Identity.Persistence.UserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_offer_grids_users_user_id");
+                });
+
             modelBuilder.Entity("CvIa.Infrastructure.Cv.Persistence.TailoredCvCompletedStepRecord", b =>
                 {
                     b.HasOne("CvIa.Infrastructure.Cv.Persistence.TailoredCvRecord", null)
@@ -3824,7 +5010,6 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         .WithMany()
                         .HasForeignKey("OfferId")
                         .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
                         .HasConstraintName("fk_tailored_cvs_job_offers_offer_id");
 
                     b.HasOne("CvIa.Infrastructure.Identity.Persistence.UserRecord", null)
@@ -3833,6 +5018,29 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_tailored_cvs_users_user_id");
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Cv.Persistence.TailoredCvScoreRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.Cv.Persistence.TailoredCvRecord", null)
+                        .WithOne()
+                        .HasForeignKey("CvIa.Infrastructure.Cv.Persistence.TailoredCvScoreRecord", "CvId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_tailored_cv_scores_tailored_cvs_tailored_cv_id");
+
+                    b.HasOne("CvIa.Infrastructure.Ai.Persistence.AiJobRecord", null)
+                        .WithMany()
+                        .HasForeignKey("JobId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_tailored_cv_scores_ai_jobs_job_id");
+
+                    b.HasOne("CvIa.Infrastructure.Identity.Persistence.UserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_tailored_cv_scores_users_user_id");
                 });
 
             modelBuilder.Entity("CvIa.Infrastructure.Cv.Persistence.TailoredCvSourceRecord", b =>
@@ -4107,6 +5315,33 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         .HasConstraintName("fk_user_registrations_users_user_id");
                 });
 
+            modelBuilder.Entity("CvIa.Infrastructure.JobAlerts.Persistence.JobAlertOfferRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.JobAlerts.Persistence.JobAlertRecord", null)
+                        .WithMany()
+                        .HasForeignKey("AlertId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_job_alert_offers_job_alerts_alert_id");
+
+                    b.HasOne("CvIa.Infrastructure.Identity.Persistence.UserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_job_alert_offers_users_user_id");
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.JobAlerts.Persistence.JobAlertRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.Identity.Persistence.UserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_job_alerts_users_user_id");
+                });
+
             modelBuilder.Entity("CvIa.Infrastructure.JobApplications.Persistence.JobApplicationMessageRecord", b =>
                 {
                     b.HasOne("CvIa.Infrastructure.JobApplications.Persistence.JobApplicationSendRecord", null)
@@ -4180,6 +5415,30 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         .HasConstraintName("fk_job_application_steps_users_user_id");
                 });
 
+            modelBuilder.Entity("CvIa.Infrastructure.JobApplications.Persistence.WrittenMessageRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.Ai.Persistence.AiJobRecord", null)
+                        .WithMany()
+                        .HasForeignKey("JobId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_written_messages_ai_jobs_job_id");
+
+                    b.HasOne("CvIa.Infrastructure.JobOffers.Persistence.JobOfferRecord", null)
+                        .WithMany()
+                        .HasForeignKey("OfferId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_written_messages_job_offers_offer_id");
+
+                    b.HasOne("CvIa.Infrastructure.Identity.Persistence.UserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_written_messages_users_user_id");
+                });
+
             modelBuilder.Entity("CvIa.Infrastructure.JobOffers.Persistence.JobOfferRecord", b =>
                 {
                     b.HasOne("CvIa.Infrastructure.Ai.Persistence.AiJobRecord", null)
@@ -4211,6 +5470,177 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_job_offer_sheets_users_user_id");
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.JobSearches.Persistence.JobSearchRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.Ai.Persistence.AiJobRecord", null)
+                        .WithMany()
+                        .HasForeignKey("JobId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_job_searches_ai_jobs_job_id");
+
+                    b.HasOne("CvIa.Infrastructure.Identity.Persistence.UserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_job_searches_users_user_id");
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.JobSearches.Persistence.JobSearchResultRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.JobSearches.Persistence.JobSearchRecord", null)
+                        .WithMany()
+                        .HasForeignKey("SearchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_job_search_results_job_searches_search_id");
+
+                    b.HasOne("CvIa.Infrastructure.Identity.Persistence.UserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_job_search_results_users_user_id");
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Notifications.Persistence.DailyNoticeRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.Identity.Persistence.UserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_daily_notices_users_user_id");
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Notifications.Persistence.DeadlineReminderOptoutRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.Identity.Persistence.UserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_deadline_reminder_optouts_users_user_id");
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Notifications.Persistence.PushSubscriptionRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.Identity.Persistence.UserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_push_subscriptions_users_user_id");
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Portfolios.Persistence.PortfolioImageRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.Portfolios.Persistence.PortfolioProjectRecord", null)
+                        .WithMany()
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_portfolio_images_portfolio_projects_project_id");
+
+                    b.HasOne("CvIa.Infrastructure.Identity.Persistence.UserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_portfolio_images_users_user_id");
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Portfolios.Persistence.PortfolioProjectRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.Portfolios.Persistence.PortfolioRecord", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_portfolio_projects_portfolios_user_id");
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Portfolios.Persistence.PortfolioRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.Identity.Persistence.UserRecord", null)
+                        .WithOne()
+                        .HasForeignKey("CvIa.Infrastructure.Portfolios.Persistence.PortfolioRecord", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_portfolios_users_user_id");
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Portfolios.Persistence.ProjectDescriptionRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.Ai.Persistence.AiJobRecord", null)
+                        .WithMany()
+                        .HasForeignKey("JobId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_project_descriptions_ai_jobs_job_id");
+
+                    b.HasOne("CvIa.Infrastructure.Identity.Persistence.UserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_project_descriptions_users_user_id");
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Referrals.Persistence.ReferralCodeRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.Identity.Persistence.UserRecord", null)
+                        .WithOne()
+                        .HasForeignKey("CvIa.Infrastructure.Referrals.Persistence.ReferralCodeRecord", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_referral_codes_users_user_id");
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Referrals.Persistence.ReferralRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.Identity.Persistence.UserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("ReferrerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_referrals_users_referrer_id");
+
+                    b.HasOne("CvIa.Infrastructure.Identity.Persistence.UserRecord", null)
+                        .WithOne()
+                        .HasForeignKey("CvIa.Infrastructure.Referrals.Persistence.ReferralRecord", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_referrals_users_user_id");
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Referrals.Persistence.ReferralRewardRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.Referrals.Persistence.ReferralRecord", null)
+                        .WithOne()
+                        .HasForeignKey("CvIa.Infrastructure.Referrals.Persistence.ReferralRewardRecord", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_referral_rewards_referrals_user_id");
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Sharing.Persistence.PublicLinkRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.Cv.Persistence.TailoredCvRecord", null)
+                        .WithMany()
+                        .HasForeignKey("TailoredCvId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .HasConstraintName("fk_public_links_tailored_cvs_tailored_cv_id");
+
+                    b.HasOne("CvIa.Infrastructure.Identity.Persistence.UserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_public_links_users_user_id");
                 });
 
             modelBuilder.Entity("CvIa.Infrastructure.Identity.Persistence.OneTimeCodeRecord", b =>

@@ -41,7 +41,7 @@ public sealed class RequestTailoredCvFromDraftHandler(
             throw new CvDraftIncomplete();
         }
 
-        var sheet = await TailoredCvScores.SheetOf(queries, command.UserId, command.OfferId, cancellationToken);
+        var sheet = await OfferSheets.SheetOf(queries, command.UserId, command.OfferId, cancellationToken);
         var input = new CvComposeTailorInput(command.TailoredCvId, command.OfferId, language, draft.Document);
         var job = await commands.Send(
             new RequestAiJobCommand(

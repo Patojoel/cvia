@@ -1,3 +1,4 @@
+using CvIa.Domain.Billing;
 using CvIa.Infrastructure.Identity.Persistence;
 
 using Microsoft.EntityFrameworkCore;
@@ -15,7 +16,7 @@ internal sealed class CreditEntryRecordConfiguration : IEntityTypeConfiguration<
         {
             table.HasCheckConstraint(
                 "ck_credit_entries_kind",
-                $"kind IN ('{BillingCodes.WelcomeBonus}', '{BillingCodes.Purchase}', '{BillingCodes.Expiry}', '{BillingCodes.Debit}', '{BillingCodes.Refund}')");
+                $"kind IN ('{BillingCodes.WelcomeBonus}', '{BillingCodes.ReferralBonus}', '{BillingCodes.Purchase}', '{BillingCodes.Expiry}', '{BillingCodes.Debit}', '{BillingCodes.Refund}', '{BillingCodes.Adjustment}')");
             // UC-024 R3 : une échéance à 0 marque un lot traité dont tout avait servi.
             table.HasCheckConstraint("ck_credit_entries_amount", $"amount <> 0 OR kind = '{BillingCodes.Expiry}'");
         });
@@ -32,9 +33,29 @@ internal sealed class CreditEntryRecordConfiguration : IEntityTypeConfiguration<
         // Un mouvement par nature et par cause : un paiement crédite une fois (UC-023 R10), un lot n'expire qu'une fois (UC-024 R5),
         // une réservation ne débite et ne se rend qu'une fois (UC-025 R6).
         builder.HasIndex(e => new { e.Kind, e.SourceId }).IsUnique().HasFilter("source_id IS NOT NULL").HasDatabaseName("ux_credit_entries_kind_source");
-        // UC-024 : la tâche cherche les lots offerts échus, tous comptes confondus.
-        builder.HasIndex(e => e.ExpiresAt).HasFilter($"kind = '{BillingCodes.WelcomeBonus}'").HasDatabaseName("ix_credit_entries_welcome_expires");
+        // UC-024 : la tâche cherche les lots offerts échus (bienvenue, parrainage, geste commercial), tous comptes confondus.
+        builder.HasIndex(e => e.ExpiresAt).HasFilter("expires_at IS NOT NULL").HasDatabaseName("ix_credit_entries_offered_expires");
         builder.HasOne<UserRecord>().WithMany().HasForeignKey(e => e.UserId).OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
+internal sealed class CreditAdjustmentRecordConfiguration : IEntityTypeConfiguration<CreditAdjustmentRecord>
+{
+    public void Configure(EntityTypeBuilder<CreditAdjustmentRecord> builder)
+    {
+        var reasons = string.Join(", ", Enum.GetValues<CreditAdjustmentReason>().Select(r => $"'{CreditAdjustmentReasons.Code(r)}'"));
+        builder.ToTable("credit_adjustments", table => table.HasCheckConstraint("ck_credit_adjustments_reason", $"reason IN ({reasons})"));
+        builder.HasKey(a => a.EntryId);
+        builder.Property(a => a.EntryId).HasColumnType("uuid").ValueGeneratedNever();
+        builder.Property(a => a.UserId).HasColumnType("uuid");
+        builder.Property(a => a.AdminId).HasColumnType("uuid");
+        builder.Property(a => a.Reason).HasColumnType("text").IsRequired();
+        builder.Property(a => a.IdempotencyKey).HasColumnType("text").IsRequired();
+
+        // RC4 : une clé d'envoi par admin. Pas de clé étrangère sur l'admin : sa purge ne touche pas le compte corrigé.
+        builder.HasIndex(a => new { a.AdminId, a.IdempotencyKey }).IsUnique().HasDatabaseName("ux_credit_adjustments_admin_key");
+        builder.HasOne<CreditEntryRecord>().WithOne().HasForeignKey<CreditAdjustmentRecord>(a => a.EntryId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasOne<UserRecord>().WithMany().HasForeignKey(a => a.UserId).OnDelete(DeleteBehavior.Cascade);
     }
 }
 
@@ -114,13 +135,21 @@ internal sealed class BillingCountryRecordConfiguration : IEntityTypeConfigurati
     {
         builder.ToTable("billing_countries", table =>
         {
-            table.HasCheckConstraint("ck_billing_countries_welcome_bonus_credits", "welcome_bonus_credits >= 0");
+            table.HasCheckConstraint("ck_billing_countries_welcome_bonus_credits", "welcome_bonus_credits BETWEEN 0 AND 20");
             table.HasCheckConstraint("ck_billing_countries_currency", "currency ~ '^[A-Z]{3}$'");
         });
         builder.HasKey(c => c.CountryCode);
         builder.Property(c => c.CountryCode).HasColumnType("char(2)").ValueGeneratedNever();
         builder.Property(c => c.WelcomeBonusCredits).HasColumnType("integer");
         builder.Property(c => c.Currency).HasColumnType("char(3)").IsRequired();
+        builder.Property(c => c.FeaturedPackId).HasColumnType("uuid");
+        builder.Property(c => c.Version).HasColumnType("integer").IsConcurrencyToken();
+
+        // Un pays ne met en avant que l'un de ses packs : la clé composée interdit celui d'un autre pays.
+        builder.HasOne<CreditPackRecord>().WithMany()
+            .HasForeignKey(c => new { c.CountryCode, c.FeaturedPackId })
+            .HasPrincipalKey(p => new { p.CountryCode, p.Id })
+            .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne<CountryRecord>().WithOne().HasForeignKey<BillingCountryRecord>(c => c.CountryCode).OnDelete(DeleteBehavior.Restrict);
 
@@ -135,30 +164,46 @@ internal sealed class CreditPackRecordConfiguration : IEntityTypeConfiguration<C
     {
         builder.ToTable("credit_packs", table =>
         {
-            table.HasCheckConstraint("ck_credit_packs_credits", "credits > 0");
+            table.HasCheckConstraint("ck_credit_packs_credits", "credits BETWEEN 1 AND 1000");
             table.HasCheckConstraint("ck_credit_packs_price_minor", "price_minor > 0");
-            table.HasCheckConstraint("ck_credit_packs_code", "code ~ '^[a-z][a-z0-9_]{0,31}$'");
         });
         builder.HasKey(p => p.Id);
         builder.Property(p => p.Id).HasColumnType("uuid").ValueGeneratedNever();
         builder.Property(p => p.CountryCode).HasColumnType("char(2)").IsRequired();
-        builder.Property(p => p.Code).HasColumnType("text").IsRequired();
         builder.Property(p => p.Credits).HasColumnType("integer");
         builder.Property(p => p.PriceMinor).HasColumnType("bigint");
         builder.Property(p => p.Position).HasColumnType("smallint");
-        builder.Property(p => p.IsFeatured).HasColumnType("boolean");
+        builder.Property(p => p.IsOnSale).HasColumnType("boolean");
 
-        builder.HasIndex(p => new { p.CountryCode, p.Code }).IsUnique().HasDatabaseName("ux_credit_packs_country_code");
-        // Sert aussi d'index à la lecture : les packs d'un pays triés par position (UC-022 R4).
-        builder.HasIndex(p => new { p.CountryCode, p.Position }).IsUnique().HasDatabaseName("ux_credit_packs_country_position");
-        // Au plus un pack « le plus choisi » par pays (UC-022 R3).
-        builder.HasIndex(p => p.CountryCode).IsUnique().HasFilter("is_featured").HasDatabaseName("ux_credit_packs_featured");
+        // Cible de la clé composée du pack mis en avant.
+        builder.HasAlternateKey(p => new { p.CountryCode, p.Id });
+        // La lecture : les packs d'un pays triés par position (UC-022 R4). Non unique : l'agrégat renumérote les positions.
+        builder.HasIndex(p => new { p.CountryCode, p.Position }).HasDatabaseName("ix_credit_packs_country_position");
         builder.HasOne<BillingCountryRecord>().WithMany().HasForeignKey(p => p.CountryCode).OnDelete(DeleteBehavior.Restrict);
 
-        // Packs du Cameroun (décision du user 2026-12-21, UC-022 Q1) ; ids fixes pour une migration stable.
+        // Packs du Cameroun (décision du user 2026-12-21, UC-022 Q1) ; ids fixes. Leurs noms et le pack mis en avant sont posés par la
+        // migration AdminPacksAndMethods.
         builder.HasData(
-            new CreditPackRecord { Id = Guid.Parse("0193f2c0-0000-7000-8000-000000000001"), CountryCode = "CM", Code = "discovery", Credits = 10, PriceMinor = 1_000, Position = 1, IsFeatured = false },
-            new CreditPackRecord { Id = Guid.Parse("0193f2c0-0000-7000-8000-000000000002"), CountryCode = "CM", Code = "standard", Credits = 30, PriceMinor = 2_500, Position = 2, IsFeatured = true },
-            new CreditPackRecord { Id = Guid.Parse("0193f2c0-0000-7000-8000-000000000003"), CountryCode = "CM", Code = "pro", Credits = 70, PriceMinor = 5_000, Position = 3, IsFeatured = false });
+            new CreditPackRecord { Id = Guid.Parse("0193f2c0-0000-7000-8000-000000000001"), CountryCode = "CM", Credits = 10, PriceMinor = 1_000, Position = 1, IsOnSale = true },
+            new CreditPackRecord { Id = Guid.Parse("0193f2c0-0000-7000-8000-000000000002"), CountryCode = "CM", Credits = 30, PriceMinor = 2_500, Position = 2, IsOnSale = true },
+            new CreditPackRecord { Id = Guid.Parse("0193f2c0-0000-7000-8000-000000000003"), CountryCode = "CM", Credits = 70, PriceMinor = 5_000, Position = 3, IsOnSale = true });
+    }
+}
+
+internal sealed class CreditPackNameRecordConfiguration : IEntityTypeConfiguration<CreditPackNameRecord>
+{
+    public void Configure(EntityTypeBuilder<CreditPackNameRecord> builder)
+    {
+        builder.ToTable("credit_pack_names", table =>
+        {
+            table.HasCheckConstraint("ck_credit_pack_names_language", "language IN ('fr','en')");
+            table.HasCheckConstraint("ck_credit_pack_names_name", "char_length(name) BETWEEN 1 AND 40");
+        });
+        builder.HasKey(n => new { n.PackId, n.Language });
+        builder.Property(n => n.PackId).HasColumnType("uuid").ValueGeneratedNever();
+        builder.Property(n => n.Language).HasColumnType("text");
+        builder.Property(n => n.Name).HasColumnType("text").IsRequired();
+
+        builder.HasOne<CreditPackRecord>().WithMany().HasForeignKey(n => n.PackId).OnDelete(DeleteBehavior.Cascade);
     }
 }

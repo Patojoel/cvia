@@ -1,13 +1,9 @@
 import { HttpProvider } from "@/infrastructure/http/HttpProvider";
 
 import type { OffersReadGateway } from "../../../gateway/read/OffersReadGateway";
-import type { JobOffer, JobOfferMatch } from "../../../models/JobOffer";
+import type { JobOffer } from "../../../models/JobOffer";
 import { offersApiRoutes } from "../api-routes/offers-api-routes";
-import {
-  OffersFactory,
-  type JobOfferApiDto,
-  type JobOfferMatchApiDto,
-} from "../factory/OffersFactory";
+import { OffersFactory, type JobOfferApiDto } from "../factory/OffersFactory";
 
 export class HttpOffersReadGateway
   extends HttpProvider
@@ -22,16 +18,5 @@ export class HttpOffersReadGateway
       signal,
     });
     return OffersFactory.fromApi(body);
-  }
-
-  async getMyJobOfferMatch(
-    offerId: string,
-    signal?: AbortSignal,
-  ): Promise<JobOfferMatch> {
-    const body = await this.getWithResult<JobOfferMatchApiDto>({
-      url: offersApiRoutes.myMatch(offerId),
-      signal,
-    });
-    return OffersFactory.matchFromApi(body);
   }
 }

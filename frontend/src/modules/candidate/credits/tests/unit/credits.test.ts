@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
+import { authLocalStorage } from "@/modules/auth/infra/storage/authLocalStorage";
+import { changeUiLanguageAsync } from "@/modules/auth/usecases/change-ui-language/ChangeUiLanguageAsync";
 import { createTestStore } from "@/shared/test-utils/createTestStore";
+import { MemoryStorage } from "@/shared/test-utils/MemoryStorage";
 
 import { creditsApi } from "../../infra/api/creditsApi";
 import { CreditsFactory } from "../../infra/repo/factory/CreditsFactory";
@@ -60,7 +63,7 @@ describe("Crédits (UC-020, UC-021)", () => {
           },
           {
             id: "b",
-            kind: "referral_bonus",
+            kind: "mystery",
             amount: 20,
             createdAt: "2026-12-22T10:00:00Z",
             expiresAt: null,
@@ -117,14 +120,14 @@ const CAMEROON: CreditPacks = {
   packs: [
     {
       id: "0193f2c0-0000-7000-8000-000000000001",
-      code: "discovery",
+      name: "Découverte",
       credits: 10,
       priceMinor: 1000,
       isFeatured: false,
     },
     {
       id: "0193f2c0-0000-7000-8000-000000000002",
-      code: "standard",
+      name: "Standard",
       credits: 30,
       priceMinor: 2500,
       isFeatured: true,
@@ -132,47 +135,74 @@ const CAMEROON: CreditPacks = {
   ],
 };
 
-describe("Packs de crédits (UC-022)", () => {
-  it("convertit la réponse de l'API, et garde un code inconnu comme « other »", () => {
+describe("Parrainage et corrections dans les mouvements (UC-106)", () => {
+  it("reconnaît les natures « referral_bonus » et « adjustment »", () => {
+    const entry = {
+      id: "a",
+      amount: 5,
+      createdAt: "2026-12-22T10:00:00Z",
+      expiresAt: null,
+    };
+
     expect(
-      CreditsFactory.packsFromApi({
-        currency: "XAF",
-        packs: [
-          {
-            id: "a",
-            code: "standard",
-            credits: 30,
-            priceMinor: 2500,
-            isFeatured: true,
-          },
-          {
-            id: "b",
-            code: "mega",
-            credits: 500,
-            priceMinor: 30000,
-            isFeatured: false,
-          },
-        ],
-      }),
-    ).toEqual({
-      currency: "XAF",
-      packs: [
+      CreditsFactory.fromEntryApi({ ...entry, kind: "referral_bonus" }).kind,
+    ).toBe("referral_bonus");
+    expect(
+      CreditsFactory.fromEntryApi({ ...entry, kind: "adjustment" }).kind,
+    ).toBe("adjustment");
+  });
+
+  it("R4 : les crédits du parrainage, offerts, sont rappelés avec leur échéance", () => {
+    const referral: MyCredits = {
+      balance: 5,
+      offered: 5,
+      entries: [
         {
-          id: "a",
-          code: "standard",
-          credits: 30,
-          priceMinor: 2500,
-          isFeatured: true,
-        },
-        {
-          id: "b",
-          code: "other",
-          credits: 500,
-          priceMinor: 30000,
-          isFeatured: false,
+          id: "r",
+          kind: "referral_bonus",
+          amount: 5,
+          createdAt: "2026-12-21T10:00:00Z",
+          expiresAt: "2027-03-21T10:00:00Z",
         },
       ],
+    };
+
+    expect(offeredReminder(referral, new Date("2027-01-01T00:00:00Z"))).toEqual(
+      { count: 5, expiresAt: "2027-03-21T10:00:00Z" },
+    );
+  });
+});
+
+describe("Packs de crédits (UC-022)", () => {
+  it("convertit la réponse de l'API : le nom arrive dans la langue du compte", () => {
+    const pack = {
+      id: "a",
+      name: "Méga",
+      credits: 500,
+      priceMinor: 30000,
+      isFeatured: false,
+    };
+
+    expect(
+      CreditsFactory.packsFromApi({ currency: "XAF", packs: [pack] }),
+    ).toEqual({ currency: "XAF", packs: [pack] });
+  });
+
+  it("relit les packs quand la langue du compte change : leur nom en dépend", async () => {
+    const original = globalThis.localStorage;
+    globalThis.localStorage = new MemoryStorage() as unknown as Storage;
+    authLocalStorage.setSignedIn(true);
+    const gateway = new FakeCreditsReadGateway();
+    const { store, dispatch } = createTestStore({
+      candidate: { credits: { creditsReadGateway: gateway } },
     });
+    await store.dispatch(creditsApi.endpoints.getMyCreditPacks.initiate());
+
+    await dispatch(changeUiLanguageAsync({ uiLanguage: "en" }));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    globalThis.localStorage = original;
+
+    expect(gateway.packsCalls).toBe(2);
   });
 
   it("R2 : rend le prix dans l'unité de la devise (FCFA sans décimales)", () => {

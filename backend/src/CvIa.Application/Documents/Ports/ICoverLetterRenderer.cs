@@ -10,7 +10,7 @@ public sealed record CoverLetterRendering(
 /// <summary>UC-062 R6 : met une lettre en page. Le texte du candidat est écrit tel quel, jamais interprété.</summary>
 public interface ICoverLetterRenderer
 {
-    byte[] Pdf(CoverLetterRendering rendering);
+    Task<byte[]> Pdf(CoverLetterRendering rendering, CancellationToken cancellationToken);
 
-    byte[] Word(CoverLetterRendering rendering);
+    Task<byte[]> Word(CoverLetterRendering rendering, CancellationToken cancellationToken);
 }

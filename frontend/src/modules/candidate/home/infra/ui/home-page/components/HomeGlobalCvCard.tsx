@@ -13,10 +13,17 @@ import { scoreTone } from "../../../../../cvs/models/TailoredCv";
 import { candidatePaths } from "../../../../../routes/candidateRoutes";
 
 /** Accueil sur ordinateur : le CV global, son score et ses deux actions. */
-export function HomeGlobalCvCard({ globalCv }: { globalCv: GlobalCv }) {
+export function HomeGlobalCvCard({
+  globalCv,
+  score,
+}: {
+  globalCv: GlobalCv;
+  /** `null` : pas encore de note. */
+  score: number | null;
+}) {
   const { formatMessage } = useI18n();
   const paper = useCvPaperSettings();
-  const { document, score } = globalCv;
+  const { document } = globalCv;
   const scoreLabel = formatMessage({ id: "cvs.overview.scoreLabel" });
 
   return (
@@ -53,17 +60,18 @@ export function HomeGlobalCvCard({ globalCv }: { globalCv: GlobalCv }) {
                 {scoreLabel}
               </span>
               <span className="font-semibold tabular-nums">
-                {formatMessage({
-                  id: "cvs.score",
-                  values: { score: score.value },
-                })}
+                {score === null
+                  ? formatMessage({ id: "score.soon" })
+                  : formatMessage({ id: "cvs.score", values: { score } })}
               </span>
             </p>
-            <Progress
-              value={score.value}
-              tone={scoreTone(score.value)}
-              aria-label={scoreLabel}
-            />
+            {score !== null && (
+              <Progress
+                value={score}
+                tone={scoreTone(score)}
+                aria-label={scoreLabel}
+              />
+            )}
           </div>
           <div className="flex flex-wrap gap-2">
             <Link

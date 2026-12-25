@@ -25,7 +25,8 @@ const prefersReducedMotion = () =>
 export function useLiveTailoring(cv: TailoredCv | undefined) {
   const [isWatching, setIsWatching] = useState(false);
   const [beat, setBeat] = useState(0);
-  const isWriting = cv?.status === "generating";
+  // Une traduction n'a pas d'adaptation à suivre : sa mascotte suffit.
+  const isWriting = cv?.status === "generating" && !cv.isTranslation;
   if (isWriting && !isWatching) setIsWatching(true);
 
   const isRevealing =

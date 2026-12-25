@@ -8,6 +8,12 @@ public static class AdminEndpoints
     public static IEndpointRouteBuilder MapAdmin(this IEndpointRouteBuilder api)
     {
         var admin = api.MapAdminGroup();
+        admin.MapAdminJournal();
+        admin.MapAdminAccounts();
+        admin.MapAdminCredits();
+        admin.MapAdminCountries();
+        admin.MapAdminStatistics();
+        admin.MapAdminPrompts();
 
         // Sans elle, le 405 ou le 415 du routage passerait avant la politique Admin et dirait que la route existe (UC-072 RC1).
         // « Map » sans liste de méthodes : une méthode inhabituelle (PROPFIND) ne doit pas plus en dire.

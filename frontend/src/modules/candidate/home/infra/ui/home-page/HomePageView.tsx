@@ -1,7 +1,10 @@
 import {
+  BellIcon,
+  BriefcaseIcon,
   CameraIcon,
   FilesIcon,
   FileTextIcon,
+  GiftIcon,
   LayoutTemplateIcon,
   SendIcon,
   TextIcon,
@@ -15,7 +18,9 @@ import { QueryError } from "@/components/ui/query-error";
 import { useSidebar } from "@/components/ui/sidebar";
 import { Tile, TileGrid } from "@/components/ui/tile-grid";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
+import { FindOffersCardView } from "@/modules/candidate/job-searches/infra/ui/find-offers-card/FindOffersCardView";
 import { ServiceStatusNotice } from "@/modules/system/status/infra/ui/service-status/ServiceStatusNotice";
+import { cn } from "@/shared/lib/utils";
 
 import { TailoredCvPill } from "../../../../cvs/infra/ui/components/TailoredCvPill";
 import { candidatePaths } from "../../../../routes/candidateRoutes";
@@ -61,6 +66,8 @@ export function HomePageView() {
         <FirstCvCard progress={home.firstCvProgress} />
       )}
 
+      <FindOffersCardView />
+
       <Tiles home={home} />
 
       <div
@@ -75,7 +82,10 @@ export function HomePageView() {
               <BlockLoader label={formatMessage({ id: "loading.cv" })} />
             }
           >
-            <HomeGlobalCvCard globalCv={home.globalCv} />
+            <HomeGlobalCvCard
+              globalCv={home.globalCv}
+              score={home.globalScore}
+            />
           </Suspense>
         )}
       </div>
@@ -92,11 +102,12 @@ const tileClassName =
 function Tiles({ home }: { home: HomePageBehavior }) {
   const { formatMessage } = useI18n();
   return (
-    <TileGrid className="md:gap-3 md:bg-transparent md:p-0 md:shadow-none lg:grid-cols-6">
+    <TileGrid className="md:gap-3 md:bg-transparent md:p-0 md:shadow-none lg:grid-cols-5">
       <Tile
         icon={FileTextIcon}
         tone="blue"
-        className={tileClassName}
+        // Neuf tuiles : trois lignes de trois sur téléphone, deux lignes pleines de cinq sur ordinateur.
+        className={cn(tileClassName, "lg:col-span-2")}
         label={formatMessage({ id: "nav.globalCv" })}
         detail={home.globalCvDetail}
         render={<Link to={candidatePaths.globalCv} />}
@@ -140,6 +151,30 @@ function Tiles({ home }: { home: HomePageBehavior }) {
         label={formatMessage({ id: "nav.applications" })}
         detail={home.applicationsDetail}
         render={<Link to={candidatePaths.applications} />}
+      />
+      <Tile
+        icon={BriefcaseIcon}
+        tone="gold"
+        className={tileClassName}
+        label={formatMessage({ id: "portfolio.title" })}
+        detail={formatMessage({ id: "portfolio.tileHint" })}
+        render={<Link to={candidatePaths.portfolio} />}
+      />
+      <Tile
+        icon={BellIcon}
+        tone="red"
+        className={tileClassName}
+        label={formatMessage({ id: "pages.home.tiles.alerts" })}
+        detail={formatMessage({ id: "pages.home.tiles.alertsHint" })}
+        render={<Link to={candidatePaths.alerts} />}
+      />
+      <Tile
+        icon={GiftIcon}
+        tone="green"
+        className={tileClassName}
+        label={formatMessage({ id: "pages.home.tiles.referral" })}
+        detail={formatMessage({ id: "pages.home.tiles.referralHint" })}
+        render={<Link to={candidatePaths.referral} />}
       />
     </TileGrid>
   );

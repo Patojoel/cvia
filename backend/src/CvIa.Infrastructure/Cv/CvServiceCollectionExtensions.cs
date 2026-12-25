@@ -1,8 +1,12 @@
+using CvIa.Application.Ai;
+using CvIa.Application.Ai.Commands.ActivatePromptVersion;
 using CvIa.Application.Ai.Commands.CompleteAiJob;
 using CvIa.Application.Ai.Commands.FailAiJob;
+using CvIa.Application.Ai.Commands.RecordAiCall;
 using CvIa.Application.Ai.Commands.RequestAiJob;
 using CvIa.Application.Ai.Ports;
 using CvIa.Application.Ai.Queries.GetMyAiJob;
+using CvIa.Application.Cv;
 using CvIa.Application.Cv.Commands.AnswerOfferQuestions;
 using CvIa.Application.Cv.Commands.ChooseCvPhoto;
 using CvIa.Application.Cv.Commands.CompleteCvDraft;
@@ -19,10 +23,13 @@ using CvIa.Application.Cv.Commands.EditTailoredCv;
 using CvIa.Application.Cv.Commands.RenameTailoredCv;
 using CvIa.Application.Cv.Commands.RequestCoverLetter;
 using CvIa.Application.Cv.Commands.RequestCvImprovement;
+using CvIa.Application.Cv.Commands.RequestCvTranslation;
+using CvIa.Application.Cv.Commands.RequestGlobalCvScore;
 using CvIa.Application.Cv.Commands.RequestOfferComparison;
 using CvIa.Application.Cv.Commands.RequestPhotoRetouch;
 using CvIa.Application.Cv.Commands.RequestTailoredCv;
 using CvIa.Application.Cv.Commands.RequestTailoredCvFromDraft;
+using CvIa.Application.Cv.Commands.RequestTailoredCvScore;
 using CvIa.Application.Cv.Commands.RestoreCoverLetterVersion;
 using CvIa.Application.Cv.Commands.RestoreTailoredCvVersion;
 using CvIa.Application.Cv.Commands.RewriteText;
@@ -30,10 +37,13 @@ using CvIa.Application.Cv.Commands.SaveCoverLetter;
 using CvIa.Application.Cv.Commands.SaveCvDraft;
 using CvIa.Application.Cv.Commands.SaveCvImport;
 using CvIa.Application.Cv.Commands.SaveCvImprovement;
+using CvIa.Application.Cv.Commands.SaveGlobalCvScore;
 using CvIa.Application.Cv.Commands.SaveJobChoices;
 using CvIa.Application.Cv.Commands.SaveOfferComparison;
+using CvIa.Application.Cv.Commands.SaveOfferGrid;
 using CvIa.Application.Cv.Commands.SavePhotoRetouch;
 using CvIa.Application.Cv.Commands.SaveTailoredCv;
+using CvIa.Application.Cv.Commands.SaveTailoredCvScore;
 using CvIa.Application.Cv.Commands.SaveTailoringProgress;
 using CvIa.Application.Cv.Commands.StartCvImport;
 using CvIa.Application.Cv.Commands.SuggestJobChoices;
@@ -50,14 +60,18 @@ using CvIa.Application.Cv.Queries.GetMyCvImprovement;
 using CvIa.Application.Cv.Queries.GetMyCvPhoto;
 using CvIa.Application.Cv.Queries.GetMyCvPhotoImage;
 using CvIa.Application.Cv.Queries.GetMyGlobalCv;
+using CvIa.Application.Cv.Queries.GetMyGlobalCvScore;
 using CvIa.Application.Cv.Queries.GetMyOfferComparison;
 using CvIa.Application.Cv.Queries.GetMyTailoredCv;
+using CvIa.Application.Cv.Queries.GetMyTailoredCvScore;
+using CvIa.Application.Cv.Queries.HasCvPhoto;
 using CvIa.Application.Cv.Queries.ListMyCvVersions;
 using CvIa.Application.Cv.Queries.ListMyTailoredCvs;
 using CvIa.Application.Cv.Queries.ListMyTailoredCvUpdates;
 using CvIa.Application.Shared;
 using CvIa.Domain.Ai;
 using CvIa.Domain.Cv;
+using CvIa.Infrastructure.Ai.Calls;
 using CvIa.Infrastructure.Ai.Jobs;
 using CvIa.Infrastructure.Ai.Persistence;
 using CvIa.Infrastructure.Ai.Readers;
@@ -89,6 +103,20 @@ internal static class CvServiceCollectionExtensions
         services.AddScoped<IMyAiJobReader, SqlMyAiJobReader>();
         services.AddScoped<IQueryHandler<GetMyAiJobQuery, AiJobReadModel>, GetMyAiJobHandler>();
         services.AddSingleton<AiJobRunner>();
+
+        // UC-082 : le coût de chaque appel au modèle.
+        services.AddSingleton<AiCallContext>();
+        services.AddSingleton<IAiCallLog, DispatchingAiCallLog>();
+        services.AddScoped<IAiCallRepository, EfAiCallRepository>();
+        services.AddScoped<IAiModelPrices, EfAiCallRepository>();
+        services.AddScoped<ICommandHandler<RecordAiCallCommand, RecordAiCallResponse>, RecordAiCallHandler>();
+
+        // UC-084 : les versions livrées et celle choisie.
+        services.AddSingleton(new PromptFamily(PromptFamily.CvAssistant, [PromptVersion.AsWritten(CvAssistantPrompts.Version)]));
+        services.AddSingleton(new PromptFamily(PromptFamily.PhotoRetouch, [PromptVersion.AsWritten(GeminiPhotoRetoucher.Version)]));
+        services.AddSingleton<IActivePrompts, ActivePrompts>();
+        services.AddScoped<IActivePromptVersionRepository, EfActivePromptVersionRepository>();
+        services.AddScoped<ICommandHandler<ActivatePromptVersionCommand, ActivatePromptVersionResponse>, ActivatePromptVersionHandler>();
         services.AddHostedService<AiJobWorker>();
         return services;
     }
@@ -137,7 +165,7 @@ internal static class CvServiceCollectionExtensions
         services.AddScoped<IQueryHandler<GetMyCvImportQuery, CvImportReadModel>, GetMyCvImportHandler>();
         services.AddScoped<IMyCvImprovementReader, EfMyCvImprovementReader>();
         services.AddScoped<IQueryHandler<GetMyCvImprovementQuery, CvImprovementReadModel>, GetMyCvImprovementHandler>();
-        return services.AddCvPhoto().AddTailoredCvs();
+        return services.AddCvPhoto().AddTailoredCvs().AddCvScores();
     }
 
     /// <summary>UC-060 à UC-069 : les offres comparées au CV, les CV adaptés, leurs versions et leur lettre.</summary>
@@ -164,6 +192,8 @@ internal static class CvServiceCollectionExtensions
         services.AddScoped<IQueryHandler<GetMyOfferComparisonQuery, OfferComparisonReadModel>, GetMyOfferComparisonHandler>();
         services.AddScoped<IAiJobExecutor, CvTailorExecutor>();
         services.AddScoped<IAiJobExecutor, CvComposeTailorExecutor>();
+        services.AddScoped<ICommandHandler<RequestCvTranslationCommand, RequestCvTranslationResponse>, RequestCvTranslationHandler>();
+        services.AddScoped<IAiJobExecutor, CvTranslateExecutor>();
 
         services.AddScoped<ICoverLetterRepository, EfCoverLetterRepository>();
         services.AddScoped<ICommandHandler<RequestCoverLetterCommand, RequestCoverLetterResponse>, RequestCoverLetterHandler>();
@@ -185,10 +215,36 @@ internal static class CvServiceCollectionExtensions
         return services;
     }
 
+    /// <summary>UC-094 et UC-095 : la grille d'une offre, le score d'un CV adapté et celui du CV global.</summary>
+    private static IServiceCollection AddCvScores(this IServiceCollection services)
+    {
+        services.AddScoped<IOfferGridRepository, EfOfferGridRepository>();
+        services.AddScoped<ICommandHandler<SaveOfferGridCommand, SaveOfferGridResponse>, SaveOfferGridHandler>();
+        services.AddScoped<OfferScorer>();
+
+        services.AddScoped<ICvAssessmentRepository<TailoredCvScore>, EfTailoredCvScoreRepository>();
+        services.AddScoped<CvAssessmentRequests<TailoredCvScore>>();
+        services.AddScoped<ICommandHandler<RequestTailoredCvScoreCommand, RequestTailoredCvScoreResponse>, RequestTailoredCvScoreHandler>();
+        services.AddScoped<ICommandHandler<SaveTailoredCvScoreCommand, SaveTailoredCvScoreResponse>, SaveTailoredCvScoreHandler>();
+        services.AddScoped<IAiJobExecutor, TailoredCvScoreExecutor>();
+        services.AddScoped<IMyTailoredCvScoreReader, SqlMyTailoredCvScoreReader>();
+        services.AddScoped<IQueryHandler<GetMyTailoredCvScoreQuery, TailoredCvScoreReadModel>, GetMyTailoredCvScoreHandler>();
+
+        services.AddScoped<ICvAssessmentRepository<CvQuality>, EfGlobalCvScoreRepository>();
+        services.AddScoped<CvAssessmentRequests<CvQuality>>();
+        services.AddScoped<ICommandHandler<RequestGlobalCvScoreCommand, RequestGlobalCvScoreResponse>, RequestGlobalCvScoreHandler>();
+        services.AddScoped<ICommandHandler<SaveGlobalCvScoreCommand, SaveGlobalCvScoreResponse>, SaveGlobalCvScoreHandler>();
+        services.AddScoped<IAiJobExecutor, GlobalCvScoreExecutor>();
+        services.AddScoped<IMyGlobalCvScoreReader, SqlMyGlobalCvScoreReader>();
+        services.AddScoped<IQueryHandler<GetMyGlobalCvScoreQuery, GlobalCvScoreReadModel>, GetMyGlobalCvScoreHandler>();
+        return services;
+    }
+
     /// <summary>UC-040 et UC-046 : la photo du CV et sa retouche.</summary>
     private static IServiceCollection AddCvPhoto(this IServiceCollection services)
     {
         services.AddScoped<ICvPhotoRepository, EfCvPhotoRepository>();
+        services.AddSingleton<ICvPhotoImages, CvPhotoImages>();
         services.AddSingleton<ScriptedPhotoRetoucher>();
         services.AddSingleton<UnavailablePhotoRetoucher>();
         services.AddSingleton<IPhotoRetoucher>(SelectRetoucher);
@@ -203,6 +259,7 @@ internal static class CvServiceCollectionExtensions
         services.AddScoped<ICvPhotoReader, SqlCvPhotoReader>();
         services.AddScoped<IQueryHandler<GetMyCvPhotoQuery, CvPhotoReadModel>, GetMyCvPhotoHandler>();
         services.AddScoped<IQueryHandler<GetMyCvPhotoImageQuery, CvPhotoImage>, GetMyCvPhotoImageHandler>();
+        services.AddScoped<IQueryHandler<HasCvPhotoQuery, bool>, HasCvPhotoHandler>();
         return services;
     }
 
@@ -212,11 +269,11 @@ internal static class CvServiceCollectionExtensions
         var gemini = provider.GetRequiredService<IOptions<GeminiOptions>>().Value;
         if (GeminiClient(gemini) is { } client)
         {
-            return new ChatClientCvAssistant(client.AsIChatClient(gemini.Model), provider.GetRequiredService<ILogger<ChatClientCvAssistant>>());
+            return new ChatClientCvAssistant(client.AsIChatClient(gemini.Model), gemini.Model, provider.GetRequiredService<IAiCallLog>(), provider.GetRequiredService<IActivePrompts>(), provider.GetRequiredService<ILogger<ChatClientCvAssistant>>());
         }
 
         return provider.GetRequiredService<IOptions<AiJobOptions>>().Value.EnableScriptedAssistant
-            ? provider.GetRequiredService<ScriptedCvAssistant>()
+            ? new ReportedCvAssistant(provider.GetRequiredService<ScriptedCvAssistant>(), provider.GetRequiredService<IAiCallLog>(), provider.GetRequiredService<IActivePrompts>())
             : provider.GetRequiredService<UnavailableCvAssistant>();
     }
 
@@ -226,11 +283,11 @@ internal static class CvServiceCollectionExtensions
         var gemini = provider.GetRequiredService<IOptions<GeminiOptions>>().Value;
         if (GeminiClient(gemini) is { } client)
         {
-            return new GeminiPhotoRetoucher(client, gemini.ImageModel, provider.GetRequiredService<ILogger<GeminiPhotoRetoucher>>());
+            return new GeminiPhotoRetoucher(client, gemini.ImageModel, provider.GetRequiredService<IAiCallLog>(), provider.GetRequiredService<IActivePrompts>(), provider.GetRequiredService<ILogger<GeminiPhotoRetoucher>>());
         }
 
         return provider.GetRequiredService<IOptions<AiJobOptions>>().Value.EnableScriptedAssistant
-            ? provider.GetRequiredService<ScriptedPhotoRetoucher>()
+            ? new ReportedPhotoRetoucher(provider.GetRequiredService<ScriptedPhotoRetoucher>(), provider.GetRequiredService<IAiCallLog>(), provider.GetRequiredService<IActivePrompts>())
             : provider.GetRequiredService<UnavailablePhotoRetoucher>();
     }
 

@@ -10,6 +10,8 @@ export interface SessionUser {
   /** `false` tant que le lien envoyé à l'adresse n'a pas été ouvert (UC-008, UC-009). */
   emailVerified: boolean;
   hasGoogleSignIn: boolean;
+  /** UC-072 : le rôle admin propose l'espace d'administration. */
+  isAdmin: boolean;
 }
 
 /** UC-012 R13 : un compte sans numéro (compte Google) peut en ajouter un. */

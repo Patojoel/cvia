@@ -1,4 +1,5 @@
 using CvIa.Domain.Billing;
+using CvIa.Domain.Shared;
 
 namespace CvIa.UnitTests.Fakes;
 
@@ -14,6 +15,26 @@ internal sealed class InMemoryCreditAccountRepository : ICreditAccountRepository
     public IReadOnlyCollection<CreditReservation> Reservations => _reservations.Values;
 
     public int Saves { get; private set; }
+
+    private readonly List<CreditAdjustment> _adjustments = [];
+    private readonly List<IDomainEvent> _events = [];
+
+    public IReadOnlyList<CreditAdjustment> Adjustments => _adjustments;
+
+    public IReadOnlyList<IDomainEvent> Events => _events;
+
+    public Task<CreditAdjustment?> FindAdjustment(Guid adminId, string idempotencyKey, CancellationToken cancellationToken) =>
+        Task.FromResult(_adjustments.SingleOrDefault(a => a.AdminId == adminId && a.IdempotencyKey == idempotencyKey));
+
+    public Task<int> CreditsFrom(Guid userId, CreditEntryKind kind, Guid sourceId, CancellationToken cancellationToken) =>
+        Task.FromResult(_entries.Where(e => e.UserId == userId && e.Kind == kind && e.SourceId == sourceId).Sum(e => e.Amount));
+
+    public Task<int> AddedBy(Guid adminId, DateTimeOffset since, CancellationToken cancellationToken) =>
+        Task.FromResult(_entries
+            .Where(e => e.Amount > 0 && e.CreatedAt >= since && _adjustments.Any(a => a.EntryId == e.Id && a.AdminId == adminId))
+            .Sum(e => e.Amount));
+
+    public void SeedReservation(CreditReservation reservation) => _reservations[reservation.Id] = reservation;
 
     public int BalanceOf(Guid userId) => _balances.GetValueOrDefault(userId).Available;
 
@@ -36,7 +57,7 @@ internal sealed class InMemoryCreditAccountRepository : ICreditAccountRepository
 
     public Task<IReadOnlyList<CreditEntry>> OpenOfferedLots(Guid userId, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<CreditEntry>>(_entries
-            .Where(e => e.UserId == userId && e.Kind == CreditEntryKind.WelcomeBonus)
+            .Where(e => e.UserId == userId && e.ExpiresAt is not null && e.Amount > 0)
             .Where(lot => !_entries.Any(e => e.Kind == CreditEntryKind.Expiry && e.SourceId == lot.Id))
             .OrderBy(lot => lot.ExpiresAt)
             .ToList());
@@ -46,6 +67,8 @@ internal sealed class InMemoryCreditAccountRepository : ICreditAccountRepository
         Saves++;
         _balances[account.Id] = (account.Available, account.Offered);
         _entries.AddRange(account.NewEntries);
+        _adjustments.AddRange(account.NewAdjustments);
+        _events.AddRange(account.PullEvents());
         foreach (var reservation in account.NewReservations.Concat(account.CompletedReservations))
         {
             _reservations[reservation.Id] = reservation;

@@ -4,7 +4,7 @@ using CvIa.Domain.Cv;
 
 namespace CvIa.Application.Cv.Commands.SaveOfferComparison;
 
-/// <summary>Enregistre les demandes et termine la tâche. Une tâche dépassée (l'offre ou le CV a changé) se termine sans rien écrire.</summary>
+/// <summary>Enregistre le score et termine la tâche. Une tâche dépassée (l'offre ou le CV a changé) se termine sans rien écrire.</summary>
 public sealed class SaveOfferComparisonHandler(IOfferComparisonRepository comparisons, ICommandDispatcher commands)
     : ICommandHandler<SaveOfferComparisonCommand, SaveOfferComparisonResponse>
 {
@@ -14,7 +14,7 @@ public sealed class SaveOfferComparisonHandler(IOfferComparisonRepository compar
         var isCurrent = comparison?.JobId == command.JobId;
         if (isCurrent)
         {
-            comparison!.Fill(command.Demands);
+            comparison!.Fill(command.Score);
             await comparisons.Save(comparison, cancellationToken);
         }
 

@@ -14,20 +14,32 @@ public static class CvFormats
     public const string Canada = "canada";
     public const string Usa = "usa";
 
-    public static IReadOnlyList<string> All { get; } = [AfricaFr, AfricaEn, France, Canada, Usa];
+    /// <summary>UC-099 : le modèle européen, demandé par des institutions et des universités d'Europe.</summary>
+    public const string Europass = "europass";
+
+    public static IReadOnlyList<string> All { get; } = [AfricaFr, AfricaEn, France, Canada, Usa, Europass];
 
     public static bool IsKnown(string format) => All.Contains(format);
 
     /// <summary>Ce que le format montre du CV. <paramref name="showPhoto"/> : le choix du candidat, ignoré là où l'usage l'interdit.</summary>
     public static CvPrintable Apply(CvDocument document, string format, bool showPhoto, bool hasPhoto)
     {
-        var personalDetails = format == AfricaFr;
-        var identity = personalDetails
-            ? document.Identity
-            : document.Identity with { BirthDate = "", Nationality = "", MaritalStatus = "" };
+        var identity = format switch
+        {
+            AfricaFr => document.Identity,
+            // Date de naissance et nationalité y sont facultatives ; la situation familiale n'y figure pas.
+            Europass => document.Identity with { MaritalStatus = "" },
+            _ => document.Identity with { BirthDate = "", Nationality = "", MaritalStatus = "" },
+        };
         var shown = document with { Identity = identity, Referees = format == AfricaEn ? document.Referees : [] };
         var photo = showPhoto && hasPhoto && format is not (Canada or Usa);
-        return new CvPrintable(shown, photo, format == Usa ? CvSummaryTitle.Summary : CvSummaryTitle.Profile);
+        var summaryTitle = format switch
+        {
+            Usa => CvSummaryTitle.Summary,
+            Europass => CvSummaryTitle.AboutMe,
+            _ => CvSummaryTitle.Profile,
+        };
+        return new CvPrintable(shown, photo, summaryTitle, format == Europass ? CvSectionOrder.Europass : CvSectionOrder.Usual);
     }
 }
 
@@ -48,7 +60,16 @@ public enum CvSummaryTitle
 {
     Profile,
     Summary,
+    AboutMe,
+}
+
+/// <summary>UC-099 : le modèle européen commence par les informations personnelles et met les langues avant les compétences.</summary>
+public enum CvSectionOrder
+{
+    Usual,
+    Europass,
 }
 
 /// <summary>Le CV tel que le format le montre : les informations que le format cache sont retirées de cette copie seulement.</summary>
-public sealed record CvPrintable(CvDocument Document, bool ShowsPhoto, CvSummaryTitle SummaryTitle);
+public sealed record CvPrintable(
+    CvDocument Document, bool ShowsPhoto, CvSummaryTitle SummaryTitle, CvSectionOrder Order = CvSectionOrder.Usual);

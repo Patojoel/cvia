@@ -15,7 +15,7 @@ public sealed class AnswerOfferQuestionsHandler(
 {
     public async Task<AnswerOfferQuestionsResponse> Handle(AnswerOfferQuestionsCommand command, CancellationToken cancellationToken)
     {
-        var sheet = await TailoredCvScores.SheetOf(queries, command.UserId, command.OfferId, cancellationToken);
+        var sheet = await OfferSheets.SheetOf(queries, command.UserId, command.OfferId, cancellationToken);
         var comparison = await comparisons.FindOfOwner(command.UserId, command.OfferId, cancellationToken) ?? throw new OfferComparisonNotReady();
         if (comparison.Demands is null)
         {
@@ -23,7 +23,7 @@ public sealed class AnswerOfferQuestionsHandler(
         }
 
         var global = await globalCvs.FindOfOwner(command.UserId, cancellationToken) ?? throw new GlobalCvNotFound();
-        if (comparison.SourceHash != OfferComparisonSource.HashOf(sheet, global.Document))
+        if (comparison.SourceHash != CvSourceHash.OfComparison(sheet, global.Document))
         {
             throw new OfferComparisonOutdated();
         }
@@ -36,7 +36,7 @@ public sealed class AnswerOfferQuestionsHandler(
             await commands.Send(new EditGlobalCvCommand(command.UserId, enriched, global.Version), cancellationToken);
         }
 
-        comparison.Follow(OfferComparisonSource.HashOf(sheet, enriched));
+        comparison.Follow(CvSourceHash.OfComparison(sheet, enriched));
         await comparisons.Save(comparison, cancellationToken);
         return new AnswerOfferQuestionsResponse(command.OfferId, isEnriched);
     }

@@ -1,0 +1,9 @@
+/** Routes de l'API des recherches d'offres (relatives à `VITE_API_BASE_URL`). */
+export const jobSearchesApiRoutes = {
+  searches: "me/job-searches",
+  options: (query: string) => `me/job-searches/options?${query}`,
+  search: (searchId: string) =>
+    `me/job-searches/${encodeURIComponent(searchId)}`,
+  openOffer: (searchId: string, resultId: string) =>
+    `me/job-searches/${encodeURIComponent(searchId)}/results/${encodeURIComponent(resultId)}/offer`,
+} as const;

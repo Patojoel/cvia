@@ -488,8 +488,22 @@ Cookie: cvia_at=COLLER_LE_COOKIE
 
 { "version": 1, "title": "Comptable confirmé", "company": "Sotrac", "location": "Douala", "contractType": "cdi", "missions": ["Tenir la comptabilité générale"], "skills": ["Sage", "Excel"], "education": "Licence", "experience": "3 ans", "language": "fr", "deadline": null }
 
-### UC-054 : score de correspondance avec son CV global (gratuit)
-GET {{baseUrl}}/api/v1/me/job-offers/0194f000-0000-7000-8000-000000000050/match
+### UC-095 : calculer la note de son CV global (gratuit, tâche IA)
+POST {{baseUrl}}/api/v1/me/cv/score
+X-CvIa-Request: 1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### UC-095 : lire la note de son CV global (none, computing, ready, outdated, failed)
+GET {{baseUrl}}/api/v1/me/cv/score
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### UC-094 : calculer le score d'un CV adapté face à son offre (gratuit, tâche IA)
+POST {{baseUrl}}/api/v1/me/tailored-cvs/0194f000-0000-7000-8000-000000000060/score
+X-CvIa-Request: 1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### UC-094 : lire le score d'un CV adapté, avant et après
+GET {{baseUrl}}/api/v1/me/tailored-cvs/0194f000-0000-7000-8000-000000000060/score
 Cookie: cvia_at=COLLER_LE_COOKIE
 
 ### UC-068 : comparer l'offre à son CV global (gratuit, tâche IA)
@@ -698,6 +712,130 @@ DELETE {{baseUrl}}/api/v1/me/applications/0194f000-0000-7000-8000-000000000090
 X-CvIa-Request: 1
 Cookie: cvia_at=COLLER_LE_COOKIE
 
+### --- Trouver des offres (UC-096) ---
+### Ce qu'on propose de chercher, d'après le CV (ajouter &tailoredCvId=... pour partir d'un CV adapté)
+GET {{baseUrl}}/api/v1/me/job-searches/options?language=fr
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### Chercher des offres (2 crédits, rendus si rien n'est trouvé) ; la même recherche de moins de 24 h répond 200, sans crédit
+POST {{baseUrl}}/api/v1/me/job-searches
+Content-Type: application/json
+X-CvIa-Request: 1
+Idempotency-Key: recherche-1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+{ "id": "0194f000-0000-7000-8000-000000000096", "job": "Aide-comptable", "town": "Douala", "language": "fr", "tailoredCvId": null }
+
+### Lire la recherche : searching, ready ou failed
+GET {{baseUrl}}/api/v1/me/job-searches/0194f000-0000-7000-8000-000000000096
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### Ses recherches des 30 derniers jours
+GET {{baseUrl}}/api/v1/me/job-searches
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### Ajouter une offre trouvée à ses offres (gratuit) ; le dernier id est celui d'une offre de la liste
+POST {{baseUrl}}/api/v1/me/job-searches/0194f000-0000-7000-8000-000000000096/results/0194f000-0000-7000-8000-000000000097/offer
+X-CvIa-Request: 1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### --- Traduire un CV (UC-097) ---
+### 2 crédits. Sans "tailoredCvId" : le CV global. Le nouveau CV se lit par GET /api/v1/me/tailored-cvs/{id}
+POST {{baseUrl}}/api/v1/me/cv-translations
+Content-Type: application/json
+X-CvIa-Request: 1
+Idempotency-Key: traduction-1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+{ "id": "0194f000-0000-7000-8000-000000000101", "tailoredCvId": null, "language": "en" }
+
+### --- Faire écrire son message de candidature (UC-098) ---
+### 1 crédit ; "channel" : email ou whatsapp ; "tone" : formal, administrative ou modern
+POST {{baseUrl}}/api/v1/me/job-offers/0194f000-0000-7000-8000-000000000050/written-messages
+Content-Type: application/json
+X-CvIa-Request: 1
+Idempotency-Key: message-1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+{ "id": "0194f000-0000-7000-8000-000000000102", "tailoredCvId": null, "channel": "email", "tone": "formal" }
+
+### Lire le message : writing, ready ou failed
+GET {{baseUrl}}/api/v1/me/written-messages/0194f000-0000-7000-8000-000000000102
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### --- Page publique d'un CV ou du portfolio (UC-100) ---
+### "kind" : cv ou portfolio ; "tailoredCvId" : un CV adapté, sinon le CV global. La réponse donne le "token" de l'adresse /p/{token}
+PUT {{baseUrl}}/api/v1/me/public-links/0194f000-0000-7000-8000-000000000103
+Content-Type: application/json
+X-CvIa-Request: 1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+{ "kind": "cv", "tailoredCvId": null, "showsPhone": false }
+
+### Ses liens ouverts
+GET {{baseUrl}}/api/v1/me/public-links
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### Fermer un lien : la page répond 404 tout de suite
+DELETE {{baseUrl}}/api/v1/me/public-links/0194f000-0000-7000-8000-000000000103
+X-CvIa-Request: 1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### La page publique, sans compte (22 caractères) ; aussi /photo, /document.pdf et /images/{id}
+GET {{baseUrl}}/api/v1/public/COLLER_LE_JETON_ICI_22
+
+### --- Portfolio (UC-101) ---
+GET {{baseUrl}}/api/v1/me/portfolio
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### "template" : developer, designer, communication, architecture, photo_video ou general
+PUT {{baseUrl}}/api/v1/me/portfolio
+Content-Type: application/json
+X-CvIa-Request: 1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+{ "template": "designer", "intro": "Je dessine des sites pour les petits commerces." }
+
+### Ajouter ou modifier un projet (12 au plus)
+PUT {{baseUrl}}/api/v1/me/portfolio/projects/0194f000-0000-7000-8000-000000000104
+Content-Type: application/json
+X-CvIa-Request: 1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+{ "title": "Site d'un salon de coiffure", "role": "Designer", "description": "", "links": ["https://exemple.test/salon"] }
+
+### Ajouter une image au projet (JPEG, PNG ou WebP, 2 Mo au plus, 5 par projet)
+PUT {{baseUrl}}/api/v1/me/portfolio/projects/0194f000-0000-7000-8000-000000000104/images/0194f000-0000-7000-8000-000000000105
+Content-Type: multipart/form-data; boundary=cvia
+X-CvIa-Request: 1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+--cvia
+Content-Disposition: form-data; name="image"; filename="ecran.png"
+Content-Type: image/png
+
+< ./ecran.png
+--cvia--
+
+### --- Faire écrire la description d'un projet (UC-102) ---
+### 1 crédit ; le texte est proposé, jamais enregistré à la place du candidat
+POST {{baseUrl}}/api/v1/me/portfolio/descriptions
+Content-Type: application/json
+X-CvIa-Request: 1
+Idempotency-Key: description-1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+{ "id": "0194f000-0000-7000-8000-000000000106", "title": "Site d'un salon de coiffure", "role": "Designer", "notes": "Site de réservation. J'ai dessiné les écrans sur Figma.", "language": "fr" }
+
+### Lire la proposition : writing, ready ou failed
+GET {{baseUrl}}/api/v1/me/portfolio/descriptions/0194f000-0000-7000-8000-000000000106
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### --- Parrainage (UC-105, UC-106) ---
+### Son code, ses filleuls (sans nom ni numéro) et les crédits reçus. Un filleul donne le code à l'inscription ("referralCode").
+GET {{baseUrl}}/api/v1/me/referral
+Cookie: cvia_at=COLLER_LE_COOKIE
+
 ### --- Administration (UC-070 à UC-073) ---
 ### Aucune route ne donne le rôle admin. Après la connexion OTP ci-dessus reprendre le "id" de GET /api/v1/me, puis depuis backend/ :
 ###   dotnet run --project src/CvIa.Api -- admin grant-role --user <uuid>      (granted)
@@ -706,5 +844,180 @@ Cookie: cvia_at=COLLER_LE_COOKIE
 ### GET /api/v1/me rend alors "isAdmin": true, puis false, sans se reconnecter.
 
 ### Espace admin vu par un compte sans rôle : 404, comme une page inconnue (401 sans session).
-### Le groupe /api/v1/admin n'a pas encore de route : la première (le journal) arrive au lot 2.
+### Toutes les routes suivantes demandent le cookie d'un compte admin.
 GET {{baseUrl}}/api/v1/admin/audit-entries
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### Journal filtré par action (UC-086) ; "nextCursor" de la réponse se repasse en before=
+GET {{baseUrl}}/api/v1/admin/audit-entries?action=credits.adjusted&limit=20
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### Retrouver un compte (UC-074) : phoneNumber (+237…, ou national avec countryCode), email ou userId, un seul
+POST {{baseUrl}}/api/v1/admin/accounts/search
+Content-Type: application/json
+X-CvIa-Request: 1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+{ "phoneNumber": "699000000", "countryCode": "CM" }
+
+### Fiche de support d'un compte (UC-075) ; l'ouverture est inscrite au journal
+POST {{baseUrl}}/api/v1/admin/accounts/0193d5a0-0000-7000-8000-0000000000c1/views
+X-CvIa-Request: 1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### Corriger un solde (UC-076) ; changer la clé à chaque nouvelle correction. Jamais son propre compte.
+POST {{baseUrl}}/api/v1/admin/accounts/0193d5a0-0000-7000-8000-0000000000c1/credit-adjustments
+Content-Type: application/json
+X-CvIa-Request: 1
+Idempotency-Key: correction-demo-1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+{ "amount": 3, "reason": "task_refund", "comment": "Tâche non rendue pendant la démo" }
+
+### UC-077 à UC-079 : les packs d'un pays
+GET {{baseUrl}}/api/v1/admin/countries/CM/credit-packs
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+###
+POST {{baseUrl}}/api/v1/admin/countries/CM/credit-packs
+Cookie: cvia_at=COLLER_LE_COOKIE
+Content-Type: application/json
+X-CvIa-Request: 1
+
+{ "id": "0193f2c0-0000-7000-8000-000000000004", "nameFr": "Grand", "nameEn": "Large", "credits": 150, "priceMinor": 9000, "version": 0 }
+
+###
+PUT {{baseUrl}}/api/v1/admin/countries/CM/credit-packs/0193f2c0-0000-7000-8000-000000000002
+Cookie: cvia_at=COLLER_LE_COOKIE
+Content-Type: application/json
+X-CvIa-Request: 1
+
+{ "nameFr": "Standard", "nameEn": "Standard", "credits": 30, "priceMinor": 3000, "position": 2, "version": 0 }
+
+###
+PUT {{baseUrl}}/api/v1/admin/countries/CM/featured-pack
+Cookie: cvia_at=COLLER_LE_COOKIE
+Content-Type: application/json
+X-CvIa-Request: 1
+
+{ "packId": "0193f2c0-0000-7000-8000-000000000003", "version": 0 }
+
+###
+PUT {{baseUrl}}/api/v1/admin/countries/CM/credit-packs/0193f2c0-0000-7000-8000-000000000001/sale
+Cookie: cvia_at=COLLER_LE_COOKIE
+Content-Type: application/json
+X-CvIa-Request: 1
+
+{ "onSale": false, "confirmCloseTopUp": false, "version": 0 }
+
+
+### UC-080 et UC-081 : réglages des pays
+GET {{baseUrl}}/api/v1/admin/countries
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+###
+GET {{baseUrl}}/api/v1/admin/countries/CM/payment-methods
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+###
+PUT {{baseUrl}}/api/v1/admin/countries/CM/payment-methods/orange_money
+Cookie: cvia_at=COLLER_LE_COOKIE
+Content-Type: application/json
+X-CvIa-Request: 1
+
+{ "isOpen": false, "confirmCloseTopUp": false, "version": 0 }
+
+###
+PUT {{baseUrl}}/api/v1/admin/countries/CM/welcome-bonus
+Cookie: cvia_at=COLLER_LE_COOKIE
+Content-Type: application/json
+X-CvIa-Request: 1
+
+{ "credits": 10, "version": 0 }
+
+###
+PUT {{baseUrl}}/api/v1/admin/countries/CM/default-language
+Cookie: cvia_at=COLLER_LE_COOKIE
+Content-Type: application/json
+X-CvIa-Request: 1
+
+{ "language": "fr", "version": 0 }
+
+###
+PUT {{baseUrl}}/api/v1/admin/currencies/XAF/usd-rate
+Cookie: cvia_at=COLLER_LE_COOKIE
+Content-Type: application/json
+X-CvIa-Request: 1
+
+{ "minorPerUsd": 610, "version": 0 }
+
+### UC-103 : alertes d'offres
+GET {{baseUrl}}/api/v1/me/job-alerts
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+###
+PUT {{baseUrl}}/api/v1/me/job-alerts/01941f29-7c00-7000-8000-000000000301
+Cookie: cvia_at=COLLER_LE_COOKIE
+Content-Type: application/json
+X-CvIa-Request: 1
+
+{ "job": "Comptable", "town": "Douala", "contractType": "cdi", "minLevel": "close" }
+
+###
+DELETE {{baseUrl}}/api/v1/me/job-alerts/01941f29-7c00-7000-8000-000000000301
+Cookie: cvia_at=COLLER_LE_COOKIE
+X-CvIa-Request: 1
+
+###
+POST {{baseUrl}}/api/v1/me/job-alerts/offers/01941f29-7c00-7000-8000-000000000302/offer
+Cookie: cvia_at=COLLER_LE_COOKIE
+X-CvIa-Request: 1
+
+### UC-104 : rappels et notifications
+GET {{baseUrl}}/api/v1/me/notifications
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+###
+PUT {{baseUrl}}/api/v1/me/notifications
+Cookie: cvia_at=COLLER_LE_COOKIE
+Content-Type: application/json
+X-CvIa-Request: 1
+
+{ "remindsDeadlines": false }
+
+###
+PUT {{baseUrl}}/api/v1/me/push-subscriptions/01941f29-7c00-7000-8000-000000000303
+Cookie: cvia_at=COLLER_LE_COOKIE
+Content-Type: application/json
+X-CvIa-Request: 1
+
+{ "endpoint": "https://fcm.googleapis.com/fcm/send/EXEMPLE" }
+
+###
+DELETE {{baseUrl}}/api/v1/me/push-subscriptions/01941f29-7c00-7000-8000-000000000303
+Cookie: cvia_at=COLLER_LE_COOKIE
+X-CvIa-Request: 1
+
+### UC-107 : télécharger ses données (ZIP)
+GET {{baseUrl}}/api/v1/me/data-export
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### UC-083 : les coûts IA d'une période (groupBy : action, model, prompt_version, country, language)
+GET {{baseUrl}}/api/v1/admin/ai-costs?from=2026-12-01T00:00:00Z&to=2027-01-01T00:00:00Z&groupBy=action
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### UC-085 : les indicateurs de la bêta (countryCode et language facultatifs)
+GET {{baseUrl}}/api/v1/admin/beta-metrics?from=2026-12-01T00:00:00Z&to=2027-01-01T00:00:00Z&countryCode=CM&language=fr
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### UC-084 : les consignes, leurs versions et leurs appels des 30 derniers jours
+GET {{baseUrl}}/api/v1/admin/prompts
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### UC-084 : choisir la version utilisée d'une consigne (version lue par la route précédente)
+PUT {{baseUrl}}/api/v1/admin/prompts/cv-assistant/active-version
+Cookie: cvia_at=COLLER_LE_COOKIE
+Content-Type: application/json
+X-CvIa-Request: 1
+
+{ "activeVersion": "cv-assistant/v8", "version": 0 }

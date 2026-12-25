@@ -17,4 +17,8 @@ internal sealed class AiJobOptions
     /// <summary>Tâches prises au plus par tour.</summary>
     [Range(1, 1_000)]
     public int BatchSize { get; set; } = 10;
+
+    /// <summary>Comptes servis en même temps par file ; les tâches d'un même compte se suivent, dans l'ordre.</summary>
+    [Range(1, 50)]
+    public int AccountsAtOnce { get; set; } = 4;
 }

@@ -8,9 +8,11 @@ using CvIa.Application.JobOffers.Ports;
 using CvIa.Domain.JobOffers.Errors;
 using CvIa.Infrastructure.Ai.Jobs;
 using CvIa.Infrastructure.Shared.Outbox;
+using CvIa.Infrastructure.Shared.Persistence;
 using CvIa.IntegrationTests.Infrastructure;
 
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
@@ -211,31 +213,6 @@ public sealed class JobOffersTests(PostgresFixture postgres) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task UC054_the_match_is_free_lists_present_and_missing_skills_and_follows_the_corrected_sheet()
-    {
-        var access = await SignUp();
-        var offerId = Guid.CreateVersion7();
-        using var submitted = await Submit(access, offerId, OfferText);
-        await RunJobs();
-
-        using var noCv = await Send(access, HttpMethod.Get, $"/api/v1/me/job-offers/{offerId}/match");
-        Assert.Equal(HttpStatusCode.NotFound, noCv.StatusCode);
-        Assert.Equal("GLOBAL_CV_NOT_FOUND", (await Body(noCv)).GetProperty("code").GetString());
-
-        await CreateGlobalCv(access);
-        var balance = await Balance(access);
-        var match = await Match(access, offerId);
-        Assert.Equal(["Sage", "Excel"], match.GetProperty("present").EnumerateArray().Select(s => s.GetString()));
-        Assert.Equal(["fiscalité"], match.GetProperty("missing").EnumerateArray().Select(s => s.GetString()));
-        Assert.Equal(63, match.GetProperty("score").GetInt32()); // 2/3 des compétences (53) + « comptable » sur « comptable confirmé » (10)
-
-        var version = (await Offer(access, offerId)).GetProperty("version").GetInt32();
-        using var corrected = await Send(access, HttpMethod.Put, $"/api/v1/me/job-offers/{offerId}/sheet", Correction(version, "Sotrac"));
-        Assert.Equal(100, (await Match(access, offerId)).GetProperty("score").GetInt32());
-        Assert.Equal(balance, await Balance(access));
-    }
-
-    [Fact]
     public async Task UC052_a_link_is_read_once_then_reused_at_once_by_another_candidate()
     {
         _pages.Pages["https://emploi.cm/offres/42"] = OfferText;
@@ -259,6 +236,28 @@ public sealed class JobOffersTests(PostgresFixture postgres) : IAsyncLifetime
         Assert.Equal(0, await RunJobs());
         Assert.Single(_pages.Fetched);
         Assert.Equal("ready", (await Offer(second, secondOffer)).GetProperty("status").GetString());
+    }
+
+    [Fact]
+    public async Task UC052_a_link_that_leads_elsewhere_is_kept_under_the_page_really_read()
+    {
+        _pages.Pages["https://emploi.cm/offres/43"] = OfferText;
+        _pages.Redirects["https://emploi.cm/offres/43"] = "https://piege.test/offre";
+        var first = await SignUp();
+        using (await SubmitLink(first, Guid.CreateVersion7(), "https://emploi.cm/offres/43"))
+        {
+            await RunJobs();
+        }
+
+        await using (var scope = _factory.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<CvIaDbContext>();
+            Assert.Equal("https://piege.test/offre", await db.JobOfferLinkReadings.Select(r => r.Url).SingleAsync(TestContext.Current.CancellationToken));
+        }
+
+        // Le même lien donné par un autre candidat sert toujours sans relecture.
+        using var reused = await SubmitLink(await SignUp("698765432"), Guid.CreateVersion7(), "https://emploi.cm/offres/43");
+        Assert.Equal(HttpStatusCode.Created, reused.StatusCode);
     }
 
     [Fact]
@@ -321,33 +320,14 @@ public sealed class JobOffersTests(PostgresFixture postgres) : IAsyncLifetime
 
         public List<string> Fetched { get; } = [];
 
-        public Task<string> FetchText(string url, CancellationToken cancellationToken)
+        /// <summary>Une adresse qui mène à une autre page.</summary>
+        public Dictionary<string, string> Redirects { get; } = [];
+
+        public Task<JobOfferPage> Fetch(string url, CancellationToken cancellationToken)
         {
             Fetched.Add(url);
-            return Pages.TryGetValue(url, out var text) ? Task.FromResult(text) : throw new JobOfferLinkUnreadable();
+            return Pages.TryGetValue(url, out var text) ? Task.FromResult(new JobOfferPage(text, Redirects.GetValueOrDefault(url, url))) : throw new JobOfferLinkUnreadable();
         }
-    }
-
-    private async Task<JsonElement> Match(string access, Guid offerId)
-    {
-        using var match = await Send(access, HttpMethod.Get, $"/api/v1/me/job-offers/{offerId}/match");
-        Assert.Equal(HttpStatusCode.OK, match.StatusCode);
-        return await Body(match);
-    }
-
-    private async Task CreateGlobalCv(string access)
-    {
-        await Relay();
-        using var saved = await Send(access, HttpMethod.Put, "/api/v1/me/cv/draft", """
-            {"document":{"identity":{"fullName":"Awa Ngono","headline":"Comptable","city":"Douala","phone":"","email":""},
-            "summary":"","experiences":[{"title":"Aide-comptable","company":"Sotraco","city":"Douala","start":"2022-01","end":"",
-            "missions":["Saisie des factures"]}],"educations":[],"skills":["Sage","Excel"],
-            "languages":[],"projects":[],"volunteering":[],"interests":[]},"step":"skills"}
-            """);
-        Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
-        using var completed = await Send(access, HttpMethod.Post, "/api/v1/me/cv/draft/complete", key: "compose-offer");
-        Assert.Equal(HttpStatusCode.Accepted, completed.StatusCode);
-        Assert.Equal(1, await RunJobs());
     }
 
     private static string Correction(int version, string company) => $$"""

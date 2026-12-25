@@ -6,4 +6,5 @@ public sealed record CountrySnapshot(
     int NationalNumberLength,
     IReadOnlyList<OtpChannel> OtpChannels,
     UiLanguage DefaultLanguage,
-    bool IsActive);
+    bool IsActive,
+    int Version = 0);

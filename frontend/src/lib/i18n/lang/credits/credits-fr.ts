@@ -4,6 +4,10 @@ export const creditsFrLang = {
     "Ajoutez et vérifiez votre numéro de téléphone avant de recharger.",
   "credits.errors.CREDIT_PACK_NOT_FOUND":
     "Ce pack n'est plus proposé dans votre pays. Choisissez-en un autre.",
+  "credits.errors.CREDIT_PACK_UNAVAILABLE":
+    "Ce pack vient d'être retiré de la vente. Choisissez-en un autre.",
+  "credits.errors.CREDIT_PACK_CHANGED":
+    "Ce pack vient de changer. Vérifiez ses crédits et son prix, puis payez.",
   "credits.errors.PAYMENT_METHOD_UNAVAILABLE":
     "Cet opérateur n'est pas disponible dans votre pays. Choisissez-en un autre.",
   "credits.errors.PAYER_NUMBER_INVALID":

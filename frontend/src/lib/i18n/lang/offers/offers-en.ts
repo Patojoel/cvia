@@ -72,21 +72,6 @@ export const offersEnLang: Record<keyof typeof offersFrLang, string> = {
   "offers.sheet.language.fr": "French",
   "offers.sheet.language.en": "English",
 
-  "offers.match.title": "Match with your CV",
-  "offers.match.score": "{score} / 100",
-  "offers.match.level.high": "Your CV already fits this job offer well.",
-  "offers.match.level.medium":
-    "Your CV partly fits this job offer: the tailored CV will highlight what matters.",
-  "offers.match.level.low":
-    "Your CV fits this job offer poorly for now: check the details and your global CV.",
-  "offers.match.present": "In your CV",
-  "offers.match.missing": "Missing from your CV",
-  "offers.match.missingHint":
-    "If you have this skill, add it to your global CV: the score updates.",
-  "offers.match.noGlobalCv":
-    "Create your global CV to see your score for this job offer.",
-  "offers.match.createGlobalCv": "Create my global CV",
-
   "offers.tailor.cta": "Create my CV",
 
   "offers.errors.JOB_OFFER_NOT_FOUND":
@@ -120,4 +105,6 @@ export const offersEnLang: Record<keyof typeof offersFrLang, string> = {
   "offers.errors.TOO_MANY_REQUESTS":
     "Too many job offers sent in a short time. Wait a moment, then try again.",
   "offers.tailor.ctaWithLetter": "Create the CV and letter",
+  "offers.errors.AI_TOO_MANY_REJECTIONS":
+    "Too many requests were rejected today. No credit was taken. Try again tomorrow.",
 };

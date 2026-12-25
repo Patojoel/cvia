@@ -14,7 +14,7 @@ Un terme = un mot. Tout nouveau terme entre ici **avant** d'être codé. Le code
 | Lettre de motivation | `CoverLetter` | ton : formel, administratif, moderne |
 | Modèle de mise en page | `Template` | faux ami : le modèle d'IA (`AiModel`) |
 | Crédit | `Credit` | unité de paiement à l'usage |
-| Pack de crédits | `CreditPack` (table `credit_packs`) | prix par pays, en devise locale (R11). Code stable `discovery`, `standard`, `pro` (le nom affiché vient de la traduction ; code inconnu : `other` côté front), ordre `position`, un seul pack mis en avant par pays (« Le plus choisi ») |
+| Pack de crédits | `CreditPack` (table `credit_packs`) | prix par pays, en devise locale (R11). Nom français et anglais saisi par l'admin (`credit_pack_names`), ordre `position`, un seul pack mis en avant par pays (« Le plus choisi ») |
 | Prix en unité mineure | `PriceMinor` (`price_minor`) | prix en plus petite unité de la devise (ISO 4217) ; le franc CFA n'a pas de décimales : 2 500 FCFA = `2500`. Converti à l'affichage par `Intl` |
 | Devise du pays | `Currency` (`billing_countries.currency`) | code ISO 4217 en majuscules (`XAF` pour le Cameroun), réglage de `Billing` par pays |
 | Recharge | `TopUp` | achat d'un pack |
@@ -84,13 +84,17 @@ Un terme = un mot. Tout nouveau terme entre ici **avant** d'être codé. Le code
 | Exploitant | `Operator` (`OperatorCommands`) | personne qui a accès au serveur ; seule à accorder ou retirer le rôle admin, par la commande `admin grant-role\|revoke-role` (UC-070, Q1). Faux ami : l'opérateur Mobile Money (`PaymentMethod`) |
 | Espace admin | `admin` (espace front) | l'espace d'administration, nouvelle config `AppShell` (UC-072) |
 | Journal d'administration | `AdminAuditEntry`, `IAdministrativeAction` | trace immuable de chaque action d'un admin : qui, quand, quoi, avant, après, motif (UC-073). Tables `admin_audit_entries`, `admin_audit_changes`. Faux ami : les logs techniques |
-| Fiche de support | `SupportAccountView` (proposé) | vue d'un compte pour le support : état, crédits, paiements, tâches IA, sans contenu de CV (UC-075) |
-| Correction de solde | `CreditAdjustment` (proposé, nature `adjustment` au grand livre) | crédits ajoutés ou retirés par un admin, avec un motif : toujours une nouvelle ligne (UC-076) |
-| Mise en vente d'un pack | `CreditPack.OnSale` (proposé) | un pack hors vente n'est plus proposé mais reste lié à ses paiements (UC-079) ; un pack ne se supprime jamais |
-| Appel IA | `AiCall` (proposé) | un appel au fournisseur IA, avec l'action, le modèle, la version du prompt, les jetons et le coût (UC-082) ; une tâche IA peut en compter plusieurs (nouvelle tentative) |
-| Coût IA | `AiCost` (proposé) | coût d'un appel IA, calculé avec le tarif du modèle ce jour-là ; « inconnu » si le fournisseur ne rend pas les jetons, jamais 0 (UC-082) |
+| Mise en vente d'un pack | `CreditPack.IsOnSale` (`is_on_sale`) | un pack hors vente n'est plus proposé mais reste lié à ses paiements (UC-079) ; un pack ne se supprime jamais |
+| Réglages de recharge d'un pays | `BillingCountry` | crédits de bienvenue, devise, pack mis en avant, packs et moyens de paiement d'un pays, sous une seule version (UC-077 à UC-081) |
+| Moyen de paiement ouvert | `PaymentMethodSetting.IsOpen` (`is_open`) | proposé aux candidats ; fermé, un paiement déjà lancé reste confirmable (UC-080) |
+| Correction de solde | `CreditAdjustment` (nature `adjustment`, table `credit_adjustments`) | ajout ou retrait de crédits par un admin, avec un motif et un commentaire interne (UC-076) |
+| Taux de change USD | `UsdExchangeRate` (`minor_per_usd`, table `usd_exchange_rates`) | unités mineures d'une devise pour 1 USD, réglé par l'admin (Q13) |
+| Fiche de support | `SupportAccountView` | ce qu'un admin voit d'un compte, sans contenu ni numéro ; chaque ouverture est journalisée (UC-075) |
+| Appel IA | `AiCall` (tables `ai_calls`, `ai_call_results`) | un appel au fournisseur IA, avec l'action (`AiActions`), le modèle, la version du prompt, les jetons, l'issue et le coût (UC-082) ; une tâche IA peut en compter plusieurs (nouvelle tentative) |
+| Famille de consignes, version utilisée | `PromptFamily`, `PromptVersion`, `ActivePromptVersion` | les consignes d'un usage (`cv-assistant`, `job-offer-reader`, `photo-retouch`), leurs versions livrées dans le code et celle qu'un admin a choisie (UC-084) |
+| Coût IA | `AiCost` (`cost_usd_micros`), tarif `AiModelPrice` (`ai_model_prices`) | coût d'un appel IA en micro-dollars, calculé avec le tarif du modèle ce jour-là ; « inconnu » si le fournisseur ne rend pas les jetons, jamais 0 (UC-082) |
 | Version de prompt | `PromptVersion` | ex. `cv-assistant/v2`, `job-offer-reader/v1` ; une seule active par prompt (UC-084). Faux ami : la version d'un CV (`CvVersion`) |
-| Indicateurs de la bêta | `BetaMetrics` (proposé) | indicateurs du PRD §13 (activation, conversion, réachat…), agrégés, par pays et par langue (UC-085) |
+| Indicateurs de la bêta | `BetaMetrics`, `BetaMetric` | indicateurs du PRD §13 (activation, conversion, réachat…), agrégés, par pays et par langue (UC-085) |
 | Offre comparée au CV | `OfferComparison` | les demandes de l'offre, chacune trouvée dans le CV global ou à préciser, et les réponses du candidat (UC-068) |
 | Demande de l'offre | `OfferDemand` | une activité, un outil ou un savoir-faire que l'offre demande ; « trouvée » seulement si une ligne du CV la prouve |
 | Changement | `TailoringChange` | l'avant et l'après d'une partie du CV adapté, avec sa raison (UC-069) |
@@ -98,3 +102,16 @@ Un terme = un mot. Tout nouveau terme entre ici **avant** d'être codé. Le code
 | Envoi | `ApplicationSend` | un message que le candidat a envoyé lui-même par e-mail ou WhatsApp, et qu'il a noté « C'est envoyé » ; la relance est un second envoi (UC-092) |
 | Étape d'une candidature | `ApplicationStep` | réponse notée par le candidat : en attente, entretien, refusée, acceptée |
 | Contact de l'offre | `JobOfferContact` | e-mail, téléphone ou adresse web, seulement s'il est écrit dans l'annonce |
+| Grille d'une offre | `OfferGrid` | les demandes de l'offre avec leur poids, lues une fois par l'IA ; sert à noter tous les CV face à cette offre (UC-094) |
+| Score à venir | `CvScoreStatus` | l'IA est en panne ou travaille encore : l'écran ne montre jamais un faux nombre (UC-094 R9) |
+| Recherche d'offres | `JobSearch` | un métier, une ville et un pays cherchés pour 2 crédits, rendus si rien n'est trouvé (UC-096) |
+| Offre trouvée | `JobSearchResult`, `FoundOffer` | annonce rendue par le fournisseur, classée par proximité en mots, pas encore une offre du candidat ; `OpenFoundOffer` l'importe |
+| Traduction d'un CV | `RequestCvTranslation` | un nouveau CV dans l'autre langue, sans rien inventer ; l'original ne change pas (UC-097) |
+| Message de candidature rédigé | `WrittenMessage` | texte écrit par l'IA pour un e-mail ou WhatsApp, 1 crédit (UC-098). Faux ami : le message proposé d'office, gratuit et sans IA (UC-090) |
+| Lien public | `PublicLink` | adresse secrète d'une page (CV ou portfolio), fermée quand le candidat le veut (UC-100). Table `public_links` |
+| Portfolio | `Portfolio`, `PortfolioProject` | présentation, 12 projets au plus et leurs images, un par compte (UC-101) |
+| Code de parrainage | `ReferralCode` | 8 caractères, un par compte, partagé par un lien `?ref=` (UC-105) |
+| Parrain, filleul | `ReferrerId`, `UserId` de `Referral` | le parrain partage son code, le filleul s'inscrit avec ; chacun reçoit 5 crédits à la première recharge du filleul (UC-106) |
+| Alerte d'offres | `JobAlert` | métier, ville, contrat et proximité voulue ; les nouvelles offres sont cherchées chaque jour (UC-103) |
+| Message du jour | `DailyNotice` | un seul par jour et par compte, sur le téléphone ou par e-mail, offres et dates limites réunies (UC-104) |
+| Mes données | `ExportMyData` | archive ZIP de tout ce qui appartient au compte (UC-107) |

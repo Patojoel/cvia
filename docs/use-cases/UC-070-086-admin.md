@@ -1,6 +1,6 @@
 # UC-070 à UC-086 : Administration (phase 3, bêta Cameroun)
 
-**Statut** : partie métier validée par le user le 2026-12-23 (mode light), avec les 18 questions et les écrans A01 à A10 (toile « CV IA : maquettes du module CV », étape 8). Décisions sur les écrans : admin sur téléphone (onglets Accueil, Comptes, Coûts, Journal, Menu) et sur ordinateur (barre latérale) ; recherche de compte en premier à l'accueil ; simple confirmation pour fermer le dernier moyen de paiement ou retirer le dernier pack ; journal filtré par action seulement ; indicateurs filtrés par langue de l'interface du candidat. Conception confiée à `backend-architecture`.
+**Statut** : terminé le 2026-12-25 (back et front, mode light). Partie métier validée par le user le 2026-12-23, avec les 18 questions et les écrans A01 à A10 (toile « CV IA : maquettes du module CV », étape 8). Décisions sur les écrans : admin sur téléphone (onglets Accueil, Comptes, Coûts, Journal, Menu) et sur ordinateur (barre latérale) ; recherche de compte en premier à l'accueil ; simple confirmation pour fermer le dernier moyen de paiement ou retirer le dernier pack ; journal filtré par action seulement ; indicateurs filtrés par langue de l'interface du candidat. Conception confiée à `backend-architecture`.
 **Module** : `Admin` (lit et écrit par les commandes et queries publiques d'`Identity`, `Billing`, `Ai`, `Cv`, `JobOffers`)
 **Exigence PRD** : §10 « Administration (rôle admin) : gestion des pays, packs, moyens de paiement, modèles, prompts IA versionnés, tableau de bord des coûts et remboursements manuels » ; §6 (paramétrage par pays) ; §7 (coût IA enregistré par action, réconciliation) ; §8 (« l'API contrôle les crédits et enregistre les coûts ») ; §9 (`AiJobs` : Model, TokensIn, TokensOut, CostUsd ; grand livre immuable) ; §12 phase 3 (« réglage des prix, suivi des coûts IA et des indicateurs ») ; §13 (indicateurs) ; §14 (coût IA, support WhatsApp)
 **Coût en crédits** : 0 pour toutes les actions d'administration.
@@ -174,7 +174,9 @@ Le PRD ne décrit aucun écran d'administration (E01 à E20 sont des écrans can
 | R6 | Un admin ne corrige pas son propre solde. | | `[HYPOTHÈSE]` ; Q6 |
 | R7 | Un compte en cours de suppression est refusé. | | UC-010 |
 | R8 | Le candidat voit la ligne dans son historique : « Correction par le support » et le montant, jamais le commentaire interne. | | PAY-02 ; `[HYPOTHÈSE]` |
-| R9 | Corriger ne rend pas d'argent : le remboursement Mobile Money est hors de l'application. | | Q4 |
+| R9 | « Remboursement d'une tâche » et « paiement encaissé non crédité » désignent la tâche ou le paiement réparé : la correction ajoute au plus ses crédits, et une même cause ne se corrige qu'une fois. Les deux autres motifs n'en désignent pas. | Tâche débitée de 3 crédits : 4 est refusé, 3 est accepté, une seconde fois est refusée. | audit du 2026-12-25 |
+| R10 | Un admin ajoute au plus 500 crédits en 24 heures, tous comptes réunis. | 480 déjà ajoutés : 30 est refusé, 20 est accepté. | audit du 2026-12-25 |
+| R11 | Corriger ne rend pas d'argent : le remboursement Mobile Money est hors de l'application. | | Q4 |
 
 - S1 (R1, R8) : Étant donné un compte à 5 crédits, Quand l'admin ajoute 3 crédits « remboursement d'une tâche », Alors le solde est 8, le candidat voit « Correction par le support +3 », et le journal a la ligne.
 - S2 (R2) : Étant donné un commentaire de 9 caractères, Quand l'admin envoie la correction, Alors c'est refusé ; à 10 caractères, accepté.
@@ -193,7 +195,7 @@ Le PRD ne décrit aucun écran d'administration (E01 à E20 sont des écrans can
 | # | Règle | Exemple | Source |
 |---|---|---|---|
 | R1 | Un pack a : le pays, un nom FR et EN (Q9), un nombre de crédits, un prix, une position. La devise est celle du pays, jamais saisie. | Pack CM : 50 crédits, 4 000 → « 4 000 FCFA ». | R11 ; §6 |
-| R2 | Crédits : entier de 1 à 1 000. Prix : entier strictement positif, en unité de la devise (le franc CFA n'a pas de décimales). | 0 crédit : refusé. Prix 0 : refusé. | `[HYPOTHÈSE]` (bornes) ; §6 (unités mineures) |
+| R2 | Crédits : entier de 1 à 1 000. Prix : entier de 1 à 100 000 000, en unité de la devise (le franc CFA n'a pas de décimales), et au moins 10 unités par crédit. | 0 crédit : refusé. Prix 0 : refusé. 100 crédits à 900 : refusé. | `[HYPOTHÈSE]` (bornes) ; §6 (unités mineures) |
 | R3 | Avant d'enregistrer, l'admin voit le pack comme le candidat le verra, avec le prix par crédit. | « 50 crédits · 4 000 FCFA · 80 FCFA le crédit ». | `[HYPOTHÈSE]` (erreur de frappe sur un prix) |
 | R4 | Un nouveau pack est créé **hors vente** ; il est mis en vente par UC-079. | | `[HYPOTHÈSE]` |
 | R5 | Le pays doit exister. | | §6 |
@@ -212,6 +214,7 @@ Le PRD ne décrit aucun écran d'administration (E01 à E20 sont des écrans can
 | R2 | Un paiement déjà créé garde le prix et les crédits figés à sa création. | Paiement en attente à 2 500 pour 30 ; prix passé à 3 000 : il paie 2 500 et reçoit 30. | UC-023 R3 |
 | R3 | Mettre un pack en avant retire la marque de l'autre pack du même pays. | Pro mis en avant : Standard ne l'est plus. | UC-022 R3 |
 | R4 | Le nouveau prix vaut pour les candidats dès leur prochaine ouverture de l'onglet Crédits. | | |
+| R5 | Un candidat qui paie un pack changé depuis son affichage est arrêté avant tout débit (`CREDIT_PACK_CHANGED`) et voit le nouveau prix. | Écran ouvert à 2 500, prix passé à 3 000 : aucun paiement n'est créé. | audit du 2026-12-25 |
 
 - S1 (R2) : Étant donné un paiement en attente du pack Standard à 2 500, Quand l'admin passe le prix à 3 000 et que le fournisseur confirme 2 500, Alors le paiement est confirmé avec 30 crédits.
 - S2 (R3) : Étant donné Standard mis en avant, Quand l'admin met Pro en avant, Alors seul Pro l'est.
@@ -323,11 +326,11 @@ Aujourd'hui le nombre de jetons n'est écrit que dans les logs : rien n'est gard
 |---|---|---|---|
 | R1 | Indicateurs, sur une période, par pays et par langue : activation (inscrits qui terminent leur CV global), conversion (inscrits qui rechargent au moins une fois), réachat (payeurs qui rechargent une 2e fois dans les 60 jours), CV adaptés par payeur et par mois, échec de lecture de lien, coût IA / revenu. | Activation 58 % (cible 60 %). | §13 |
 | R2 | Chaque indicateur montre sa cible du PRD, marquée « à valider ». | | §13 |
-| R3 | Satisfaction, temps jusqu'au premier PDF et parrainage ne sont pas mesurables aujourd'hui : affichés « non mesuré ». | | Q15 |
+| R3 | Satisfaction et temps jusqu'au premier PDF ne sont pas mesurables aujourd'hui : affichés « non mesuré ». Le parrainage se mesure depuis UC-106 (2026-12-25). | | Q15 |
 | R4 | Uniquement des nombres agrégés ; aucun compte nommé. | | §7 |
 
 - S1 (R1) : Étant donné 100 inscrits dont 58 avec un CV global, Quand l'admin ouvre les indicateurs, Alors l'activation vaut 58 %, cible 60 %.
-- S2 (R3) : Quand il ouvre les indicateurs, Alors satisfaction, temps jusqu'au premier PDF et parrainage sont « non mesuré ».
+- S2 (R3) : Quand il ouvre les indicateurs, Alors satisfaction et temps jusqu'au premier PDF sont « non mesuré ».
 - S3 (R1) : Étant donné un filtre « EN », Quand il l'applique, Alors les indicateurs ne comptent que les comptes en anglais.
 
 ## UC-086 Consulter le journal des actions d'administration
@@ -391,7 +394,7 @@ Aujourd'hui le nombre de jetons n'est écrit que dans les logs : rien n'est gard
 
 # Partie 2 : conception (`backend-architecture`)
 
-**Statut** : proposée le 2026-12-23, en attente de l'accord du user (questions T1 à T12 en fin de partie). Aucune règle de la partie 1 n'est changée ; ce que la partie 1 ne dit pas est dans les questions techniques.
+**Statut** : validée par le user le 2026-12-23, écrite du 2026-12-23 au 2026-12-25. Écart avec les écrans : A07 (coûts IA) propose trois périodes toutes prêtes ; l'API accepte n'importe quelles dates, sur 366 jours au plus. Aucune règle de la partie 1 n'est changée ; ce que la partie 1 ne dit pas est dans les questions techniques.
 
 ## Principes de découpage
 
@@ -692,7 +695,7 @@ Le compte et la tâche viennent d'un `AiCallContext` scoped (`Application/Ai`) :
 | Échec de lecture de lien | tâches `offer.read` d'offres `source = link` échouées / terminées, dans la période | `ai_jobs`, `ai_job_completed_steps`, `job_offers` |
 | Coût IA / revenu | comme UC-083 | comme UC-083 |
 
-`Response` : `{ metrics: [{ code, numerator, denominator, value, target, measured }] }` ; `target` vient de la constante `BetaMetricTargets` (valeurs du PRD §13, « à valider », R2) ; `satisfaction`, `time_to_first_pdf`, `referral` rendus `measured: false` (R3, Q15). Nombres agrégés seulement (R4). SQL pur, une requête par indicateur ; les comptes supprimés ne comptent plus (leurs lignes sont parties avec eux). Index : `query-perf` mesure ; probablement `user_registrations (terms_accepted_at)`.
+`Response` : `{ metrics: [{ code, numerator, denominator, value, target, measured }] }` ; `target` vient de la constante `BetaMetricTargets` (valeurs du PRD §13, « à valider », R2) ; `satisfaction` et `time_to_first_pdf` rendus `measured: false` (R3, Q15). Nombres agrégés seulement (R4). SQL pur, une requête par indicateur ; les comptes supprimés ne comptent plus (leurs lignes sont parties avec eux). Index : `query-perf` mesure ; probablement `user_registrations (terms_accepted_at)`.
 
 ## Autorisation, limites, CSRF (toutes les routes admin)
 

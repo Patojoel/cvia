@@ -166,4 +166,9 @@ export const documentsEnLang: Record<keyof typeof documentsFrLang, string> = {
     "This setting does not exist. Reload the page and try again.",
   "documents.errors.CV_COLOR_UNREADABLE":
     "This colour is not readable enough on the background. Pick a darker or lighter one.",
+  "documents.formats.europass.name": "Europass",
+  "documents.formats.europass.hint":
+    "European order, languages first, optional photo",
+  "documents.errors.AI_TOO_MANY_REJECTIONS":
+    "Too many requests were rejected today. No credit was taken. Try again tomorrow.",
 };

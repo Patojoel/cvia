@@ -15,6 +15,9 @@ public sealed class FrontendOptions
 
     public string AppUrl => Combine("/app");
 
+    /// <summary>UC-103 : l'écran que les messages du jour ouvrent.</summary>
+    public string AlertsUrl => Combine("/app/alerts");
+
     public string EmailConfirmationUrl(string token) => $"{Combine("/email/confirm")}?token={Uri.EscapeDataString(token)}";
 
     public string AuthErrorUrl(string code) => $"{Combine("/auth")}?error={Uri.EscapeDataString(code)}";

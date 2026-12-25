@@ -259,6 +259,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/cv-translations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Traduire son CV global ou un CV adapté dans l'autre langue (2 crédits ; en-tête Idempotency-Key obligatoire) */
+        post: operations["RequestCvTranslation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/job-offers/{offerId}/application-draft": {
         parameters: {
             query?: never;
@@ -268,6 +285,74 @@ export interface paths {
         };
         /** Proposer le message et le destinataire d'une candidature */
         get: operations["GetApplicationDraft"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/job-offers/{offerId}/written-messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Faire écrire le message d'une candidature (1 crédit ; en-tête Idempotency-Key obligatoire) */
+        post: operations["RequestWrittenMessage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/written-messages/{messageId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lire un message écrit : en cours, prêt ou en échec */
+        get: operations["GetMyWrittenMessage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/referral": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lire son code de parrainage, ses filleuls (sans nom ni numéro) et les crédits reçus */
+        get: operations["GetMyReferral"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/data-export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Télécharger toutes les données de son compte (ZIP) */
+        get: operations["ExportMyData"];
         put?: never;
         post?: never;
         delete?: never;
@@ -917,6 +1002,42 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/cv/score": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lire la note de son CV global, ses parties et ce qui est à reprendre */
+        get: operations["GetMyGlobalCvScore"];
+        put?: never;
+        /** Calculer la note de son CV global (gratuit) ; rend le calcul existant si rien n'a changé */
+        post: operations["RequestGlobalCvScore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/tailored-cvs/{id}/score": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lire le score d'un CV adapté et celui du CV global sur la même grille */
+        get: operations["GetMyTailoredCvScore"];
+        put?: never;
+        /** Calculer le score d'un CV adapté face à son offre (gratuit) ; rend le calcul existant si rien n'a changé */
+        post: operations["RequestTailoredCvScore"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/cv/layout": {
         parameters: {
             query?: never;
@@ -1157,23 +1278,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/me/job-offers/{offerId}/match": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Voir son score de correspondance avec l'offre, et les compétences présentes et manquantes (gratuit) */
-        get: operations["GetMyJobOfferMatch"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/me/job-offers/{offerId}/sheet": {
         parameters: {
             query?: never;
@@ -1185,6 +1289,75 @@ export interface paths {
         /** Corriger la fiche d'une offre (gratuit) */
         put: operations["CorrectJobOfferSheet"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/job-searches/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lire ce qu'on propose de chercher : métiers du CV, villes, prix, et si la recherche est ouverte */
+        get: operations["GetJobSearchOptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/job-searches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lister ses recherches d'offres des 30 derniers jours */
+        get: operations["ListMyJobSearches"];
+        put?: never;
+        /** Chercher des offres proches de son CV (2 crédits, Idempotency-Key) */
+        post: operations["RequestJobSearch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/job-searches/{searchId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lire une recherche : en cours, prête avec ses offres rangées, ou en échec avec son code */
+        get: operations["GetMyJobSearch"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/job-searches/{searchId}/results/{resultId}/offer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ajouter une offre trouvée à ses offres (gratuit) */
+        post: operations["OpenFoundOffer"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1295,6 +1468,610 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/portfolio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lire son portfolio ; vide s'il n'a rien enregistré */
+        get: operations["GetMyPortfolio"];
+        /** Choisir le modèle et la présentation de son portfolio (gratuit) */
+        put: operations["SavePortfolio"];
+        post?: never;
+        /** Effacer son portfolio, ses projets et leurs images */
+        delete: operations["DeletePortfolio"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/portfolio/projects/{projectId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Ajouter un projet au portfolio ou le modifier (12 au plus) */
+        put: operations["SavePortfolioProject"];
+        post?: never;
+        /** Retirer un projet et ses images */
+        delete: operations["DeletePortfolioProject"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/portfolio/projects/{projectId}/images/{imageId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Ajouter une image à un projet (5 au plus) */
+        put: operations["AddPortfolioImage"];
+        post?: never;
+        /** Retirer une image d'un projet */
+        delete: operations["DeletePortfolioImage"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/portfolio/images/{imageId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lire une image de son portfolio */
+        get: operations["GetMyPortfolioImage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/portfolio/descriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Faire écrire la description d'un projet (1 crédit, en-tête Idempotency-Key obligatoire) */
+        post: operations["RequestProjectDescription"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/portfolio/descriptions/{descriptionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lire la description proposée : writing, ready ou failed */
+        get: operations["GetMyProjectDescription"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/public-links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lire ses liens publics ouverts */
+        get: operations["ListMyPublicLinks"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/public-links/{linkId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Ouvrir le lien public d'un CV ou du portfolio, ou changer ce qu'il montre (gratuit) */
+        put: operations["SavePublicLink"];
+        post?: never;
+        /** Fermer un lien public : la page ne répond plus, l'adresse ne servira plus */
+        delete: operations["ClosePublicLink"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/{token}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lire la page publique d'un CV ou d'un portfolio, sans les informations privées */
+        get: operations["GetPublicPage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/{token}/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lire la photo de la page publique */
+        get: operations["GetPublicPhoto"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/{token}/images/{imageId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lire une image d'un projet du portfolio public */
+        get: operations["GetPublicImage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/{token}/document.pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Télécharger le PDF du CV de la page publique */
+        get: operations["DownloadPublicCv"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/job-alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lire ses alertes et les offres reçues ces 30 derniers jours */
+        get: operations["ListMyJobAlerts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/job-alerts/{alertId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Créer une alerte d'offres ou changer ses critères (3 au plus, gratuit) */
+        put: operations["SaveJobAlert"];
+        post?: never;
+        /** Arrêter une alerte : elle est supprimée avec les offres qu'elle a trouvées */
+        delete: operations["DeleteJobAlert"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/job-alerts/offers/{alertOfferId}/offer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ajouter une offre reçue à ses offres, pour adapter son CV (gratuit) */
+        post: operations["OpenAlertOffer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lire comment on est prévenu, et les offres à envoyer d'ici 2 jours */
+        get: operations["GetMyNotifications"];
+        /** Recevoir ou couper les rappels de date limite */
+        put: operations["SetDeadlineReminders"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/push-subscriptions/{subscriptionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Prévenir ce navigateur (5 appareils au plus, le plus ancien est oublié) */
+        put: operations["SavePushSubscription"];
+        post?: never;
+        /** Ne plus prévenir ce navigateur */
+        delete: operations["DeletePushSubscription"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/audit-entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lire le journal des actions d'administration, du plus récent au plus ancien */
+        get: operations["ListAdminAuditEntries"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/accounts/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Retrouver un compte par son numéro complet, son e-mail ou son identifiant */
+        post: operations["SearchAccounts"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/accounts/{userId}/views": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ouvrir la fiche de support d'un compte (inscrit au journal) */
+        post: operations["OpenSupportAccountView"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/accounts/{userId}/credit-adjustments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ajouter ou retirer des crédits à un compte, avec un motif (en-tête Idempotency-Key obligatoire) */
+        post: operations["AdjustCredits"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/countries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Les réglages de tous les pays */
+        get: operations["ListCountrySettings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/currencies/{currency}/usd-rate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Régler le taux de change d'une devise */
+        put: operations["SetUsdExchangeRate"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/ai-costs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Les coûts IA d'une période, par action, modèle, version de prompt, pays ou langue */
+        get: operations["GetAiCosts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/beta-metrics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Les indicateurs de la bêta, par pays et par langue de l'interface */
+        get: operations["GetBetaMetrics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/prompts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Les consignes, leurs versions livrées et leurs appels des 30 derniers jours */
+        get: operations["ListPrompts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/prompts/{prompt}/active-version": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Choisir la version utilisée d'une consigne */
+        put: operations["ActivatePromptVersion"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/countries/{countryCode}/credit-packs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Les packs d'un pays, en vente ou non */
+        get: operations["GetCountryCreditPacks"];
+        put?: never;
+        /** Créer un pack, hors vente */
+        post: operations["AddCreditPack"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/countries/{countryCode}/credit-packs/{packId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Modifier les noms, les crédits, le prix ou la position d'un pack */
+        put: operations["ReviseCreditPack"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/countries/{countryCode}/featured-pack": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Mettre un pack en avant, ou aucun */
+        put: operations["FeatureCreditPack"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/countries/{countryCode}/credit-packs/{packId}/sale": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Retirer un pack de la vente, ou l'y remettre */
+        put: operations["SetCreditPackSale"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/countries/{countryCode}/payment-methods": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Les moyens de paiement d'un pays, ouverts ou fermés */
+        get: operations["GetCountryPaymentMethods"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/countries/{countryCode}/payment-methods/{method}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Ouvrir ou fermer un moyen de paiement */
+        put: operations["SetPaymentMethodOpen"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/countries/{countryCode}/welcome-bonus": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Régler les crédits de bienvenue d'un pays */
+        put: operations["SetWelcomeBonus"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/countries/{countryCode}/default-language": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Régler la langue par défaut d'un pays */
+        put: operations["SetCountryDefaultLanguage"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1307,12 +2084,241 @@ export interface components {
              */
             purgeAfter: string;
         };
+        /** @description Le résultat de la recherche : aucun compte ou un seul, sans numéro ni e-mail. */
+        AccountSearchReadModel: {
+            /** @description Vide : aucun compte. */
+            accounts: components["schemas"]["FoundAccountReadModel"][];
+        };
+        /** @description Choisir la version utilisée d'une famille de consignes (UC-084). */
+        ActivatePromptVersionRequest: {
+            /** @description Une version livrée, ex. `cv-assistant/v8`. */
+            activeVersion: string;
+            /**
+             * Format: int32
+             * @description La version lue du choix en cours.
+             */
+            version: number;
+        };
+        /** @description Créer un pack pour un pays (UC-077). Il est créé hors vente. */
+        AddCreditPackRequest: {
+            /**
+             * Format: uuid
+             * @description UUID v7 généré par le front.
+             */
+            id: string;
+            /** @description Nom en français, 1 à 40 caractères. */
+            nameFr: string;
+            /** @description Nom en anglais, 1 à 40 caractères. */
+            nameEn: string;
+            /**
+             * Format: int32
+             * @description De 1 à 1 000 crédits.
+             */
+            credits: number;
+            /**
+             * Format: int64
+             * @description Prix strictement positif, dans la plus petite unité de la devise du pays.
+             */
+            priceMinor: number;
+            /**
+             * Format: int32
+             * @description La version lue des réglages de recharge du pays.
+             */
+            version: number;
+        };
+        /** @description Le pack créé, hors vente (UC-077). */
+        AddCreditPackResponse: {
+            /**
+             * Format: uuid
+             * @description Identifiant du pack.
+             */
+            id: string;
+            /**
+             * Format: int32
+             * @description La version des réglages du pays après l'ajout.
+             */
+            version: number;
+        };
         /** @description Saisie du code d'ajout (UC-012) : le numéro devient celui du compte connecté. */
         AddPhoneNumberRequest: {
             /** @description Numéro complet au format E.164 (ex. +237612345678), celui de la demande de code. */
             phoneNumber: string;
             /** @description Le code à six chiffres. */
             code: string;
+        };
+        AddPortfolioImageResponse: {
+            /** Format: uuid */
+            id: string;
+        };
+        /** @description Corriger le solde d'un compte (UC-076). */
+        AdjustCreditsRequest: {
+            /**
+             * Format: int32
+             * @description Crédits ajoutés (positif) ou retirés (négatif), de 1 à 100.
+             */
+            amount: number;
+            /** @description Motif : task_refund, uncredited_payment, commercial_gesture ou error_reversal. */
+            reason: string;
+            /**
+             * Format: uuid
+             * @description Le paiement (`uncredited_payment`) ou la tâche (`task_refund`) réparé, choisi dans la fiche de support ; null pour les autres
+             *     motifs. Une même cause ne se corrige qu'une fois.
+             */
+            sourceId?: null | string;
+            /** @description Commentaire interne, de 10 à 500 caractères, sans numéro, adresse ni nom. Le candidat ne le voit pas. */
+            comment: string;
+        };
+        /** @description Le solde après la correction (UC-076). */
+        AdjustCreditsResponse: {
+            /**
+             * Format: uuid
+             * @description Le mouvement ajouté au grand livre.
+             */
+            entryId: string;
+            /**
+             * Format: int32
+             * @description Crédits disponibles.
+             */
+            available: number;
+            /**
+             * Format: int32
+             * @description Dont crédits offerts.
+             */
+            offered: number;
+        };
+        /** @description Une valeur changée. */
+        AdminAuditChangeReadModel: {
+            /** @description Le champ. */
+            field: string;
+            /** @description La valeur avant, ou null. */
+            before: null | string;
+            /** @description La valeur après, ou null. */
+            after: null | string;
+        };
+        /** @description Une page du journal d'administration. */
+        AdminAuditEntriesReadModel: {
+            /** @description Les lignes, de la plus récente à la plus ancienne. */
+            entries: components["schemas"]["AdminAuditEntryReadModel"][];
+            /** @description À passer en `before` pour la page suivante ; null quand il n'y en a plus. */
+            nextCursor: null | string;
+        };
+        /** @description Une action inscrite au journal. */
+        AdminAuditEntryReadModel: {
+            /**
+             * Format: uuid
+             * @description Identifiant de la ligne.
+             */
+            id: string;
+            /**
+             * Format: date-time
+             * @description Date de l'action.
+             */
+            occurredAt: string;
+            /**
+             * Format: uuid
+             * @description L'admin qui a agi ; null pour l'exploitant.
+             */
+            actorId: null | string;
+            /** @description Genre d'action (ex. `credits.adjusted`). */
+            action: string;
+            /** @description L'objet : identifiant d'un compte ou d'un pack, code de pays, de devise ou de prompt. */
+            targetId: string;
+            /** @description Le commentaire saisi, s'il y en a un. */
+            reason: null | string;
+            /** @description Les valeurs avant et après. */
+            changes: components["schemas"]["AdminAuditChangeReadModel"][];
+        };
+        /** @description Un pack vu par l'admin. */
+        AdminCreditPackReadModel: {
+            /**
+             * Format: uuid
+             * @description Identifiant du pack.
+             */
+            id: string;
+            /** @description Nom en français. */
+            nameFr: string;
+            /** @description Nom en anglais. */
+            nameEn: string;
+            /**
+             * Format: int32
+             * @description Crédits du pack.
+             */
+            credits: number;
+            /**
+             * Format: int64
+             * @description Prix dans la plus petite unité de la devise.
+             */
+            priceMinor: number;
+            /**
+             * Format: int32
+             * @description Ordre d'affichage.
+             */
+            position: number;
+            /** @description Proposé aux candidats. */
+            isOnSale: boolean;
+        };
+        /** @description Un moyen de paiement vu par l'admin. */
+        AdminPaymentMethodReadModel: {
+            /** @description Code (`mtn_momo`, `orange_money`). */
+            method: string;
+            /** @description Fournisseur qui l'encaisse. */
+            provider: string;
+            /**
+             * Format: int32
+             * @description Ordre d'affichage.
+             */
+            position: number;
+            /** @description Proposé aux candidats. */
+            isOpen: boolean;
+        };
+        /** @description Les appels d'un groupe. */
+        AiCostRow: {
+            /** @description Action, modèle, version de prompt, pays ou langue ; `unknown` sans compte ; `null` pour le total. */
+            key: null | string;
+            /**
+             * Format: int32
+             * @description Appels au modèle.
+             */
+            calls: number;
+            /**
+             * Format: int32
+             * @description Actions distinctes : les appels d'une même tâche n'en font qu'une.
+             */
+            actions: number;
+            /**
+             * Format: int32
+             * @description Actions dont au moins un coût est connu : le diviseur du coût moyen.
+             */
+            actionsWithKnownCost: number;
+            /**
+             * Format: int64
+             * @description Somme des coûts connus, en micro-dollars.
+             */
+            knownCostUsdMicros: number;
+            /**
+             * Format: int32
+             * @description Appels sans coût connu, jamais comptés comme 0.
+             */
+            unknownCostCalls: number;
+            /**
+             * Format: int32
+             * @description Appels qui n'ont pas réussi.
+             */
+            failedCalls: number;
+        };
+        /** @description Le tableau des coûts IA ; aucun compte n'y est nommé. */
+        AiCostsReadModel: {
+            /** @description Une ligne par valeur du regroupement, la plus chère d'abord. */
+            rows: components["schemas"]["AiCostRow"][];
+            /** @description La période entière, sans clé. */
+            totals: components["schemas"]["AiCostRow"];
+            /** @description Les paiements confirmés de la période, par devise. */
+            revenue: components["schemas"]["RevenueRow"][];
+            /**
+             * Format: double
+             * @description Coût connu sur revenu (0,03 = 3 %) ; `null` sans revenu ou sans taux.
+             */
+            costToRevenueRatio: null | number;
         };
         /** @description Une tâche IA du compte et son statut déduit. */
         AiJobReadModel: {
@@ -1327,6 +2333,27 @@ export interface components {
             status: string;
             /** @description Code de l'échec (ex. GLOBAL_CV_EXISTS, AI_UNAVAILABLE), seulement si failed. */
             errorCode: null | string;
+        };
+        /**
+         * @description Une offre reçue : Guid AlertOfferReadModel.Id est aussi l'id de l'offre du candidat une fois ouverte (bool AlertOfferReadModel.IsOpened) ;
+         *     string AlertOfferReadModel.Level : very_close ou close.
+         */
+        AlertOfferReadModel: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            alertId: string;
+            title: string;
+            company: string;
+            location: string;
+            url: string;
+            source: string;
+            /** Format: date */
+            postedOn: null | string;
+            level: string;
+            /** Format: date-time */
+            foundAt: string;
+            isOpened: boolean;
         };
         /** @description UC-068 : les réponses aux questions de l'offre (1 à 8). */
         AnswerOfferQuestionsRequest: {
@@ -1456,6 +2483,40 @@ export interface components {
             /** Format: date-time */
             readyAt: string;
         };
+        /** @description Un indicateur. */
+        BetaMetricRow: {
+            /**
+             * @description activation, conversion, repurchase, tailored_cvs_per_payer_month, link_read_failure, ai_cost_to_revenue,
+             *                 time_to_first_pdf, referral ou satisfaction.
+             */
+            code: string;
+            /**
+             * Format: int64
+             * @description Ce qui est compté ; en micro-dollars pour le coût IA sur revenu.
+             */
+            numerator: null | number;
+            /**
+             * Format: int64
+             * @description Ce à quoi on le rapporte.
+             */
+            denominator: null | number;
+            /**
+             * Format: double
+             * @description Une part (0,58 = 58 %), ou un nombre de CV par payeur et par mois ; `null` sans donnée.
+             */
+            value: null | number;
+            /**
+             * Format: double
+             * @description La cible du PRD, à valider.
+             */
+            target: number;
+            /** @description Faux : aucune donnée source aujourd'hui. */
+            measured: boolean;
+        };
+        /** @description Les indicateurs de la bêta : des nombres agrégés, aucun compte. */
+        BetaMetricsReadModel: {
+            metrics: components["schemas"]["BetaMetricRow"][];
+        };
         /** @description Le nouveau pays du compte connecté (UC-007b). */
         ChangeCountryRequest: {
             /** @description Code ISO 3166-1 alpha-2, en majuscules (ex. CM). Le pays doit être ouvert. */
@@ -1523,6 +2584,33 @@ export interface components {
             version: number;
             sheet: components["schemas"]["JobOfferSheet"];
         };
+        /** @description Les packs d'un pays et la version de ses réglages de recharge. */
+        CountryCreditPacksReadModel: {
+            /** @description Code ISO 4217. */
+            currency: string;
+            /**
+             * Format: int32
+             * @description À renvoyer avec toute modification des réglages de recharge du pays.
+             */
+            version: number;
+            /**
+             * Format: uuid
+             * @description Le pack mis en avant, ou `null`.
+             */
+            featuredPackId: null | string;
+            /** @description Dans l'ordre des positions. */
+            packs: components["schemas"]["AdminCreditPackReadModel"][];
+        };
+        /** @description Les moyens de paiement d'un pays. */
+        CountryPaymentMethodsReadModel: {
+            /**
+             * Format: int32
+             * @description À renvoyer avec toute modification des réglages de recharge du pays.
+             */
+            version: number;
+            /** @description Dans l'ordre d'affichage. */
+            methods: components["schemas"]["AdminPaymentMethodReadModel"][];
+        };
         /** @description Un pays ouvert au service. Le nom s'affiche côté front à partir du code ISO. */
         CountryReadModel: {
             /** @description Code ISO 3166-1 alpha-2 (ex. CM). */
@@ -1538,6 +2626,46 @@ export interface components {
             otpChannels: string[];
             /** @description Langue proposée par défaut : fr ou en. */
             defaultLanguage: string;
+        };
+        /** @description Les réglages des pays, dans l'ordre des codes. */
+        CountrySettingsReadModel: {
+            countries: components["schemas"]["CountrySettingsRow"][];
+        };
+        /** @description Un pays. Les champs de recharge sont `null` si le pays n'en a pas. */
+        CountrySettingsRow: {
+            /** @description Code ISO du pays. */
+            code: string;
+            /** @description Ouvert aux inscriptions. */
+            isActive: boolean;
+            /** @description `fr` ou `en`. */
+            defaultLanguage: string;
+            /**
+             * Format: int32
+             * @description À renvoyer pour changer la langue.
+             */
+            languageVersion: number;
+            /** @description Devise, en lecture seule (R1). */
+            currency: null | string;
+            /**
+             * Format: int32
+             * @description Crédits offerts à un numéro vérifié.
+             */
+            welcomeBonusCredits: null | number;
+            /**
+             * Format: int32
+             * @description À renvoyer pour changer les crédits de bienvenue.
+             */
+            billingVersion: null | number;
+            /**
+             * Format: int64
+             * @description Unités mineures de la devise pour 1 USD.
+             */
+            minorPerUsd: null | number;
+            /**
+             * Format: int32
+             * @description À renvoyer pour changer le taux (0 s'il n'y en a pas encore).
+             */
+            rateVersion: null | number;
         };
         /**
          * @description La lettre d'un CV adapté. string CoverLetterReadModel.Status : `writing` (une écriture en cours), `ready` ou `failed`. Le texte reste
@@ -1580,7 +2708,10 @@ export interface components {
              * @description Identifiant du mouvement.
              */
             id: string;
-            /** @description Sa nature : `welcome_bonus`, `purchase`, `expiry`, `debit` ou `refund`. */
+            /**
+             * @description Sa nature : `welcome_bonus`, `referral_bonus`, `purchase`, `expiry`, `debit`, `refund` ou
+             *     `adjustment` (correction par le support).
+             */
             kind: string;
             /**
              * Format: int32
@@ -1605,8 +2736,8 @@ export interface components {
              * @description Identifiant du pack.
              */
             id: string;
-            /** @description Code stable, traduit par le front (ex. `standard`). */
-            code: string;
+            /** @description Nom du pack dans la langue du compte. */
+            name: string;
             /**
              * Format: int32
              * @description Le nombre de crédits du pack.
@@ -1754,18 +2885,20 @@ export interface components {
             name: string;
             description: string;
         };
+        /** @description R11 : une partie du score du CV global. */
+        CvQualityPart: {
+            code: string;
+            /** Format: int32 */
+            points: number;
+            /** Format: int32 */
+            max: number;
+        };
         /** @description Un référent : une personne qui peut recommander le candidat. */
         CvReferee: {
             name: string;
             role: string;
             organization: string;
             contact: string;
-        };
-        /** @description Note sur 100 et conseils, du plus rentable au moins rentable. */
-        CvScoreReadModel: {
-            /** Format: int32 */
-            value: number;
-            tips: string[];
         };
         /** @description UC-048 : l'apparence mémorisée, ou celle des modèles si le candidat n'a rien choisi. */
         CvStyleReadModel: {
@@ -1802,6 +2935,24 @@ export interface components {
             role: string;
             organization: string;
             description: string;
+        };
+        /**
+         * @description R12 : ce qui est à reprendre, du plus coûteux au moins coûteux. string CvWeakness.Code : un code traduit par le front ; string CvWeakness.Section : la
+         *     section de l'éditeur ; string CvWeakness.Text : la ligne en cause, ou vide.
+         */
+        CvWeakness: {
+            code: string;
+            section: string;
+            text: string;
+        };
+        /** @description Une offre du candidat, pas encore envoyée, avec sa date limite. */
+        DeadlineOffer: {
+            /** Format: uuid */
+            offerId: string;
+            title: string;
+            company: string;
+            /** Format: date */
+            deadline: string;
         };
         /** @description Confirmation de la suppression du compte connecté (UC-010) par le code reçu. */
         DeleteAccountRequest: {
@@ -1861,18 +3012,29 @@ export interface components {
             /** Format: int32 */
             version: number;
         };
-        /** @description Le CV adapté enregistré, sa nouvelle version et son score recalculé (R5). */
+        /** @description Le CV adapté enregistré, et sa nouvelle version. */
         EditTailoredCvResponse: {
             /** Format: uuid */
             tailoredCvId: string;
             /** Format: int32 */
             version: number;
-            /** Format: int32 */
-            scoreAfter: number;
         };
         EntityTagHeaderValue: {
             tag?: components["schemas"]["StringSegment"];
             isWeak?: boolean;
+        };
+        /** @description Mettre un pack en avant, ou aucun (UC-078 R3). */
+        FeatureCreditPackRequest: {
+            /**
+             * Format: uuid
+             * @description Le pack mis en avant, ou `null` pour aucun.
+             */
+            packId: null | string;
+            /**
+             * Format: int32
+             * @description La version lue des réglages de recharge du pays.
+             */
+            version: number;
         };
         FileContentHttpResult: {
             contentType?: string;
@@ -1885,7 +3047,62 @@ export interface components {
             fileLength?: null | number;
             fileContents?: components["schemas"]["ReadOnlyMemoryOfbyte"];
         };
-        /** @description UC-035 : le CV global du compte, sa version (à renvoyer pour l'enregistrer) et son score. */
+        /** @description Un compte trouvé. */
+        FoundAccountReadModel: {
+            /**
+             * Format: uuid
+             * @description Identifiant du compte.
+             */
+            userId: string;
+            /** @description Pays. */
+            countryCode: string;
+            /** @description Langue : fr ou en. */
+            uiLanguage: string;
+            /**
+             * Format: date-time
+             * @description Date d'inscription.
+             */
+            registeredAt: null | string;
+            /**
+             * Format: date-time
+             * @description Date de la demande de suppression, ou null.
+             */
+            deletionRequestedAt: null | string;
+        };
+        /** @description Une offre trouvée. */
+        FoundOfferReadModel: {
+            /**
+             * Format: uuid
+             * @description L'id du résultat ; celui de l'offre une fois ouverte.
+             */
+            id: string;
+            /** @description Le poste. */
+            title: string;
+            /** @description L'employeur, ou vide s'il ne donne pas son nom. */
+            company: string;
+            /** @description Le lieu, ou vide. */
+            location: string;
+            /** @description Le début de l'annonce. */
+            excerpt: string;
+            /** @description R9 : l'annonce est trop courte pour adapter un CV ; il faut coller le texte complet. */
+            isShort: boolean;
+            /** @description L'adresse de l'annonce, toujours en https. */
+            url: string;
+            /** @description Le site d'où elle vient. */
+            source: string;
+            /**
+             * Format: date
+             * @description Sa date de parution, ou `null` si le site ne la donne pas.
+             */
+            postedOn: null | string;
+            /** @description very_close, close, far, ou `null` si l'offre n'a pas pu être comparée au CV. */
+            level: null | string;
+            /** @description La raison en une phrase, ou vide. */
+            reason: string;
+            /** @description Vrai si elle est déjà dans « Mes offres ». */
+            isOpened: boolean;
+        };
+        /** @description UC-035 : le CV global du compte, et sa version (à renvoyer pour l'enregistrer). */
         GlobalCvReadModel: {
             /**
              * Format: uuid
@@ -1904,8 +3121,19 @@ export interface components {
              * @description Dernier enregistrement.
              */
             updatedAt: string;
-            /** @description Note sur 100 et 3 à 5 conseils (codes). */
-            score: components["schemas"]["CvScoreReadModel"];
+        };
+        /**
+         * @description UC-095 : la note du CV global sur 100, ses neuf parties et ce qui est à reprendre. string GlobalCvScoreReadModel.Status : `none`, `computing`,
+         *     `ready`, `outdated` ou `failed`. int? GlobalCvScoreReadModel.LastValue : la dernière note connue quand celle du moment n'est pas prête.
+         */
+        GlobalCvScoreReadModel: {
+            status: string;
+            /** Format: int32 */
+            lastValue: null | number;
+            /** Format: int32 */
+            value: null | number;
+            parts: components["schemas"]["CvQualityPart"][];
+            weaknesses: components["schemas"]["CvWeakness"][];
         };
         HttpValidationProblemDetails: {
             type?: null | string;
@@ -1920,18 +3148,32 @@ export interface components {
         };
         /** Format: binary */
         IFormFile: string;
+        /**
+         * @description string JobAlertReadModel.ContractType : cdi, cdd, internship, freelance, temporary, ou vide pour tout contrat ; string JobAlertReadModel.MinLevel : close ou
+         *             very_close.
+         */
+        JobAlertReadModel: {
+            /** Format: uuid */
+            id: string;
+            job: string;
+            town: string;
+            contractType: string;
+            minLevel: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        /** @description UC-103 : ses alertes et les offres reçues, les plus récentes d'abord (50 au plus, gardées 30 jours). */
+        JobAlertsReadModel: {
+            alerts: components["schemas"]["JobAlertReadModel"][];
+            offers: components["schemas"]["AlertOfferReadModel"][];
+            /** Format: int32 */
+            maxAlerts: number;
+        };
         /** @description UC-090 R5 : comment joindre l'employeur, tel qu'écrit dans l'annonce. Un texte vide = absent. */
         JobOfferContact: {
             email: string;
             phone: string;
             url: string;
-        };
-        /** @description Le score sur 100, les compétences de l'offre présentes dans le CV et celles qui manquent. */
-        JobOfferMatchResult: {
-            /** Format: int32 */
-            score: number;
-            present: string[];
-            missing: string[];
         };
         /**
          * @description Une offre du candidat. string JobOfferReadModel.Status : `reading`, `ready` ou `failed` (avec string? JobOfferReadModel.ErrorCode, ex.
@@ -1967,6 +3209,80 @@ export interface components {
             /** Format: date */
             deadline: null | string;
             contact?: null | components["schemas"]["JobOfferContact"];
+        };
+        /** @description Ce qu'on propose avant de chercher. */
+        JobSearchOptionsReadModel: {
+            /** @description Faux sans fournisseur ou quand le budget du mois est atteint : la recherche ne se propose pas. */
+            isOpen: boolean;
+            /**
+             * Format: int32
+             * @description Le prix d'une recherche.
+             */
+            credits: number;
+            /** @description Faux si le candidat n'a pas encore de CV (R2). */
+            hasCv: boolean;
+            /** @description Le pays du compte, où l'on cherche. */
+            countryCode: string;
+            /** @description Les métiers du CV, le plus utile d'abord. */
+            jobs: string[];
+            /** @description La ville du CV, puis les villes du pays. */
+            towns: string[];
+        };
+        /** @description Une recherche d'offres. */
+        JobSearchReadModel: {
+            /**
+             * Format: uuid
+             * @description L'id de la recherche.
+             */
+            id: string;
+            /** @description Le métier cherché. */
+            job: string;
+            /** @description La ville, ou vide pour tout le pays. */
+            town: string;
+            /** @description Le pays cherché (ex. CM). */
+            countryCode: string;
+            /**
+             * Format: uuid
+             * @description Le CV adapté de départ, ou `null` pour le CV global.
+             */
+            tailoredCvId: null | string;
+            /** @description searching, ready ou failed. */
+            status: string;
+            /** @description Si failed : `NO_JOB_FOUND`, `JOB_SEARCH_UNAVAILABLE`… Les crédits sont déjà rendus. */
+            errorCode: null | string;
+            /**
+             * Format: date-time
+             * @description Quand la recherche a été demandée.
+             */
+            requestedAt: string;
+            /** @description Les offres, de la plus proche à la plus éloignée ; vide tant que la recherche n'est pas prête. */
+            offers: components["schemas"]["FoundOfferReadModel"][];
+        };
+        /** @description Une recherche dans la liste. */
+        JobSearchSummary: {
+            /**
+             * Format: uuid
+             * @description L'id de la recherche.
+             */
+            id: string;
+            /** @description Le métier cherché. */
+            job: string;
+            /** @description La ville, ou vide pour tout le pays. */
+            town: string;
+            /** @description searching, ready ou failed. */
+            status: string;
+            /** @description Si failed, pourquoi. */
+            errorCode: null | string;
+            /**
+             * Format: int32
+             * @description Le nombre d'offres trouvées.
+             */
+            offerCount: number;
+            /**
+             * Format: date-time
+             * @description Quand la recherche a été demandée.
+             */
+            requestedAt: string;
         };
         /** @description Le profil affiché par le front : jamais d'empreinte ni de date d'inscription. */
         MeReadModel: {
@@ -2005,6 +3321,40 @@ export interface components {
             /** @description Les 50 derniers mouvements. */
             entries: components["schemas"]["CreditEntryReadModel"][];
         };
+        /** @description UC-105 : le code du compte et ce qu'il a apporté. */
+        MyReferralReadModel: {
+            /** @description Le code à partager ; `null` pendant les premières secondes d'un nouveau compte. */
+            code: null | string;
+            /**
+             * Format: int32
+             * @description Les crédits offerts à chacun après la première recharge du filleul.
+             */
+            creditsEach: number;
+            /**
+             * Format: int32
+             * @description Les crédits déjà reçus par le parrain.
+             */
+            earnedCredits: number;
+            /**
+             * Format: int32
+             * @description Le nombre de filleuls.
+             */
+            referredCount: number;
+            /** @description Les 50 derniers filleuls, du plus récent au plus ancien, sans nom ni numéro. */
+            referred: components["schemas"]["ReferredReadModel"][];
+        };
+        /**
+         * @description Comment ce compte est prévenu, une fois par jour au plus : sur ses appareils (bool NotificationsReadModel.HasPush), sinon par e-mail si l'adresse est
+         *     vérifiée. string? NotificationsReadModel.PushPublicKey vide : les notifications ne sont pas branchées. IReadOnlyList&lt;DeadlineOffer&gt; NotificationsReadModel.Deadlines : les offres à envoyer
+         *     d'ici 2 jours, à montrer même si les rappels sont coupés.
+         */
+        NotificationsReadModel: {
+            pushPublicKey: null | string;
+            hasPush: boolean;
+            emailVerified: boolean;
+            remindsDeadlines: boolean;
+            deadlines: components["schemas"]["DeadlineOffer"][];
+        };
         /** @description Un métier proposé. */
         OccupationReadModel: {
             /** @description Le nom du métier. */
@@ -2034,7 +3384,8 @@ export interface components {
         };
         /**
          * @description UC-068 : string OfferComparisonReadModel.Status vaut `none`, `comparing`, `ready`, `outdated` (l'offre ou le CV a changé) ou `failed`.
-         *     Prête : les demandes, les réponses déjà données, les entreprises du CV où situer un oui, et si l'offre est loin du CV (R8).
+         *     Prête : les demandes, les réponses déjà données, les entreprises du CV où situer un oui, si l'offre est loin du CV (R8), et le
+         *     score du CV global, réponses comprises (UC-094).
          */
         OfferComparisonReadModel: {
             status: string;
@@ -2042,10 +3393,12 @@ export interface components {
             answers: components["schemas"]["OfferAnswerReadModel"][];
             places: string[];
             isFar: boolean;
+            score: null | components["schemas"]["OfferScoreReadModel"];
         };
         /**
          * @description UC-068 : une demande de l'offre, trouvée dans le CV (string OfferDemand.FoundIn : la section, string OfferDemand.FoundAt : l'entreprise ou l'école),
          *     ou à préciser par une question. Un oui écrit string OfferDemand.Statement, un « un peu » string OfferDemand.HelpStatement ; vides : la compétence seule.
+         *     UC-094 : son poids, son niveau (OfferDemandLevels) et la ligne du CV qui la prouve.
          */
         OfferDemand: {
             label: string;
@@ -2055,6 +3408,60 @@ export interface components {
             statement: string;
             helpStatement: string;
             isFound?: boolean;
+            kind?: string;
+            isEssential?: boolean;
+            level?: string;
+            proof?: string;
+        };
+        /** @description Le diplôme demandé et celui du CV (années après le bac, -1 : aucun) ; string OfferDiploma.Proof : la ligne du CV. */
+        OfferDiploma: {
+            /** Format: int32 */
+            askedLevel: number;
+            askedField: string;
+            /** Format: int32 */
+            level: number;
+            fits: boolean;
+            proof: string;
+        };
+        /** @description R5 : les années demandées et les mois passés dans des postes du même métier. */
+        OfferExperience: {
+            /** Format: int32 */
+            askedYears: number;
+            /** Format: int32 */
+            months: number;
+        };
+        /** @description Une partie du score : ses points et son maximum, ramenés sur 100 au total. */
+        OfferScorePart: {
+            code: string;
+            /** Format: int32 */
+            points: number;
+            /** Format: int32 */
+            max: number;
+        };
+        /**
+         * @description UC-094 : le score sur 100, ses parties (`demands`, `experience`, `diploma`), chaque demande avec son niveau (`proven`,
+         *     `reworded`, `partial`, `absent`) et la ligne du CV qui la prouve, l'expérience et le diplôme demandés.
+         */
+        OfferScoreReadModel: {
+            /** Format: int32 */
+            value: number;
+            parts: components["schemas"]["OfferScorePart"][];
+            demands: components["schemas"]["OfferDemand"][];
+            experience: null | components["schemas"]["OfferExperience"];
+            diploma: null | components["schemas"]["OfferDiploma"];
+        };
+        /** @description La fiche de support d'un compte (UC-075). */
+        OpenSupportAccountViewResponse: {
+            /** @description Le compte et ses moyens de connexion. */
+            account: components["schemas"]["SupportAccountReadModel"];
+            /** @description Le solde. */
+            balance: components["schemas"]["SupportBalanceReadModel"];
+            /** @description Les 50 derniers mouvements de crédits. */
+            movements: components["schemas"]["SupportMovementReadModel"][];
+            /** @description Les 20 derniers paiements. */
+            payments: components["schemas"]["SupportPaymentReadModel"][];
+            /** @description Les 20 dernières tâches IA. */
+            aiJobs: components["schemas"]["SupportAiJobReadModel"][];
         };
         /** @description Les moyens de paiement ouverts dans le pays du compte, dans l'ordre d'affichage. */
         PaymentMethodsReadModel: {
@@ -2095,6 +3502,23 @@ export interface components {
              */
             expiresAt: string;
         };
+        /** @description Un projet ; IReadOnlyList&lt;Guid&gt; PortfolioProjectReadModel.ImageIds : ses images, à lire une par une. */
+        PortfolioProjectReadModel: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            role: string;
+            description: string;
+            links: string[];
+            imageIds: string[];
+        };
+        /** @description UC-101 : le portfolio du compte ; vide, avec le modèle général, s'il n'a rien enregistré (bool PortfolioReadModel.IsSaved faux). */
+        PortfolioReadModel: {
+            template: string;
+            intro: string;
+            projects: components["schemas"]["PortfolioProjectReadModel"][];
+            isSaved: boolean;
+        };
         ProblemDetails: {
             type?: null | string;
             title?: null | string;
@@ -2102,6 +3526,104 @@ export interface components {
             status?: null | number;
             detail?: null | string;
             instance?: null | string;
+        };
+        /** @description UC-102 : la proposition. string ProjectDescriptionReadModel.Status : `writing`, `ready` ou `failed` (avec string? ProjectDescriptionReadModel.ErrorCode). */
+        ProjectDescriptionReadModel: {
+            /** Format: uuid */
+            id: string;
+            status: string;
+            errorCode: null | string;
+            text: null | string;
+        };
+        /** @description Une famille de consignes. */
+        PromptRow: {
+            /** @description cv-assistant, job-offer-reader ou photo-retouch. */
+            prompt: string;
+            /** @description La version utilisée. */
+            activeVersion: string;
+            /**
+             * Format: int32
+             * @description À renvoyer pour changer de version.
+             */
+            version: number;
+            /** @description Les versions livrées, de la plus ancienne à la plus récente. */
+            versions: components["schemas"]["PromptVersionRow"][];
+        };
+        /** @description Les familles de consignes, par nom. Aucun texte de consigne ne sort. */
+        PromptsReadModel: {
+            prompts: components["schemas"]["PromptRow"][];
+        };
+        /** @description Une version livrée et ses appels des 30 derniers jours. */
+        PromptVersionRow: {
+            /** @description Ex. `cv-assistant/v8`. */
+            name: string;
+            /**
+             * Format: int32
+             * @description Appels au modèle.
+             */
+            calls: number;
+            /**
+             * Format: int32
+             * @description Actions distinctes.
+             */
+            actions: number;
+            /**
+             * Format: int32
+             * @description Le diviseur du coût moyen.
+             */
+            actionsWithKnownCost: number;
+            /**
+             * Format: int64
+             * @description Somme des coûts connus, en micro-dollars.
+             */
+            knownCostUsdMicros: number;
+            /**
+             * Format: int32
+             * @description Appels qui n'ont pas réussi.
+             */
+            failedCalls: number;
+        };
+        /** @description Le CV tel que le candidat le met en page, sans ses informations privées (CvDocument CvPrivacy.ForPublic(CvDocument document, bool showsPhone)). */
+        PublicCvReadModel: {
+            document: components["schemas"]["CvDocument"];
+            template: string;
+            format: string;
+            style: components["schemas"]["CvStyleReadModel"];
+        };
+        /**
+         * @description UC-100 : un lien ouvert. string PublicLinkReadModel.Kind : `cv` ou `portfolio` ; Guid? PublicLinkReadModel.TailoredCvId et string? PublicLinkReadModel.Title : le CV
+         *     adapté montré, sinon `null`. Le front compose l'adresse avec string PublicLinkReadModel.Token.
+         */
+        PublicLinkReadModel: {
+            /** Format: uuid */
+            id: string;
+            kind: string;
+            /** Format: uuid */
+            tailoredCvId: null | string;
+            title: null | string;
+            token: string;
+            showsPhone: boolean;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        /**
+         * @description UC-100 : ce que voit un visiteur, sans compte. string PublicPageReadModel.Kind : `cv` (avec PublicCvReadModel? PublicPageReadModel.Cv) ou `portfolio` (avec
+         *     PublicPortfolioReadModel? PublicPageReadModel.Portfolio). Aucun identifiant du candidat n'y figure.
+         */
+        PublicPageReadModel: {
+            kind: string;
+            language: string;
+            hasPhoto: boolean;
+            cv: null | components["schemas"]["PublicCvReadModel"];
+            portfolio: null | components["schemas"]["PublicPortfolioReadModel"];
+        };
+        /** @description Le portfolio : l'identité et les compétences viennent du CV global, les projets du portfolio. */
+        PublicPortfolioReadModel: {
+            template: string;
+            identity: components["schemas"]["CvIdentity"];
+            intro: string;
+            skills: string[];
+            projects: components["schemas"]["PortfolioProjectReadModel"][];
         };
         ReadOnlyMemoryOfbyte: string;
         /** @description UC-091 : l'étape notée. DateTimeOffset? RecordApplicationStepRequest.OccursAt : la date de l'entretien, seulement pour `interview`. */
@@ -2111,6 +3633,15 @@ export interface components {
             step: string;
             /** Format: date-time */
             occursAt?: null | string;
+        };
+        /** @description Un filleul : sa date d'inscription et, s'il a rechargé, les crédits reçus par le parrain (0 au-delà du plafond). */
+        ReferredReadModel: {
+            /** Format: date-time */
+            joinedAt: string;
+            /** Format: date-time */
+            rewardedAt: null | string;
+            /** Format: int32 */
+            earnedCredits: null | number;
         };
         /** @description UC-061 : le nouveau titre (1 à 60 caractères) et la `version` lue. */
         RenameTailoredCvRequest: {
@@ -2175,10 +3706,64 @@ export interface components {
             /** Format: int32 */
             credits: number;
         };
+        /**
+         * @description UC-097 : traduire un CV adapté (Guid? RequestCvTranslationRequest.TailoredCvId) ou, sans lui, le CV global. Guid RequestCvTranslationRequest.Id : celui de la traduction, généré
+         *     par le front (UUID v7).
+         */
+        RequestCvTranslationRequest: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            tailoredCvId?: null | string;
+            language: string;
+        };
+        /** @description La traduction lancée : à suivre par `GET /me/tailored-cvs/{id}`. */
+        RequestCvTranslationResponse: {
+            /** Format: uuid */
+            tailoredCvId: string;
+            /** Format: uuid */
+            jobId: string;
+            /** Format: int32 */
+            credits: number;
+        };
         /** @description Ajout d'un e-mail au compte connecté. Le compte est celui du jeton : aucun identifiant n'est accepté. */
         RequestEmailConfirmationRequest: {
             /** @description L'adresse e-mail à confirmer (254 caractères au plus) ; elle est gardée en minuscules. */
             email: string;
+        };
+        /** @description Le calcul demandé. Guid? RequestGlobalCvScoreResponse.JobId : sa tâche, ou `null` si le score est déjà là. */
+        RequestGlobalCvScoreResponse: {
+            /** Format: uuid */
+            globalCvId: string;
+            /** Format: uuid */
+            jobId: null | string;
+        };
+        /** @description UC-096 : chercher des offres pour 2 crédits. L'id vient du front (UUID v7). */
+        RequestJobSearchRequest: {
+            /** Format: uuid */
+            id: string;
+            /** @description Le métier à chercher, choisi dans le CV ou écrit par le candidat. */
+            job: string;
+            /** @description La ville, ou vide pour tout le pays du compte. */
+            town: string;
+            /** @description fr ou en : la langue de la recherche et des raisons. */
+            language: string;
+            /**
+             * Format: uuid
+             * @description Le CV adapté de départ, ou `null` pour le CV global.
+             */
+            tailoredCvId?: null | string;
+        };
+        /**
+         * @description La recherche à suivre par `GET /me/job-searches/{id}`. bool RequestJobSearchResponse.IsReused : la même recherche a moins de 24 heures, elle se rouvre
+         *     sans crédit (R10), et Guid RequestJobSearchResponse.SearchId est son id.
+         */
+        RequestJobSearchResponse: {
+            /** Format: uuid */
+            searchId: string;
+            isReused: boolean;
+            /** Format: int32 */
+            credits: number;
         };
         /** @description UC-068 : la langue des questions (fr ou en). */
         RequestOfferComparisonRequest: {
@@ -2238,6 +3823,23 @@ export interface components {
             /** Format: uuid */
             jobId: string;
         };
+        /** @description UC-102 : ce que le candidat dit du projet. Guid RequestProjectDescriptionRequest.Id : généré par le front (UUID v7). */
+        RequestProjectDescriptionRequest: {
+            /** Format: uuid */
+            id: string;
+            title: string;
+            role: string;
+            notes: string;
+            language: string;
+        };
+        RequestProjectDescriptionResponse: {
+            /** Format: uuid */
+            descriptionId: string;
+            /** Format: uuid */
+            jobId: string;
+            /** Format: int32 */
+            credits: number;
+        };
         /** @description UC-063 : le CV adapté à créer (id du front), l'offre prête et la langue ; les réponses viennent du brouillon enregistré. */
         RequestTailoredCvFromDraftRequest: {
             /** Format: uuid */
@@ -2274,6 +3876,34 @@ export interface components {
             /** Format: int32 */
             credits: number;
         };
+        /** @description Le calcul demandé. Guid? RequestTailoredCvScoreResponse.JobId : sa tâche, ou `null` si le score est déjà là. */
+        RequestTailoredCvScoreResponse: {
+            /** Format: uuid */
+            tailoredCvId: string;
+            /** Format: uuid */
+            jobId: null | string;
+        };
+        /**
+         * @description UC-098 : le message à écrire. Guid RequestWrittenMessageRequest.Id : généré par le front (UUID v7) ; sans Guid? RequestWrittenMessageRequest.TailoredCvId, à partir du CV global ;
+         *     string RequestWrittenMessageRequest.Tone : formal, administrative ou modern.
+         */
+        RequestWrittenMessageRequest: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            tailoredCvId?: null | string;
+            channel: string;
+            tone: string;
+        };
+        /** @description L'écriture lancée : à suivre par `GET /me/written-messages/{id}`. */
+        RequestWrittenMessageResponse: {
+            /** Format: uuid */
+            messageId: string;
+            /** Format: uuid */
+            jobId: string;
+            /** Format: int32 */
+            credits: number;
+        };
         RestoreCoverLetterVersionResponse: {
             /** Format: uuid */
             tailoredCvId: string;
@@ -2281,8 +3911,48 @@ export interface components {
         RestoreTailoredCvVersionResponse: {
             /** Format: uuid */
             tailoredCvId: string;
-            /** Format: int32 */
-            scoreAfter: number;
+        };
+        /** @description Le revenu d'une devise. */
+        RevenueRow: {
+            /** @description Code ISO 4217. */
+            currency: string;
+            /**
+             * Format: int64
+             * @description Somme encaissée, en unités mineures.
+             */
+            amountMinor: number;
+            /**
+             * Format: int64
+             * @description Unités mineures pour 1 USD ; `null` si le taux n'est pas réglé.
+             */
+            minorPerUsd: null | number;
+        };
+        /** @description Modifier un pack (UC-078). */
+        ReviseCreditPackRequest: {
+            /** @description Nom en français, 1 à 40 caractères. */
+            nameFr: string;
+            /** @description Nom en anglais, 1 à 40 caractères. */
+            nameEn: string;
+            /**
+             * Format: int32
+             * @description De 1 à 1 000 crédits.
+             */
+            credits: number;
+            /**
+             * Format: int64
+             * @description Prix strictement positif, dans la plus petite unité de la devise du pays.
+             */
+            priceMinor: number;
+            /**
+             * Format: int32
+             * @description Ordre d'affichage, à partir de 1 ; les autres packs se décalent.
+             */
+            position: number;
+            /**
+             * Format: int32
+             * @description La version lue des réglages de recharge du pays.
+             */
+            version: number;
         };
         /** @description UC-032 : le texte à reformuler. */
         RewriteTextRequest: {
@@ -2313,7 +3983,7 @@ export interface components {
         SaveCvLayoutRequest: {
             /** @description classic, modern, compact ou elegant ; il doit être proposé dans le pays du compte. */
             template: string;
-            /** @description africa_fr, africa_en, france, canada ou usa. */
+            /** @description africa_fr, africa_en, france, canada, usa ou europass. */
             format: string;
             /** @description Montrer la photo ; ignoré par les formats où l'usage l'interdit (Canada, États-Unis). */
             showPhoto: boolean;
@@ -2351,6 +4021,77 @@ export interface components {
             textColor: null | string;
             background: null | string;
         };
+        /** @description UC-103 : ce que le candidat veut recevoir. */
+        SaveJobAlertRequest: {
+            /** @description Le métier à chercher, choisi dans le CV ou écrit par le candidat. */
+            job: string;
+            /** @description La ville, ou vide pour tout le pays du compte. */
+            town: string;
+            /** @description cdi, cdd, internship, freelance, temporary, ou vide pour tout contrat. */
+            contractType: string;
+            /** @description close : proches et très proches du CV ; very_close : seulement les très proches. */
+            minLevel: string;
+        };
+        SaveJobAlertResponse: {
+            /** Format: uuid */
+            id: string;
+            job: string;
+            town: string;
+            contractType: string;
+            minLevel: string;
+        };
+        /** @description UC-101 : un projet. Seul le titre est obligatoire. */
+        SavePortfolioProjectRequest: {
+            title: string;
+            role: string;
+            description: string;
+            links: string[];
+        };
+        SavePortfolioProjectResponse: {
+            /** Format: uuid */
+            id: string;
+        };
+        /** @description UC-101 : le modèle (developer, designer, communication, architecture, photo_video, general) et la présentation, vide permise. */
+        SavePortfolioRequest: {
+            template: string;
+            intro: string;
+        };
+        SavePortfolioResponse: {
+            /** Format: int32 */
+            projectCount: number;
+        };
+        /** @description UC-100 : la page à rendre publique. Sans Guid? SavePublicLinkRequest.TailoredCvId : le CV global, ou le portfolio. */
+        SavePublicLinkRequest: {
+            kind: string;
+            /** Format: uuid */
+            tailoredCvId?: null | string;
+            /** @description Montrer le numéro de téléphone aux visiteurs. */
+            showsPhone: boolean;
+        };
+        SavePublicLinkResponse: {
+            /** Format: uuid */
+            id: string;
+            token: string;
+            showsPhone: boolean;
+        };
+        /** @description Le navigateur à prévenir : l'adresse donnée par `pushManager.subscribe()`. Ses clés de chiffrement ne servent pas (message vide). */
+        SavePushSubscriptionRequest: {
+            endpoint: string;
+        };
+        /** @description Retrouver un compte (UC-074) : un numéro complet, un e-mail complet ou un identifiant, un seul des trois. */
+        SearchAccountsRequest: {
+            /** @description Numéro international (« + ») ou national, avec string? SearchAccountsRequest.CountryCode. */
+            phoneNumber?: null | string;
+            /** @description Pays d'un numéro national (ex. CM). */
+            countryCode?: null | string;
+            /** @description E-mail vérifié du compte. */
+            email?: null | string;
+            /**
+             * Format: uuid
+             * @description Identifiant du compte.
+             */
+            userId?: null | string;
+        };
         /** @description UC-090 : noter la candidature envoyée par le candidat. Les ids viennent du front (UUID v7) ; sans Guid? SendApplicationRequest.TailoredCvId, c'est le CV global. */
         SendApplicationRequest: {
             /** Format: uuid */
@@ -2377,6 +4118,70 @@ export interface components {
             recipient: string;
             subject: string;
             body: string;
+        };
+        /** @description Retirer un pack de la vente, ou l'y remettre (UC-079). */
+        SetCreditPackSaleRequest: {
+            /** @description Proposé aux candidats. */
+            onSale: boolean;
+            /** @description Vrai quand l'admin accepte de fermer la recharge du pays (retrait du dernier pack en vente). */
+            confirmCloseTopUp: boolean;
+            /**
+             * Format: int32
+             * @description La version lue des réglages de recharge du pays.
+             */
+            version: number;
+        };
+        /** @description UC-104 : recevoir ou non un rappel 2 jours avant une date limite. */
+        SetDeadlineRemindersRequest: {
+            remindsDeadlines: boolean;
+        };
+        /** @description Régler la langue par défaut d'un pays (UC-081). */
+        SetDefaultLanguageRequest: {
+            /** @description `fr` ou `en`. */
+            language: string;
+            /**
+             * Format: int32
+             * @description La version lue de la langue du pays.
+             */
+            version: number;
+        };
+        /** @description Ouvrir ou fermer un moyen de paiement (UC-080). */
+        SetPaymentMethodRequest: {
+            /** @description Proposé aux candidats. */
+            isOpen: boolean;
+            /** @description Vrai quand l'admin accepte de fermer la recharge du pays (fermeture du dernier moyen). */
+            confirmCloseTopUp: boolean;
+            /**
+             * Format: int32
+             * @description La version lue des réglages de recharge du pays.
+             */
+            version: number;
+        };
+        /** @description Régler le taux d'une devise (Q13). */
+        SetUsdRateRequest: {
+            /**
+             * Format: int64
+             * @description Unités mineures de la devise pour 1 USD, de 1 à 1 000 000 000.
+             */
+            minorPerUsd: number;
+            /**
+             * Format: int32
+             * @description La version lue du taux, 0 s'il n'y en a pas encore.
+             */
+            version: number;
+        };
+        /** @description Régler les crédits de bienvenue d'un pays (UC-081). */
+        SetWelcomeBonusRequest: {
+            /**
+             * Format: int32
+             * @description De 0 à 20.
+             */
+            credits: number;
+            /**
+             * Format: int32
+             * @description La version lue des réglages de recharge du pays.
+             */
+            version: number;
         };
         /** @description Le visiteur est connecté. Les jetons sont dans les cookies, jamais ici. */
         SignInWithOtpBody: {
@@ -2407,13 +4212,26 @@ export interface components {
             /** Format: uuid */
             jobId: string;
         };
-        /** @description Payer un pack de crédits par Mobile Money (UC-023). Le prix n'est jamais envoyé : il est relu en base. */
+        /**
+         * @description Payer un pack de crédits par Mobile Money (UC-023). Le montant débité est relu en base ; int StartPaymentRequest.Credits et
+         *     long StartPaymentRequest.PriceMinor disent ce que le candidat a vu, pour refuser un pack qui vient de changer (UC-078 R4).
+         */
         StartPaymentRequest: {
             /**
              * Format: uuid
              * @description Le pack choisi, parmi ceux du pays du compte.
              */
             packId: string;
+            /**
+             * Format: int32
+             * @description Les crédits du pack, tels qu'affichés.
+             */
+            credits: number;
+            /**
+             * Format: int64
+             * @description Le prix du pack, tel qu'affiché, dans la plus petite unité de la devise.
+             */
+            priceMinor: number;
             /** @description Moyen de paiement : mtn_momo ou orange_money. */
             method: string;
             /** @description Le numéro qui paie, sans indicatif (ex. 699887766). Prérempli avec celui du compte, modifiable. */
@@ -2495,15 +4313,139 @@ export interface components {
             skills: string[];
             degrees: string[];
         };
+        /** @description Le compte et ses moyens de connexion. */
+        SupportAccountReadModel: {
+            /**
+             * Format: date-time
+             * @description Date d'inscription.
+             */
+            registeredAt: null | string;
+            /** @description Pays du compte. */
+            countryCode: string;
+            /** @description Langue : fr ou en. */
+            uiLanguage: string;
+            /** @description Vrai si un numéro vérifié est lié. */
+            hasVerifiedPhone: boolean;
+            /** @description Vrai si un compte Google est lié. */
+            hasGoogle: boolean;
+            /** @description Vrai si un e-mail vérifié est lié. */
+            hasVerifiedEmail: boolean;
+            /**
+             * Format: date-time
+             * @description Date de la demande de suppression, ou null si le compte est actif.
+             */
+            deletionRequestedAt: null | string;
+            /** @description Vrai si le compte a le rôle admin. */
+            isAdmin: boolean;
+        };
+        /** @description Une tâche IA (les 20 dernières). */
+        SupportAiJobReadModel: {
+            /**
+             * Format: uuid
+             * @description À donner comme `sourceId` pour rendre une tâche débitée (UC-076 R9).
+             */
+            id: string;
+            /**
+             * Format: date-time
+             * @description Date de la demande.
+             */
+            requestedAt: string;
+            /** @description Genre (ex. `cv.tailor`). */
+            kind: string;
+            /** @description pending, succeeded ou failed. */
+            status: string;
+            /** @description Raison de l'échec, ou null. */
+            errorCode: null | string;
+            /**
+             * Format: int32
+             * @description Crédits réservés, ou null pour une tâche gratuite.
+             */
+            reservedCredits: null | number;
+            /** @description debited, refunded, ou null tant que la réservation est ouverte. */
+            reservationOutcome: null | string;
+        };
+        /** @description Le solde. */
+        SupportBalanceReadModel: {
+            /**
+             * Format: int32
+             * @description Crédits disponibles.
+             */
+            available: number;
+            /**
+             * Format: int32
+             * @description Dont crédits offerts.
+             */
+            offered: number;
+            /**
+             * Format: date-time
+             * @description Échéance des prochains crédits offerts, ou null.
+             */
+            nextOfferedExpiry: null | string;
+        };
+        /** @description Un mouvement du grand livre (les 50 derniers). */
+        SupportMovementReadModel: {
+            /** @description Nature (ex. `purchase`, `refund`, `adjustment`). */
+            kind: string;
+            /**
+             * Format: int32
+             * @description Nombre de crédits, signé.
+             */
+            amount: number;
+            /**
+             * Format: date-time
+             * @description Date.
+             */
+            createdAt: string;
+            /**
+             * Format: date-time
+             * @description Échéance des crédits offerts, ou null.
+             */
+            expiresAt: null | string;
+            /** @description Motif d'une correction, sans son commentaire ; null sinon. */
+            adjustmentReason: null | string;
+        };
+        /** @description Un paiement (les 20 derniers). Le numéro qui a payé n'est jamais gardé. */
+        SupportPaymentReadModel: {
+            /**
+             * Format: uuid
+             * @description À donner comme `sourceId` pour corriger un paiement non crédité (UC-076 R9).
+             */
+            id: string;
+            /**
+             * Format: date-time
+             * @description Date de la demande.
+             */
+            requestedAt: string;
+            /** @description Le pack payé. */
+            packName: string;
+            /**
+             * Format: int32
+             * @description Crédits du pack.
+             */
+            credits: number;
+            /**
+             * Format: int64
+             * @description Montant, dans la plus petite unité de la devise.
+             */
+            amountMinor: number;
+            /** @description Devise ISO 4217. */
+            currency: string;
+            /** @description Opérateur : mtn_momo ou orange_money. */
+            method: string;
+            /** @description Référence du fournisseur, ou null si l'encaissement n'est pas parti. */
+            providerRef: null | string;
+            /** @description pending, expired, confirmed ou failed. */
+            status: string;
+        };
         /**
          * @description Un CV adapté. string TailoredCvReadModel.Status : `generating`, `ready` ou `failed` (avec string? TailoredCvReadModel.ErrorCode). Prêt : le document,
-         *     sa langue, le score avant et après, et les compétences de l'offre encore absentes (IReadOnlyList&lt;string&gt; TailoredCvReadModel.Missing, CVA-03), le CV global d'origine et les changements (UC-069 R10 ; `null` pour un ancien CV adapté).
+         *     sa langue, le score avant et après (`null` : à calculer, UC-094), le CV global d'origine et les changements (UC-069 R10 ; `null` pour un ancien CV adapté).
          */
         TailoredCvReadModel: {
             /** Format: uuid */
             id: string;
             /** Format: uuid */
-            offerId: string;
+            offerId: null | string;
             title: string;
             status: string;
             errorCode: null | string;
@@ -2513,7 +4455,6 @@ export interface components {
             scoreBefore: null | number;
             /** Format: int32 */
             scoreAfter: null | number;
-            missing: string[];
             /** Format: int32 */
             version: number;
             /** Format: date-time */
@@ -2521,19 +4462,34 @@ export interface components {
             progress?: null | components["schemas"]["TailoringProgress"];
             original?: null | components["schemas"]["CvDocument"];
             changes?: null | components["schemas"]["TailoringChange"][];
+            /** @default false */
+            isTranslation: boolean;
+        };
+        /**
+         * @description UC-094 : le score d'un CV adapté et celui du CV global sur la même grille. string TailoredCvScoreReadModel.Status : `none`, `computing`, `ready`,
+         *     `outdated` ou `failed`. int? TailoredCvScoreReadModel.LastValue : le dernier score connu quand celui du moment n'est pas prêt.
+         */
+        TailoredCvScoreReadModel: {
+            status: string;
+            /** Format: int32 */
+            lastValue: null | number;
+            before: null | components["schemas"]["OfferScoreReadModel"];
+            after: null | components["schemas"]["OfferScoreReadModel"];
         };
         /** @description Une carte de Mes CV : titre « Poste · Entreprise », statut, score après, date ; l'offre sert à l'avertissement de UC-060 R10. */
         TailoredCvSummary: {
             /** Format: uuid */
             id: string;
             /** Format: uuid */
-            offerId: string;
+            offerId: null | string;
             title: string;
             status: string;
             /** Format: int32 */
             scoreAfter: null | number;
             /** Format: date-time */
             createdAt: string;
+            language: null | string;
+            isTranslation: boolean;
         };
         /**
          * @description UC-069 R10 : un changement. int TailoringChange.Entry : le poste concerné pour une mission ou un intitulé. IReadOnlyList&lt;string&gt; TailoringChange.Before vide : la ligne
@@ -2579,6 +4535,21 @@ export interface components {
             /** Format: int32 */
             version: number;
             note: string;
+        };
+        /**
+         * @description UC-098 : un message écrit. string WrittenMessageReadModel.Status : `writing`, `ready` ou `failed` (avec string? WrittenMessageReadModel.ErrorCode).
+         *     string? WrittenMessageReadModel.Subject : vide pour WhatsApp.
+         */
+        WrittenMessageReadModel: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            offerId: string;
+            channel: string;
+            status: string;
+            errorCode: null | string;
+            subject: null | string;
+            body: null | string;
         };
     };
     responses: never;
@@ -3486,6 +5457,77 @@ export interface operations {
             };
         };
     };
+    RequestCvTranslation: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestCvTranslationRequest"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestCvTranslationResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     GetApplicationDraft: {
         parameters: {
             query?: {
@@ -3519,6 +5561,177 @@ export interface operations {
             };
             /** @description Unprocessable Entity */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    RequestWrittenMessage: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                offerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestWrittenMessageRequest"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestWrittenMessageResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetMyWrittenMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                messageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WrittenMessageReadModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetMyReferral: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyReferralReadModel"];
+                };
+            };
+        };
+    };
+    ExportMyData: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/zip": components["schemas"]["FileContentHttpResult"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5257,6 +7470,15 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
         };
     };
     RequestTailoredCvFromDraft: {
@@ -6018,6 +8240,171 @@ export interface operations {
             };
         };
     };
+    GetMyGlobalCvScore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GlobalCvScoreReadModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    RequestGlobalCvScore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestGlobalCvScoreResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetMyTailoredCvScore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TailoredCvScoreReadModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    RequestTailoredCvScore: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestTailoredCvScoreResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     GetMyCvLayout: {
         parameters: {
             query?: never;
@@ -6174,7 +8561,7 @@ export interface operations {
             query: {
                 /** @description classic, modern, compact ou elegant. */
                 Template: string;
-                /** @description africa_fr, africa_en, france, canada ou usa. */
+                /** @description africa_fr, africa_en, france, canada, usa ou europass. */
                 Format: string;
                 /** @description Montrer la photo, si le format le permet. */
                 ShowPhoto: boolean;
@@ -6239,7 +8626,7 @@ export interface operations {
             query: {
                 /** @description classic, modern, compact ou elegant. */
                 Template: string;
-                /** @description africa_fr, africa_en, france, canada ou usa. */
+                /** @description africa_fr, africa_en, france, canada, usa ou europass. */
                 Format: string;
                 /** @description Montrer la photo, si le format le permet. */
                 ShowPhoto: boolean;
@@ -6304,7 +8691,7 @@ export interface operations {
             query: {
                 /** @description classic, modern, compact ou elegant. */
                 Template: string;
-                /** @description africa_fr, africa_en, france, canada ou usa. */
+                /** @description africa_fr, africa_en, france, canada, usa ou europass. */
                 Format: string;
                 /** @description Montrer la photo, si le format le permet. */
                 ShowPhoto: boolean;
@@ -6369,7 +8756,7 @@ export interface operations {
             query: {
                 /** @description classic, modern, compact ou elegant. */
                 Template: string;
-                /** @description africa_fr, africa_en, france, canada ou usa. */
+                /** @description africa_fr, africa_en, france, canada, usa ou europass. */
                 Format: string;
                 /** @description Montrer la photo, si le format le permet. */
                 ShowPhoto: boolean;
@@ -6436,7 +8823,7 @@ export interface operations {
             query: {
                 /** @description classic, modern, compact ou elegant. */
                 Template: string;
-                /** @description africa_fr, africa_en, france, canada ou usa. */
+                /** @description africa_fr, africa_en, france, canada, usa ou europass. */
                 Format: string;
                 /** @description Montrer la photo, si le format le permet. */
                 ShowPhoto: boolean;
@@ -6503,7 +8890,7 @@ export interface operations {
             query: {
                 /** @description classic, modern, compact ou elegant. */
                 Template: string;
-                /** @description africa_fr, africa_en, france, canada ou usa. */
+                /** @description africa_fr, africa_en, france, canada, usa ou europass. */
                 Format: string;
                 /** @description Montrer la photo, si le format le permet. */
                 ShowPhoto: boolean;
@@ -6883,46 +9270,6 @@ export interface operations {
             };
         };
     };
-    GetMyJobOfferMatch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                offerId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["JobOfferMatchResult"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Unprocessable Entity */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
     CorrectJobOfferSheet: {
         parameters: {
             query?: never;
@@ -6976,6 +9323,237 @@ export interface operations {
             };
             /** @description Unprocessable Entity */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetJobSearchOptions: {
+        parameters: {
+            query?: {
+                language?: string;
+                tailoredCvId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobSearchOptionsReadModel"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ListMyJobSearches: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobSearchSummary"][];
+                };
+            };
+        };
+    };
+    RequestJobSearch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestJobSearchRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestJobSearchResponse"];
+                };
+            };
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestJobSearchResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetMyJobSearch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                searchId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobSearchReadModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    OpenFoundOffer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                searchId: string;
+                resultId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubmitJobOfferResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -7351,6 +9929,2284 @@ export interface operations {
             };
             /** @description Unprocessable Entity */
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetMyPortfolio: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortfolioReadModel"];
+                };
+            };
+        };
+    };
+    SavePortfolio: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SavePortfolioRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavePortfolioResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    DeletePortfolio: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    SavePortfolioProject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SavePortfolioProjectRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavePortfolioProjectResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    DeletePortfolioProject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AddPortfolioImage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                imageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["IFormFile"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AddPortfolioImageResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    DeletePortfolioImage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                imageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetMyPortfolioImage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                imageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/webp": components["schemas"]["FileContentHttpResult"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    RequestProjectDescription: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestProjectDescriptionRequest"];
+            };
+        };
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestProjectDescriptionResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetMyProjectDescription: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                descriptionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectDescriptionReadModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ListMyPublicLinks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicLinkReadModel"][];
+                };
+            };
+        };
+    };
+    SavePublicLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                linkId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SavePublicLinkRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SavePublicLinkResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ClosePublicLink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                linkId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetPublicPage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicPageReadModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetPublicPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": components["schemas"]["FileContentHttpResult"];
+                    "image/png": components["schemas"]["FileContentHttpResult"];
+                    "image/webp": components["schemas"]["FileContentHttpResult"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetPublicImage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+                imageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/webp": components["schemas"]["FileContentHttpResult"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    DownloadPublicCv: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": components["schemas"]["FileContentHttpResult"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ListMyJobAlerts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobAlertsReadModel"];
+                };
+            };
+        };
+    };
+    SaveJobAlert: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                alertId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveJobAlertRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SaveJobAlertResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    DeleteJobAlert: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                alertId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    OpenAlertOffer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                alertOfferId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubmitJobOfferResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetMyNotifications: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationsReadModel"];
+                };
+            };
+        };
+    };
+    SetDeadlineReminders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetDeadlineRemindersRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    SavePushSubscription: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subscriptionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SavePushSubscriptionRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    DeletePushSubscription: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subscriptionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ListAdminAuditEntries: {
+        parameters: {
+            query?: {
+                action?: string;
+                before?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminAuditEntriesReadModel"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    SearchAccounts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SearchAccountsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountSearchReadModel"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    OpenSupportAccountView: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpenSupportAccountViewResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AdjustCredits: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdjustCreditsRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdjustCreditsResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ListCountrySettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CountrySettingsReadModel"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    SetUsdExchangeRate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                currency: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetUsdRateRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetAiCosts: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+                groupBy?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiCostsReadModel"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetBetaMetrics: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+                countryCode?: string;
+                language?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BetaMetricsReadModel"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ListPrompts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PromptsReadModel"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ActivatePromptVersion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                prompt: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActivatePromptVersionRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetCountryCreditPacks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                countryCode: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CountryCreditPacksReadModel"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    AddCreditPack: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                countryCode: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddCreditPackRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AddCreditPackResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ReviseCreditPack: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                countryCode: string;
+                packId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviseCreditPackRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    FeatureCreditPack: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                countryCode: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeatureCreditPackRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    SetCreditPackSale: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                countryCode: string;
+                packId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetCreditPackSaleRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetCountryPaymentMethods: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                countryCode: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CountryPaymentMethodsReadModel"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    SetPaymentMethodOpen: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                countryCode: string;
+                method: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetPaymentMethodRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    SetWelcomeBonus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                countryCode: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetWelcomeBonusRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    SetCountryDefaultLanguage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                countryCode: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetDefaultLanguageRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };

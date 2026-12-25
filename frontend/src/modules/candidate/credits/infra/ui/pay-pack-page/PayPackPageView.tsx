@@ -1,4 +1,4 @@
-import { ChevronLeftIcon, SmartphoneIcon } from "lucide-react";
+import { ChevronLeftIcon, SmartphoneIcon, WalletIcon } from "lucide-react";
 import { useId } from "react";
 import { Link } from "react-router-dom";
 
@@ -61,19 +61,25 @@ export function PayPackPageView() {
         to: candidatePaths.profile,
         action: "pages.credits.payment.addPhone",
       } as const)
-    : page.isPackMissing
+    : page.isPackWithdrawn
       ? ({
-          message: "pages.credits.payment.packNotFound",
+          message: "credits.errors.CREDIT_PACK_UNAVAILABLE",
           to: candidatePaths.credits,
           action: "pages.credits.payment.backToPacks",
         } as const)
-      : page.hasNoMethod
+      : page.isPackMissing
         ? ({
-            message: "pages.credits.payment.noMethod",
+            message: "pages.credits.payment.packNotFound",
             to: candidatePaths.credits,
             action: "pages.credits.payment.backToPacks",
           } as const)
-        : null;
+        : page.hasNoMethod
+          ? ({
+              message: "pages.credits.payment.noMethod",
+              to: candidatePaths.credits,
+              action: "pages.credits.payment.backToPacks",
+            } as const)
+          : null;
 
   if (blocked || !page.pack) {
     return (
@@ -83,6 +89,16 @@ export function PayPackPageView() {
             id: blocked?.message ?? "pages.credits.payment.packNotFound",
           })}
         </p>
+        {page.hasNoMethod && (
+          <Button
+            pendingLabel={
+              page.isRetrying && formatMessage({ id: "loading.retry" })
+            }
+            onClick={page.retry}
+          >
+            {formatMessage({ id: "pages.credits.packs.recheck" })}
+          </Button>
+        )}
         <Link
           to={blocked?.to ?? candidatePaths.credits}
           className={buttonVariants({ variant: "outline" })}
@@ -106,18 +122,12 @@ export function PayPackPageView() {
       <div className="surface flex min-h-27 items-center gap-3 p-3">
         <TopUpIllustration className="h-20" />
         <div className="flex flex-col gap-0.5">
-          {page.pack.code !== "other" && (
-            <span className="text-[0.8125rem] text-muted-foreground">
-              {formatMessage({
-                id: "pages.credits.payment.packName",
-                values: {
-                  name: formatMessage({
-                    id: `pages.credits.packs.names.${page.pack.code}`,
-                  }),
-                },
-              })}
-            </span>
-          )}
+          <span className="text-[0.8125rem] text-muted-foreground">
+            {formatMessage({
+              id: "pages.credits.payment.packName",
+              values: { name: page.pack.name },
+            })}
+          </span>
           <span className="text-[1.375rem] leading-tight font-semibold">
             {formatMessage({
               id: "pages.credits.packs.credits",
@@ -210,6 +220,7 @@ export function PayPackPageView() {
             formatMessage({ id: "pages.credits.payment.sending" })
           }
         >
+          <WalletIcon aria-hidden="true" />
           {formatMessage({
             id: "pages.credits.payment.submit",
             values: { price: page.priceLabel },

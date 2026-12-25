@@ -1,15 +1,21 @@
+using CvIa.Api.Billing;
 using CvIa.Api.Shared.RateLimiting;
 using CvIa.Application.JobApplications;
 using CvIa.Application.JobApplications.Commands.DeleteApplication;
+using CvIa.Application.JobApplications.Commands.RequestWrittenMessage;
 using CvIa.Application.JobApplications.Queries.GetApplicationDraft;
 using CvIa.Application.JobApplications.Queries.GetFollowUpDraft;
 using CvIa.Application.JobApplications.Queries.GetMyApplication;
+using CvIa.Application.JobApplications.Queries.GetMyWrittenMessage;
 using CvIa.Application.JobApplications.Queries.ListMyApplications;
 using CvIa.Application.Shared;
 
+using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.Mvc;
+
 namespace CvIa.Api.JobApplications;
 
-/// <summary>UC-090 à UC-092 : postuler, suivre, relancer. Tout est gratuit.</summary>
+/// <summary>UC-090 à UC-092 : postuler, suivre, relancer, gratuitement. UC-098 : faire écrire le message, pour 1 crédit.</summary>
 public static class JobApplicationsEndpoints
 {
     public static IEndpointRouteBuilder MapJobApplications(this IEndpointRouteBuilder api)
@@ -25,6 +31,43 @@ public static class JobApplicationsEndpoints
             .Produces<ApplicationDraftReadModel>()
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
+
+        // UC-098 : 1 crédit réservé au clic, rendu en cas d'échec.
+        api.MapPost("/me/job-offers/{offerId:guid}/written-messages", async Task<Results<Accepted<RequestWrittenMessageResponse>, ProblemHttpResult>> (
+                Guid offerId,
+                RequestWrittenMessageRequest body,
+                [FromHeader(Name = IdempotencyKeys.HeaderName)] string? idempotencyKey,
+                ICurrentUser user,
+                ICommandDispatcher commands,
+                CancellationToken ct) =>
+                {
+                    if (!IdempotencyKeys.IsValid(idempotencyKey))
+                    {
+                        return IdempotencyKeys.Missing();
+                    }
+
+                    var response = await commands.Send(JobApplicationMappers.ToCommand(offerId, body, idempotencyKey!, user), ct);
+                    return TypedResults.Accepted($"/api/v1/me/written-messages/{response.MessageId}", response);
+                })
+            .WithTags("JobApplications")
+            .RequireAuthorization()
+            .RequireRateLimiting(RateLimitPolicies.AiJobsPerUser)
+            .WithName("RequestWrittenMessage")
+            .WithSummary("Faire écrire le message d'une candidature (1 crédit ; en-tête Idempotency-Key obligatoire)")
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesProblem(StatusCodes.Status422UnprocessableEntity)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests);
+
+        api.MapGet("/me/written-messages/{messageId:guid}", (Guid messageId, ICurrentUser user, IQueryDispatcher queries, CancellationToken ct) =>
+                queries.Send(new GetMyWrittenMessageQuery(user.UserId, messageId), ct))
+            .WithTags("JobApplications")
+            .RequireAuthorization()
+            .WithName("GetMyWrittenMessage")
+            .WithSummary("Lire un message écrit : en cours, prêt ou en échec")
+            .Produces<WrittenMessageReadModel>()
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
         var applications = api.MapGroup("/me/applications").WithTags("JobApplications").RequireAuthorization();
 

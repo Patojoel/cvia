@@ -4,16 +4,19 @@ using System.Text.Json;
 
 using CvIa.Application.Cv;
 using CvIa.Application.Cv.Commands.SaveTailoringProgress;
+using CvIa.Application.Cv.Ports;
 using CvIa.Application.Identity.Ports;
 using CvIa.Application.Shared;
 using CvIa.Domain.Cv;
 using CvIa.Infrastructure.Ai.Jobs;
+using CvIa.Infrastructure.Cv.Assistant;
 using CvIa.Infrastructure.Cv.Persistence;
 using CvIa.Infrastructure.Shared.Outbox;
 using CvIa.Infrastructure.Shared.Persistence;
 using CvIa.IntegrationTests.Infrastructure;
 
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
@@ -67,6 +70,8 @@ public sealed class TailoredCvsTests(PostgresFixture postgres) : IAsyncLifetime
             services.RemoveAll<TimeProvider>();
             services.AddSingleton<TimeProvider>(_time);
             services.RemoveAll<IHostedService>();
+            services.RemoveAll<ICvAssistant>();
+            services.AddSingleton(_ => InterruptibleCvAssistant.Around(new ScriptedCvAssistant()));
         });
     }
 
@@ -99,12 +104,98 @@ public sealed class TailoredCvsTests(PostgresFixture postgres) : IAsyncLifetime
         Assert.Equal(["Orange", "Sotraco"], document.GetProperty("experiences").EnumerateArray().Select(e => e.GetProperty("company").GetString()!).ToArray());
         Assert.Equal(["Sage", "Excel", "Word"], document.GetProperty("skills").EnumerateArray().Select(s => s.GetString()!).ToArray());
         Assert.True(cv.GetProperty("scoreAfter").GetInt32() >= cv.GetProperty("scoreBefore").GetInt32());
-        Assert.Equal(["fiscalité"], cv.GetProperty("missing").EnumerateArray().Select(s => s.GetString()!).ToArray());
         Assert.Equal(balance - 3, await Balance(access));
 
         // R2 : le CV global ne change jamais.
         using var global = await Send(access, HttpMethod.Get, "/api/v1/me/cv");
         Assert.Equal("Assistante", (await Body(global)).GetProperty("document").GetProperty("identity").GetProperty("headline").GetString());
+    }
+
+    [Fact]
+    public async Task UC097_translates_the_global_cv_into_a_new_cv_for_2_credits()
+    {
+        var access = await SignUpWithGlobalCv();
+        var balance = await Balance(access);
+        var id = Guid.CreateVersion7();
+
+        using var requested = await Translate(access, id, null, "en");
+        Assert.Equal(HttpStatusCode.Accepted, requested.StatusCode);
+        Assert.Equal($"/api/v1/me/tailored-cvs/{id}", requested.Headers.Location!.ToString());
+        using var again = await Translate(access, id, null, "en");
+        Assert.Equal((await Body(requested)).GetProperty("jobId").GetGuid(), (await Body(again)).GetProperty("jobId").GetGuid());
+        Assert.Equal(balance - 2, await Balance(access));
+        Assert.True((await Get(access, id)).GetProperty("isTranslation").GetBoolean());
+
+        Assert.Equal(1, await RunJobs());
+
+        var cv = await Get(access, id);
+        Assert.Equal(("ready", "en", "Assistante (EN)"), (Text(cv, "status"), Text(cv, "language"), Text(cv, "title")));
+        Assert.Equal(JsonValueKind.Null, cv.GetProperty("offerId").ValueKind);
+        var document = cv.GetProperty("document");
+        Assert.Equal(["Orange", "Sotraco"], document.GetProperty("experiences").EnumerateArray().Select(e => Text(e, "company")));
+        Assert.Equal("Welcome of customers", document.GetProperty("experiences")[0].GetProperty("missions")[0].GetString());
+
+        // R5 : ce CV ne vise aucune offre ; ni score, ni lettre, et rien n'est pris.
+        using var score = await Send(access, HttpMethod.Post, $"/api/v1/me/tailored-cvs/{id}/score");
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "TAILORED_CV_WITHOUT_OFFER"), (score.StatusCode, Text(await Body(score), "code")));
+        using var letter = await Send(access, HttpMethod.Post, $"/api/v1/me/tailored-cvs/{id}/letter", """{"tone":"formal"}""", "letter-1");
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "TAILORED_CV_WITHOUT_OFFER"), (letter.StatusCode, Text(await Body(letter), "code")));
+        Assert.Equal(balance - 2, await Balance(access));
+
+        // R2 : l'original ne change pas ; il est dans la liste et se télécharge.
+        using var global = await Send(access, HttpMethod.Get, "/api/v1/me/cv");
+        Assert.Equal("Accueil des clients", (await Body(global)).GetProperty("document").GetProperty("experiences")[0].GetProperty("missions")[0].GetString());
+        using var listed = await Send(access, HttpMethod.Get, "/api/v1/me/tailored-cvs");
+        var summary = Assert.Single((await Body(listed)).EnumerateArray());
+        Assert.Equal((true, "en"), (summary.GetProperty("isTranslation").GetBoolean(), Text(summary, "language")));
+        using var pdf = await Send(access, HttpMethod.Get, $"/api/v1/me/tailored-cvs/{id}/document.pdf?template=classic&format=africa_en&showPhoto=false&language=en");
+        Assert.Equal(HttpStatusCode.OK, pdf.StatusCode);
+    }
+
+    [Fact]
+    public async Task UC097_translates_a_tailored_cv_for_the_same_offer()
+    {
+        var access = await SignUpWithGlobalCv();
+        var offerId = await ReadyOffer(access);
+        await AddCredits(20);
+        var source = Guid.CreateVersion7();
+        using (await Tailor(access, source, offerId, "tailor-1"))
+        {
+        }
+
+        var id = Guid.CreateVersion7();
+        using var early = await Translate(access, id, source, "en");
+        Assert.Equal("TAILORED_CV_NOT_READY", Text(await Body(early), "code"));
+        await RunJobs();
+
+        using var same = await Translate(access, id, source, "fr");
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "CV_ALREADY_IN_LANGUAGE"), (same.StatusCode, Text(await Body(same), "code")));
+        using var requested = await Translate(access, id, source, "en");
+        Assert.Equal(HttpStatusCode.Accepted, requested.StatusCode);
+        await RunJobs();
+
+        var cv = await Get(access, id);
+        Assert.Equal(("ready", "en", "Comptable confirmé · Sotrac (EN)"), (Text(cv, "status"), Text(cv, "language"), Text(cv, "title")));
+        Assert.Equal(offerId, cv.GetProperty("offerId").GetGuid());
+        // UC-091 R1 : l'offre est en français, c'est le CV français qui est à envoyer.
+        using var applications = await Send(access, HttpMethod.Get, "/api/v1/me/applications");
+        Assert.Equal(source, Assert.Single((await Body(applications)).GetProperty("toSend").EnumerateArray()).GetProperty("tailoredCvId").GetGuid());
+    }
+
+    [Fact]
+    public async Task UC097_a_failed_translation_gives_the_credits_back_and_a_stranger_finds_nothing()
+    {
+        var access = await SignUpWithGlobalCv();
+        var balance = await Balance(access);
+        ((InterruptibleCvAssistant)_factory.Services.GetRequiredService<ICvAssistant>()).Down.Add(nameof(ICvAssistant.Translate));
+        var id = Guid.CreateVersion7();
+        using var requested = await Translate(access, id, null, "en");
+        await RunJobs();
+
+        Assert.Equal("failed", Text(await Get(access, id), "status"));
+        Assert.Equal(balance, await Balance(access));
+        using var unknown = await Translate(access, Guid.CreateVersion7(), Guid.CreateVersion7(), "en");
+        Assert.Equal((HttpStatusCode.NotFound, "TAILORED_CV_NOT_FOUND"), (unknown.StatusCode, Text(await Body(unknown), "code")));
     }
 
     [Fact]
@@ -196,6 +287,36 @@ public sealed class TailoredCvsTests(PostgresFixture postgres) : IAsyncLifetime
         Assert.Equal("ready", (await Get(access, copyId)).GetProperty("status").GetString());
     }
 
+    // Une copie est gratuite : sans borne, un seul compte remplirait la base et son export (UC-107).
+    [Fact]
+    public async Task UC061_free_copies_stop_when_the_account_has_200_tailored_cvs()
+    {
+        var access = await SignUpWithGlobalCv();
+        var cvId = Guid.CreateVersion7();
+        using (await Tailor(access, cvId, await ReadyOffer(access), "tailor-many"))
+        {
+            await RunJobs();
+        }
+
+        using (var scope = _factory.Services.CreateScope())
+        {
+            await scope.ServiceProvider.GetRequiredService<CvIaDbContext>().Database.ExecuteSqlAsync(
+                $"""
+                INSERT INTO tailored_cvs (id, user_id, offer_id, job_id, title, created_at, version)
+                SELECT gen_random_uuid(), user_id, offer_id, NULL, title, created_at, 0 FROM tailored_cvs, generate_series(1, 198)
+                """, TestContext.Current.CancellationToken);
+        }
+
+        Task<HttpResponseMessage> Copy() => Send(
+            access, HttpMethod.Post, $"/api/v1/me/tailored-cvs/{cvId}/copies", JsonSerializer.Serialize(new { id = Guid.CreateVersion7() }));
+        using var last = await Copy();
+        using var refused = await Copy();
+
+        Assert.Equal(HttpStatusCode.Created, last.StatusCode);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, refused.StatusCode);
+        Assert.Equal("TAILORED_CV_COPIES_LIMIT", (await Body(refused)).GetProperty("code").GetString());
+    }
+
     [Fact]
     public async Task UC061_a_tailored_cv_of_another_account_is_not_found()
     {
@@ -278,7 +399,6 @@ public sealed class TailoredCvsTests(PostgresFixture postgres) : IAsyncLifetime
         Assert.Contains(cv.GetProperty("changes").EnumerateArray(), c => c.GetProperty("answer").GetString() == "some" && Texts(c, "before").Length == 0);
         Assert.True(cv.GetProperty("scoreAfter").GetInt32() > cv.GetProperty("scoreBefore").GetInt32());
         Assert.Equal("Assistante", cv.GetProperty("original").GetProperty("identity").GetProperty("headline").GetString());
-        Assert.Empty(cv.GetProperty("missing").EnumerateArray());
 
         // UC-067 : ce CV a déjà tout ce que contient le CV global.
         using var updates = await Send(access, HttpMethod.Get, "/api/v1/me/tailored-cvs/updates");
@@ -357,6 +477,113 @@ public sealed class TailoredCvsTests(PostgresFixture postgres) : IAsyncLifetime
         using var answer = await Answer(stranger, offerId, "Fiscalité", "often", "");
         Assert.Equal(
             [HttpStatusCode.NotFound, HttpStatusCode.NotFound, HttpStatusCode.NotFound], new[] { read.StatusCode, compare.StatusCode, answer.StatusCode });
+    }
+
+    [Fact]
+    public async Task UC094_the_score_shows_the_proofs_before_and_after_and_follows_the_edited_cv_for_free()
+    {
+        var access = await SignUpWithGlobalCv();
+        var offerId = await ReadyOffer(access);
+        using (await Compare(access, offerId))
+        {
+            await RunJobs();
+        }
+
+        // R2 à R5, page de l'offre : Sage sert dans une mission, Excel est seulement cité, 6 ans pour 3 demandés, pas de diplôme.
+        var offerScore = (await Comparison(access, offerId)).GetProperty("score");
+        Assert.Equal(["proven", "partial", "absent"], offerScore.GetProperty("demands").EnumerateArray().Select(d => d.GetProperty("level").GetString()));
+        Assert.Equal("Saisie des factures sur Sage", offerScore.GetProperty("demands")[0].GetProperty("proof").GetString());
+        Assert.Equal(20, offerScore.GetProperty("parts")[1].GetProperty("points").GetInt32());
+        Assert.Equal(0, offerScore.GetProperty("parts")[2].GetProperty("points").GetInt32());
+
+        var cvId = Guid.CreateVersion7();
+        using (await Tailor(access, cvId, offerId, "tailor-score"))
+        {
+            await RunJobs();
+        }
+
+        var balance = await Balance(access);
+        var score = await Score(access, cvId);
+        Assert.Equal("ready", score.GetProperty("status").GetString());
+        Assert.Equal(offerScore.GetProperty("value").GetInt32(), score.GetProperty("before").GetProperty("value").GetInt32());
+        var cv = await Get(access, cvId);
+        Assert.Equal(score.GetProperty("after").GetProperty("value").GetInt32(), cv.GetProperty("scoreAfter").GetInt32());
+
+        // Une copie garde le score de l'original.
+        var copyId = Guid.CreateVersion7();
+        using (await Send(access, HttpMethod.Post, $"/api/v1/me/tailored-cvs/{cvId}/copies", JsonSerializer.Serialize(new { id = copyId })))
+        {
+            Assert.Equal("ready", (await Score(access, copyId)).GetProperty("status").GetString());
+        }
+
+        // Le CV change : le score « après » est à refaire, le dernier reste lisible.
+        var document = cv.GetProperty("document").GetRawText().Replace("Rapprochements bancaires", "Rapprochements bancaires sur Excel", StringComparison.Ordinal);
+        using (var edited = await Send(access, HttpMethod.Put, $"/api/v1/me/tailored-cvs/{cvId}/document", $$"""{"version":{{cv.GetProperty("version").GetInt32()}},"document":{{document}}}"""))
+        {
+            Assert.Equal(HttpStatusCode.OK, edited.StatusCode);
+        }
+
+        Assert.Equal(JsonValueKind.Null, (await Get(access, cvId)).GetProperty("scoreAfter").ValueKind);
+        var outdated = await Score(access, cvId);
+        Assert.Equal(("outdated", cv.GetProperty("scoreAfter").GetInt32()), (outdated.GetProperty("status").GetString(), outdated.GetProperty("lastValue").GetInt32()));
+        using (var requested = await RequestScore(access, cvId))
+        {
+            Assert.Equal(HttpStatusCode.Accepted, requested.StatusCode);
+        }
+
+        Assert.Equal(1, await RunJobs());
+        var improved = await Score(access, cvId);
+        Assert.Equal("proven", improved.GetProperty("after").GetProperty("demands")[1].GetProperty("level").GetString());
+        Assert.Equal(improved.GetProperty("after").GetProperty("value").GetInt32(), (await Get(access, cvId)).GetProperty("scoreAfter").GetInt32());
+        Assert.Equal(balance, await Balance(access));
+
+        var stranger = await SignUp("698765432");
+        using var read = await Send(stranger, HttpMethod.Get, $"/api/v1/me/tailored-cvs/{cvId}/score");
+        using var asked = await RequestScore(stranger, cvId);
+        Assert.Equal([HttpStatusCode.NotFound, HttpStatusCode.NotFound], new[] { read.StatusCode, asked.StatusCode });
+    }
+
+    [Fact]
+    public async Task UC094_R9_without_the_assistant_there_is_no_number_and_the_tailored_cv_stays()
+    {
+        var access = await SignUpWithGlobalCv();
+        var offerId = await ReadyOffer(access);
+        var assistant = (InterruptibleCvAssistant)_factory.Services.GetRequiredService<ICvAssistant>();
+        assistant.Down.Add(nameof(ICvAssistant.Judge));
+        var cvId = Guid.CreateVersion7();
+        using (await Tailor(access, cvId, offerId, "tailor-no-score"))
+        {
+            await RunJobs();
+        }
+
+        var cv = await Get(access, cvId);
+        Assert.Equal(("ready", JsonValueKind.Null), (cv.GetProperty("status").GetString(), cv.GetProperty("scoreAfter").ValueKind));
+        Assert.Equal("none", (await Score(access, cvId)).GetProperty("status").GetString());
+
+        using (await RequestScore(access, cvId))
+        {
+            await RunJobs();
+        }
+
+        var failed = await Score(access, cvId);
+        Assert.Equal(("failed", JsonValueKind.Null), (failed.GetProperty("status").GetString(), failed.GetProperty("lastValue").ValueKind));
+
+        assistant.Down.Clear();
+        using (await RequestScore(access, cvId))
+        {
+            await RunJobs();
+        }
+
+        Assert.Equal("ready", (await Score(access, cvId)).GetProperty("status").GetString());
+    }
+
+    private Task<HttpResponseMessage> RequestScore(string access, Guid cvId) => Send(access, HttpMethod.Post, $"/api/v1/me/tailored-cvs/{cvId}/score");
+
+    private async Task<JsonElement> Score(string access, Guid cvId)
+    {
+        using var response = await Send(access, HttpMethod.Get, $"/api/v1/me/tailored-cvs/{cvId}/score");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        return await Body(response);
     }
 
     [Fact]
@@ -463,6 +690,18 @@ public sealed class TailoredCvsTests(PostgresFixture postgres) : IAsyncLifetime
 
     private Task<HttpResponseMessage> Tailor(string access, Guid cvId, Guid offerId, string key) =>
         Send(access, HttpMethod.Post, "/api/v1/me/tailored-cvs", JsonSerializer.Serialize(new { id = cvId, offerId, language = "fr" }), key);
+
+    private Task<HttpResponseMessage> Translate(string access, Guid id, Guid? tailoredCvId, string language) => Send(
+        access, HttpMethod.Post, "/api/v1/me/cv-translations", JsonSerializer.Serialize(new { id, tailoredCvId, language }), $"translate-{id}");
+
+    private static string? Text(JsonElement element, string name) => element.GetProperty(name).GetString();
+
+    private async Task AddCredits(int credits)
+    {
+        using var scope = _factory.Services.CreateScope();
+        await scope.ServiceProvider.GetRequiredService<CvIaDbContext>().Database.ExecuteSqlAsync(
+            $"UPDATE credit_balances SET available = {credits}", TestContext.Current.CancellationToken);
+    }
 
     private async Task<JsonElement> Get(string access, Guid cvId)
     {

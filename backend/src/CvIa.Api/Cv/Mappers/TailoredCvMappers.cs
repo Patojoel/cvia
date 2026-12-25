@@ -5,6 +5,7 @@ using CvIa.Application.Cv.Commands.EditCoverLetter;
 using CvIa.Application.Cv.Commands.EditTailoredCv;
 using CvIa.Application.Cv.Commands.RenameTailoredCv;
 using CvIa.Application.Cv.Commands.RequestCoverLetter;
+using CvIa.Application.Cv.Commands.RequestCvTranslation;
 using CvIa.Application.Cv.Commands.RequestOfferComparison;
 using CvIa.Application.Cv.Commands.RequestTailoredCv;
 using CvIa.Application.Cv.Commands.RequestTailoredCvFromDraft;
@@ -20,6 +21,9 @@ internal static class TailoredCvMappers
 {
     public static RequestTailoredCvCommand ToCommand(RequestTailoredCvRequest body, string idempotencyKey, ICurrentUser user) =>
         new(user.UserId, body.Id, body.OfferId, body.Language, idempotencyKey, body.LetterTone);
+
+    public static RequestCvTranslationCommand ToCommand(RequestCvTranslationRequest body, string idempotencyKey, ICurrentUser user) =>
+        new(user.UserId, body.Id, body.TailoredCvId, body.Language, idempotencyKey);
 
     public static RenameTailoredCvCommand ToCommand(Guid tailoredCvId, RenameTailoredCvRequest body, ICurrentUser user) =>
         new(user.UserId, tailoredCvId, body.Version, body.Title);

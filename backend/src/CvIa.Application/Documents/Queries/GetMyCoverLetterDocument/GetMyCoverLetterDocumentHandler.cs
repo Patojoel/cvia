@@ -27,7 +27,7 @@ public sealed class GetMyCoverLetterDocumentHandler(IQueryDispatcher queries, IC
             throw new CoverLetterNotReady();
         }
 
-        var sheet = await TailoredCvScores.SheetOf(queries, query.UserId, tailored.OfferId, cancellationToken);
+        var sheet = await OfferSheets.SheetOf(queries, query.UserId, tailored.OfferId, cancellationToken);
         var english = letter.Language == "en";
         var identity = document.Identity;
         var today = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
@@ -47,7 +47,7 @@ public sealed class GetMyCoverLetterDocumentHandler(IQueryDispatcher queries, IC
             body);
         var name = GetMyCvDocumentHandler.FileName(identity.FullName, english ? "Letter" : "Lettre");
         return query.Kind == CvFileKind.Docx
-            ? new CvFileReadModel(renderer.Word(rendering), CvFiles.Docx, $"{name}.docx")
-            : new CvFileReadModel(renderer.Pdf(rendering), CvFiles.Pdf, $"{name}.pdf");
+            ? new CvFileReadModel(await renderer.Word(rendering, cancellationToken), CvFiles.Docx, $"{name}.docx")
+            : new CvFileReadModel(await renderer.Pdf(rendering, cancellationToken), CvFiles.Pdf, $"{name}.pdf");
     }
 }

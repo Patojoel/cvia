@@ -3,12 +3,18 @@ using System.Text.Json.Serialization;
 using CvIa.Api.Admin;
 using CvIa.Api.Billing;
 using CvIa.Api.Cv;
+using CvIa.Api.DataExport;
 using CvIa.Api.Documents;
 using CvIa.Api.Identity;
 using CvIa.Api.Identity.Cookies;
 using CvIa.Api.Identity.Google;
+using CvIa.Api.JobAlerts;
 using CvIa.Api.JobApplications;
 using CvIa.Api.JobOffers;
+using CvIa.Api.JobSearches;
+using CvIa.Api.Notifications;
+using CvIa.Api.Portfolios;
+using CvIa.Api.Referrals;
 using CvIa.Api.Shared;
 using CvIa.Api.Shared.Authentication;
 using CvIa.Api.Shared.Csrf;
@@ -17,7 +23,9 @@ using CvIa.Api.Shared.Middleware;
 using CvIa.Api.Shared.Network;
 using CvIa.Api.Shared.Operator;
 using CvIa.Api.Shared.RateLimiting;
+using CvIa.Api.Sharing;
 using CvIa.Application.Identity.Ports;
+using CvIa.Application.Notifications.Ports;
 using CvIa.Application.Shared;
 using CvIa.Infrastructure;
 using CvIa.Infrastructure.Shared.Persistence;
@@ -58,6 +66,7 @@ builder.Services.AddCorsAllowList(builder.Configuration, builder.Environment.IsP
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentUser, HttpCurrentUser>();
 builder.Services.AddSingleton<IEmailConfirmationLinks, EmailConfirmationLinks>();
+builder.Services.AddSingleton<INoticeLinks, NoticeLinks>();
 
 var app = builder.Build();
 
@@ -80,6 +89,7 @@ app.UseCors();
 app.UseCsrfHeader();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseAiCaller();
 app.UseRateLimiter();
 
 if (app.Environment.IsDevelopment())
@@ -95,9 +105,17 @@ api.MapBilling();
 api.MapCv();
 api.MapTailoredCvs();
 api.MapOfferComparisons();
+api.MapCvScores();
 api.MapDocuments();
 api.MapJobOffers();
+api.MapJobSearches();
 api.MapJobApplications();
+api.MapPortfolios();
+api.MapSharing();
+api.MapReferrals();
+api.MapJobAlerts();
+api.MapNotifications();
+api.MapDataExport();
 api.MapAdmin();
 
 app.Run();

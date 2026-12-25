@@ -84,4 +84,7 @@ public enum JobOfferSource
     Text,
     Image,
     Link,
+
+    /// <summary>UC-096 : ouverte depuis une recherche d'offres.</summary>
+    Search,
 }

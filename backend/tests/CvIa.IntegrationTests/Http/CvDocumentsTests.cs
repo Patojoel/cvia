@@ -34,9 +34,9 @@ public sealed class CvDocumentsTests(PostgresFixture postgres) : IAsyncLifetime
 
     private const string DraftJson = """
         {"document":{"identity":{"fullName":"Awa Ngono","headline":"Assistante comptable","city":"Douala","phone":"","email":""},
-        "summary":"","experiences":[{"title":"Aide-comptable","company":"Sotraco","city":"Douala","start":"2022-01","end":"",
+        "summary":"Assistante comptable depuis 2022.","experiences":[{"title":"Aide-comptable","company":"Sotraco","city":"Douala","start":"2022-01","end":"",
         "missions":["je faisais la saisie des factures"]}],"educations":[],"skills":["Sage"],
-        "languages":[],"projects":[],"volunteering":[],"interests":[]},"step":"skills"}
+        "languages":[{"name":"Anglais","level":"Courant"}],"projects":[],"volunteering":[],"interests":[]},"step":"skills"}
         """;
 
     private readonly RecordingOtpSender _otp = new();
@@ -71,7 +71,7 @@ public sealed class CvDocumentsTests(PostgresFixture postgres) : IAsyncLifetime
         Assert.True(layout.GetProperty("showPhoto").GetBoolean());
         Assert.False(layout.GetProperty("isSaved").GetBoolean());
         Assert.Equal(["classic", "modern", "compact", "elegant"], Strings(layout.GetProperty("templates")));
-        Assert.Equal(5, layout.GetProperty("formats").GetArrayLength());
+        Assert.Equal(6, layout.GetProperty("formats").GetArrayLength());
 
         using var saved = await Send(access, HttpMethod.Put, "/api/v1/me/cv/layout", """{"template":"modern","format":"canada","showPhoto":false}""");
         Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
@@ -139,6 +139,31 @@ public sealed class CvDocumentsTests(PostgresFixture postgres) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task UC099_the_europass_cv_follows_the_european_order_in_pdf_and_in_word()
+    {
+        var access = await GlobalCv();
+        using var saved = await Send(access, HttpMethod.Put, "/api/v1/me/cv/layout", """{"template":"classic","format":"europass","showPhoto":false}""");
+        Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
+
+        foreach (var template in new[] { "classic", "modern", "compact", "elegant" })
+        {
+            using var pdf = await Send(access, HttpMethod.Get, Document("pdf", template, "europass", "fr"));
+            Assert.Equal(HttpStatusCode.OK, pdf.StatusCode);
+            Assert.Contains("À PROPOS DE MOI", PdfText(await pdf.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken)), StringComparison.Ordinal);
+        }
+
+        using var word = await Send(access, HttpMethod.Get, Document("docx", "classic", "europass", "fr"));
+        Assert.Equal(HttpStatusCode.OK, word.StatusCode);
+        using var copy = new MemoryStream(await word.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken));
+        using var docx = WordprocessingDocument.Open(copy, isEditable: false);
+        var text = docx.MainDocumentPart!.Document!.Body!.InnerText;
+        string[] order = ["À PROPOS DE MOI", "EXPÉRIENCE PROFESSIONNELLE", "COMPÉTENCES LINGUISTIQUES", "COMPÉTENCES"];
+        var positions = order.Select((title, index) => index < 3 ? text.IndexOf(title, StringComparison.Ordinal) : text.LastIndexOf(title, StringComparison.Ordinal)).ToList();
+        Assert.DoesNotContain(-1, positions);
+        Assert.Equal(positions.Order(), positions);
+    }
+
+    [Fact]
     public async Task UC041_UC043_the_preview_is_a_png_and_the_word_file_opens_with_the_cv_text()
     {
         var access = await GlobalCv();
@@ -174,12 +199,13 @@ public sealed class CvDocumentsTests(PostgresFixture postgres) : IAsyncLifetime
 
         using var uploaded = await Upload(access, "/api/v1/me/cv/photo", Png);
         var upload = await Body(uploaded);
-        Assert.Equal("image/png", upload.GetProperty("contentType").GetString());
+        Assert.Equal("image/jpeg", upload.GetProperty("contentType").GetString());
         Assert.False(upload.GetProperty("isReplaced").GetBoolean());
 
         using var image = await Send(access, HttpMethod.Get, "/api/v1/me/cv/photo/current");
-        Assert.Equal("image/png", image.Content.Headers.ContentType?.MediaType);
-        Assert.Equal(Png, await image.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken));
+        Assert.Equal("image/jpeg", image.Content.Headers.ContentType?.MediaType);
+        // La photo est refaite : même image, autre fichier.
+        Assert.Equal([0xFF, 0xD8, 0xFF], (await image.Content.ReadAsByteArrayAsync(TestContext.Current.CancellationToken))[..3]);
         using var retouched = await Send(access, HttpMethod.Get, "/api/v1/me/cv/photo/retouched");
         Assert.Equal(HttpStatusCode.NotFound, retouched.StatusCode);
 

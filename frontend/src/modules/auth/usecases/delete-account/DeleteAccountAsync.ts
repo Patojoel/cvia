@@ -1,4 +1,5 @@
 import { api } from "@/app/store/api";
+import { forgetThisDevice } from "@/modules/candidate/alerts/usecases/forget-device/forgetThisDevice";
 import {
   apiMiddleware,
   createAppAsyncThunk,
@@ -21,6 +22,8 @@ export const deleteAccountAsync = createAppAsyncThunk<
     apiCall: extra.auth.authWriteGateway.deleteAccount(command),
     rejectWithValue,
     onSuccess: () => {
+      // La session est déjà close : seul le navigateur est désabonné.
+      forgetThisDevice(extra.candidate.alerts, { notifyApi: false });
       dispatch(api.util.resetApiState());
       authLocalStorage.setSignedIn(false);
       authLocalStorage.setPendingUiLanguage(null);

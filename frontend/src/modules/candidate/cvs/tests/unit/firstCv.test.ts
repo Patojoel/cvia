@@ -416,7 +416,6 @@ describe("Créer son CV, gratuit (UC-038 R4, R6)", () => {
       document: emptyCvDocument(),
       version: 0,
       updatedAt: "2026-12-24T10:00:00Z",
-      score: { value: 0, tips: [] },
     };
     expect(await identityStatus(withCv.store)).toBe("known");
     expect(withCv.read.calls.draft).toBe(0);

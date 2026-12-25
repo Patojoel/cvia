@@ -11,6 +11,15 @@ public interface ICreditAccountRepository
     /// <summary>UC-025 : la réservation déjà faite pour cette tâche, ou <c>null</c>.</summary>
     Task<CreditReservation?> FindReservationFor(Guid userId, Guid sourceId, CancellationToken cancellationToken);
 
+    /// <summary>UC-076 : la correction que cet admin a faite avec cette clé, ou <c>null</c>.</summary>
+    Task<CreditAdjustment?> FindAdjustment(Guid adminId, string idempotencyKey, CancellationToken cancellationToken);
+
+    /// <summary>UC-076 R9 : les crédits déjà écrits au grand livre de ce compte pour cette cause (paiement ou tâche) ; 0 s'il n'y en a pas.</summary>
+    Task<int> CreditsFrom(Guid userId, CreditEntryKind kind, Guid sourceId, CancellationToken cancellationToken);
+
+    /// <summary>UC-076 R10 : les crédits ajoutés par cet admin depuis <paramref name="since"/>, tous comptes réunis.</summary>
+    Task<int> AddedBy(Guid adminId, DateTimeOffset since, CancellationToken cancellationToken);
+
     /// <summary>
     /// UC-024 : les lots de crédits offerts du compte qui n'ont pas encore été traités à leur échéance, dans l'ordre de leur échéance.
     /// </summary>

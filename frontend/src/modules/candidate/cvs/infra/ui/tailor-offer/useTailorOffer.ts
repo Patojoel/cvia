@@ -58,6 +58,9 @@ export function useTailorOffer(offerId: string, offerLanguage: TailorLanguage) {
     hasNoGlobalCv: comparison.state === "noGlobalCv",
     isComparing: comparison.state === "comparing",
     guidedHref: candidatePaths.cvGuidedForOffer(offerId),
+    globalCvHref: candidatePaths.globalCv,
+    /** R9 : sans score, postuler avec le CV global reste possible. */
+    applyGlobalHref: candidatePaths.apply(offerId, null),
     questionsHref: candidatePaths.offerQuestions(offerId, {
       language,
       letterTone: chosenTone,

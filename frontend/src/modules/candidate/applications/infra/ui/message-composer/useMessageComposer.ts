@@ -14,6 +14,8 @@ import {
   type ApplicationDraft,
   type ApplicationMessage,
 } from "../../../models/ApplicationMessage";
+import { isMessageEdited } from "../../../models/WrittenMessage";
+import { useWrittenMessage } from "../written-message/useWrittenMessage";
 import { ApplicationsFactory } from "../../repo/factory/ApplicationsFactory";
 import { applicationsErrorMessage } from "../applicationsErrorMessage";
 import { PDF, useApplicationFiles } from "./useApplicationFiles";
@@ -29,6 +31,8 @@ export interface MessageComposerOptions {
   dialCode: string;
   /** `null` : le CV global. */
   tailoredCvId: string | null;
+  /** UC-098 : l'offre pour laquelle faire écrire un message ; absente à la relance. */
+  writtenForOfferId?: string;
   /** Note l'envoi ; rend le refus, sinon `null`. */
   onSend: (content: ApplicationContent) => Promise<ErrorState | null>;
 }
@@ -42,6 +46,7 @@ export function useMessageComposer({
   draft,
   dialCode,
   tailoredCvId,
+  writtenForOfferId,
   onSend,
 }: MessageComposerOptions) {
   // 1. Paramètres et outils
@@ -59,12 +64,42 @@ export function useMessageComposer({
   const [messages, setMessages] = useState(() =>
     ApplicationsFactory.toMessages(draft, dialCode),
   );
+  /** Les textes proposés : le brouillon, puis le dernier message écrit. */
+  const [proposed, setProposed] = useState(messages);
+  const [appliedId, setAppliedId] = useState<string | null>(null);
+  const [copy, setCopy] = useState<"done" | "refused" | null>(null);
   const [withLetter, setWithLetter] = useState(draft.hasLetter);
   const [touched, setTouched] = useState(false);
   const [opened, setOpened] = useState<"files" | "shared" | null>(null);
   const [shareRefused, setShareRefused] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<ErrorState | null>(null);
+
+  const writing = useWrittenMessage({
+    offerId: writtenForOfferId ?? null,
+    tailoredCvId,
+    channel,
+  });
+
+  // UC-098 : le message prêt remplace le texte de sa manière d'envoyer, une fois.
+  const written = writing.written;
+  if (written && written.id !== appliedId) {
+    const text = (current: ApplicationMessage): ApplicationMessage => ({
+      ...current,
+      subject: written.channel === "email" ? written.subject : "",
+      body: written.body,
+    });
+    setAppliedId(written.id);
+    setCopy(null);
+    setMessages((all) => ({
+      ...all,
+      [written.channel]: text(all[written.channel]),
+    }));
+    setProposed((all) => ({
+      ...all,
+      [written.channel]: text(all[written.channel]),
+    }));
+  }
 
   // 4. Valeurs dérivées
   const content: ApplicationContent = { channel, ...messages[channel] };
@@ -77,6 +112,15 @@ export function useMessageComposer({
   const mail = mailUrls(content);
 
   // 5. Actions
+  const copyMessage = async () => {
+    try {
+      await navigator.clipboard.writeText(content.body);
+      setCopy("done");
+    } catch {
+      setCopy("refused");
+    }
+  };
+
   const write = (change: Partial<ApplicationMessage>) =>
     setMessages((current) => ({
       ...current,
@@ -86,6 +130,7 @@ export function useMessageComposer({
   const selectChannel = (next: SendChannel) => {
     setChannel(next);
     setOpened(null);
+    setCopy(null);
     setTouched(false);
     setError(null);
   };
@@ -135,7 +180,14 @@ export function useMessageComposer({
     content,
     setRecipient: (recipient: string) => write({ recipient }),
     setSubject: (subject: string) => write({ subject }),
-    setBody: (body: string) => write({ body }),
+    setBody: (body: string) => {
+      setCopy(null);
+      write({ body });
+    },
+    copy,
+    copyMessage: () => void copyMessage(),
+    writing,
+    isEdited: isMessageEdited(channel, messages[channel], proposed[channel]),
     leaveRecipient: () => setTouched(true),
     /** Le champ vide se dit avant d'essayer ; une faute, seulement après l'avoir quitté. */
     recipientState: isRecipientOk

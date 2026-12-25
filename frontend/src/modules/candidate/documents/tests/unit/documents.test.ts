@@ -10,6 +10,7 @@ import { documentsApi } from "../../infra/api/documentsApi";
 import { DocumentsFactory } from "../../infra/repo/factory/DocumentsFactory";
 import { documentsApiRoutes } from "../../infra/repo/api-routes/documents-api-routes";
 import { chooseCvPhotoAsync } from "../../usecases/choose-cv-photo/ChooseCvPhotoAsync";
+import { downloadMyDataAsync } from "../../usecases/download-my-data/DownloadMyDataAsync";
 import { downloadCvDocumentAsync } from "../../usecases/download-cv-document/DownloadCvDocumentAsync";
 import { requestPhotoRetouchAsync } from "../../usecases/request-photo-retouch/RequestPhotoRetouchAsync";
 import { DEFAULT_CV_STYLE } from "../../models/CvStyle";
@@ -132,6 +133,17 @@ describe("Téléchargement (UC-042, UC-043)", () => {
     expect(file.url).toBe("blob:pdf");
     expect(write.downloads[0]).toMatchObject({ kind: "pdf", language: "fr" });
     expect(write.layouts).toHaveLength(0);
+  });
+});
+
+describe("Mes données (UC-107)", () => {
+  it("rend le fichier à enregistrer, sans rien envoyer", async () => {
+    const { dispatch, write } = setup();
+
+    const file = await dispatch(downloadMyDataAsync()).unwrap();
+
+    expect(file.url).toBe("blob:data");
+    expect(write.dataDownloads).toBe(1);
   });
 });
 

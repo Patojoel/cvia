@@ -4,7 +4,10 @@ import type { ErrorState } from "@/shared/errors/getErrorState";
 export type ProfileNotice =
   | {
       tone: "success";
-      id: "pages.profile.googleLinkedNotice" | "pages.profile.countryChanged";
+      id:
+        | "pages.profile.googleLinkedNotice"
+        | "pages.profile.countryChanged"
+        | "pages.profile.exportDone";
     }
   | { tone: "error"; error: Pick<ErrorState, "kind" | "code"> };
 

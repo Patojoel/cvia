@@ -28,6 +28,10 @@ import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { Tile } from "@/components/ui/tile-grid";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
+import { AlertEntryCard } from "@/modules/candidate/alerts/infra/ui/alert-entry/AlertEntryCard";
+import { FindOffersCardView } from "@/modules/candidate/job-searches/infra/ui/find-offers-card/FindOffersCardView";
+import { useFindOffersCard } from "@/modules/candidate/job-searches/infra/ui/find-offers-card/useFindOffersCard";
+import { RecentSearchesView } from "@/modules/candidate/job-searches/infra/ui/recent-searches/RecentSearchesView";
 
 import { OFFER_SOURCE_TABS } from "../../../models/offerInput";
 import { useNewOfferPage } from "./useNewOfferPage";
@@ -54,6 +58,11 @@ export function NewOfferPageView() {
   return (
     <section className="flex flex-col gap-3">
       <AppShellHero overlap />
+
+      <FindOffersCardView />
+      <RecentSearchesView />
+      <AlertEntryCard />
+      <FindOffersHeading />
 
       <Tabs
         value={page.tab}
@@ -211,4 +220,15 @@ export function NewOfferPageView() {
       </Tabs>
     </section>
   );
+}
+
+/** UC-096 : sous la recherche d'offres, ce qui existait garde son titre. */
+function FindOffersHeading() {
+  const { formatMessage } = useI18n();
+  const { isShown } = useFindOffersCard(null);
+  return isShown ? (
+    <h2 className="px-1 text-[0.9375rem] font-semibold">
+      {formatMessage({ id: "jobSearches.newOffer.haveOne" })}
+    </h2>
+  ) : null;
 }

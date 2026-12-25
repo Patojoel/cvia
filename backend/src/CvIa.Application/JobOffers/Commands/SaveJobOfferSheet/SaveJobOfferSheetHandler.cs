@@ -20,8 +20,9 @@ public sealed class SaveJobOfferSheetHandler(
         await offers.Save(offer, cancellationToken);
         if (command.Url is { } url)
         {
+            // Retrouvée par le lien donné, mais rangée sous l'adresse de la vraie page : une redirection ne se fait pas passer pour un site d'emploi.
             await readings.Put(
-                new JobOfferLinkReading(ids.NewId(), JobOfferLinks.Hash(url), url, offer.Sheet!, clock.GetUtcNow()), cancellationToken);
+                new JobOfferLinkReading(ids.NewId(), JobOfferLinks.Hash(url), command.PageUrl ?? url, offer.Sheet!, clock.GetUtcNow()), cancellationToken);
         }
 
         await commands.Send(new CompleteAiJobCommand(command.UserId, command.JobId), cancellationToken);

@@ -4,9 +4,15 @@ using CvIa.Infrastructure.Billing.Persistence;
 using CvIa.Infrastructure.Cv.Persistence;
 using CvIa.Infrastructure.Documents.Persistence;
 using CvIa.Infrastructure.Identity.Persistence;
+using CvIa.Infrastructure.JobAlerts.Persistence;
 using CvIa.Infrastructure.JobApplications.Persistence;
 using CvIa.Infrastructure.JobOffers.Persistence;
+using CvIa.Infrastructure.JobSearches.Persistence;
+using CvIa.Infrastructure.Notifications.Persistence;
+using CvIa.Infrastructure.Portfolios.Persistence;
+using CvIa.Infrastructure.Referrals.Persistence;
 using CvIa.Infrastructure.Shared.Outbox;
+using CvIa.Infrastructure.Sharing.Persistence;
 
 using Microsoft.EntityFrameworkCore;
 
@@ -17,6 +23,14 @@ public sealed class CvIaDbContext(DbContextOptions<CvIaDbContext> options) : DbC
     internal DbSet<OutboxMessageRecord> OutboxMessages => Set<OutboxMessageRecord>();
 
     internal DbSet<ProcessedEventRecord> ProcessedEvents => Set<ProcessedEventRecord>();
+
+    internal DbSet<ActivePromptVersionRecord> ActivePromptVersions => Set<ActivePromptVersionRecord>();
+
+    internal DbSet<AiCallRecord> AiCalls => Set<AiCallRecord>();
+
+    internal DbSet<AiCallResultRecord> AiCallResults => Set<AiCallResultRecord>();
+
+    internal DbSet<AiModelPriceRecord> AiModelPrices => Set<AiModelPriceRecord>();
 
     internal DbSet<CountryRecord> Countries => Set<CountryRecord>();
 
@@ -56,6 +70,8 @@ public sealed class CvIaDbContext(DbContextOptions<CvIaDbContext> options) : DbC
 
     internal DbSet<CreditEntryRecord> CreditEntries => Set<CreditEntryRecord>();
 
+    internal DbSet<CreditAdjustmentRecord> CreditAdjustments => Set<CreditAdjustmentRecord>();
+
     internal DbSet<CreditBalanceRecord> CreditBalances => Set<CreditBalanceRecord>();
 
     internal DbSet<CreditReservationRecord> CreditReservations => Set<CreditReservationRecord>();
@@ -67,6 +83,10 @@ public sealed class CvIaDbContext(DbContextOptions<CvIaDbContext> options) : DbC
     internal DbSet<BillingCountryRecord> BillingCountries => Set<BillingCountryRecord>();
 
     internal DbSet<CreditPackRecord> CreditPacks => Set<CreditPackRecord>();
+
+    internal DbSet<UsdExchangeRateRecord> UsdExchangeRates => Set<UsdExchangeRateRecord>();
+
+    internal DbSet<CreditPackNameRecord> CreditPackNames => Set<CreditPackNameRecord>();
 
     internal DbSet<PaymentMethodRecord> PaymentMethods => Set<PaymentMethodRecord>();
 
@@ -106,11 +126,19 @@ public sealed class CvIaDbContext(DbContextOptions<CvIaDbContext> options) : DbC
 
     internal DbSet<OfferAnswerRecord> OfferAnswers => Set<OfferAnswerRecord>();
 
+    internal DbSet<OfferGridRecord> OfferGrids => Set<OfferGridRecord>();
+
+    internal DbSet<TailoredCvScoreRecord> TailoredCvScores => Set<TailoredCvScoreRecord>();
+
+    internal DbSet<GlobalCvScoreRecord> GlobalCvScores => Set<GlobalCvScoreRecord>();
+
     internal DbSet<TailoredCvVersionRecord> TailoredCvVersions => Set<TailoredCvVersionRecord>();
 
     internal DbSet<CoverLetterRecord> CoverLetters => Set<CoverLetterRecord>();
 
     internal DbSet<CoverLetterVersionRecord> CoverLetterVersions => Set<CoverLetterVersionRecord>();
+
+    internal DbSet<WrittenMessageRecord> WrittenMessages => Set<WrittenMessageRecord>();
 
     internal DbSet<CvPhotoRecord> CvPhotos => Set<CvPhotoRecord>();
 
@@ -136,6 +164,10 @@ public sealed class CvIaDbContext(DbContextOptions<CvIaDbContext> options) : DbC
 
     internal DbSet<JobOfferLinkReadingRecord> JobOfferLinkReadings => Set<JobOfferLinkReadingRecord>();
 
+    internal DbSet<JobSearchRecord> JobSearches => Set<JobSearchRecord>();
+
+    internal DbSet<JobSearchResultRecord> JobSearchResults => Set<JobSearchResultRecord>();
+
     internal DbSet<JobApplicationRecord> JobApplications => Set<JobApplicationRecord>();
 
     internal DbSet<JobApplicationSendRecord> JobApplicationSends => Set<JobApplicationSendRecord>();
@@ -143,6 +175,34 @@ public sealed class CvIaDbContext(DbContextOptions<CvIaDbContext> options) : DbC
     internal DbSet<JobApplicationMessageRecord> JobApplicationMessages => Set<JobApplicationMessageRecord>();
 
     internal DbSet<JobApplicationStepRecord> JobApplicationSteps => Set<JobApplicationStepRecord>();
+
+    internal DbSet<PublicLinkRecord> PublicLinks => Set<PublicLinkRecord>();
+
+    internal DbSet<PortfolioRecord> Portfolios => Set<PortfolioRecord>();
+
+    internal DbSet<PortfolioProjectRecord> PortfolioProjects => Set<PortfolioProjectRecord>();
+
+    internal DbSet<PortfolioImageRecord> PortfolioImages => Set<PortfolioImageRecord>();
+
+    internal DbSet<ProjectDescriptionRecord> ProjectDescriptions => Set<ProjectDescriptionRecord>();
+
+    internal DbSet<ReferralCodeRecord> ReferralCodes => Set<ReferralCodeRecord>();
+
+    internal DbSet<ReferralRecord> Referrals => Set<ReferralRecord>();
+
+    internal DbSet<ReferralRewardRecord> ReferralRewards => Set<ReferralRewardRecord>();
+
+    internal DbSet<JobAlertRecord> JobAlerts => Set<JobAlertRecord>();
+
+    internal DbSet<JobAlertOfferRecord> JobAlertOffers => Set<JobAlertOfferRecord>();
+
+    internal DbSet<AlertSearchRecord> AlertSearches => Set<AlertSearchRecord>();
+
+    internal DbSet<PushSubscriptionRecord> PushSubscriptions => Set<PushSubscriptionRecord>();
+
+    internal DbSet<DailyNoticeRecord> DailyNotices => Set<DailyNoticeRecord>();
+
+    internal DbSet<DeadlineReminderOptoutRecord> DeadlineReminderOptouts => Set<DeadlineReminderOptoutRecord>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
         => modelBuilder.ApplyConfigurationsFromAssembly(typeof(CvIaDbContext).Assembly);

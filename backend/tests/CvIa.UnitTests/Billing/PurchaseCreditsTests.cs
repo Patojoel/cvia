@@ -32,6 +32,22 @@ public sealed class PurchaseCreditsTests
         Assert.Null(entry.ExpiresAt);
     }
 
+    [Theory]
+    [InlineData(30, 35, 0)]
+    [InlineData(10, 35, 20)]
+    public async Task UC076_R9_a_late_confirmation_only_adds_what_the_support_has_not_given(int corrected, int balance, int added)
+    {
+        var accounts = new InMemoryCreditAccountRepository();
+        accounts.Seed(UserId, 5 + corrected);
+        accounts.SeedEntry(new CreditEntry(Guid.CreateVersion7(), UserId, CreditEntryKind.Adjustment, corrected, Now, ExpiresAt: null, PaymentId));
+
+        var response = await new PurchaseCreditsHandler(accounts, new SequentialIdGenerator(), new FakeTimeProvider(Now))
+            .Handle(new PurchaseCreditsCommand(UserId, PaymentId, 30), TestContext.Current.CancellationToken);
+
+        Assert.Equal((balance, added), (accounts.BalanceOf(UserId), response.Credits));
+        Assert.Equal(added, accounts.Entries.Where(e => e.Kind == CreditEntryKind.Purchase).Sum(e => e.Amount));
+    }
+
     [Fact]
     public async Task S1_a_first_purchase_opens_the_credit_account()
     {

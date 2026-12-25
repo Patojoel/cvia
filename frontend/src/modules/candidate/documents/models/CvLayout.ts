@@ -16,6 +16,7 @@ export const CV_FORMATS = [
   "france",
   "canada",
   "usa",
+  "europass",
 ] as const;
 export type CvFormat = (typeof CV_FORMATS)[number];
 

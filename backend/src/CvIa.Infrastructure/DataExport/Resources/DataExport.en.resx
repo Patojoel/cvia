@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="ArchiveName" xml:space="preserve"><value>my-data-cv-ia.zip</value></data>
+  <data name="ReadmeName" xml:space="preserve"><value>README.txt</value></data>
+  <data name="DataName" xml:space="preserve"><value>my-data.json</value></data>
+  <data name="Readme" xml:space="preserve"><value>Your CV IA data, on {0}
+
+This file holds what CV IA keeps about your account. Keep it to yourself: it contains your number and your CVs.
+
+- my-data.json: your account, your CVs, your letters, your offers, your applications, your credits, your payments, your alerts and your portfolio. An empty list means that we keep nothing.
+- photos: your CV photo and its retouched version, if you have one.
+- portfolio: the pictures of your projects.
+
+Not included: the codes and tokens that protect your account, and the identity of other people.
+
+Your CVs in PDF or Word can be downloaded in the application. To erase your data, open your profile, then "Delete my account".
+</value></data>
+</root>

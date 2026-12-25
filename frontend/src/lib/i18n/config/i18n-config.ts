@@ -1,5 +1,3 @@
-import { EN_LOCALE_MESSAGE } from "../lang/en";
-import { FR_LOCALE_MESSAGE } from "../lang/fr";
 import { withFrenchSpacing } from "../french-spacing";
 import type { LanguageType, LocaleType } from "../type/LanguageType";
 
@@ -7,11 +5,6 @@ export const SUPPORTED_LANG = {
   en: "en-US",
   fr: "fr-FR",
 } as const;
-
-export const LOCALE_MESSAGES: Record<LocaleType, Record<string, string>> = {
-  [SUPPORTED_LANG.en]: EN_LOCALE_MESSAGE,
-  [SUPPORTED_LANG.fr]: withFrenchSpacing(FR_LOCALE_MESSAGE),
-};
 
 export const DEFAULT_LOCALE: LocaleType = SUPPORTED_LANG.fr;
 
@@ -33,3 +26,27 @@ export const getBrowserLocale = (): LocaleType =>
   navigator.language.toLowerCase().startsWith("en")
     ? SUPPORTED_LANG.en
     : DEFAULT_LOCALE;
+
+export type Messages = Record<string, string>;
+
+/** Les textes d'une langue, téléchargés seulement quand elle sert (premier chargement allégé). */
+export const loadMessages = async (locale: LocaleType): Promise<Messages> =>
+  locale === SUPPORTED_LANG.en
+    ? (await import("../lang/en")).EN_LOCALE_MESSAGE
+    : withFrenchSpacing((await import("../lang/fr")).FR_LOCALE_MESSAGE);
+
+/**
+ * Changer de langue sans écran vide : l'ancienne reste affichée jusqu'à
+ * l'arrivée des textes, et seule la dernière demande s'applique.
+ */
+export const createLanguageSwitcher = <TMessages>(
+  load: (locale: LocaleType) => Promise<TMessages>,
+  apply: (locale: LocaleType, messages: TMessages) => void,
+) => {
+  let latest = 0;
+  return async (locale: LocaleType): Promise<void> => {
+    const request = ++latest;
+    const messages = await load(locale);
+    if (request === latest) apply(locale, messages);
+  };
+};

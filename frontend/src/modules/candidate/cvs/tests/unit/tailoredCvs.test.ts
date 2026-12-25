@@ -8,7 +8,6 @@ import {
   canAffordTailor,
   hasCvForOffer,
   isTailoredTitleValid,
-  scoreGain,
   TAILORED_POLL_MS,
   tailoredPollingInterval,
   type TailoredCv,
@@ -28,14 +27,12 @@ import {
 const tailored = (overrides: Partial<TailoredCv> = {}): TailoredCv => ({
   id: "cv-1",
   offerId: "offer-1",
+  isTranslation: false,
   title: "Comptable · Sotrac",
   status: "ready",
   errorCode: null,
   document: emptyCvDocument(),
   language: "fr",
-  scoreBefore: 40,
-  scoreAfter: 75,
-  missing: ["fiscalité"],
   steps: [],
   original: null,
   changes: [],
@@ -47,6 +44,8 @@ const tailored = (overrides: Partial<TailoredCv> = {}): TailoredCv => ({
 const card = (overrides: Partial<TailoredCvCard> = {}): TailoredCvCard => ({
   id: "cv-1",
   offerId: "offer-1",
+  language: "fr",
+  isTranslation: false,
   title: "Comptable · Sotrac",
   status: "ready",
   scoreAfter: 75,
@@ -87,12 +86,6 @@ describe("CV adapté : règles (UC-060, UC-061)", () => {
     expect(canAffordTailor(3)).toBe(true);
     expect(canAffordTailor(2)).toBe(false);
     expect(canAffordTailor(undefined)).toBe(false);
-  });
-
-  it("le gain de score n'est jamais négatif", () => {
-    expect(scoreGain({ scoreBefore: 40, scoreAfter: 75 })).toBe(35);
-    expect(scoreGain({ scoreBefore: 80, scoreAfter: 70 })).toBe(0);
-    expect(scoreGain({ scoreBefore: null, scoreAfter: null })).toBe(0);
   });
 
   it("UC-061 R2 : un nom de 1 à 60 caractères, bords ignorés", () => {
@@ -197,14 +190,34 @@ describe("Étiquette et récents des CV adaptés", () => {
   const card = (id: string, day: string): TailoredCvCard => ({
     id,
     offerId: `offer-${id}`,
+    language: "fr",
+    isTranslation: false,
     title: id,
     status: "ready",
     scoreAfter: 80,
     createdAt: `2026-12-${day}T10:00:00Z`,
   });
 
+  it("UC-094 R9 : un CV prêt sans score dit « à venir », jamais 0", () => {
+    const pending = {
+      status: "ready",
+      scoreAfter: null,
+      offerId: "offer-1",
+      language: "fr",
+    } as const;
+
+    expect(tailoredCvBadge(pending)).toEqual({
+      kind: "pending",
+      tone: "neutral",
+    });
+  });
+
   it("dit la préparation, l'échec ou le score", () => {
-    const base = { scoreAfter: 84 };
+    const base = {
+      scoreAfter: 84,
+      offerId: "offer-1",
+      language: "fr",
+    } as const;
 
     expect(tailoredCvBadge({ ...base, status: "generating" })).toEqual({
       kind: "generating",

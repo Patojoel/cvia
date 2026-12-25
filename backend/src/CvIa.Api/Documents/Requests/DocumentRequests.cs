@@ -10,7 +10,7 @@ public sealed record SaveCvLayoutRequest
     [MaxLength(20)]
     public required string Template { get; init; }
 
-    /// <summary>africa_fr, africa_en, france, canada ou usa.</summary>
+    /// <summary>africa_fr, africa_en, france, canada, usa ou europass.</summary>
     [Required]
     [MaxLength(20)]
     public required string Format { get; init; }
@@ -57,7 +57,7 @@ public sealed record SaveCvStyleRequest
 
 /// <summary>UC-041 à UC-043 : la mise en page demandée. Modèle ou format inconnu : 422.</summary>
 /// <param name="Template">classic, modern, compact ou elegant.</param>
-/// <param name="Format">africa_fr, africa_en, france, canada ou usa.</param>
+/// <param name="Format">africa_fr, africa_en, france, canada, usa ou europass.</param>
 /// <param name="ShowPhoto">Montrer la photo, si le format le permet.</param>
 /// <param name="Language">Langue des titres des sections : fr ou en.</param>
 public sealed record CvDocumentRequest(

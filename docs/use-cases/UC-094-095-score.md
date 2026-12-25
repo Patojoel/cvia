@@ -1,6 +1,6 @@
 # UC-094 et UC-095 : un score juste, calculé sur de vraies preuves
 
-**Statut** : métier et écrans validés par le user le 2026-12-25 (maquettes 1 à 6). Mode light.
+**Statut** : terminé le 2026-12-25 (back et front, mode light). Métier et écrans validés par le user le même jour (maquettes 1 à 6).
 **Module** : `JobOffers` (UC-094) et `Cv` (UC-095). **Remplace** le calcul de UC-054 (score face à une offre) et celui de UC-035 (score du CV global).
 **Demande du user (2026-12-25)** : « le score n'est vraiment pas bien calculé, l'IA doit vraiment bien calculer cela, même pour le CV adapté, en fonction des vraies informations ».
 **Coût en crédits** : gratuit. **Périmètre critique** : oui (sortie IA, texte d'offre non fiable, contenu du CV envoyé à un fournisseur).

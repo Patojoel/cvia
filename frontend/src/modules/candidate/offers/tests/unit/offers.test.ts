@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { api } from "@/app/store/api";
 import HttpException from "@/shared/exceptions/HttpException";
 import { createTestStore } from "@/shared/test-utils/createTestStore";
 
@@ -12,7 +11,6 @@ import {
 import {
   filledSheetRows,
   isDeadlinePassed,
-  matchLevel,
   offerPollingInterval,
   offerEmployer,
   OFFER_POLL_MS,
@@ -57,6 +55,7 @@ const offer = (overrides: Partial<JobOffer> = {}): JobOffer => ({
   sheet,
   version: 1,
   createdAt: "2026-12-23T09:00:00Z",
+  adUrl: null,
   ...overrides,
 });
 
@@ -217,6 +216,24 @@ describe("UC-050 R7 : la lecture en tâche de fond", () => {
     expect(converted.sheet?.contractType).toBe("other");
     expect(converted.sheet?.language).toBe("fr");
   });
+
+  it("UC-096 R7 : garde la page de l'annonce en https seulement", () => {
+    const dto = (url: string): JobOfferApiDto => ({
+      id: "offer-1",
+      source: "search",
+      status: "ready",
+      errorCode: null,
+      sheet: { ...sheet, contact: { email: "", phone: "", url } },
+      version: 1,
+      createdAt: "2026-12-23T09:00:00Z",
+    });
+
+    const converted = OffersFactory.fromApi(dto("https://exemple.cm/a"));
+
+    expect(converted.source).toBe("search");
+    expect(converted.adUrl).toBe("https://exemple.cm/a");
+    expect(OffersFactory.fromApi(dto("javascript:alert(1)")).adUrl).toBeNull();
+  });
 });
 
 describe("UC-053 : la fiche", () => {
@@ -258,20 +275,14 @@ describe("UC-053 : la fiche", () => {
     expect(linesOf(" a \n\nb")).toEqual(["a", "b"]);
   });
 
-  it("R2, UC-054 R2 : une correction relit la fiche et le score", async () => {
+  it("R2 : une correction relit la fiche", async () => {
     const read = new FakeOffersReadGateway();
     read.offers.set("offer-1", offer());
-    read.matches.set("offer-1", {
-      score: 63,
-      present: ["Sage"],
-      missing: ["SAP"],
-    });
     const store = createTestStore({
       candidate: { offers: { offersReadGateway: read } },
     });
     store.dispatch(offersApi.endpoints.getMyJobOffer.initiate("offer-1"));
-    store.dispatch(offersApi.endpoints.getMyJobOfferMatch.initiate("offer-1"));
-    await vi.waitFor(() => expect(read.calls).toEqual({ offer: 1, match: 1 }));
+    await vi.waitFor(() => expect(read.calls.offer).toBe(1));
 
     await store
       .dispatch(
@@ -284,42 +295,6 @@ describe("UC-053 : la fiche", () => {
       )
       .unwrap();
 
-    await vi.waitFor(() => expect(read.calls).toEqual({ offer: 2, match: 2 }));
-  });
-});
-
-describe("UC-054 : le score de correspondance", () => {
-  it("R1 : le niveau suit le score", () => {
-    expect(matchLevel(84)).toBe("high");
-    expect(matchLevel(63)).toBe("medium");
-    expect(matchLevel(10)).toBe("low");
-  });
-
-  it("R2 : un changement du CV global relit le score", async () => {
-    const read = new FakeOffersReadGateway();
-    read.matches.set("offer-1", { score: 63, present: [], missing: [] });
-    const store = createTestStore({
-      candidate: { offers: { offersReadGateway: read } },
-    });
-    store.dispatch(offersApi.endpoints.getMyJobOfferMatch.initiate("offer-1"));
-    await vi.waitFor(() => expect(read.calls.match).toBe(1));
-
-    store.dispatch(api.util.invalidateTags([{ type: "GlobalCv", id: "MINE" }]));
-
-    await vi.waitFor(() => expect(read.calls.match).toBe(2));
-  });
-
-  it("R3 : sans CV global, l'erreur porte le code qui fait proposer de le créer", async () => {
-    const read = new FakeOffersReadGateway();
-    read.hasGlobalCv = false;
-    const store = createTestStore({
-      candidate: { offers: { offersReadGateway: read } },
-    });
-
-    const result = await store.dispatch(
-      offersApi.endpoints.getMyJobOfferMatch.initiate("offer-1"),
-    );
-
-    expect(result.error).toMatchObject({ code: "GLOBAL_CV_NOT_FOUND" });
+    await vi.waitFor(() => expect(read.calls.offer).toBe(2));
   });
 });

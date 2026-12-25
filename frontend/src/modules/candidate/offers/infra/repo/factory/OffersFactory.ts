@@ -4,19 +4,18 @@ import {
   CONTRACT_TYPES,
   type ContractType,
   type JobOffer,
-  type JobOfferMatch,
   type JobOfferSheet,
   type JobOfferSource,
   type JobOfferStatus,
 } from "../../../models/JobOffer";
 import { linesOf } from "../../../models/offerInput";
+import { httpsUrl } from "../../../../job-searches/models/JobSearch";
 import type { CorrectJobOfferSheetCommand } from "../../../usecases/correct-job-offer-sheet/CorrectJobOfferSheetCommand";
 import type { CorrectJobOfferSheetResponse } from "../../../usecases/correct-job-offer-sheet/CorrectJobOfferSheetResponse";
 
 type Schemas = components["schemas"];
 export type JobOfferApiDto = Schemas["JobOfferReadModel"];
 export type JobOfferSheetApiDto = Schemas["JobOfferSheet"];
-export type JobOfferMatchApiDto = Schemas["JobOfferMatchResult"];
 export type SubmitJobOfferApiDto = Schemas["SubmitJobOfferResponse"];
 export type SubmitJobOfferTextApiRequest = Schemas["SubmitJobOfferTextRequest"];
 export type SubmitJobOfferLinkApiRequest = Schemas["SubmitJobOfferLinkRequest"];
@@ -39,7 +38,7 @@ export interface OfferSheetFormValues {
   deadline: string;
 }
 
-const SOURCES: readonly JobOfferSource[] = ["text", "image", "link"];
+const SOURCES: readonly JobOfferSource[] = ["text", "image", "link", "search"];
 const STATUSES: readonly JobOfferStatus[] = ["reading", "ready", "failed"];
 
 /** Toutes les conversions du module ; une valeur inconnue de l'API devient une valeur sûre. */
@@ -53,6 +52,8 @@ export const OffersFactory = {
       sheet: dto.sheet ? OffersFactory.sheetFromApi(dto.sheet) : null,
       version: dto.version,
       createdAt: dto.createdAt,
+      // L'adresse vient d'Internet : un lien seulement en https.
+      adUrl: httpsUrl(dto.sheet?.contact?.url),
     };
   },
 
@@ -70,14 +71,6 @@ export const OffersFactory = {
       experience: dto.experience,
       language: dto.language === "en" ? "en" : "fr",
       deadline: dto.deadline,
-    };
-  },
-
-  matchFromApi(dto: JobOfferMatchApiDto): JobOfferMatch {
-    return {
-      score: dto.score,
-      present: [...dto.present],
-      missing: [...dto.missing],
     };
   },
 

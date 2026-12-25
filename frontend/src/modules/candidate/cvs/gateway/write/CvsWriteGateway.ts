@@ -3,6 +3,7 @@ import type { EditGlobalCvCommand } from "../../usecases/edit-global-cv/EditGlob
 import type { EditGlobalCvResponse } from "../../usecases/edit-global-cv/EditGlobalCvResponse";
 import type { RequestCvImprovementCommand } from "../../usecases/request-cv-improvement/RequestCvImprovementCommand";
 import type { RequestCvImprovementResponse } from "../../usecases/request-cv-improvement/RequestCvImprovementResponse";
+import type { RequestGlobalCvScoreResponse } from "../../usecases/request-global-cv-score/RequestGlobalCvScoreResponse";
 import type { RewriteTextCommand } from "../../usecases/rewrite-text/RewriteTextCommand";
 import type { SaveCvDraftCommand } from "../../usecases/save-cv-draft/SaveCvDraftCommand";
 import type { AiJobStartedResponse } from "../../usecases/start-cv-import/AiJobStartedResponse";
@@ -11,6 +12,8 @@ import type { TranscribeAudioCommand } from "../../usecases/transcribe-audio/Tra
 
 /** Port d'écriture du module CV : `HttpCvsWriteGateway`, ou un fake en test. */
 export interface CvsWriteGateway {
+  /** UC-095 : gratuit, limité par jour. */
+  requestGlobalCvScore(): Promise<RequestGlobalCvScoreResponse>;
   saveCvDraft(command: SaveCvDraftCommand): Promise<void>;
   /** UC-038 : gratuit, sans IA ; l'id vient du front. */
   createGlobalCv(command: CreateGlobalCvCommand): Promise<void>;

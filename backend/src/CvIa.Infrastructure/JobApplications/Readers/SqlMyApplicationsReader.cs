@@ -8,7 +8,7 @@ namespace CvIa.Infrastructure.JobApplications.Readers;
 /// <summary>UC-091 : SQL pur paramétré, chaque table filtrée par le compte du jeton, 100 lignes au plus.</summary>
 internal sealed class SqlMyApplicationsReader(CvIaDbContext db) : IMyApplicationsReader
 {
-    /// <summary>R1 : le CV adapté prêt le plus récent de chaque offre sans candidature.</summary>
+    /// <summary>R1 : le CV adapté prêt le plus récent de chaque offre sans candidature, dans la langue de l'offre s'il existe (UC-097).</summary>
     public async Task<IReadOnlyList<ApplicationToSend>> ToSend(Guid userId, CancellationToken cancellationToken)
     {
         var rows = await db.Database.SqlQuery<ToSendRow>($"""
@@ -18,9 +18,10 @@ internal sealed class SqlMyApplicationsReader(CvIaDbContext db) : IMyApplication
                 SELECT DISTINCT ON (t.offer_id) t.offer_id, t.id, t.created_at
                 FROM tailored_cvs t
                 JOIN tailored_cv_contents c ON c.tailored_cv_id = t.id AND c.user_id = {userId}
+                JOIN job_offer_sheets f ON f.offer_id = t.offer_id AND f.user_id = {userId}
                 WHERE t.user_id = {userId}
                   AND NOT EXISTS (SELECT 1 FROM job_applications a WHERE a.user_id = {userId} AND a.offer_id = t.offer_id)
-                ORDER BY t.offer_id, t.created_at DESC
+                ORDER BY t.offer_id, (c.language = f.sheet->>'language') DESC NULLS LAST, t.created_at DESC
             ) latest
             JOIN job_offer_sheets s ON s.offer_id = latest.offer_id AND s.user_id = {userId}
             ORDER BY latest.created_at DESC

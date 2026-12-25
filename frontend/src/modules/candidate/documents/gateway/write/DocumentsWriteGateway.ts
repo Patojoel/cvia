@@ -1,6 +1,7 @@
 import type { ChooseCvPhotoCommand } from "../../usecases/choose-cv-photo/ChooseCvPhotoCommand";
 import type { DownloadCvDocumentCommand } from "../../usecases/download-cv-document/DownloadCvDocumentCommand";
 import type { DownloadCvDocumentResponse } from "../../usecases/download-cv-document/DownloadCvDocumentResponse";
+import type { DownloadMyDataResponse } from "../../usecases/download-my-data/DownloadMyDataResponse";
 import type { RequestPhotoRetouchCommand } from "../../usecases/request-photo-retouch/RequestPhotoRetouchCommand";
 import type { RequestPhotoRetouchResponse } from "../../usecases/request-photo-retouch/RequestPhotoRetouchResponse";
 import type { SaveCvLayoutCommand } from "../../usecases/save-cv-layout/SaveCvLayoutCommand";
@@ -24,4 +25,6 @@ export interface DocumentsWriteGateway {
   downloadCvDocument(
     command: DownloadCvDocumentCommand,
   ): Promise<DownloadCvDocumentResponse>;
+  /** UC-107 : tout ce que le service garde sur le compte, 5 fois par heure au plus. */
+  downloadMyData(): Promise<DownloadMyDataResponse>;
 }

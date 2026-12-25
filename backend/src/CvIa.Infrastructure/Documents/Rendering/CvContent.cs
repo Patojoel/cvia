@@ -24,21 +24,45 @@ internal sealed record CvContent(string FullName, string Headline, IReadOnlyList
         var contact = new[] { identity.Phone, identity.Email, identity.City }.Where(HasText).ToList();
         var present = titles["Present"];
 
+        var isEuropass = printable.Order == CvSectionOrder.Europass;
+
         var sections = new List<CvSection>();
-        Add(sections, titles[printable.SummaryTitle == CvSummaryTitle.Summary ? "Summary" : "Profile"],
-            HasText(cv.Summary) ? [Paragraph(cv.Summary)] : []);
+        if (isEuropass)
+        {
+            AddPersonalDetails();
+        }
+
+        Add(sections, titles[printable.SummaryTitle.ToString()], HasText(cv.Summary) ? [Paragraph(cv.Summary)] : []);
         Add(sections, titles["Experience"], [.. cv.Experiences.Select(e => new CvEntry(
             e.Title, Join(e.Company, e.City), Period(e.Start, e.End, present, titles.Culture), "", [.. e.Missions.Where(HasText)]))]);
         Add(sections, titles["Education"], [.. cv.Educations.Select(e => new CvEntry(e.Degree, Join(e.School, e.City), e.Year, "", []))]);
+        if (isEuropass)
+        {
+            AddLanguages(titles["LanguageSkills"]);
+        }
+
         AddItems(sections, titles["Skills"], cv.Skills, side: true);
-        AddItems(sections, titles["Languages"], [.. cv.Languages.Select(l => HasText(l.Level) ? $"{l.Name} ({l.Level})" : l.Name)], side: true);
+        if (!isEuropass)
+        {
+            AddLanguages(titles["Languages"]);
+        }
+
         Add(sections, titles["Projects"], [.. cv.Projects.Select(p => new CvEntry(p.Name, "", "", p.Description, []))]);
         Add(sections, titles["Volunteering"], [.. cv.Volunteering.Select(v => new CvEntry(v.Role, v.Organization, "", v.Description, []))]);
-        AddItems(sections, titles["PersonalDetails"], PersonalDetails(identity, titles), side: true);
+        if (!isEuropass)
+        {
+            AddPersonalDetails();
+        }
+
         AddItems(sections, titles["Interests"], cv.Interests, side: true);
         Add(sections, titles["Referees"], [.. cv.Referees.Select(r => new CvEntry(r.Name, Join(r.Role, r.Organization), "", r.Contact, []))]);
 
         return new CvContent(identity.FullName, identity.Headline, contact, sections);
+
+        void AddPersonalDetails() => AddItems(sections, titles["PersonalDetails"], PersonalDetails(identity, titles), side: true);
+
+        void AddLanguages(string title) =>
+            AddItems(sections, title, [.. cv.Languages.Select(l => HasText(l.Level) ? $"{l.Name} ({l.Level})" : l.Name)], side: true);
     }
 
     private static List<string> PersonalDetails(CvIdentity identity, CvTitles titles)

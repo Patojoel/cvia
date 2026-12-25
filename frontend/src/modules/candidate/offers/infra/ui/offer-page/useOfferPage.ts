@@ -40,7 +40,9 @@ export function useOfferPage() {
       ? "link"
       : offer?.source === "image"
         ? "capture"
-        : "text";
+        : offer?.source === "search"
+          ? null
+          : "text";
 
   // 7. Contrat rendu à la vue
   return {

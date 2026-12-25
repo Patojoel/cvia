@@ -3,7 +3,6 @@ import {
   ChevronRightIcon,
   DownloadIcon,
   LayoutTemplateIcon,
-  LightbulbIcon,
   PencilIcon,
   PencilLineIcon,
   Trash2Icon,
@@ -16,18 +15,9 @@ import {
   AppShellHero,
   headerButtonClassName,
 } from "@/components/app-shell";
-import { Busy } from "@/components/feedback/Busy";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { ListGroup, listRowClassName } from "@/components/ui/list-group";
-import {
-  Popover,
-  PopoverContent,
-  PopoverDescription,
-  PopoverTitle,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import { Progress } from "@/components/ui/progress";
 import {
   Sheet,
   SheetContent,
@@ -37,16 +27,21 @@ import {
 } from "@/components/ui/sheet";
 import { Tile, TileGrid } from "@/components/ui/tile-grid";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
+import { ShareLinkView } from "@/modules/candidate/sharing/infra/ui/share-link/ShareLinkView";
 import { CvPaper } from "@/modules/candidate/documents/infra/ui/components/CvPaper";
 import { cn } from "@/shared/lib/utils";
 
 import type { GlobalCv } from "../../../../models/GlobalCv";
 import { useCvOverview, type CvOverviewBehavior } from "./useCvOverview";
+import { PartRow } from "../../score/components/PartRow";
+import { ScoreNotice } from "../../score/components/ScoreNotice";
+import { ScoreNumber } from "../../score/components/ScoreNumber";
+import { TranslateCvView } from "../../translate-cv/TranslateCvView";
 import { UpdateTailoredCvsSheetView } from "../../update-tailored-cvs/UpdateTailoredCvsSheetView";
 
 /**
- * E08 : le CV global enregistré. L'aperçu, le nom et le score, les actions en
- * tuiles, puis une ligne par section, qui s'ouvre dans l'éditeur.
+ * E08, UC-095 : le CV global enregistré. La note, ce qui est à reprendre et le
+ * détail, puis l'aperçu, les actions en tuiles et une ligne par section.
  */
 export function CvOverviewView({ globalCv }: { globalCv: GlobalCv }) {
   const { formatMessage } = useI18n();
@@ -65,7 +60,15 @@ export function CvOverviewView({ globalCv }: { globalCv: GlobalCv }) {
         </button>
       </AppShellHeaderAction>
 
-      <AppShellHero overlap />
+      <AppShellHero overlap>
+        <ScoreNumber
+          value={cv.score.value}
+          caption={formatMessage({
+            id: "score.cv.caption",
+            values: { count: cv.weaknesses.length },
+          })}
+        />
+      </AppShellHero>
 
       {cv.savedNotice && (
         <p
@@ -83,6 +86,16 @@ export function CvOverviewView({ globalCv }: { globalCv: GlobalCv }) {
         </div>
 
         <div className="flex min-w-0 flex-col gap-3">
+          <ScoreNotice
+            phase={cv.score.phase}
+            value={cv.score.value}
+            subject="cv"
+            retry={cv.score.retry}
+            isRetrying={cv.score.isRetrying}
+          />
+          <ToFix cv={cv} />
+          <Detail cv={cv} />
+
           <section className="surface flex gap-3 p-3">
             <button
               type="button"
@@ -107,28 +120,6 @@ export function CvOverviewView({ globalCv }: { globalCv: GlobalCv }) {
                   })}
                 </p>
               </div>
-              <Busy busy={cv.isRescoring} className="flex flex-col gap-1.5">
-                <p className="flex items-baseline justify-between">
-                  <span className="text-[0.8125rem] text-muted-foreground">
-                    {formatMessage({ id: "cvs.overview.scoreLabel" })}
-                  </span>
-                  <span
-                    className="text-lg font-semibold tabular-nums"
-                    aria-live="polite"
-                  >
-                    {formatMessage({
-                      id: "cvs.score",
-                      values: { score: cv.score.value },
-                    })}
-                  </span>
-                </p>
-                <Progress
-                  value={cv.score.value}
-                  tone={cv.scoreTone}
-                  aria-label={formatMessage({ id: "cvs.overview.scoreLabel" })}
-                />
-              </Busy>
-              {cv.advice.length > 0 && <ScoreAdvice cv={cv} />}
             </div>
           </section>
 
@@ -160,6 +151,10 @@ export function CvOverviewView({ globalCv }: { globalCv: GlobalCv }) {
               onClick={cv.improve?.start}
             />
           </TileGrid>
+
+          <ShareLinkView page={{ kind: "cv", tailoredCvId: null }} />
+
+          <TranslateCvView sourceCvId={null} language={cv.language} />
 
           <ListGroup title={formatMessage({ id: "cvs.overview.content" })}>
             {cv.rows.map((row) => (
@@ -204,10 +199,16 @@ export function CvOverviewView({ globalCv }: { globalCv: GlobalCv }) {
             type="button"
             size="lg"
             className="flex-1 md:flex-none md:px-8"
-            onClick={cv.openLayout}
+            onClick={cv.fix ?? cv.openLayout}
           >
-            <DownloadIcon aria-hidden="true" />
-            {formatMessage({ id: "documents.actions.download" })}
+            {cv.fix ? (
+              <PencilIcon aria-hidden="true" />
+            ) : (
+              <DownloadIcon aria-hidden="true" />
+            )}
+            {formatMessage({
+              id: cv.fix ? "score.cv.fixButton" : "documents.actions.download",
+            })}
           </Button>
         </div>
       </AppShellActionBar>
@@ -218,79 +219,70 @@ export function CvOverviewView({ globalCv }: { globalCv: GlobalCv }) {
   );
 }
 
-/** Les conseils du score, dans une bulle à côté du score (tant qu'il n'est pas à 100). */
-function ScoreAdvice({ cv }: { cv: CvOverviewBehavior }) {
+/** R12, R13 : chaque ligne faible, pourquoi, et un toucher pour la corriger. */
+function ToFix({ cv }: { cv: CvOverviewBehavior }) {
   const { formatMessage } = useI18n();
+  if (cv.weaknesses.length === 0) return null;
   return (
-    <Popover>
-      <PopoverTrigger
-        render={
-          <Button
-            type="button"
-            className="bg-highlight/25 text-warning hover:bg-highlight/35"
-          />
-        }
-      >
-        <LightbulbIcon aria-hidden="true" />
-        {formatMessage({
-          id: "cvs.overview.adviceButton",
-          values: { count: cv.advice.length },
-        })}
-      </PopoverTrigger>
-      <PopoverContent>
-        <PopoverTitle>
-          {formatMessage({ id: "cvs.overview.tips" })}
-        </PopoverTitle>
-        <PopoverDescription>
-          {formatMessage({ id: "cvs.overview.adviceText" })}
-        </PopoverDescription>
-        <ul className="flex flex-col">
-          {cv.advice.map((advice) => (
-            <li
-              key={advice.tip}
-              className="flex flex-col gap-2 border-t py-3 first:border-t-0 first:pt-0"
+    // Le titre est dans la carte : au-dessus, il tomberait sur le bleu de l'en-tête.
+    <section className="surface overflow-hidden pt-3">
+      <h2 className="px-3 pb-1 text-base font-semibold">
+        {formatMessage({ id: "score.cv.toFix" })}
+      </h2>
+      <ul>
+        {cv.weaknesses.map((weakness) => (
+          <li key={weakness.key} className="not-last:border-b">
+            <button
+              type="button"
+              className={listRowClassName}
+              onClick={weakness.open}
             >
-              <span className="flex items-start gap-2">
-                <LightbulbIcon
-                  className="mt-0.5 size-5 shrink-0 text-muted-foreground"
-                  aria-hidden="true"
-                />
-                {formatMessage({ id: `cvs.tips.${advice.tip}` })}
-              </span>
-              {(advice.edit || advice.improve) && (
-                <span className="ml-7 flex flex-wrap gap-2">
-                  {advice.edit && (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      className="h-11"
-                      onClick={advice.edit}
-                    >
-                      <PencilIcon aria-hidden="true" />
-                      {formatMessage({ id: "cvs.overview.adviceEdit" })}
-                    </Button>
-                  )}
-                  {advice.improve && (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      className="h-11"
-                      onClick={advice.improve.start}
-                    >
-                      <PencilLineIcon aria-hidden="true" />
-                      {formatMessage({
-                        id: "cvs.improve.sectionButton",
-                        values: { credits: advice.improve.credits },
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="text-[0.9375rem] font-medium break-words">
+                  {weakness.text
+                    ? formatMessage({
+                        id: "score.row.quote",
+                        values: { text: weakness.text },
+                      })
+                    : formatMessage({
+                        id: `score.weak.${weakness.code}.title`,
                       })}
-                    </Button>
-                  )}
                 </span>
-              )}
-            </li>
-          ))}
-        </ul>
-      </PopoverContent>
-    </Popover>
+                <span className="text-[0.8125rem] text-muted-foreground">
+                  {formatMessage({ id: `score.weak.${weakness.code}.text` })}
+                </span>
+              </span>
+              <ChevronRightIcon
+                className="size-5 shrink-0 text-muted-foreground"
+                aria-hidden="true"
+              />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function Detail({ cv }: { cv: CvOverviewBehavior }) {
+  const { formatMessage } = useI18n();
+  if (cv.parts.length === 0) return null;
+  return (
+    <section className="surface px-3 pt-3 pb-1">
+      <h2 className="text-base font-semibold">
+        {formatMessage({ id: "score.cv.detail" })}
+      </h2>
+      <ul>
+        {cv.parts.map((part) => (
+          <PartRow
+            key={part.code}
+            label={formatMessage({ id: `score.cvPart.${part.code}` })}
+            points={part.points}
+            max={part.max}
+          />
+        ))}
+      </ul>
+    </section>
   );
 }
 

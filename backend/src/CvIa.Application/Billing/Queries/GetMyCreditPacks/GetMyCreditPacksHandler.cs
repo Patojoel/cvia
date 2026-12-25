@@ -12,6 +12,6 @@ public sealed class GetMyCreditPacksHandler(IQueryDispatcher queries, ICreditPac
     public async Task<CreditPacksReadModel> Handle(GetMyCreditPacksQuery query, CancellationToken cancellationToken)
     {
         var me = await queries.Send(new GetMeQuery(query.UserId), cancellationToken);
-        return await reader.ForCountry(me.CountryCode, cancellationToken);
+        return await reader.ForCountry(me.CountryCode, me.UiLanguage, cancellationToken);
     }
 }

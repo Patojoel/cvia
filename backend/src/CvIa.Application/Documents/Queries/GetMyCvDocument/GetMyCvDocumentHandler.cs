@@ -28,14 +28,15 @@ public sealed class GetMyCvDocumentHandler(
             : await sources.Find(query.UserId, cancellationToken) ?? throw new GlobalCvNotFound();
 
         var style = await styles.Find(query.UserId, cancellationToken) ?? CvStyleSettings.Default;
-        var printable = CvFormats.Apply(source.Document, query.Format, query.ShowPhoto, source.Photo is not null);
+        var document = query.Public is { } view ? CvPrivacy.ForPublic(source.Document, view.ShowsPhone) : source.Document;
+        var printable = CvFormats.Apply(document, query.Format, query.ShowPhoto, source.Photo is not null);
         var rendering = new CvRendering(printable, printable.ShowsPhoto ? source.Photo : null, query.Template, query.Language == "en" ? "en" : "fr", style);
         var name = FileName(source.Document.Identity.FullName);
         return query.Kind switch
         {
-            CvFileKind.Pdf => new CvFileReadModel(renderer.Pdf(rendering), CvFiles.Pdf, $"{name}.pdf"),
-            CvFileKind.Docx => new CvFileReadModel(renderer.Word(rendering), CvFiles.Docx, $"{name}.docx"),
-            _ => new CvFileReadModel(renderer.Preview(rendering), CvFiles.Png, $"{name}.png"),
+            CvFileKind.Pdf => new CvFileReadModel(await renderer.Pdf(rendering, cancellationToken), CvFiles.Pdf, $"{name}.pdf"),
+            CvFileKind.Docx => new CvFileReadModel(await renderer.Word(rendering, cancellationToken), CvFiles.Docx, $"{name}.docx"),
+            _ => new CvFileReadModel(await renderer.Preview(rendering, cancellationToken), CvFiles.Png, $"{name}.png"),
         };
     }
 

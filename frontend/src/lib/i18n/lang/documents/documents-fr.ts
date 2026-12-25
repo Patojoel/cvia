@@ -166,4 +166,9 @@ export const documentsFrLang = {
     "Ce réglage n'existe pas. Rechargez la page et réessayez.",
   "documents.errors.CV_COLOR_UNREADABLE":
     "Cette couleur ne se lit pas assez sur le fond. Choisissez-en une plus foncée ou plus claire.",
+  "documents.formats.europass.name": "Europass",
+  "documents.formats.europass.hint":
+    "Ordre européen, langues mises en avant, photo facultative",
+  "documents.errors.AI_TOO_MANY_REJECTIONS":
+    "Trop de demandes refusées aujourd'hui. Aucun crédit n'a été pris. Réessayez demain.",
 } as const;

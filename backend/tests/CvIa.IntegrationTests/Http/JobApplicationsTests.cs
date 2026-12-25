@@ -3,9 +3,11 @@ using System.Text;
 using System.Text.Json;
 
 using CvIa.Application.Cv;
+using CvIa.Application.Cv.Ports;
 using CvIa.Application.Identity.Ports;
 using CvIa.Domain.Cv;
 using CvIa.Infrastructure.Ai.Jobs;
+using CvIa.Infrastructure.Cv.Assistant;
 using CvIa.Infrastructure.Cv.Persistence;
 using CvIa.Infrastructure.Identity.Deletion;
 using CvIa.Infrastructure.Identity.Persistence;
@@ -70,6 +72,8 @@ public sealed class JobApplicationsTests(PostgresFixture postgres) : IAsyncLifet
             services.AddSingleton<IOtpSender>(_otp);
             services.RemoveAll<TimeProvider>();
             services.AddSingleton<TimeProvider>(_time);
+            services.RemoveAll<ICvAssistant>();
+            services.AddSingleton(_ => InterruptibleCvAssistant.Around(new ScriptedCvAssistant()));
             services.RemoveAll<IHostedService>();
         });
     }
@@ -314,6 +318,56 @@ public sealed class JobApplicationsTests(PostgresFixture postgres) : IAsyncLifet
     }
 
     [Fact]
+    public async Task UC098_an_email_is_written_for_1_credit_then_offered_when_applying()
+    {
+        var access = await SignUpWithGlobalCv();
+        var cvId = await ReadyTailoredCv(access);
+        var offerId = (await List(access)).GetProperty("toSend")[0].GetProperty("offerId").GetGuid();
+        var (id, balance) = (Guid.CreateVersion7(), await Balance(access));
+
+        using var requested = await Write(access, offerId, id, cvId);
+        Assert.Equal(HttpStatusCode.Accepted, requested.StatusCode);
+        Assert.Equal($"/api/v1/me/written-messages/{id}", requested.Headers.Location!.ToString());
+        using var again = await Write(access, offerId, id, cvId);
+        Assert.Equal((await Body(requested)).GetProperty("jobId").GetGuid(), (await Body(again)).GetProperty("jobId").GetGuid());
+        Assert.Equal(balance - 1, await Balance(access));
+        Assert.Equal("writing", (await Read(access, $"/api/v1/me/written-messages/{id}")).GetProperty("status").GetString());
+
+        Assert.Equal(1, await RunJobs());
+
+        var message = await Read(access, $"/api/v1/me/written-messages/{id}");
+        Assert.Equal("ready", message.GetProperty("status").GetString());
+        var body = message.GetProperty("body").GetString()!;
+        Assert.Contains("Awa Ngono", body, StringComparison.Ordinal);
+        var draft = await Read(access, $"/api/v1/me/job-offers/{offerId}/application-draft?tailoredCvId={cvId}");
+        Assert.Equal((message.GetProperty("subject").GetString(), body), (draft.GetProperty("subject").GetString(), draft.GetProperty("emailBody").GetString()));
+        Assert.NotEqual(body, draft.GetProperty("whatsAppBody").GetString());
+        Assert.Equal(balance - 1, await Balance(access));
+    }
+
+    [Fact]
+    public async Task UC098_a_failed_message_gives_the_credit_back_and_a_stranger_finds_nothing()
+    {
+        var access = await SignUpWithGlobalCv();
+        var (offerId, balance, id) = (await ReadyOffer(access), await Balance(access), Guid.CreateVersion7());
+        ((InterruptibleCvAssistant)_factory.Services.GetRequiredService<ICvAssistant>()).Down.Add(nameof(ICvAssistant.Message));
+        using var requested = await Write(access, offerId, id, null, "whatsapp");
+        Assert.Equal(HttpStatusCode.Accepted, requested.StatusCode);
+
+        await RunJobs();
+
+        var message = await Read(access, $"/api/v1/me/written-messages/{id}");
+        Assert.Equal(("failed", JsonValueKind.Null), (message.GetProperty("status").GetString(), message.GetProperty("body").ValueKind));
+        Assert.Equal(balance, await Balance(access));
+
+        var stranger = await SignUpWithGlobalCv("698765432");
+        using var unknown = await Send(stranger, HttpMethod.Get, $"/api/v1/me/written-messages/{id}");
+        Assert.Equal(HttpStatusCode.NotFound, unknown.StatusCode);
+        using var notMine = await Write(stranger, offerId, Guid.CreateVersion7(), null);
+        Assert.Equal(HttpStatusCode.NotFound, notMine.StatusCode);
+    }
+
+    [Fact]
     public async Task Ownership_another_account_finds_nothing_and_cannot_apply_with_what_is_not_its_own()
     {
         var owner = await SignUpWithGlobalCv();
@@ -367,6 +421,10 @@ public sealed class JobApplicationsTests(PostgresFixture postgres) : IAsyncLifet
             body,
         }));
     }
+
+    private Task<HttpResponseMessage> Write(string access, Guid offerId, Guid id, Guid? tailoredCvId, string channel = "email") => Send(
+        access, HttpMethod.Post, $"/api/v1/me/job-offers/{offerId}/written-messages",
+        JsonSerializer.Serialize(new { id, tailoredCvId, channel, tone = "formal" }), $"message-{id}");
 
     private Task<HttpResponseMessage> FollowUp(string access, Guid id) =>
         Send(access, HttpMethod.Post, $"/api/v1/me/applications/{id}/follow-ups", JsonSerializer.Serialize(new

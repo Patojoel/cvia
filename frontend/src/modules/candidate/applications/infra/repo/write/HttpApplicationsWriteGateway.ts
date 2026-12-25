@@ -3,6 +3,8 @@ import { HttpProvider } from "@/infrastructure/http/HttpProvider";
 import type { ApplicationsWriteGateway } from "../../../gateway/write/ApplicationsWriteGateway";
 import type { DeleteApplicationCommand } from "../../../usecases/delete-application/DeleteApplicationCommand";
 import type { RecordApplicationStepCommand } from "../../../usecases/record-application-step/RecordApplicationStepCommand";
+import type { RequestWrittenMessageCommand } from "../../../usecases/request-written-message/RequestWrittenMessageCommand";
+import type { RequestWrittenMessageResponse } from "../../../usecases/request-written-message/RequestWrittenMessageResponse";
 import type { SendApplicationCommand } from "../../../usecases/send-application/SendApplicationCommand";
 import type { SendApplicationResponse } from "../../../usecases/send-application/SendApplicationResponse";
 import type { SendFollowUpCommand } from "../../../usecases/send-follow-up/SendFollowUpCommand";
@@ -12,6 +14,8 @@ import {
   ApplicationsFactory,
   type ApplicationSentApiDto,
   type RecordStepApiRequest,
+  type RequestWrittenMessageApiDto,
+  type RequestWrittenMessageApiRequest,
   type SendApplicationApiRequest,
   type SendFollowUpApiRequest,
   type WriteNoteApiRequest,
@@ -21,6 +25,19 @@ export class HttpApplicationsWriteGateway
   extends HttpProvider
   implements ApplicationsWriteGateway
 {
+  requestWrittenMessage(
+    command: RequestWrittenMessageCommand,
+  ): Promise<RequestWrittenMessageResponse> {
+    return this.postWithResult<
+      RequestWrittenMessageApiDto,
+      RequestWrittenMessageApiRequest
+    >({
+      url: applicationsApiRoutes.writtenMessages(command.offerId),
+      command: ApplicationsFactory.toWrittenMessageApi(command),
+      idempotencyKey: command.idempotencyKey,
+    });
+  }
+
   sendApplication(
     command: SendApplicationCommand,
   ): Promise<SendApplicationResponse> {

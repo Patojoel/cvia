@@ -8,10 +8,12 @@ import {
   MailIcon,
   PaletteIcon,
   PhoneIcon,
+  ShieldIcon,
   Trash2Icon,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 
+import { APP_ROUTES } from "@/app/router/appRoutes";
 import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
@@ -27,6 +29,8 @@ import {
 import { THEME_OPTIONS } from "@/components/ui/theme-toggle";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { authErrorMessage } from "@/modules/auth/infra/ui/authErrorMessage";
+import { AlertsRow } from "@/modules/candidate/alerts/infra/ui/alert-entry/AlertsRow";
+import { ReferralRow } from "@/modules/candidate/referral/infra/ui/referral-entry/ReferralRow";
 
 import { candidatePaths } from "../../../../routes/candidateRoutes";
 import { DeleteAccountSheet } from "../delete-account-sheet/DeleteAccountSheet";
@@ -45,7 +49,6 @@ export function ProfilePageView() {
   const { formatMessage } = useI18n();
   const page = useProfilePage();
   const { account } = page;
-  const comingSoon = formatMessage({ id: "common.comingSoon" });
   const notSet = formatMessage({ id: "pages.profile.notSet" });
 
   return (
@@ -65,7 +68,7 @@ export function ProfilePageView() {
 
       {/* Sur mobile, les crédits n'ont pas d'onglet : ils s'ouvrent d'ici et depuis l'accueil. */}
       <ListGroup>
-        <li>
+        <li className="border-b">
           <Link to={candidatePaths.credits} className={listRowClassName}>
             <ListRowBody
               icon={CoinsIcon}
@@ -77,6 +80,20 @@ export function ProfilePageView() {
             />
           </Link>
         </li>
+        <ReferralRow />
+        <AlertsRow />
+        {account.isAdmin ? (
+          <li className="border-t">
+            <Link to={APP_ROUTES.admin} className={listRowClassName}>
+              <ListRowBody
+                icon={ShieldIcon}
+                iconTone="blue"
+                title={formatMessage({ id: "nav.admin" })}
+                trailing={<RowChevron />}
+              />
+            </Link>
+          </li>
+        ) : null}
       </ListGroup>
 
       <ListGroup title={formatMessage({ id: "pages.profile.preferences" })}>
@@ -211,8 +228,12 @@ export function ProfilePageView() {
           icon={DownloadIcon}
           iconTone="blue"
           title={formatMessage({ id: "pages.profile.export" })}
-          description={comingSoon}
-          disabled
+          description={formatMessage({ id: "pages.profile.exportHint" })}
+          pendingLabel={
+            page.exporting && formatMessage({ id: "loading.export" })
+          }
+          onClick={page.exportData}
+          disabled={!account.isLoaded}
         />
         <ListRow
           icon={Trash2Icon}

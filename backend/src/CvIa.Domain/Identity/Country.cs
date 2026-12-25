@@ -1,17 +1,40 @@
 using CvIa.Domain.Identity.Errors;
+using CvIa.Domain.Shared;
 
 namespace CvIa.Domain.Identity;
 
-/// <summary>Donnée de référence paramétrée en base (PRD §6, §9). Lecture seule dans le module Identity.</summary>
-public sealed class Country
+/// <summary>Donnée de référence paramétrée en base (PRD §6, §9). Seule la langue par défaut se règle (UC-081).</summary>
+public sealed class Country : Aggregate
 {
     private readonly CountrySnapshot _data;
 
-    private Country(CountrySnapshot data) => _data = data;
+    private Country(CountrySnapshot data)
+        : base(data.Version)
+    {
+        _data = data;
+        DefaultLanguage = data.DefaultLanguage;
+    }
 
     public string Code => _data.Code;
 
+    public UiLanguage DefaultLanguage { get; private set; }
+
     public static Country Restore(CountrySnapshot snapshot) => new(snapshot);
+
+    /// <summary>UC-081 : vaut pour les comptes créés ensuite ; la même langue ne change rien.</summary>
+    public bool ChangeDefaultLanguage(UiLanguage language, int expectedVersion, Guid actorId, DateTimeOffset now)
+    {
+        if (language == DefaultLanguage)
+        {
+            return false;
+        }
+
+        ThrowIfStale(expectedVersion);
+        var before = DefaultLanguage;
+        DefaultLanguage = language;
+        Record(new CountryDefaultLanguageChanged(Code, before, language, actorId, now));
+        return true;
+    }
 
     /// <summary>R1 : un pays désactivé n'accepte ni demande de code ni inscription.</summary>
     public void EnsureAvailable()

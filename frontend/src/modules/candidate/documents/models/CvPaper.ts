@@ -39,6 +39,8 @@ const TITLES = {
     nationality: "Nationalité",
     maritalStatus: "Situation familiale",
     present: "aujourd'hui",
+    aboutMe: "À propos de moi",
+    languageSkills: "Compétences linguistiques",
   },
   en: {
     profile: "Profile",
@@ -56,6 +58,8 @@ const TITLES = {
     nationality: "Nationality",
     maritalStatus: "Marital status",
     present: "present",
+    aboutMe: "About me",
+    languageSkills: "Language skills",
   },
 } as const;
 
@@ -235,7 +239,7 @@ const personalDetails = (identity: CvIdentity, language: CvLanguage) => {
 /**
  * UC-045 R2 et UC-042 : ce que le format montre du CV, section par section,
  * sans les sections vides. Les informations personnelles ne s'affichent qu'en
- * Afrique francophone, les référents qu'en Afrique anglophone, la photo jamais
+ * Afrique francophone et en Europass (sans la situation familiale), les référents qu'en Afrique anglophone, la photo jamais
  * au Canada ni aux États-Unis.
  */
 export const paperContent = (
@@ -267,9 +271,43 @@ export const paperContent = (
     bullets: string[] = [],
   ): PaperEntry => ({ heading, detail, period, text, bullets });
 
+  // UC-099 : l'Europass commence par les informations personnelles et met les langues avant les compétences.
+  const isEuropass = options.format === "europass";
+  const addPersonalDetails = () =>
+    add(
+      "personalDetails",
+      titles.personalDetails,
+      [],
+      options.format === "africa_fr"
+        ? personalDetails(cv.identity, options.language)
+        : isEuropass
+          ? // La situation familiale n'y figure jamais.
+            personalDetails(
+              { ...cv.identity, maritalStatus: "" },
+              options.language,
+            )
+          : [],
+      true,
+    );
+  const addLanguages = (title: string) =>
+    add(
+      "languages",
+      title,
+      [],
+      cv.languages.map((l) =>
+        hasText(l.level) ? `${l.name} (${l.level})` : l.name,
+      ),
+      true,
+    );
+
+  if (isEuropass) addPersonalDetails();
   add(
     "summary",
-    options.format === "usa" ? titles.summary : titles.profile,
+    options.format === "usa"
+      ? titles.summary
+      : isEuropass
+        ? titles.aboutMe
+        : titles.profile,
     hasText(cv.summary) ? [entry("", "", "", cv.summary)] : [],
   );
   add(
@@ -290,16 +328,9 @@ export const paperContent = (
     titles.education,
     cv.educations.map((e) => entry(e.degree, join(e.school, e.city), e.year)),
   );
+  if (isEuropass) addLanguages(titles.languageSkills);
   add("skills", titles.skills, [], cv.skills, true);
-  add(
-    "languages",
-    titles.languages,
-    [],
-    cv.languages.map((l) =>
-      hasText(l.level) ? `${l.name} (${l.level})` : l.name,
-    ),
-    true,
-  );
+  if (!isEuropass) addLanguages(titles.languages);
   add(
     "projects",
     titles.projects,
@@ -312,15 +343,7 @@ export const paperContent = (
       entry(v.role, v.organization, "", v.description),
     ),
   );
-  add(
-    "personalDetails",
-    titles.personalDetails,
-    [],
-    options.format === "africa_fr"
-      ? personalDetails(cv.identity, options.language)
-      : [],
-    true,
-  );
+  if (!isEuropass) addPersonalDetails();
   add("interests", titles.interests, [], cv.interests, true);
   add(
     "referees",

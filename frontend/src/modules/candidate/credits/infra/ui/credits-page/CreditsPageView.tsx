@@ -10,6 +10,7 @@ import {
 import { ListGroup } from "@/components/ui/list-group";
 import { QueryError } from "@/components/ui/query-error";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
+import { ReferralRow } from "@/modules/candidate/referral/infra/ui/referral-entry/ReferralRow";
 
 import { CreditPacksSection } from "./components/CreditPacksSection";
 import { EntryRow } from "./components/EntryRow";
@@ -76,6 +77,10 @@ export function CreditsPageView() {
           </AppShellHero>
 
           <CreditPacksSection />
+
+          <ListGroup>
+            <ReferralRow />
+          </ListGroup>
 
           {data && (
             <ListGroup

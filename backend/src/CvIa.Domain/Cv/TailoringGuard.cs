@@ -1,7 +1,5 @@
 using System.Text.RegularExpressions;
 
-using CvIa.Domain.JobOffers;
-
 namespace CvIa.Domain.Cv;
 
 /// <summary>
@@ -43,6 +41,21 @@ internal sealed partial class TailoringGuard(string cvText, IReadOnlyList<string
     /// <summary>Un lien ou une adresse e-mail.</summary>
     public static bool HasAddress(string text) => Address().IsMatch(text);
 
+    public static string RemoveAddresses(string text) => Address().Replace(text, " ");
+
+    /// <summary>Un lien ou une adresse absents de la source.</summary>
+    public static bool AddsAddress(string source, string text) =>
+        Address().Matches(text).Any(address => !source.Contains(address.Value, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>Les sigles et noms d'outils (« SAP », « GitHub », « C# ») absents de ces mots, sigles traduits compris (« TVA », « VAT »).</summary>
+    public static IEnumerable<string> UnknownTools(IReadOnlySet<string> known, string text) => Tokens(text).Where(IsName).Where(token =>
+    {
+        var word = token.ToLowerInvariant();
+        return !known.Contains(word) && !TranslatedAcronyms.Any(pair => pair.Contains(word) && pair.Any(known.Contains));
+    });
+
+    public static HashSet<string> WordsOf(string text) => Tokens(text).Select(token => token.ToLowerInvariant()).ToHashSet(StringComparer.Ordinal);
+
     // Un mot à majuscule hors début de phrase est un nom : il vient du CV ou de l'intitulé de l'offre.
     private bool NamesSomethingUnknown(string written) => Named().Matches(written)
         .Any(match => !_known.Contains(match.Value.ToLowerInvariant()) && !_offerWords.Contains(match.Value.ToLowerInvariant()));
@@ -56,10 +69,10 @@ internal sealed partial class TailoringGuard(string cvText, IReadOnlyList<string
     // « SAP », « GitHub », « C# » : au moins deux majuscules, ou un signe de langage informatique.
     private static bool IsName(string token) => token.Count(char.IsUpper) >= 2 || token.EndsWith('#') || token.EndsWith('+');
 
-    private static bool Mentions(string text, string demand)
+    public static bool Mentions(string text, string demand)
     {
-        var words = JobOfferMatch.Words(text).ToHashSet(StringComparer.Ordinal);
-        var wanted = JobOfferMatch.Words(demand).Where(word => word.Length > 1).ToList();
+        var words = CvWords.Of(text).ToHashSet(StringComparer.Ordinal);
+        var wanted = CvWords.Of(demand).Where(word => word.Length > 1).ToList();
         return wanted.Count > 0 && wanted.All(words.Contains);
     }
 

@@ -11,8 +11,11 @@ internal sealed class InMemoryCreditPacksReader : ICreditPacksReader
 
     public IReadOnlyList<string> Asked => _asked;
 
-    public Task<CreditPacksReadModel> ForCountry(string countryCode, CancellationToken cancellationToken)
+    public List<string> Languages { get; } = [];
+
+    public Task<CreditPacksReadModel> ForCountry(string countryCode, string language, CancellationToken cancellationToken)
     {
+        Languages.Add(language);
         _asked.Add(countryCode);
         return Task.FromResult(ByCountry.GetValueOrDefault(countryCode, CreditPacksReadModel.None));
     }

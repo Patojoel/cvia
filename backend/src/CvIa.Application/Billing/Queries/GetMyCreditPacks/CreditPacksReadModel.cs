@@ -11,8 +11,8 @@ public sealed record CreditPacksReadModel(string? Currency, IReadOnlyList<Credit
 
 /// <summary>Un pack de crédits.</summary>
 /// <param name="Id">Identifiant du pack.</param>
-/// <param name="Code">Code stable, traduit par le front (ex. <c>standard</c>).</param>
+/// <param name="Name">Nom du pack dans la langue du compte.</param>
 /// <param name="Credits">Le nombre de crédits du pack.</param>
 /// <param name="PriceMinor">Le prix dans la plus petite unité de la devise (XAF : sans décimales, 2 500 FCFA = 2500).</param>
 /// <param name="IsFeatured">Vrai pour le pack « le plus choisi » (au plus un par pays, R3).</param>
-public sealed record CreditPackReadModel(Guid Id, string Code, int Credits, long PriceMinor, bool IsFeatured);
+public sealed record CreditPackReadModel(Guid Id, string Name, int Credits, long PriceMinor, bool IsFeatured);

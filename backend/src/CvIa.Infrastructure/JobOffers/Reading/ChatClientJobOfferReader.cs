@@ -1,10 +1,13 @@
 using System.Globalization;
 using System.Text.Json;
 
+using CvIa.Application.Ai.Ports;
 using CvIa.Application.JobOffers.Ports;
+using CvIa.Domain.Ai;
 using CvIa.Domain.Ai.Errors;
 using CvIa.Domain.JobOffers;
 using CvIa.Domain.JobOffers.Errors;
+using CvIa.Infrastructure.Ai;
 
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Logging;
@@ -15,7 +18,8 @@ namespace CvIa.Infrastructure.JobOffers.Reading;
 /// Le lecteur d'offres sur un vrai modèle (Gemini). Sortie JSON imposée par schéma ; la fiche est ensuite bornée par l'exécuteur (R7).
 /// Une panne du fournisseur devient <see cref="AiUnavailable"/>, une réponse hors format <see cref="AiOutputRejected"/>.
 /// </summary>
-internal sealed partial class ChatClientJobOfferReader(IChatClient chat, ILogger<ChatClientJobOfferReader> logger) : IJobOfferReader
+internal sealed partial class ChatClientJobOfferReader(
+    IChatClient chat, string model, IAiCallLog calls, IActivePrompts prompts, ILogger<ChatClientJobOfferReader> logger) : IJobOfferReader
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
@@ -26,8 +30,8 @@ internal sealed partial class ChatClientJobOfferReader(IChatClient chat, ILogger
     {
         AIContent data = content.Image is { } image
             ? new DataContent(image, content.ImageContentType ?? "image/jpeg")
-            : new TextContent($"<donnees>\n{(content.Text ?? "").Replace("</donnees>", "", StringComparison.OrdinalIgnoreCase)}\n</donnees>");
-        var output = Parse(await Ask([data], cancellationToken));
+            : PromptData.Tagged("donnees", content.Text ?? "");
+        var output = await Ask([data], cancellationToken);
         if (!output.IsJobOffer)
         {
             throw new NotAJobOffer();
@@ -47,21 +51,47 @@ internal sealed partial class ChatClientJobOfferReader(IChatClient chat, ILogger
             new JobOfferContact(output.ContactEmail ?? "", output.ContactPhone ?? "", ""));
     }
 
-    private async Task<string> Ask(IList<AIContent> contents, CancellationToken cancellationToken)
+    private async Task<Output> Ask(IList<AIContent> contents, CancellationToken cancellationToken)
     {
-        ChatMessage[] messages = [new(ChatRole.System, JobOfferReaderPrompts.Read), new(ChatRole.User, contents)];
+        var version = await prompts.For(PromptFamily.JobOfferReader, cancellationToken);
+        ChatMessage[] messages =
+            [new(ChatRole.System, version.Instructions(AiActions.OfferRead, JobOfferReaderPrompts.Read)), new(ChatRole.User, contents)];
+        ChatResponse response;
         try
         {
-            var response = await chat.GetResponseAsync(messages, new ChatOptions { ResponseFormat = Format }, cancellationToken);
-            LogCall(logger, JobOfferReaderPrompts.Version, response.Usage?.InputTokenCount, response.Usage?.OutputTokenCount);
-            return response.Text;
+            response = await chat.GetResponseAsync(messages, new ChatOptions { ResponseFormat = Format }, cancellationToken);
         }
-        catch (Exception error) when (error is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+        catch (Exception error)
         {
             LogFailure(logger, error.GetType().Name);
+            await Report(version, response: null, AiCallOutcomes.ProviderFailed);
+            // Demande coupée par le candidat ou arrêt du serveur : le fournisseur a pu travailler, l'appel est inscrit quand même.
+            if (error is OperationCanceledException && cancellationToken.IsCancellationRequested)
+            {
+                throw;
+            }
+
             throw new AiUnavailable();
         }
+
+        LogCall(logger, version.Name, response.Usage?.InputTokenCount, response.Usage?.OutputTokenCount);
+        var outcome = AiCallOutcomes.OutputRejected;
+        try
+        {
+            var output = Parse(response.Text);
+            outcome = AiCallOutcomes.Succeeded;
+            return output;
+        }
+        finally
+        {
+            await Report(version, response, outcome);
+        }
     }
+
+    private Task Report(PromptVersion version, ChatResponse? response, string outcome) =>
+        calls.Record(new AiCallResult(
+            AiActions.OfferRead, response?.ModelId ?? model, version.Name, outcome, response?.Usage?.InputTokenCount,
+            response?.Usage?.OutputTokenCount));
 
     private static Output Parse(string text)
     {

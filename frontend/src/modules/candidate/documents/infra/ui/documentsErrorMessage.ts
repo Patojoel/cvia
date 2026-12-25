@@ -4,6 +4,7 @@ import type { ErrorState } from "@/shared/errors/getErrorState";
 
 /** Codes métier que les écrans de mise en page savent expliquer (`documents.errors.<CODE>`). */
 const KNOWN_CODES = new Set([
+  "AI_TOO_MANY_REJECTIONS",
   "PHOTO_NOT_SUPPORTED",
   "CV_PHOTO_NOT_FOUND",
   "PHOTO_RETOUCH_MISSING",

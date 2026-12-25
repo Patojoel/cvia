@@ -4,4 +4,6 @@ namespace CvIa.Domain.Identity;
 public interface ICountryRepository
 {
     Task<Country?> Find(string code, CancellationToken cancellationToken);
+
+    Task Save(Country country, CancellationToken cancellationToken);
 }

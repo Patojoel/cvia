@@ -1,5 +1,7 @@
 import { HttpProvider } from "@/infrastructure/http/HttpProvider";
 
+import type { RequestCvTranslationCommand } from "../../../usecases/request-cv-translation/RequestCvTranslationCommand";
+import type { RequestCvTranslationResponse } from "../../../usecases/request-cv-translation/RequestCvTranslationResponse";
 import type { TailoredCvsWriteGateway } from "../../../gateway/write/TailoredCvsWriteGateway";
 import type { AnswerOfferQuestionsCommand } from "../../../usecases/answer-offer-questions/AnswerOfferQuestionsCommand";
 import type { AnswerOfferQuestionsResponse } from "../../../usecases/answer-offer-questions/AnswerOfferQuestionsResponse";
@@ -22,9 +24,13 @@ import type { RestoreCoverLetterVersionCommand } from "../../../usecases/restore
 import type { RestoreTailoredCvVersionCommand } from "../../../usecases/restore-tailored-cv-version/RestoreTailoredCvVersionCommand";
 import type { UpdateTailoredCvsCommand } from "../../../usecases/update-tailored-cvs/UpdateTailoredCvsCommand";
 import type { UpdateTailoredCvsResponse } from "../../../usecases/update-tailored-cvs/UpdateTailoredCvsResponse";
+import type { RequestTailoredCvScoreCommand } from "../../../usecases/request-tailored-cv-score/RequestTailoredCvScoreCommand";
+import type { RequestTailoredCvScoreResponse } from "../../../usecases/request-tailored-cv-score/RequestTailoredCvScoreResponse";
 import { cvsApiRoutes } from "../api-routes/cvs-api-routes";
 import { CvsFactory } from "../factory/CvsFactory";
 import type {
+  RequestCvTranslationApiDto,
+  RequestCvTranslationApiRequest,
   AnswerOfferQuestionsApiDto,
   AnswerOfferQuestionsApiRequest,
   RequestOfferComparisonApiDto,
@@ -38,6 +44,7 @@ import type {
   UpdateTailoredCvsApiDto,
   UpdateTailoredCvsApiRequest,
   DuplicateTailoredCvApiRequest,
+  RequestTailoredCvScoreApiDto,
   RenameTailoredCvApiDto,
   RenameTailoredCvApiRequest,
   RequestTailoredCvApiDto,
@@ -48,6 +55,18 @@ export class HttpTailoredCvsWriteGateway
   extends HttpProvider
   implements TailoredCvsWriteGateway
 {
+  async requestTailoredCvScore(
+    command: RequestTailoredCvScoreCommand,
+  ): Promise<RequestTailoredCvScoreResponse> {
+    return this.postWithResult<
+      RequestTailoredCvScoreApiDto,
+      Record<string, never>
+    >({
+      url: cvsApiRoutes.myTailoredCvScore(command.tailoredCvId),
+      command: {},
+    });
+  }
+
   async requestOfferComparison(
     command: RequestOfferComparisonCommand,
   ): Promise<RequestOfferComparisonResponse> {
@@ -69,6 +88,23 @@ export class HttpTailoredCvsWriteGateway
     >({
       url: cvsApiRoutes.offerAnswers(command.offerId),
       command: { answers: command.answers },
+    });
+  }
+
+  async requestCvTranslation(
+    command: RequestCvTranslationCommand,
+  ): Promise<RequestCvTranslationResponse> {
+    return this.postWithResult<
+      RequestCvTranslationApiDto,
+      RequestCvTranslationApiRequest
+    >({
+      url: cvsApiRoutes.cvTranslations,
+      command: {
+        id: command.translationId,
+        tailoredCvId: command.sourceCvId,
+        language: command.language,
+      },
+      idempotencyKey: command.idempotencyKey,
     });
   }
 

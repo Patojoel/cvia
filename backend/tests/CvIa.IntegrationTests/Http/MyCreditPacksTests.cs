@@ -44,7 +44,7 @@ public sealed class MyCreditPacksTests(PostgresFixture postgres) : IAsyncLifetim
         using var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
         Assert.Equal("XAF", body.RootElement.GetProperty("currency").GetString());
         var packs = body.RootElement.GetProperty("packs").EnumerateArray().ToList();
-        Assert.Equal(["discovery", "standard", "pro"], packs.Select(p => p.GetProperty("code").GetString()));
+        Assert.Equal(["Discovery", "Standard", "Pro"], packs.Select(p => p.GetProperty("name").GetString()));
         Assert.Equal([1_000L, 2_500L, 5_000L], packs.Select(p => p.GetProperty("priceMinor").GetInt64()));
         Assert.Equal([false, true, false], packs.Select(p => p.GetProperty("isFeatured").GetBoolean()));
     }

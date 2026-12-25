@@ -1,3 +1,5 @@
+import type { OfferScore } from "./scores";
+
 export type OfferComparisonStatus =
   "none" | "comparing" | "ready" | "outdated" | "failed";
 
@@ -45,6 +47,8 @@ export interface OfferComparison {
   places: string[];
   /** R8 : l'offre est loin du CV. */
   isFar: boolean;
+  /** UC-094 : le score du CV global, réponses comprises ; `null` : à venir. */
+  score: OfferScore | null;
 }
 
 /** Une réponse en cours de saisie ; `place` nul : pas encore choisi. */

@@ -1,4 +1,4 @@
-export type JobOfferSource = "text" | "image" | "link" | "other";
+export type JobOfferSource = "text" | "image" | "link" | "search" | "other";
 export type JobOfferStatus = "reading" | "ready" | "failed";
 
 export const CONTRACT_TYPES = [
@@ -36,13 +36,8 @@ export interface JobOffer {
   sheet: JobOfferSheet | null;
   version: number;
   createdAt: string;
-}
-
-/** UC-054 : le score sur 100 et les compétences présentes ou manquantes dans le CV global. */
-export interface JobOfferMatch {
-  score: number;
-  present: string[];
-  missing: string[];
+  /** UC-096 R7 : la page de l'annonce, en https ; `null` si on ne la connaît pas. */
+  adUrl: string | null;
 }
 
 export const OFFER_POLL_MS = 2000;
@@ -72,12 +67,6 @@ export const offerEmployer = (
     .map((part) => part.trim())
     .filter((part) => part !== "")
     .join(", ");
-
-export type MatchLevel = "high" | "medium" | "low";
-
-/** Le niveau du score, pour sa couleur et sa phrase. */
-export const matchLevel = (score: number): MatchLevel =>
-  score >= 70 ? "high" : score >= 40 ? "medium" : "low";
 
 /** Les champs de la fiche à montrer : seulement ceux qui sont remplis. */
 export const filledSheetRows = (

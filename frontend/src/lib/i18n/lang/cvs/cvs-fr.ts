@@ -105,7 +105,6 @@ export const cvsFrLang = {
   "cvs.rewrite.edit": "Modifier",
   "cvs.rewrite.keepMine": "Garder la mienne",
   "cvs.global.title": "Mon CV global",
-  "cvs.global.score": "Score de qualité : {value} sur 100",
   "cvs.global.scoreFree": "Gratuit · recalculé après chaque modification",
   "cvs.global.reload": "Recharger la dernière version",
   "cvs.global.saving": "Enregistrement…",
@@ -140,14 +139,6 @@ export const cvsFrLang = {
   "cvs.tailored.failed.back": "Revenir à l'offre",
   "cvs.tailored.createdOn": "Créé le {date}",
   "cvs.tailored.previewLabel": "Aperçu du CV adapté",
-  "cvs.tailored.scoreTitle": "Score sur l'offre",
-  "cvs.tailored.scoreBefore": "CV global",
-  "cvs.tailored.scoreAfter": "CV adapté",
-  "cvs.tailored.gain":
-    "{gain, plural, one {# point gagné} other {# points gagnés}}",
-  "cvs.tailored.missingTitle": "Demandé par l'offre, absent de votre CV",
-  "cvs.tailored.missingHint":
-    "Vous avez ces compétences ? Ajoutez-les à votre CV global : rien n'est ajouté à votre place.",
   "cvs.tailored.download": "Fichier",
   "cvs.tailored.downloadPdf": "PDF, pour envoyer",
   "cvs.tailored.downloadWord": "Word, pour modifier",
@@ -170,6 +161,8 @@ export const cvsFrLang = {
   "cvs.tailored.card.failed": "Crédits rendus",
   "cvs.errors.TAILORED_CV_NOT_FOUND":
     "Ce CV adapté n'existe plus. Retrouvez vos CV dans Mes CV.",
+  "cvs.errors.TAILORED_CV_COPIES_LIMIT":
+    "Vous avez déjà 200 CV adaptés. Supprimez ceux qui ne servent plus, puis recommencez.",
   "cvs.errors.TAILORED_CV_NOT_READY":
     "Ce CV est encore en préparation. Attendez la fin, puis réessayez.",
   "cvs.errors.TAILORED_CV_TITLE_INVALID":
@@ -197,7 +190,6 @@ export const cvsFrLang = {
   "cvs.overview.delete": "Supprimer le CV",
   "cvs.overview.openLayout": "Mise en page et téléchargement",
   "cvs.overview.previewLabel": "Aperçu de votre CV",
-  "cvs.overview.tips": "Conseils pour améliorer le score",
   "cvs.overview.deleteTitle": "Supprimer votre CV global ?",
   "cvs.overview.deleteText":
     "Le CV, sa photo et sa mise en page seront effacés. Les crédits dépensés ne sont pas rendus.",
@@ -205,28 +197,6 @@ export const cvsFrLang = {
     "Votre nom, votre métier et votre contact restent, pour votre prochain CV. En créer un nouveau est gratuit.",
   "cvs.overview.deleteConfirm": "Supprimer mon CV",
   "cvs.overview.deleteCancel": "Annuler",
-  "cvs.tips.COMPLETE_IDENTITY":
-    "Complétez votre identité : nom, poste recherché, ville et un moyen de contact.",
-  "cvs.tips.ADD_SUMMARY": "Ajoutez un résumé de 3 lignes en haut du CV.",
-  "cvs.tips.LENGTHEN_SUMMARY":
-    "Étoffez votre résumé : ce que vous savez faire et ce que vous cherchez.",
-  "cvs.tips.ADD_EXPERIENCE":
-    "Ajoutez au moins une expérience, même un stage ou un petit boulot.",
-  "cvs.tips.DETAIL_MISSIONS": "Décrivez au moins deux missions par poste.",
-  "cvs.tips.QUANTIFY_ACHIEVEMENT":
-    "Chiffrez une réussite de votre dernier poste.",
-  "cvs.tips.ADD_EDUCATION":
-    "Ajoutez votre diplôme ou votre formation la plus récente.",
-  "cvs.tips.ADD_SKILLS": "Listez au moins 5 compétences.",
-  "cvs.tips.ADD_LANGUAGE_LEVEL": "Précisez votre niveau dans chaque langue.",
-  "cvs.tips.ADD_PROJECT": "Ajoutez un projet ou un engagement bénévole.",
-  "cvs.tips.TAILOR_TO_EACH_OFFER":
-    "Adaptez votre CV à chaque offre avant de postuler.",
-  "cvs.tips.PROOFREAD":
-    "Relisez l'orthographe des noms d'entreprises et d'écoles.",
-  "cvs.tips.KEEP_IT_SHORT":
-    "Gardez des phrases courtes : un recruteur lit vite.",
-  "cvs.tips.other": "Relisez votre CV avant de l'envoyer.",
   "cvs.import.notEnough":
     "Votre solde ne suffit pas. Rechargez vos crédits, ou créez votre CV gratuitement.",
   "cvs.import.title": "Montrez-nous votre CV",
@@ -339,11 +309,6 @@ export const cvsFrLang = {
   "cvs.improve.rows.projects": "Projets",
   "cvs.improve.rows.volunteering": "Bénévolat",
   "cvs.improve.rows.interests": "Centres d'intérêt",
-  "cvs.overview.adviceButton":
-    "{count, plural, one {Voir # conseil} other {Voir # conseils}}",
-  "cvs.overview.adviceText":
-    "Suivez ces conseils pour atteindre 100. Corriger ouvre la bonne section ; c'est gratuit.",
-  "cvs.overview.adviceEdit": "Corriger",
   "cvs.edit.intro":
     "Touchez une section pour la modifier. L'aperçu suit la saisie ; rien ne change avant Enregistrer.",
   "cvs.improve.sectionHint":
@@ -461,7 +426,30 @@ export const cvsFrLang = {
   "cvs.tailored.globalHint": "La base de tous vos CV",
   "cvs.tailored.listTitle": "Adaptés à une offre",
   "cvs.tailored.badge.generating": "En préparation",
+  "cvs.tailored.badge.pending": "Score à venir",
   "cvs.tailored.badge.failed": "Échec",
   "cvs.tailored.enlarge": "Agrandir l'aperçu du CV",
   "cvs.letter.seeCv": "Voir le CV",
+  "cvs.translation.action.en": "Traduire en anglais",
+  "cvs.translation.action.fr": "Traduire en français",
+  "cvs.translation.hint":
+    "Vous gardez ce CV : la traduction est un nouveau CV. Crédits rendus si elle échoue.",
+  "cvs.translation.notEnough":
+    "Solde : {balance, plural, one {# crédit} other {# crédits}}. Il en faut {cost} pour traduire.",
+  "cvs.translation.badge.en": "Anglais",
+  "cvs.translation.badge.fr": "Français",
+  "cvs.translation.card.en": "En anglais, le {date}",
+  "cvs.translation.card.fr": "En français, le {date}",
+  "cvs.translation.ready.en": "Votre CV en anglais",
+  "cvs.translation.ready.fr": "Votre CV en français",
+  "cvs.translation.waitHint":
+    "Vous pouvez quitter cet écran, il sera dans Mes CV.",
+  "cvs.translation.failed": "La traduction n'a pas abouti",
+  "cvs.translation.back": "Revenir à Mes CV",
+  "cvs.errors.CV_ALREADY_IN_LANGUAGE":
+    "Ce CV est déjà écrit dans cette langue. Choisissez l'autre langue.",
+  "cvs.errors.TAILORED_CV_WITHOUT_OFFER":
+    "Cette traduction ne vise aucune offre. Partez d'une offre pour avoir un score, une lettre ou postuler.",
+  "cvs.errors.AI_TOO_MANY_REJECTIONS":
+    "Trop de demandes refusées aujourd'hui. Aucun crédit n'a été pris. Réessayez demain.",
 } as const;

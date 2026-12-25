@@ -42,3 +42,9 @@ export function refreshSession(): Promise<boolean> {
 /** Les routes d'authentification ne déclenchent jamais de renouvellement. */
 export const isAuthRoute = (url: string): boolean =>
   /(^|\/)auth\//.test(url.replace(/^\/+/, ""));
+
+/**
+ * UC-100 : les routes sans compte (`public/…`). Elles ne renouvellent jamais de
+ * session et n'envoient aucun cookie : le visiteur reste anonyme.
+ */
+export const isPublicRoute = (url: string): boolean => /^\/*public\//.test(url);

@@ -89,6 +89,8 @@ export function usePayPackPage() {
       startPaymentAsync({
         idempotencyKey,
         packId: pack.id,
+        credits: pack.credits,
+        priceMinor: pack.priceMinor,
         method,
         payerNationalNumber: nationalDigits(payer),
       }),
@@ -118,6 +120,8 @@ export function usePayPackPage() {
     /** R1 : un compte sans numéro vérifié ne peut pas payer. */
     isPhoneRequired: !!me && me.phoneNumber === null,
     isPackMissing: packsQuery.data !== undefined && !pack,
+    /** Le refus reste expliqué quand les packs relus ne le contiennent plus. */
+    isPackWithdrawn: error?.code === "CREDIT_PACK_UNAVAILABLE",
     hasNoMethod: methodsQuery.data !== undefined && methods.length === 0,
     pack,
     priceLabel,

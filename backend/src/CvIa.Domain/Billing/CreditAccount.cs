@@ -1,4 +1,5 @@
 using CvIa.Domain.Billing.Errors;
+using CvIa.Domain.Identity.Errors;
 using CvIa.Domain.Shared;
 
 namespace CvIa.Domain.Billing;
@@ -10,12 +11,14 @@ namespace CvIa.Domain.Billing;
 /// </summary>
 public sealed class CreditAccount : AggregateRoot
 {
-    /// <summary>Les crédits de bienvenue expirent 90 jours après leur attribution, dans tous les pays (UC-020 R4).</summary>
+    /// <summary>Les crédits offerts, de bienvenue ou de parrainage, expirent 90 jours après leur attribution, dans tous les pays (UC-020 R4).</summary>
     public static readonly TimeSpan WelcomeBonusValidity = TimeSpan.FromDays(90);
 
     private readonly List<CreditEntry> _newEntries = [];
     private readonly List<CreditReservation> _newReservations = [];
     private readonly List<CreditReservation> _completedReservations = [];
+
+    private readonly List<CreditAdjustment> _newAdjustments = [];
 
     private CreditAccount(Guid userId)
         : base(userId)
@@ -45,6 +48,9 @@ public sealed class CreditAccount : AggregateRoot
     /// <summary>Les réservations terminées pendant ce chargement : leur fin est à insérer.</summary>
     public IReadOnlyList<CreditReservation> CompletedReservations => _completedReservations;
 
+    /// <summary>Les corrections faites pendant ce chargement : leur détail est à insérer.</summary>
+    public IReadOnlyList<CreditAdjustment> NewAdjustments => _newAdjustments;
+
     /// <summary>Un compte sans aucun mouvement : solde 0. Il naît avec son premier mouvement.</summary>
     public static CreditAccount Open(Guid userId) => new(userId);
 
@@ -59,6 +65,19 @@ public sealed class CreditAccount : AggregateRoot
         Offered += credits;
     }
 
+    /// <summary>
+    /// UC-106 : ajoute <paramref name="credits"/> crédits de parrainage, offerts, qui expirent comme ceux de bienvenue (PRD R10).
+    /// <paramref name="sourceId"/> : ce qui les a causés, une seule fois par cause.
+    /// </summary>
+    public void GrantReferralBonus(Guid entryId, int credits, Guid sourceId, DateTimeOffset now)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(credits);
+        ArgumentOutOfRangeException.ThrowIfEqual(sourceId, Guid.Empty);
+        _newEntries.Add(new CreditEntry(entryId, Id, CreditEntryKind.ReferralBonus, credits, now, now + WelcomeBonusValidity, sourceId));
+        Available += credits;
+        Offered += credits;
+    }
+
     /// <summary>UC-023 : ajoute les crédits d'un pack payé, sans échéance (R12), rattachés à leur paiement.</summary>
     public void Purchase(Guid entryId, int credits, Guid paymentId, DateTimeOffset now)
     {
@@ -66,6 +85,78 @@ public sealed class CreditAccount : AggregateRoot
         ArgumentOutOfRangeException.ThrowIfEqual(paymentId, Guid.Empty);
         _newEntries.Add(new CreditEntry(entryId, Id, CreditEntryKind.Purchase, credits, now, ExpiresAt: null, SourceId: paymentId));
         Available += credits;
+    }
+
+    public const int MaxAdjustment = 100;
+
+    /// <summary>UC-076 R10 : les crédits qu'un admin peut ajouter en 24 heures, tous comptes réunis.</summary>
+    public const int MaxAddedPerDay = 500;
+
+    /// <summary>
+    /// UC-076 : la correction d'un solde par un admin, toujours une nouvelle ligne au grand livre (R1). <paramref name="source"/> : le paiement ou
+    /// la tâche qu'elle répare (R9), exigé pour ces deux motifs seulement.
+    /// </summary>
+    public void Adjust(
+        Guid entryId,
+        int amount,
+        CreditAdjustmentReason reason,
+        string comment,
+        Guid adminId,
+        string idempotencyKey,
+        CreditAdjustmentSource? source,
+        bool accountBeingDeleted,
+        DateTimeOffset now)
+    {
+        if (adminId == Id)
+        {
+            throw new CreditAdjustmentOwnAccount();
+        }
+
+        if (accountBeingDeleted)
+        {
+            throw new AccountDeletionPending();
+        }
+
+        if (amount is 0 or < -MaxAdjustment or > MaxAdjustment)
+        {
+            throw new CreditAdjustmentOutOfRange();
+        }
+
+        if (reason is CreditAdjustmentReason.TaskRefund or CreditAdjustmentReason.UncreditedPayment
+            ? source is null || amount < 0 || amount > source.Credits
+            : source is not null)
+        {
+            throw new CreditAdjustmentSourceInvalid();
+        }
+
+        if (CreditAdjustmentComment.LooksPersonal(comment))
+        {
+            throw new CreditAdjustmentCommentPersonalData();
+        }
+
+        // Les crédits réservés par une tâche ont déjà quitté le disponible (R3).
+        if (Available + amount < 0)
+        {
+            throw new InsufficientCredits();
+        }
+
+        DateTimeOffset? expiresAt = null;
+        if (amount > 0 && reason == CreditAdjustmentReason.CommercialGesture)
+        {
+            expiresAt = now + WelcomeBonusValidity;
+            Offered += amount;
+        }
+        else if (amount < 0)
+        {
+            // Les crédits achetés partent d'abord ; les offerts, seulement au-delà (ils expirent d'eux-mêmes).
+            Offered -= Math.Max(0, -amount - (Available - Offered));
+        }
+
+        var before = Available;
+        Available += amount;
+        _newEntries.Add(new CreditEntry(entryId, Id, CreditEntryKind.Adjustment, amount, now, expiresAt, source?.Id));
+        _newAdjustments.Add(new CreditAdjustment(entryId, Id, adminId, reason, amount, idempotencyKey));
+        Record(new CreditsAdjusted(Id, adminId, amount, reason, before, Available, comment, now));
     }
 
     /// <summary>
@@ -77,7 +168,7 @@ public sealed class CreditAccount : AggregateRoot
     {
         ArgumentNullException.ThrowIfNull(lot);
         ArgumentOutOfRangeException.ThrowIfNegative(laterLotsCredits);
-        if (lot.Kind != CreditEntryKind.WelcomeBonus || lot.UserId != Id || lot.ExpiresAt is not { } dueAt || now < dueAt)
+        if (lot.UserId != Id || lot.Amount <= 0 || lot.ExpiresAt is not { } dueAt || now < dueAt)
         {
             throw new InvalidOperationException("Seul un lot de crédits offerts de ce compte, arrivé à échéance, peut expirer.");
         }

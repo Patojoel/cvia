@@ -19,6 +19,9 @@ internal sealed class InMemoryPaymentRepository : IPaymentRepository
             .Select(Payment.Restore)
             .SingleOrDefault());
 
+    public Task<int?> CreditsOf(Guid userId, Guid paymentId, CancellationToken cancellationToken) =>
+        Task.FromResult(_payments.TryGetValue(paymentId, out var payment) && payment.UserId == userId ? payment.Pack.Credits : (int?)null);
+
     public Task<bool> HasPendingSince(Guid userId, DateTimeOffset since, CancellationToken cancellationToken) =>
         Task.FromResult(_payments.Values.Any(p => p.UserId == userId && p.Settlement is null && p.RequestedAt > since));
 

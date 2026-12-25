@@ -8,4 +8,7 @@ internal sealed class CountryRecord
     public string[] OtpChannels { get; set; } = [];
     public string DefaultLanguage { get; set; } = "";
     public bool IsActive { get; set; }
+
+    /// <summary>La version des réglages que l'admin modifie (la langue par défaut).</summary>
+    public int Version { get; set; }
 }

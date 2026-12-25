@@ -1,6 +1,5 @@
 import type { CvDocument } from "./CvDocument";
 import type { CvSection } from "./CvSections";
-import type { ScoreTip } from "./GlobalCv";
 
 /** UC-047 R1 : ce que l'IA peut améliorer. Expériences et formations n'y sont jamais (R2). */
 export const IMPROVABLE_SECTIONS = [
@@ -84,10 +83,6 @@ export const improvableOf = (section: CvSection): ImprovableSection | null => {
       return null;
   }
 };
-
-/** Le conseil du score qu'une amélioration traite (les autres se font à la main). */
-export const tipSection = (tip: ScoreTip): ImprovableSection | null =>
-  tip === "LENGTHEN_SUMMARY" ? "summary" : null;
 
 /** Le texte d'une section, pour comparer avant et après. */
 export const sectionText = (

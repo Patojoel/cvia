@@ -5,6 +5,7 @@ using CvIa.Api.Shared.RateLimiting;
 using CvIa.Application.Cv.Commands.DeleteTailoredCv;
 using CvIa.Application.Cv.Commands.DuplicateTailoredCv;
 using CvIa.Application.Cv.Commands.RenameTailoredCv;
+using CvIa.Application.Cv.Commands.RequestCvTranslation;
 using CvIa.Application.Cv.Commands.RequestTailoredCv;
 using CvIa.Application.Cv.Queries.GetMyTailoredCv;
 using CvIa.Application.Cv.Queries.ListMyTailoredCvs;
@@ -46,6 +47,33 @@ public static class TailoredCvsEndpoints
             .ProducesProblem(StatusCodes.Status422UnprocessableEntity)
             .ProducesProblem(StatusCodes.Status429TooManyRequests);
 
+        // UC-097 : 2 crédits réservés au clic, rendus en cas d'échec ; la traduction se suit et se modifie comme un CV adapté.
+        api.MapPost("/me/cv-translations", async Task<Results<Accepted<RequestCvTranslationResponse>, ProblemHttpResult>> (
+                RequestCvTranslationRequest body,
+                [FromHeader(Name = IdempotencyKeys.HeaderName)] string? idempotencyKey,
+                ICurrentUser user,
+                ICommandDispatcher commands,
+                CancellationToken ct) =>
+                {
+                    if (!IdempotencyKeys.IsValid(idempotencyKey))
+                    {
+                        return IdempotencyKeys.Missing();
+                    }
+
+                    var response = await commands.Send(TailoredCvMappers.ToCommand(body, idempotencyKey!, user), ct);
+                    return TypedResults.Accepted($"/api/v1/me/tailored-cvs/{response.TailoredCvId}", response);
+                })
+            .WithTags("TailoredCvs")
+            .RequireAuthorization()
+            .RequireRateLimiting(RateLimitPolicies.AiJobsPerUser)
+            .WithName("RequestCvTranslation")
+            .WithSummary("Traduire son CV global ou un CV adapté dans l'autre langue (2 crédits ; en-tête Idempotency-Key obligatoire)")
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict)
+            .ProducesProblem(StatusCodes.Status422UnprocessableEntity)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests);
+
         // UC-061 R1.
         cvs.MapGet("", (ICurrentUser user, IQueryDispatcher queries, CancellationToken ct) =>
                 queries.Send(new ListMyTailoredCvsQuery(user.UserId), ct))
@@ -78,12 +106,14 @@ public static class TailoredCvsEndpoints
                     var response = await commands.Send(TailoredCvMappers.ToCommand(tailoredCvId, body, user), ct);
                     return TypedResults.Created($"/api/v1/me/tailored-cvs/{response.TailoredCvId}", response);
                 })
+            .RequireRateLimiting(RateLimitPolicies.CvEditsPerUser)
             .WithName("DuplicateTailoredCv")
             .WithSummary("Dupliquer un CV adapté prêt (gratuit, copie indépendante)")
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status409Conflict)
-            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
+            .ProducesProblem(StatusCodes.Status422UnprocessableEntity)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests);
 
         cvs.MapDelete("/{tailoredCvId:guid}", async Task<NoContent> (
                 Guid tailoredCvId, ICurrentUser user, ICommandDispatcher commands, CancellationToken ct) =>

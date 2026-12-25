@@ -5,6 +5,7 @@ using CvIa.Application.Identity.Ports;
 using CvIa.Domain.Identity;
 using CvIa.Domain.Identity.Errors;
 using CvIa.Infrastructure.Identity.Options;
+using CvIa.Infrastructure.Shared.Email;
 
 using Microsoft.Extensions.Options;
 

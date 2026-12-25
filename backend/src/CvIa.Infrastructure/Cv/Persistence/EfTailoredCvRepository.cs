@@ -36,6 +36,9 @@ internal sealed class EfTailoredCvRepository(CvIaDbContext db, IIdGenerator ids,
             record.Version);
     }
 
+    public Task<int> CountOfOwner(Guid userId, CancellationToken cancellationToken) =>
+        db.TailoredCvs.CountAsync(c => c.UserId == userId, cancellationToken);
+
     public async Task Save(TailoredCv cv, CancellationToken cancellationToken)
     {
         TailoredCvRecord record;
@@ -85,6 +88,14 @@ internal sealed class EfTailoredCvRepository(CvIaDbContext db, IIdGenerator ids,
                 CreatedAt = clock.GetUtcNow(),
             });
         }
+    }
+
+    public Task SaveScores(TailoredCv cv, int? before, int after, CancellationToken cancellationToken)
+    {
+        var row = db.TailoredCvContents.Local.Single(c => c.TailoredCvId == cv.Id);
+        row.ScoreBefore = before;
+        row.ScoreAfter = after;
+        return Task.CompletedTask;
     }
 
     public async Task<CvDocument?> FindVersion(Guid userId, Guid tailoredCvId, Guid versionId, CancellationToken cancellationToken)

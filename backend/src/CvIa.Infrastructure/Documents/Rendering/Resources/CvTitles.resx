@@ -20,4 +20,6 @@
   <data name="MaritalStatus" xml:space="preserve"><value>Situation familiale</value></data>
   <data name="Present" xml:space="preserve"><value>aujourd'hui</value></data>
   <data name="Contact" xml:space="preserve"><value>Contact</value></data>
+  <data name="AboutMe" xml:space="preserve"><value>À propos de moi</value></data>
+  <data name="LanguageSkills" xml:space="preserve"><value>Compétences linguistiques</value></data>
 </root>

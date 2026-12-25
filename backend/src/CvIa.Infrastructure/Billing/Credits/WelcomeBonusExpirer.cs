@@ -52,7 +52,7 @@ internal sealed partial class WelcomeBonusExpirer(
         return await db.Database.SqlQuery<DueLot>($"""
             SELECT e.id AS id, e.user_id AS user_id
             FROM credit_entries e
-            WHERE e.kind = {BillingCodes.WelcomeBonus} AND e.expires_at <= {now}
+            WHERE e.expires_at <= {now} AND e.amount > 0
               AND NOT EXISTS (SELECT 1 FROM credit_entries x WHERE x.kind = {BillingCodes.Expiry} AND x.source_id = e.id)
             ORDER BY e.expires_at, e.id
             LIMIT {limit}

@@ -4,7 +4,7 @@ using CvIa.Domain.Cv.Errors;
 
 namespace CvIa.Application.Cv.Commands.RestoreTailoredCvVersion;
 
-public sealed class RestoreTailoredCvVersionHandler(ITailoredCvRepository tailoredCvs, IQueryDispatcher queries)
+public sealed class RestoreTailoredCvVersionHandler(ITailoredCvRepository tailoredCvs)
     : ICommandHandler<RestoreTailoredCvVersionCommand, RestoreTailoredCvVersionResponse>
 {
     public async Task<RestoreTailoredCvVersionResponse> Handle(RestoreTailoredCvVersionCommand command, CancellationToken cancellationToken)
@@ -12,9 +12,8 @@ public sealed class RestoreTailoredCvVersionHandler(ITailoredCvRepository tailor
         var cv = await tailoredCvs.FindOfOwner(command.UserId, command.TailoredCvId, cancellationToken) ?? throw new TailoredCvNotFound();
         var document = await tailoredCvs.FindVersion(command.UserId, command.TailoredCvId, command.VersionId, cancellationToken)
             ?? throw new TailoredCvVersionNotFound();
-        var score = await TailoredCvScores.Of(queries, command.UserId, cv.OfferId, document, cancellationToken);
-        cv.Revert(document, score);
+        cv.Revert(document);
         await tailoredCvs.Save(cv, cancellationToken);
-        return new RestoreTailoredCvVersionResponse(cv.Id, score);
+        return new RestoreTailoredCvVersionResponse(cv.Id);
     }
 }

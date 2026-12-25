@@ -4,8 +4,6 @@ export const offersApiRoutes = {
   images: "me/job-offers/images",
   links: "me/job-offers/links",
   myOffer: (offerId: string) => `me/job-offers/${encodeURIComponent(offerId)}`,
-  myMatch: (offerId: string) =>
-    `me/job-offers/${encodeURIComponent(offerId)}/match`,
   mySheet: (offerId: string) =>
     `me/job-offers/${encodeURIComponent(offerId)}/sheet`,
 } as const;

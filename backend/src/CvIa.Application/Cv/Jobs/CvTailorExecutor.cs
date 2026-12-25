@@ -28,7 +28,7 @@ public sealed class CvTailorExecutor(IGlobalCvRepository cvs, CvTailoring tailor
     {
         var request = JsonSerializer.Deserialize<CvTailorInput>(input.Content, CvTailorInput.Json) ?? throw new AiOutputRejected();
         var cv = await cvs.FindOfOwner(job.UserId, cancellationToken) ?? throw new GlobalCvNotFound();
-        var content = await tailoring.Tailor(job.UserId, request.TailoredCvId, cv.Document, request.OfferId, request.Language, cancellationToken);
-        await commands.Send(new SaveTailoredCvCommand(job.UserId, request.TailoredCvId, job.Id, content), cancellationToken);
+        var result = await tailoring.Tailor(job.UserId, request.TailoredCvId, cv.Document, request.OfferId, request.Language, cancellationToken);
+        await commands.Send(new SaveTailoredCvCommand(job.UserId, request.TailoredCvId, job.Id, result.Content, result.Score), cancellationToken);
     }
 }

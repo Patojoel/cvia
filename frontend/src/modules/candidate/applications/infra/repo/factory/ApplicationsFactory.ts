@@ -15,7 +15,9 @@ import {
   type ApplicationDraft,
   type ApplicationMessages,
 } from "../../../models/ApplicationMessage";
+import type { WrittenMessage } from "../../../models/WrittenMessage";
 import type { RecordApplicationStepCommand } from "../../../usecases/record-application-step/RecordApplicationStepCommand";
+import type { RequestWrittenMessageCommand } from "../../../usecases/request-written-message/RequestWrittenMessageCommand";
 import type { SendApplicationCommand } from "../../../usecases/send-application/SendApplicationCommand";
 import type { SendFollowUpCommand } from "../../../usecases/send-follow-up/SendFollowUpCommand";
 
@@ -24,6 +26,11 @@ export type MyApplicationsApiDto = Schemas["ApplicationsReadModel"];
 export type ApplicationApiDto = Schemas["ApplicationReadModel"];
 export type ApplicationDraftApiDto = Schemas["ApplicationDraftReadModel"];
 export type ApplicationSentApiDto = Schemas["ApplicationSentResponse"];
+export type WrittenMessageApiDto = Schemas["WrittenMessageReadModel"];
+export type RequestWrittenMessageApiRequest =
+  Schemas["RequestWrittenMessageRequest"];
+export type RequestWrittenMessageApiDto =
+  Schemas["RequestWrittenMessageResponse"];
 export type SendApplicationApiRequest = Schemas["SendApplicationRequest"];
 export type SendFollowUpApiRequest = Schemas["SendFollowUpRequest"];
 export type RecordStepApiRequest = Schemas["RecordApplicationStepRequest"];
@@ -117,6 +124,32 @@ export const ApplicationsFactory = {
         subject: "",
         body: draft.whatsAppBody,
       },
+    };
+  },
+
+  writtenMessageFromApi(dto: WrittenMessageApiDto): WrittenMessage {
+    return {
+      id: dto.id,
+      offerId: dto.offerId,
+      channel: sendChannelOf(dto.channel),
+      status:
+        dto.status === "ready" || dto.status === "failed"
+          ? dto.status
+          : "writing",
+      errorCode: dto.errorCode,
+      subject: dto.subject ?? "",
+      body: dto.body ?? "",
+    };
+  },
+
+  toWrittenMessageApi(
+    command: RequestWrittenMessageCommand,
+  ): RequestWrittenMessageApiRequest {
+    return {
+      id: command.messageId,
+      tailoredCvId: command.tailoredCvId,
+      channel: command.channel,
+      tone: command.tone,
     };
   },
 

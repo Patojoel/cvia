@@ -180,4 +180,24 @@ export const applicationsFrLang = {
     "Cette candidature a changé sur un autre appareil. Relisez-la, puis réessayez.",
   "applications.errors.TOO_MANY_REQUESTS":
     "Trop d'envois en peu de temps. Réessayez dans une heure.",
+  "applications.compose.copy": "Copier le message",
+  "applications.compose.copied": "Message copié",
+  "applications.compose.copyRefused":
+    "La copie n'a pas marché. Sélectionnez le texte à la main.",
+  "applications.written.title": "Écrire un message sur mesure",
+  "applications.written.action": "Écrire mon message",
+  "applications.written.refund": "Votre crédit est rendu si l'écriture échoue.",
+  "applications.written.notEnough": "Il faut 1 crédit pour écrire un message.",
+  "applications.written.willReplace": "Votre message actuel sera remplacé.",
+  "applications.written.ready": "Votre nouveau message est prêt. Relisez-le.",
+  "applications.written.failed":
+    "Le message n'a pas pu être écrit. Votre crédit est rendu : vous pouvez réessayer.",
+  "applications.written.unreadable":
+    "Votre message ne s'affiche pas. Vérifiez votre connexion.",
+  "applications.errors.WRITTEN_MESSAGE_NOT_FOUND":
+    "Ce message n'existe plus. Demandez-en un nouveau.",
+  "applications.errors.INSUFFICIENT_CREDITS":
+    "Votre solde ne suffit pas. Rechargez vos crédits, puis réessayez.",
+  "applications.errors.AI_TOO_MANY_REJECTIONS":
+    "Trop de demandes refusées aujourd'hui. Aucun crédit n'a été pris. Réessayez demain.",
 } as const;

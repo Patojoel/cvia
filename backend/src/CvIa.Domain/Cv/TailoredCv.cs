@@ -5,11 +5,12 @@ namespace CvIa.Domain.Cv;
 /// <summary>
 /// UC-060 : un CV adapté à une offre, copie complète et indépendante du CV global (R2), écrite par une tâche IA (<see cref="JobId"/>), puis
 /// renommée, dupliquée ou supprimée (UC-061). Son statut se déduit : contenu présent = prêt ; tâche échouée = échec ; sinon en génération.
-/// Son id vient du front.
+/// Son id vient du front. UC-097 : une traduction est un CV du même genre ; celle du CV global ne vise aucune offre
+/// (<see cref="OfferId"/> absent).
 /// </summary>
 public sealed class TailoredCv : AggregateRoot
 {
-    private TailoredCv(Guid id, Guid userId, Guid offerId, Guid? jobId, string title, DateTimeOffset createdAt, TailoredCvContent? content)
+    private TailoredCv(Guid id, Guid userId, Guid? offerId, Guid? jobId, string title, DateTimeOffset createdAt, TailoredCvContent? content)
         : base(id)
     {
         UserId = userId;
@@ -21,7 +22,7 @@ public sealed class TailoredCv : AggregateRoot
     }
 
     private TailoredCv(
-        Guid id, Guid userId, Guid offerId, Guid? jobId, string title, DateTimeOffset createdAt, TailoredCvContent? content, int version)
+        Guid id, Guid userId, Guid? offerId, Guid? jobId, string title, DateTimeOffset createdAt, TailoredCvContent? content, int version)
         : base(id, version)
     {
         UserId = userId;
@@ -36,7 +37,8 @@ public sealed class TailoredCv : AggregateRoot
 
     public Guid UserId { get; }
 
-    public Guid OfferId { get; }
+    /// <summary>L'offre visée ; <c>null</c> pour une traduction du CV global (UC-097).</summary>
+    public Guid? OfferId { get; }
 
     /// <summary>La tâche de génération ; <c>null</c> pour une copie (UC-061).</summary>
     public Guid? JobId { get; }
@@ -62,31 +64,39 @@ public sealed class TailoredCv : AggregateRoot
         return new TailoredCv(id, userId, offerId, jobId, TitleOf(title), now, null);
     }
 
+    /// <summary>UC-097 : une traduction en cours ; <paramref name="source"/> absent : celle du CV global, titrée <paramref name="title"/>.</summary>
+    public static TailoredCv Translate(Guid id, Guid userId, Guid jobId, TailoredCv? source, string title, string language, DateTimeOffset now)
+    {
+        ArgumentOutOfRangeException.ThrowIfEqual(userId, Guid.Empty);
+        ArgumentOutOfRangeException.ThrowIfEqual(jobId, Guid.Empty);
+        return new TailoredCv(id, userId, source?.OfferId, jobId, CvTranslationRules.TitleOf(source?.Title ?? title, language), now, null);
+    }
+
     public static TailoredCv Restore(
-        Guid id, Guid userId, Guid offerId, Guid? jobId, string title, DateTimeOffset createdAt, TailoredCvContent? content, int version) =>
+        Guid id, Guid userId, Guid? offerId, Guid? jobId, string title, DateTimeOffset createdAt, TailoredCvContent? content, int version) =>
         new(id, userId, offerId, jobId, title, createdAt, content, version);
 
     /// <summary>La génération a réussi : le contenu, déjà vérifié contre le CV global (R3), est gardé.</summary>
     public void Fill(TailoredCvContent content) => SetContent(content, TailoredCvVersionReasons.Generated);
 
-    /// <summary>UC-064 : le candidat a modifié le document (à la main, ou en gardant une consigne à l'IA). Score « après » recalculé.</summary>
-    public void Edit(CvDocument document, int scoreAfter) => Change(document, scoreAfter, TailoredCvVersionReasons.Edited);
+    /// <summary>UC-064 : le candidat a modifié le document (à la main, ou en gardant une consigne à l'IA). Le score « après » est à recalculer.</summary>
+    public void Edit(CvDocument document) => Change(document, TailoredCvVersionReasons.Edited);
 
     /// <summary>UC-065 R3 : revenir à une version en crée une nouvelle, copie de celle-ci.</summary>
-    public void Revert(CvDocument document, int scoreAfter) => Change(document, scoreAfter, TailoredCvVersionReasons.Restored);
+    public void Revert(CvDocument document) => Change(document, TailoredCvVersionReasons.Restored);
 
     /// <summary>UC-067 : les ajouts et changements du CV global recopiés (<see cref="TailoredCvRules.Refresh"/>).</summary>
-    public void Refresh(CvDocument global, int scoreAfter)
+    public void Refresh(CvDocument global)
     {
         var content = Content ?? throw new Errors.TailoredCvNotReady();
-        Change(TailoredCvRules.Refresh(global, content.Document, content.Source?.Original), scoreAfter, TailoredCvVersionReasons.Updated);
+        Change(TailoredCvRules.Refresh(global, content.Document, content.Source?.Original), TailoredCvVersionReasons.Updated);
         Content = Content! with { Source = content.Source is { } source ? source with { Original = global } : null };
     }
 
-    private void Change(CvDocument document, int scoreAfter, string reason)
+    private void Change(CvDocument document, string reason)
     {
         var content = Content ?? throw new Errors.TailoredCvNotReady();
-        SetContent(content with { Document = document, ScoreAfter = scoreAfter }, reason);
+        SetContent(content with { Document = document, ScoreAfter = null }, reason);
     }
 
     private void SetContent(TailoredCvContent content, string reason)
@@ -119,8 +129,11 @@ public sealed class TailoredCv : AggregateRoot
     }
 }
 
-/// <summary>Le contenu d'un CV adapté : le document, sa langue, et le score sur l'offre avant (CV global) et après (CVA-03).</summary>
-public sealed record TailoredCvContent(CvDocument Document, string Language, int ScoreBefore, int ScoreAfter)
+/// <summary>
+/// Le contenu d'un CV adapté : le document, sa langue, et le score sur l'offre avant (CV global) et après (CVA-03) ; <c>null</c> : pas encore
+/// calculé, ou à recalculer (UC-094 R9, R10).
+/// </summary>
+public sealed record TailoredCvContent(CvDocument Document, string Language, int? ScoreBefore, int? ScoreAfter)
 {
     /// <summary>UC-069 R10 : le CV global d'origine et les changements ; <c>null</c> pour un CV adapté avant cette règle.</summary>
     public TailoredCvSource? Source { get; init; }
@@ -143,12 +156,18 @@ public interface ITailoredCvRepository
 {
     Task<TailoredCv?> FindOfOwner(Guid userId, Guid id, CancellationToken cancellationToken);
 
+    /// <summary>Combien ce compte a de CV adaptés, en préparation compris.</summary>
+    Task<int> CountOfOwner(Guid userId, CancellationToken cancellationToken);
+
     Task Save(TailoredCv cv, CancellationToken cancellationToken);
 
     Task Delete(TailoredCv cv, CancellationToken cancellationToken);
 
     /// <summary>UC-069 R9 : note une étape terminée ; une étape refaite efface les suivantes. Effacées quand le CV est prêt.</summary>
     Task SaveStep(TailoredCv cv, string step, CancellationToken cancellationToken);
+
+    /// <summary>UC-094 : les deux scores, sans nouvelle version du CV (un enregistrement en cours dans l'éditeur ne doit pas être refusé).</summary>
+    Task SaveScores(TailoredCv cv, int? before, int after, CancellationToken cancellationToken);
 
     /// <summary>UC-065 : le document d'une version gardée, ou <c>null</c>.</summary>
     Task<CvDocument?> FindVersion(Guid userId, Guid tailoredCvId, Guid versionId, CancellationToken cancellationToken);

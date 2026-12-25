@@ -22,7 +22,7 @@ public sealed class ChatClientCvAssistantTests : IDisposable
 
     public void Dispose() => _chat.Dispose();
 
-    private ChatClientCvAssistant Assistant() => new(_chat, NullLogger<ChatClientCvAssistant>.Instance);
+    private ChatClientCvAssistant Assistant() => new(_chat, new GeminiOptions().Model, new CvIa.IntegrationTests.Infrastructure.RecordingAiCallLog(), new CvIa.IntegrationTests.Infrastructure.FixedPrompts(), NullLogger<ChatClientCvAssistant>.Instance);
 
     [Fact]
     public async Task The_candidates_text_goes_as_data_in_its_own_message_never_in_the_instructions()

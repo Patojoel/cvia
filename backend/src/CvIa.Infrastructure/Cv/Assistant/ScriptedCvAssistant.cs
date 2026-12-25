@@ -133,19 +133,113 @@ internal sealed partial class ScriptedCvAssistant : ICvAssistant
         return Task.FromResult($"{opening}\n\n{why}\n\n{proof}\n\n{closing}");
     }
 
-    /// <summary>UC-068 : une demande par compétence de l'offre, trouvée si une ligne du CV la cite, sinon une question toute faite.</summary>
-    public Task<IReadOnlyList<OfferDemandProposal>> Compare(CvDocument cv, CvTailorRequest request, CancellationToken cancellationToken)
+    /// <summary>UC-102, déterministe : le rôle, puis les notes du candidat remises en phrases.</summary>
+    public Task<string> DescribeProject(ProjectNotes notes, string language, CancellationToken cancellationToken)
+    {
+        var role = notes.Role.Trim();
+        var sentences = notes.Notes.Split(['.', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(Capitalize);
+        var opening = role.Length == 0 ? "" : language == "en" ? $"My role: {role}. " : $"Mon rôle : {role}. ";
+        return Task.FromResult($"{opening}{string.Join(". ", sentences)}.");
+    }
+
+    /// <summary>UC-098, déterministe : le poste visé et le dernier poste occupé.</summary>
+    public Task<WrittenOfferMessage> Message(CvDocument cv, CoverLetterRequest request, bool isEmail, CancellationToken cancellationToken)
+    {
+        var english = request.Language == "en";
+        var job = cv.Experiences.Count > 0 ? $"{cv.Experiences[^1].Title}, {cv.Experiences[^1].Company}" : cv.Identity.Headline;
+        var who = cv.Identity.FullName;
+        if (!isEmail)
+        {
+            return Task.FromResult(new WrittenOfferMessage("", english
+                ? $"Hello, I am {who}. I am applying for this position: {request.Title}. My experience: {job}. When could we meet?"
+                : $"Bonjour, je suis {who}. Je postule à ce poste : {request.Title}. Mon expérience : {job}. Quand pouvons-nous nous rencontrer ?"));
+        }
+
+        return Task.FromResult(english
+            ? new WrittenOfferMessage(
+                $"{request.Title}, {who}",
+                $"Dear Sir or Madam,\n\nI am applying for this position: {request.Title}. My experience: {job}. I already handle tasks close to yours every day.\n\nMy CV is attached. I am available for an interview.")
+            : new WrittenOfferMessage(
+                $"{request.Title}, {who}",
+                $"Madame, Monsieur,\n\nJe postule à ce poste : {request.Title}. Mon expérience : {job}. J'assure déjà chaque jour des tâches proches des vôtres.\n\nMon CV est joint. Je suis disponible pour un entretien."));
+    }
+
+    /// <summary>UC-094 : une demande essentielle par compétence de l'offre (sinon par mission), les années et le diplôme lus dans la fiche.</summary>
+    public Task<OfferGrid> ReadGrid(CvTailorRequest request, CancellationToken cancellationToken)
+    {
+        var asked = request.Skills.Count > 0 ? request.Skills : request.Missions;
+        var demands = asked.Select(text => text.Trim()).Where(text => text.Length > 0)
+            .Select(text => new GridDemand(Capitalize(text), text, OfferDemandKinds.Skill, IsEssential: true)).ToList();
+        var years = Digits().Match(request.Experience) is { Success: true } digits ? int.Parse(digits.Value, CultureInfo.InvariantCulture) : 0;
+        return Task.FromResult(new OfferGrid(demands, years, LevelOf(request.Education), ""));
+    }
+
+    /// <summary>
+    /// UC-094 et UC-068 : une demande est couverte si une ligne du CV la cite, sinon une question toute faite. Un poste est du même métier s'il a un mot
+    /// long en commun avec le titre de l'offre.
+    /// </summary>
+    public Task<OfferJudgement> Judge(
+        CvDocument cv, OfferGrid grid, CvTailorRequest request, bool withQuestions, CancellationToken cancellationToken)
     {
         var english = request.Language == "en";
         var lines = CvLines.Of(cv);
-        IReadOnlyList<OfferDemandProposal> demands = request.Skills.Select(skill => new OfferDemandProposal(
-            Capitalize(skill.Trim()),
-            lines.Where(line => line.Text.Contains(skill.Trim(), StringComparison.OrdinalIgnoreCase)).Select(line => line.Id).Take(1).ToList(),
-            english ? $"Have you already worked with this: {skill.Trim()}?" : $"Avez-vous déjà travaillé sur ce point : {skill.Trim()} ?",
-            english ? $"Work on: {skill.Trim()}" : $"Travail sur : {skill.Trim()}",
-            english ? $"Help with: {skill.Trim()}" : $"Aide sur : {skill.Trim()}")).ToList();
-        return Task.FromResult(demands);
+        var verdicts = grid.Demands.Select((demand, i) =>
+        {
+            var text = demand.Wording;
+            var evidence = lines.Where(line => line.Text.Contains(text, StringComparison.OrdinalIgnoreCase)).Select(line => line.Id).Take(1).ToList();
+            var isAsked = evidence.Count == 0 && withQuestions;
+            return new DemandVerdict(
+                i, evidence.Count > 0 ? DemandVerdict.Covered : "absent", evidence,
+                !isAsked ? "" : english ? $"Have you already worked with this: {text}?" : $"Avez-vous déjà travaillé sur ce point : {text} ?",
+                !isAsked ? "" : english ? $"Work on: {text}" : $"Travail sur : {text}",
+                !isAsked ? "" : english ? $"Help with: {text}" : $"Aide sur : {text}");
+        }).ToList();
+        var words = LongWord().Matches(request.Title).Select(match => match.Value).ToList();
+        var related = cv.Experiences.Select((job, i) => (job, i))
+            .Where(item => words.Exists(word => item.job.Title.Contains(word, StringComparison.OrdinalIgnoreCase)))
+            .Select(item => CvLines.JobTitle(item.i)).ToList();
+        var degree = cv.Educations.Select((education, i) => (Level: LevelOf(education.Degree), i)).OrderByDescending(item => item.Level).FirstOrDefault((Level: -1, i: -1));
+        return Task.FromResult(new OfferJudgement(verdicts, related, degree.i < 0 ? "" : CvLines.Degree(degree.i), degree.Level, degree.i >= 0));
     }
+
+    /// <summary>UC-095, déterministe : « azerty » ne veut rien dire, une mission d'un seul mot est vague, une mission de cinq mots ou plus est précise.</summary>
+    public Task<CvReview> Review(CvDocument cv, CancellationToken cancellationToken)
+    {
+        static bool IsNonsense(string text) => text.Contains("azerty", StringComparison.OrdinalIgnoreCase);
+        static int Words(string text) => text.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length;
+        var done = CvLines.Of(cv).Where(line => line.Id[0] is 'M' or 'P' or 'V').ToList();
+        return Task.FromResult(new CvReview(
+            IsNonsense(cv.Identity.Headline) ? "meaningless" : "clear",
+            cv.Summary.Length == 0 ? "missing" : IsNonsense(cv.Summary) ? "meaningless" : Words(cv.Summary) < 6 ? "generic" : "specific",
+            done.Where(line => IsNonsense(line.Text) || Words(line.Text) < 2)
+                .Select(line => new WeakLine(line.Id, IsNonsense(line.Text) ? "meaningless" : "vague")).ToList(),
+            done.Where(line => !IsNonsense(line.Text) && Words(line.Text) >= 5).Select(line => line.Id).ToList(),
+            cv.Skills.Count == 0 ? "missing" : cv.Skills.Any(IsNonsense) ? "unrelated" : "coherent",
+            "clean"));
+    }
+
+    /// <summary>UC-096, déterministe : le même métier est très proche, une compétence du CV nommée par l'offre est proche, le reste est éloigné.</summary>
+    public Task<IReadOnlyList<OfferFitVerdict>> RankOffers(
+        CvDocument cv, IReadOnlyList<OfferBrief> offers, string language, CancellationToken cancellationToken)
+    {
+        IReadOnlyList<OfferFitVerdict> verdicts = offers.Select((offer, index) =>
+        {
+            var job = cv.Experiences.Select((e, i) => (e.Title, Id: CvLines.JobTitle(i))).FirstOrDefault(e => CvWords.Says(offer.Title, e.Title));
+            var skill = cv.Skills.Select((s, i) => (Name: s, Id: CvLines.Skill(i))).FirstOrDefault(s => offer.Text.Contains(s.Name, StringComparison.OrdinalIgnoreCase));
+            return (job.Id, skill.Id) switch
+            {
+                ({ } id, _) => new OfferFitVerdict(index, OfferFitLevels.VeryClose, language == "en" ? $"Same job as {job.Title}" : $"Le même métier que {job.Title}", [id]),
+                (_, { } id) => new OfferFitVerdict(index, OfferFitLevels.Close, language == "en" ? $"Asks for {skill.Name}" : $"Demande {skill.Name}", [id]),
+                _ => new OfferFitVerdict(index, OfferFitLevels.Far, language == "en" ? "Another job" : "Un autre métier", []),
+            };
+        }).ToList();
+        return Task.FromResult(verdicts);
+    }
+
+    // Le niveau d'un diplôme en années après le bac, -1 sans diplôme reconnu.
+    private static int LevelOf(string text) =>
+        new (string Word, int Level)[] { ("doctorat", 8), ("master", 5), ("licence", 3), ("bachelor", 3), ("bts", 2), ("bac", 0) }
+            .Where(item => text.Contains(item.Word, StringComparison.OrdinalIgnoreCase)).Select(item => item.Level).DefaultIfEmpty(OfferGridRules.NoDiploma).First();
 
     /// <summary>UC-069, déterministe : le titre de l'offre, et un résumé fait du résumé du CV ou des intitulés occupés.</summary>
     public Task<WrittenProfile> TailorProfile(CvDocument cv, CvTailorRequest request, CancellationToken cancellationToken)
@@ -181,6 +275,27 @@ internal sealed partial class ScriptedCvAssistant : ICvAssistant
         return line.EndsWith('.') ? line.TrimEnd('.') : line + ".";
     }
 
+    /// <summary>UC-097, déterministe : les mots courants d'un CV remplacés un par un ; le reste revient tel quel.</summary>
+    public Task<IReadOnlyList<TranslatedText>> Translate(
+        IReadOnlyList<TranslatableText> texts, string language, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<TranslatedText>>(texts.Select(text => new TranslatedText(
+            text.Index,
+            Word().Replace(text.Text, word => Dictionary.FirstOrDefault(pair => Of(pair, language).Equals(word.Value, StringComparison.OrdinalIgnoreCase)) is { French: not null } pair
+                ? Cased(word.Value, language == "en" ? pair.English : pair.French)
+                : word.Value))).ToList());
+
+    private static string Of((string French, string English) pair, string language) => language == "en" ? pair.French : pair.English;
+
+    private static string Cased(string original, string word) => char.IsUpper(original[0]) ? Capitalize(word) : word;
+
+    private static readonly (string French, string English)[] Dictionary =
+    [
+        ("les", "the"), ("des", "of"), ("et", "and"), ("pour", "for"), ("avec", "with"), ("sur", "at"), ("par", "by"), ("depuis", "from"),
+        ("comptable", "accountant"), ("secrétaire", "secretary"), ("assistante", "assistant"), ("administrative", "administrative"),
+        ("accueil", "welcome"), ("clients", "customers"), ("saisie", "entry"), ("factures", "invoices"), ("bancaires", "banking"),
+        ("français", "French"), ("anglais", "English"), ("licence", "degree"), ("comptabilité", "accounting"),
+    ];
+
     /// <summary>UC-069 R5 : rien n'est ajouté par cet assistant, donc rien à corriger.</summary>
     public Task<IReadOnlyList<WrittenCorrection>> CheckLines(IReadOnlyList<WrittenClaim> claims, string language, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<WrittenCorrection>>([]);
@@ -199,4 +314,13 @@ internal sealed partial class ScriptedCvAssistant : ICvAssistant
 
     [GeneratedRegex(@"[.;\n]+|\s+et\s+|\s+and\s+")]
     private static partial Regex SentenceBreak();
+
+    [GeneratedRegex(@"\p{L}+")]
+    private static partial Regex Word();
+
+    [GeneratedRegex(@"\d{1,2}")]
+    private static partial Regex Digits();
+
+    [GeneratedRegex(@"\p{L}{5,}")]
+    private static partial Regex LongWord();
 }

@@ -175,4 +175,16 @@ public sealed class CreditLifecycleTests
     }
 
     private static CreditReservation Reserved() => new(ReservationId, UserId, JobId, 8, 5, Now, Completion: null);
+
+    [Fact]
+    public void UC106_a_referral_bonus_is_offered_and_expires_like_the_welcome_bonus()
+    {
+        var account = CreditAccount.Open(UserId);
+        account.GrantReferralBonus(LotId, 5, Guid.CreateVersion7(), Now.AddDays(-90));
+        var lot = Assert.Single(account.NewEntries);
+
+        Assert.Equal((CreditEntryKind.ReferralBonus, 5, (DateTimeOffset?)Now), (lot.Kind, account.Offered, lot.ExpiresAt));
+        Assert.Equal(5, account.ExpireWelcomeBonus(EntryId, lot, laterLotsCredits: 0, Now));
+        Assert.Equal((0, 0), (account.Available, account.Offered));
+    }
 }

@@ -22,17 +22,18 @@ public sealed class JobOfferReadExecutor(IJobOfferReader reader, IJobOfferPageFe
     public async Task Run(AiJob job, AiJobInput input, CancellationToken cancellationToken)
     {
         var request = JsonSerializer.Deserialize<JobOfferReadInput>(input.Content, JobOfferReadInput.Json) ?? throw new AiOutputRejected();
-        var text = request.Url is { } url ? await pages.FetchText(url, cancellationToken) : request.Text;
+        var page = request.Url is { } url ? await pages.Fetch(url, cancellationToken) : null;
+        var text = page?.Text ?? request.Text;
         var sheet = await reader.Read(new JobOfferContent(text, request.Image, request.ImageContentType), cancellationToken);
         try
         {
-            sheet = JobOfferSheetRules.Validate(sheet) with { Contact = JobOfferContacts.Keep(sheet.Contact, text, request.Url) };
+            sheet = JobOfferSheetRules.Validate(sheet) with { Contact = JobOfferContacts.Keep(sheet.Contact, text, request.Url ?? request.PageUrl) };
         }
         catch (JobOfferSheetInvalid)
         {
             throw new AiOutputRejected();
         }
 
-        await commands.Send(new SaveJobOfferSheetCommand(job.UserId, request.OfferId, job.Id, sheet, request.Url), cancellationToken);
+        await commands.Send(new SaveJobOfferSheetCommand(job.UserId, request.OfferId, job.Id, sheet, request.Url, page?.Url), cancellationToken);
     }
 }

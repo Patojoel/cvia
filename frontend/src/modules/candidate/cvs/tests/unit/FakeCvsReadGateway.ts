@@ -10,10 +10,18 @@ import {
 import type { CvImprovement } from "../../models/cvImprovement";
 import { emptyCvDocument, type CvDocument } from "../../models/CvDocument";
 import type { CvDraft, GlobalCv } from "../../models/GlobalCv";
+import type { GlobalCvScore } from "../../models/scores";
 
 /** Fake écrit à la main : réponses réglables et compteurs d'appels. */
 export class FakeCvsReadGateway implements CvsReadGateway {
   globalCv: GlobalCv | null = null;
+  score: GlobalCvScore = {
+    status: "ready",
+    lastValue: 59,
+    value: 59,
+    parts: [],
+    weaknesses: [],
+  };
   draft: CvDraft = { document: emptyCvDocument(), step: "", updatedAt: null };
   imports = new Map<string, CvDocument>();
   jobs = new Map<string, AiJob>();
@@ -22,7 +30,7 @@ export class FakeCvsReadGateway implements CvsReadGateway {
   choiceLanguages: string[] = [];
   jobChoices = new Map<string, JobChoices>();
   jobsAsked: string[] = [];
-  calls = { globalCv: 0, draft: 0, job: 0 };
+  calls = { globalCv: 0, draft: 0, job: 0, score: 0 };
 
   async getMyGlobalCv(): Promise<GlobalCv> {
     this.calls.globalCv++;
@@ -33,6 +41,11 @@ export class FakeCvsReadGateway implements CvsReadGateway {
         code: "GLOBAL_CV_NOT_FOUND",
       });
     return this.globalCv;
+  }
+
+  async getMyGlobalCvScore(): Promise<GlobalCvScore> {
+    this.calls.score++;
+    return this.score;
   }
 
   async getMyCvDraft(): Promise<CvDraft> {

@@ -10,6 +10,10 @@ export const applicationsApiRoutes = {
     `${one(applicationId)}/follow-up-draft`,
   steps: (applicationId: string) => `${one(applicationId)}/steps`,
   note: (applicationId: string) => `${one(applicationId)}/note`,
+  writtenMessages: (offerId: string) =>
+    `me/job-offers/${encodeURIComponent(offerId)}/written-messages`,
+  writtenMessage: (messageId: string) =>
+    `me/written-messages/${encodeURIComponent(messageId)}`,
   draft: (offerId: string, tailoredCvId: string | null) =>
     `me/job-offers/${encodeURIComponent(offerId)}/application-draft${
       tailoredCvId ? `?tailoredCvId=${encodeURIComponent(tailoredCvId)}` : ""

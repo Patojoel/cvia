@@ -21,6 +21,11 @@ export const authCacheInvalidations = [
     { type: "CreditPacks" as const, id: "MINE" },
     { type: "PaymentMethods" as const, id: "MINE" },
   ]),
-  // Seulement si une langue est vraiment partie (UC-007a).
-  invalidateWhen(sendPendingUiLanguage, ME, (sent) => sent),
+  // Seulement si une langue est vraiment partie (UC-007a). Les noms des packs
+  // arrivent dans la langue du compte : ils se relisent aussi.
+  invalidateWhen(
+    sendPendingUiLanguage,
+    [...ME, { type: "CreditPacks" as const, id: "MINE" }],
+    (sent) => sent,
+  ),
 ];

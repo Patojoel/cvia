@@ -22,14 +22,14 @@ public sealed class RequestOfferComparisonHandler(
     public async Task<RequestOfferComparisonResponse> Handle(RequestOfferComparisonCommand command, CancellationToken cancellationToken)
     {
         var language = TailoredCvRules.Language(command.Language);
-        var sheet = await TailoredCvScores.SheetOf(queries, command.UserId, command.OfferId, cancellationToken);
+        var sheet = await OfferSheets.SheetOf(queries, command.UserId, command.OfferId, cancellationToken);
         var cv = await globalCvs.FindOfOwner(command.UserId, cancellationToken) ?? throw new GlobalCvNotFound();
-        var hash = OfferComparisonSource.HashOf(sheet, cv.Document);
+        var hash = CvSourceHash.OfComparison(sheet, cv.Document);
         var comparison = await comparisons.FindOfOwner(command.UserId, command.OfferId, cancellationToken);
         if (comparison is not null && comparison.SourceHash == hash)
         {
             var current = await jobs.Find(command.UserId, comparison.JobId, cancellationToken);
-            if (comparison.Demands is not null || current?.Status == AiJobStatus.Pending)
+            if (comparison.Score is not null || current?.Status == AiJobStatus.Pending)
             {
                 return new RequestOfferComparisonResponse(comparison.Id, comparison.JobId);
             }

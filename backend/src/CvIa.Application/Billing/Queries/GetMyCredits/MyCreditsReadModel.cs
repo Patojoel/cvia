@@ -8,7 +8,10 @@ public sealed record MyCreditsReadModel(int Balance, int Offered, IReadOnlyList<
 
 /// <summary>Un mouvement de crédits.</summary>
 /// <param name="Id">Identifiant du mouvement.</param>
-/// <param name="Kind">Sa nature : <c>welcome_bonus</c>, <c>purchase</c>, <c>expiry</c>, <c>debit</c> ou <c>refund</c>.</param>
+/// <param name="Kind">
+/// Sa nature : <c>welcome_bonus</c>, <c>referral_bonus</c>, <c>purchase</c>, <c>expiry</c>, <c>debit</c>, <c>refund</c> ou
+/// <c>adjustment</c> (correction par le support).
+/// </param>
 /// <param name="Amount">Le nombre de crédits, signé.</param>
 /// <param name="CreatedAt">La date du mouvement.</param>
 /// <param name="ExpiresAt">L'échéance des crédits offerts, ou null s'ils n'expirent pas.</param>

@@ -5,6 +5,7 @@ import type { CoverLetter } from "../../../models/CoverLetter";
 import type { CvVersion } from "../../../models/CvVersion";
 import type { OfferComparison } from "../../../models/OfferComparison";
 import type { TailoredCv, TailoredCvCard } from "../../../models/TailoredCv";
+import type { TailoredCvScore } from "../../../models/scores";
 import { cvsApiRoutes } from "../api-routes/cvs-api-routes";
 import {
   TailoredCvsFactory,
@@ -12,6 +13,7 @@ import {
   type CvVersionApiDto,
   type OfferComparisonApiDto,
   type TailoredCvApiDto,
+  type TailoredCvScoreApiDto,
   type TailoredCvCardApiDto,
 } from "../factory/TailoredCvsFactory";
 
@@ -58,6 +60,17 @@ export class HttpTailoredCvsReadGateway
       signal,
     });
     return body.map(TailoredCvsFactory.versionFromApi);
+  }
+
+  async getMyTailoredCvScore(
+    tailoredCvId: string,
+    signal?: AbortSignal,
+  ): Promise<TailoredCvScore> {
+    const body = await this.getWithResult<TailoredCvScoreApiDto>({
+      url: cvsApiRoutes.myTailoredCvScore(tailoredCvId),
+      signal,
+    });
+    return TailoredCvsFactory.scoreFromApi(body);
   }
 
   async getMyOfferComparison(

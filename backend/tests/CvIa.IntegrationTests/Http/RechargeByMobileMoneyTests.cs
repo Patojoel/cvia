@@ -294,7 +294,7 @@ public sealed class RechargeByMobileMoneyTests(PostgresFixture postgres) : IAsyn
         string? access, string? key, string packId, string method = "mtn_momo", string payer = "699887766")
     {
         using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = false });
-        using var request = Json(HttpMethod.Post, PaymentsUrl, $$"""{"packId":"{{packId}}","method":"{{method}}","payerNationalNumber":"{{payer}}"}""");
+        using var request = Json(HttpMethod.Post, PaymentsUrl, $$"""{"packId":"{{packId}}","credits":{{(packId == ProPackId ? 70 : 30)}},"priceMinor":{{(packId == ProPackId ? 5_000 : 2_500)}},"method":"{{method}}","payerNationalNumber":"{{payer}}"}""");
         if (access is not null)
         {
             request.Headers.Add("Cookie", $"cvia_at={access}");

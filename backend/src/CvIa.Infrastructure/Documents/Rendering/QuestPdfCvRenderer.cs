@@ -1,5 +1,6 @@
 using CvIa.Application.Documents.Ports;
 using CvIa.Domain.Documents;
+using CvIa.Infrastructure.Shared.Images;
 
 using QuestPDF.Drawing;
 
@@ -13,7 +14,7 @@ namespace CvIa.Infrastructure.Documents.Rendering;
 /// UC-041 à UC-043 : PDF et aperçu par QuestPDF (licence Community, à revoir avant la production), Word par <see cref="OpenXmlCvWriter"/>.
 /// Le texte du candidat est posé tel quel : QuestPDF ne l'interprète jamais (ni balise, ni script).
 /// </summary>
-internal sealed class QuestPdfCvRenderer : ICvRenderer
+internal sealed class QuestPdfCvRenderer(RenderingLimit limit) : ICvRenderer
 {
     private const float SidebarWidth = 180;
 
@@ -48,16 +49,21 @@ internal sealed class QuestPdfCvRenderer : ICvRenderer
         }
     }
 
-    public byte[] Pdf(CvRendering rendering) => Compose(rendering).GeneratePdf();
+    public Task<byte[]> Pdf(CvRendering rendering, CancellationToken cancellationToken) =>
+        limit.Run(() => Compose(rendering).GeneratePdf(), cancellationToken);
 
-    public byte[] Preview(CvRendering rendering) =>
-        Compose(rendering).GenerateImages(new ImageGenerationSettings { ImageFormat = ImageFormat.Png, RasterDpi = 96 }).First();
+    public Task<byte[]> Preview(CvRendering rendering, CancellationToken cancellationToken) =>
+        limit.Run(
+            () => Compose(rendering).GenerateImages(new ImageGenerationSettings { ImageFormat = ImageFormat.Png, RasterDpi = 96 }).First(),
+            cancellationToken);
 
-    public byte[] Word(CvRendering rendering) =>
-        OpenXmlCvWriter.Write(
-            CvContent.From(rendering.Printable, new CvTitles(rendering.Language)),
-            CvTheme.Of(rendering.Template, rendering.Style),
-            WordFonts[rendering.Style.Font]);
+    public Task<byte[]> Word(CvRendering rendering, CancellationToken cancellationToken) =>
+        limit.Run(
+            () => OpenXmlCvWriter.Write(
+                CvContent.From(rendering.Printable, new CvTitles(rendering.Language)),
+                CvTheme.Of(rendering.Template, rendering.Style),
+                WordFonts[rendering.Style.Font]),
+            cancellationToken);
 
     private static Document Compose(CvRendering rendering)
     {

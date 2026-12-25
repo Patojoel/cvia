@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 
 import { BlockLoader } from "@/components/feedback/Loaders";
 import { Busy } from "@/components/feedback/Busy";
+import { Button } from "@/components/ui/button";
 import { QueryError } from "@/components/ui/query-error";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { cn } from "@/shared/lib/utils";
@@ -39,9 +40,20 @@ export function CreditPacksSection() {
           className="shadow-none"
         />
       ) : section.isClosed ? (
-        <p className="px-1.5 pb-2 text-sm text-muted-foreground">
-          {formatMessage({ id: "pages.credits.packs.closed" })}
-        </p>
+        <div className="flex flex-col items-start gap-2 px-1.5 pb-2">
+          <p className="text-sm text-muted-foreground">
+            {formatMessage({ id: "pages.credits.packs.closed" })}
+          </p>
+          <Button
+            variant="outline"
+            pendingLabel={
+              section.isRetrying && formatMessage({ id: "loading.retry" })
+            }
+            onClick={section.retry}
+          >
+            {formatMessage({ id: "pages.credits.packs.recheck" })}
+          </Button>
+        </div>
       ) : (
         <Busy busy={section.isRefetching}>
           <ul className="grid grid-cols-3 gap-1.5 md:gap-3">
@@ -54,15 +66,11 @@ export function CreditPacksSection() {
               />
             ))}
           </ul>
-          {section.featuredCode && (
+          {section.featuredName && (
             <p className="pt-2 pb-1 text-center text-[0.8125rem] text-muted-foreground">
               {formatMessage({
                 id: "pages.credits.packs.featuredHint",
-                values: {
-                  name: formatMessage({
-                    id: `pages.credits.packs.names.${section.featuredCode}`,
-                  }),
-                },
+                values: { name: section.featuredName },
               })}
             </p>
           )}
@@ -99,11 +107,7 @@ function PackTile({
             : "hover:bg-muted",
         )}
       >
-        {pack.code !== "other" && (
-          <span className={small}>
-            {formatMessage({ id: `pages.credits.packs.names.${pack.code}` })}
-          </span>
-        )}
+        <span className={cn(small, "w-full break-words")}>{pack.name}</span>
         <span className="text-2xl leading-tight font-semibold tabular-nums">
           {formatNumber(pack.credits)}
         </span>

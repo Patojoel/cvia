@@ -5,6 +5,10 @@ export const creditsEnLang: Record<keyof typeof creditsFrLang, string> = {
     "Add and verify your phone number before topping up.",
   "credits.errors.CREDIT_PACK_NOT_FOUND":
     "This pack is no longer offered in your country. Choose another one.",
+  "credits.errors.CREDIT_PACK_UNAVAILABLE":
+    "This pack has just been taken off sale. Choose another one.",
+  "credits.errors.CREDIT_PACK_CHANGED":
+    "This pack has just changed. Check its credits and price, then pay.",
   "credits.errors.PAYMENT_METHOD_UNAVAILABLE":
     "This operator is not available in your country. Choose another one.",
   "credits.errors.PAYER_NUMBER_INVALID":

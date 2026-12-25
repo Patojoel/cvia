@@ -22,7 +22,9 @@ public sealed class StartPaymentHandler(ICommandDispatcher commands, IPaymentPro
     public async Task<StartPaymentResponse> Handle(StartPaymentCommand command, CancellationToken cancellationToken)
     {
         var requested = await commands.Send(
-            new RequestPaymentCommand(command.UserId, command.IdempotencyKey, command.PackId, command.Method, command.PayerNationalNumber),
+            new RequestPaymentCommand(
+                command.UserId, command.IdempotencyKey, command.PackId, command.ShownCredits, command.ShownAmountMinor, command.Method,
+                command.PayerNationalNumber),
             cancellationToken);
         if (requested.Collection is not { } collection)
         {

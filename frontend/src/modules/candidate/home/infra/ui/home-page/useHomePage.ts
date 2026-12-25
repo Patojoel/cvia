@@ -8,6 +8,7 @@ import {
   useGetMyCvDraftQuery,
   useGetMyGlobalCvQuery,
 } from "../../../../cvs/infra/api/cvsApi";
+import { useGlobalCvScore } from "../../../../cvs/infra/ui/score/useGlobalCvScore";
 import { useListMyTailoredCvsQuery } from "../../../../cvs/infra/api/tailoredCvsApi";
 import {
   latestTailoredCvs,
@@ -38,6 +39,7 @@ export function useHomePage() {
   const hasNoCv = !!cvError && "kind" in cvError && cvError.kind === "notFound";
   const cv = cvQuery.isError ? undefined : cvQuery.data;
   const draftQuery = useGetMyCvDraftQuery(undefined, { skip: !hasNoCv });
+  const score = useGlobalCvScore(!!cv).value;
   const applications =
     applicationsQuery.data && !applicationsQuery.isError
       ? summarizeApplications(applicationsQuery.data, now)
@@ -47,16 +49,20 @@ export function useHomePage() {
   // 7. Contrat rendu à la vue
   return {
     globalCv: cv ?? null,
+    /** La même note que sur l'écran du CV ; `null` : à venir. */
+    globalScore: score ?? null,
     /** UC-038 R11 : sans CV, l'accueil propose de le continuer là où il en est. */
     firstCvProgress:
       hasNoCv && draftQuery.data ? firstCvProgress(draftQuery.data.step) : null,
     globalCvDetail: hasNoCv
       ? formatMessage({ id: "pages.home.tiles.globalCv.none" })
-      : cv
-        ? formatMessage({
-            id: "pages.home.tiles.globalCv.score",
-            values: { score: cv.score.value },
-          })
+      : cv && score !== undefined
+        ? score === null
+          ? formatMessage({ id: "score.soon" })
+          : formatMessage({
+              id: "pages.home.tiles.globalCv.score",
+              values: { score },
+            })
         : undefined,
     cvsDetail: cards
       ? formatMessage({

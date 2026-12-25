@@ -5,7 +5,8 @@ internal sealed class TailoredCvRecord
 {
     public Guid Id { get; set; }
     public Guid UserId { get; set; }
-    public Guid OfferId { get; set; }
+    /// <summary>UC-097 : <c>null</c> pour une traduction du CV global.</summary>
+    public Guid? OfferId { get; set; }
     public Guid? JobId { get; set; }
     public string Title { get; set; } = "";
     public DateTimeOffset CreatedAt { get; set; }
@@ -32,7 +33,7 @@ internal sealed class TailoredCvSourceRecord
     public DateTimeOffset CreatedAt { get; set; }
 }
 
-/// <summary>Le contenu d'un CV adapté prêt : document (jsonb versionné), langue, score avant et après (CVA-03).</summary>
+/// <summary>Le contenu d'un CV adapté prêt : document (jsonb versionné), langue, score avant et après (CVA-03), vide tant qu'il n'est pas calculé (UC-094).</summary>
 internal sealed class TailoredCvContentRecord
 {
     public Guid TailoredCvId { get; set; }
@@ -40,6 +41,6 @@ internal sealed class TailoredCvContentRecord
     public string Document { get; set; } = "";
     public int SchemaVersion { get; set; }
     public string Language { get; set; } = "";
-    public int ScoreBefore { get; set; }
-    public int ScoreAfter { get; set; }
+    public int? ScoreBefore { get; set; }
+    public int? ScoreAfter { get; set; }
 }

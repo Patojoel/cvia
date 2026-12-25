@@ -33,7 +33,7 @@ public sealed class CvComposeTailorExecutor(
         var request = JsonSerializer.Deserialize<CvComposeTailorInput>(input.Content, CvComposeTailorInput.Json) ?? throw new AiOutputRejected();
         // Le CV adapté et l'offre prête se vérifient avant de composer : un refus ici ne laisse aucun CV global gratuit.
         _ = await tailoredCvs.FindOfOwner(job.UserId, request.TailoredCvId, cancellationToken) ?? throw new TailoredCvNotFound();
-        _ = await TailoredCvScores.SheetOf(queries, job.UserId, request.OfferId, cancellationToken);
+        _ = await OfferSheets.SheetOf(queries, job.UserId, request.OfferId, cancellationToken);
         var global = (await cvs.FindOfOwner(job.UserId, cancellationToken))?.Document;
         if (global is null)
         {
@@ -41,7 +41,7 @@ public sealed class CvComposeTailorExecutor(
             await commands.Send(new CreateGlobalCvFromDraftCommand(job.UserId, JobId: null, global), cancellationToken);
         }
 
-        var content = await tailoring.Tailor(job.UserId, request.TailoredCvId, global, request.OfferId, request.Language, cancellationToken);
-        await commands.Send(new SaveTailoredCvCommand(job.UserId, request.TailoredCvId, job.Id, content), cancellationToken);
+        var result = await tailoring.Tailor(job.UserId, request.TailoredCvId, global, request.OfferId, request.Language, cancellationToken);
+        await commands.Send(new SaveTailoredCvCommand(job.UserId, request.TailoredCvId, job.Id, result.Content, result.Score), cancellationToken);
     }
 }

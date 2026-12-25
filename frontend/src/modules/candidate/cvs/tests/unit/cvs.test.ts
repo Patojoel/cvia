@@ -40,14 +40,8 @@ import {
   improvementPhase,
   improvementRows,
   improvementSubject,
-  tipSection,
   toggleSection,
 } from "../../models/cvImprovement";
-import {
-  needsAdvice,
-  scoreAdvice,
-  tipEditorSection,
-} from "../../models/cvScore";
 import { cvOverviewRows } from "../../models/cvOverview";
 import { balanceAfter, canAfford } from "../../models/cvCosts";
 import type { GlobalCv } from "../../models/GlobalCv";
@@ -71,7 +65,6 @@ const GLOBAL_CV: GlobalCv = {
   document: withName("Awa Ngono"),
   version: 0,
   updatedAt: "2026-12-21T10:00:00Z",
-  score: { value: 15, tips: ["ADD_SUMMARY"] },
 };
 
 function setup() {
@@ -244,14 +237,6 @@ describe("CV global (UC-035, UC-036)", () => {
     const state = cvsApi.endpoints.getMyGlobalCv.select()(store.getState());
     expect(state.error).toMatchObject({ kind: "notFound" });
   });
-
-  it("un conseil inconnu de ce front devient « other »", () => {
-    const cv = CvsFactory.globalCvFromApi({
-      ...GLOBAL_CV,
-      score: { value: 50, tips: ["ADD_SUMMARY", "NEW_TIP"] },
-    });
-    expect(cv.score.tips).toEqual(["ADD_SUMMARY", "other"]);
-  });
 });
 
 describe("Reformulation (UC-032)", () => {
@@ -398,11 +383,6 @@ describe("Amélioration par l'IA (UC-047)", () => {
     expect(filledImprovableSections(cv)).toEqual(["summary", "skills"]);
   });
 
-  it("le conseil « allonger le résumé » propose d'améliorer le résumé", () => {
-    expect(tipSection("LENGTHEN_SUMMARY")).toBe("summary");
-    expect(tipSection("ADD_EXPERIENCE")).toBeNull();
-  });
-
   it("R6 : Garder ne reprend que les sections choisies, le reste ne bouge pas", () => {
     expect(changedImprovements(cv, proposal, ["summary", "skills"])).toEqual([
       "summary",
@@ -515,34 +495,7 @@ describe("Amélioration par l'IA (UC-047)", () => {
   });
 });
 
-describe("Conseils du score (UC-035)", () => {
-  const cv: CvDocument = { ...withName("Awa Ngono"), summary: "Comptable." };
-
-  it("les conseils s'affichent tant que le score n'est pas de 100", () => {
-    expect(needsAdvice({ value: 80, tips: ["ADD_SKILLS"] })).toBe(true);
-    expect(needsAdvice({ value: 100, tips: ["ADD_SKILLS"] })).toBe(false);
-    expect(needsAdvice({ value: 80, tips: [] })).toBe(false);
-  });
-
-  it("chaque conseil ouvre la section de l'éditeur qui le corrige", () => {
-    expect(tipEditorSection("QUANTIFY_ACHIEVEMENT")).toBe("experiences");
-    expect(tipEditorSection("ADD_LANGUAGE_LEVEL")).toBe("languages");
-    expect(tipEditorSection("other")).toBeNull();
-  });
-
-  it("un conseil sur une section déjà écrite propose aussi l'amélioration par l'IA", () => {
-    expect(
-      scoreAdvice({ value: 60, tips: ["LENGTHEN_SUMMARY", "ADD_SKILLS"] }, cv),
-    ).toEqual([
-      {
-        tip: "LENGTHEN_SUMMARY",
-        editSection: "summary",
-        improve: { section: "summary", credits: 1 },
-      },
-      { tip: "ADD_SKILLS", editSection: "skills", improve: null },
-    ]);
-  });
-
+describe("Solde après achat", () => {
   it("le solde après achat ne descend pas sous zéro", () => {
     expect(balanceAfter(5, 3)).toBe(2);
     expect(balanceAfter(1, 3)).toBe(0);

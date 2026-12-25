@@ -4,42 +4,59 @@ Un seul cas d'usage « En cours » à la fois (skill `backend-workflow`). L'ordr
 
 ## En cours
 
-Deux fiches validées par le user le 2026-12-25, écrites dans cet ordre :
+Aucun cas d'usage. Le code du MVP est écrit (2026-12-25), sauf le paiement par carte, qui dépend de l'agrégateur choisi. La suite est la mise en service : `docs/mise-en-service.md` (services à brancher, clés, réglages de production).
 
-1. UC-094 et UC-095, un score juste face à une offre et pour le CV global (`docs/use-cases/UC-094-095-score.md`).
-2. UC-096, trouver des offres avec Apify, 2 crédits par recherche (`docs/use-cases/UC-096-trouver-des-offres.md`). Dépend de UC-094 pour le score d'une offre ouverte.
+## Terminé
 
-L'admin ci-dessous est en pause depuis UC-038.
+UC-074 à UC-086 Administration, terminés le 2026-12-25 en mode light (`docs/use-cases/UC-070-086-admin.md`, écrans A01 à A10). Migrations `CreditAdjustments`, `AdminPacksAndMethods`, `CountrySettings`, `AiCallsAndPromptVersions`. Audits `backend-security` : 0 critique ; les constats importants sont corrigés. À traiter :
 
-Admin (phase 3, bêta Cameroun) **en pause** : fiche `docs/use-cases/UC-070-086-admin.md` validée le 2026-12-23 (métier, technique, écrans A01 à A10). Lots 0 et 1 (base `Aggregate`, UC-070 à UC-073) écrits le 2026-12-23 en mode light : rôle admin par la commande d'exploitation, rôle relu à chaque requête, 404 pour un non-admin (toute méthode), journal immuable écrit dans la même transaction, migration `AdminRolesAndAudit`. Audit `backend-security` : 0 critique, 1 important et 3 mineurs corrigés (405 révélateur, actions admin hors journal, purge d'un compte admin). Suite complète : 1073 tests au vert. Suivant : lot 2 (UC-086, consulter le journal).
-
-- À faire avant la production (D1) : séparer le rôle PostgreSQL des migrations de celui de l'API, et retirer à l'API `UPDATE`, `DELETE` et `TRUNCATE` sur `admin_audit_entries` et `admin_audit_changes`.
+- Avant la production (D1) : séparer le rôle PostgreSQL des migrations de celui de l'API, et retirer à l'API `UPDATE`, `DELETE` et `TRUNCATE` sur `admin_audit_entries` et `admin_audit_changes`.
 - Avant le lancement public (D3, Q2) : vérification renforcée pour ouvrir l'espace admin.
-- Tarifs IA (T5) : reportés ; les appels restent « coût inconnu » jusqu'à leur ajout par migration.
+- Tarifs IA (T5) : reportés ; les appels restent « coût inconnu » jusqu'à leur ajout dans `ai_model_prices` par migration. Les nouvelles tentatives internes du SDK Gemini ne sont pas comptées.
+- Inscrire au journal les recherches de compte, avec une limite par jour ; une même clé d'envoi rejouée avec un autre commentaire garde le premier sans le dire.
+- M5 : les indicateurs lisent tous les paiements confirmés ; pas d'index commençant par `user_id` sur `payment_completed_steps`, `payment_launches` et `credit_reservation_completed_steps`. À revoir quand les paiements se compteront en dizaines de milliers.
+- Indicateurs : une cohorte de moins de 60 jours sous-estime le réachat ; un compte effacé en sort.
+
+UC-094 à UC-107, terminés le 2026-12-25 en mode light, options recommandées prises à la demande du user (une fiche par groupe dans `docs/use-cases/`) :
+
+| N° | Cas d'usage | Exigence | Crédits |
+|---|---|---|---|
+| UC-094, UC-095 | Score juste face à une offre et pour le CV global, sur des preuves | OFF-05, CVA-03, CVG-05 | 0 |
+| UC-096 | Trouver des offres (Apify) | demande du user, prépare ALERT-01 | 2, rendus si rien n'est trouvé |
+| UC-097 | Traduire un CV | TRAD-01 | 2 |
+| UC-098 | Message de candidature | MSG-01 | 1 |
+| UC-099 | Format Europass | FMT-01 | 0 |
+| UC-100 | Page publique et QR code | SHARE-02 | 0 |
+| UC-101, UC-102 | Portfolio, description d'un projet | PORT-01, PORT-02 | 0 et 1 |
+| UC-103, UC-104 | Alertes d'offres, rappels | ALERT-01, TRACK-01 | 0 |
+| UC-105, UC-106 | Parrainage | PAY-04 | 5 offerts à chacun |
+| UC-107 | Télécharger ses données | §8 | 0 |
+
+Migrations `CvScores`, `JobSearches`, `TranslatedCvs`, `WrittenMessagesAndEuropass`, `PublicLinksAndPortfolios`, `PortfolioImageSize`, `Referrals`, `JobAlertsAndNotices`. Audits `backend-security` : 0 critique restant. Tests au vert : 860 unitaires, 881 intégration (6 essais sur les vrais services lancés à part), 7 architecture, 477 front. Écrans vus dans Chrome avec une API isolée et des données fictives (360 px clair, sombre et anglais, ordinateur). Ni notification réelle, ni e-mail réel, ni paiement réel n'ont été essayés. À traiter :
+
+- Avant le lancement public : avis juridique sur les annonces lues par Google (UC-096), et un moyen de signaler et de fermer une page publique abusive (UC-100).
+- Avant une deuxième instance de l'API : verrou des tâches IA (`SKIP LOCKED`) et des recherches Apify, limites de débit partagées. Un résultat payant arrivé après un remboursement n'est déjà plus enregistré (corrigé le 2026-12-25).
+- Au premier déploiement : refuser de démarrer en production si `ReverseProxy` est vide.
+- Plafond par compte : 200 CV adaptés, copies comprises (`TAILORED_CV_COPIES_LIMIT`, UC-061).
+- Une SIM réinscrite après l'effacement de son compte peut être parrainée de nouveau ; deux alertes identiques sont permises.
+- Essais sur le vrai modèle refaits le 2026-12-25 (`gemini-3.5-flash-lite`, données fictives), tous bons : choix par métier, scores, trois adaptations en 5 à 7 s. Le quota gratuit par minute ne supporte pas trois adaptations en même temps : clé payante avant les premiers testeurs. Un cas à la fois : `EVAL_CASE=0`.
+- Front : premier chargement de 292 Ko compressés, CSS compris, pour 300 au plus : marge faible ; page HTML à part pour la page publique ; code admin à sortir du cache de la PWA.
 
 Refonte de l'espace candidat en style « grille » (maquettes validées le 2026-12-23), écrite le 2026-12-24, front seulement : coque (en-tête bleu, barre d'action à la place des onglets, barre latérale bleue), accueil, Mes CV, CV global, offres, CV adapté, lettre, crédits, paiement, profil, photo et mise en page. `npm run check` au vert (236 tests). Écrans vus dans Chrome avec des données fictives (360 px clair et sombre, anglais, ordinateur), pas avec la vraie API.
 
-- Budget front : le script principal fait 292 Ko compressés, plus 19 Ko de CSS, au-dessus des 300 Ko du premier chargement (290 Ko avant la refonte). À alléger avant la bêta.
-
 - À confirmer par le user : l'exception `job_offer_link_readings` sans `user_id` (`docs/domains.md`).
-
-## Terminé
 
 UC-093 Des choix qui suivent le métier, écrit le 2026-12-24 en mode light (`docs/use-cases/UC-093-choix-selon-le-metier.md`). Avec lui, à la demande du user : le premier CV hors du layout du tableau de bord (`components/focus-shell`), la mascotte « le polo » sur tous les chargements (`components/mascot`, `components/feedback/Loaders`), et un champ libre au libellé explicite sous chaque liste de choix. Audit `backend-security` : 0 critique, 0 élevé ; 4 moyens corrigés. Tests au vert : 568 unitaires, 651 intégration (2 essais sur le vrai modèle ignorés), 7 architecture, 290 front. Écrans vus dans Chrome avec une API isolée et des données fictives. À traiter :
 
 - Plafond global par jour sur les appels IA gratuits, et mémoire des textes refusés (détail dans la fiche).
-- Refaire `JobChoicesEvaluation` et `TailoringEvaluation` sur le vrai modèle : lancés avant les dernières corrections.
-- Budget front : le script principal fait 316 Ko compressés (300 visés).
 
 UC-068 et UC-069 Adapter vraiment son CV à une offre, écrits le 2026-12-24 en mode light (`docs/use-cases/UC-068-069-adapter-a-l-offre.md`, maquettes validées par le user). Audit `backend-security` : 1 critique, 1 élevé et 6 moyens corrigés. Suites complètes au vert (531 unitaires, 646 intégration, 7 architecture, 283 front). Écrans vus dans Chrome avec une API isolée et des données fictives (360 et 390 px, clair, sombre, anglais, ordinateur). À traiter :
 
 - Modèle IA : `gemini-3.5-flash-lite` gardé (adaptation de 5 à 20 s). `gemini-3.5-flash` n'a pas pu être jugé jusqu'au bout : 18 à 95 s par appel, puis quota gratuit épuisé. À refaire avec une clé payante (`TailoringEvaluation`).
-- Le worker n'a pas de verrou : avec deux instances de l'API, une tâche IA pourrait s'exécuter deux fois. À régler avant de passer à plusieurs instances.
 
 UC-090 à UC-092 Postuler, suivre et relancer, écrits le 2026-12-24 en mode light (`docs/use-cases/UC-090-092-candidatures.md`, maquettes validées par le user), changés le 2026-12-25 à sa demande : l'e-mail et WhatsApp s'ouvrent préremplis, le candidat envoie lui-même, « Leur site » est retiré. L'envoi par nos serveurs a été supprimé, et avec lui ses points ouverts (limite par employeur, noms de marques, remise réelle). À traiter :
 
 - M1 : texte caché d'une page d'offre, et alerte quand l'adresse de contact n'est pas du domaine de l'employeur.
-- Rappels de relance par notification : avec ALERT-01.
 
 UC-062 à UC-067 Lettre, CV sans CV global, modifier, versions, remonter, mettre à jour, terminés le 2026-12-23 en mode light (`docs/use-cases/UC-062-067-lettre-modifier-versions.md`).
 
@@ -71,7 +88,6 @@ UC-038 et UC-039 Créer son premier CV étape par étape, terminés le 2026-12-2
 - Routes que le front n'appelle plus : `POST /me/cv/draft/complete`, `POST /me/tailored-cvs/from-draft`, `POST /me/cv/imports/{id}/confirm`.
 - Reformulation (UC-032) et saisie vocale (UC-033) : plus sur aucun écran, à remettre ou à retirer (user).
 - Aucune page d'erreur dans le routeur (`errorElement`) : une page qui ne se charge pas affiche l'écran technique de React Router, en anglais.
-- Premier chargement du front : 305 Ko compressés pour 300 au plus.
 - L'écran de connexion annonce 10 crédits offerts, le compte en reçoit 5 (user).
 
 UC-037 Supprimer son CV global, avec l'éditeur avec aperçu en direct, l'écran Mise en page unique, la retouche vue sur le CV et la densité réduite, terminés le 2026-12-22 en mode light, sans agents (`docs/use-cases/UC-037-supprimer-cv-global.md`, maquettes des étapes 3 et 4 validées par le user). `DELETE /me/cv`, événement `cv.global_cv_deleted` consommé par `Documents`. Enregistrement par bouton à la place de l'enregistrement automatique. Aucune migration. m1 ouvert (copie locale après déconnexion). Aucune vérification visuelle dans un navigateur.
@@ -146,7 +162,7 @@ Découpé le 2026-12-21 par la session principale (sans agents). Dans l'ordre de
 
 ### Admin (phase 3, bêta)
 
-Découpé le 2026-12-23 par `usecase-writer`. Dans l'ordre des dépendances. Fiche commune : `docs/use-cases/UC-070-086-admin.md` (partie métier, brouillon). Écrans A01 à A10 à maquetter (le PRD n'en décrit aucun). Aucune action admin ne coûte de crédit.
+Découpé le 2026-12-23 par `usecase-writer`. Dans l'ordre des dépendances. Fiche commune : `docs/use-cases/UC-070-086-admin.md`. Écrans A01 à A10 (le PRD n'en décrit aucun). Aucune action admin ne coûte de crédit.
 
 | N° | Cas d'usage | Exigences PRD | Écran | Fiche |
 |---|---|---|---|---|
@@ -154,25 +170,25 @@ Découpé le 2026-12-23 par `usecase-writer`. Dans l'ordre des dépendances. Fic
 | UC-071 | Retirer le rôle admin (effet à la demande suivante) | §10 | aucun | terminé |
 | UC-072 | Ouvrir l'espace d'administration (rôle vérifié à chaque demande) | §10 | A01 | terminé |
 | UC-073 | Inscrire chaque action d'administration au journal (mécanisme) | §7, §9 | aucun | terminé |
-| UC-074 | Retrouver un compte par son numéro ou son e-mail | §14 (support) | A02 | validée |
-| UC-075 | Voir la fiche de support d'un compte (crédits, paiements, tâches IA ; jamais le contenu des CV) | §14 | A03 | validée |
-| UC-076 | Corriger le solde d'un compte (nouvelle ligne au grand livre, motif obligatoire) | §9, §10 (remboursements manuels) | A03 | validée |
-| UC-077 | Créer un pack de crédits pour un pays (hors vente à la création) | §6, R11 | A04 | validée |
-| UC-078 | Modifier un pack (prix, crédits, ordre, mise en avant) | §6, §12 | A04 | validée |
-| UC-079 | Retirer un pack de la vente, ou l'y remettre | §9 | A04 | validée |
-| UC-080 | Ouvrir ou fermer un moyen de paiement dans un pays | §6 | A05 | validée |
-| UC-081 | Modifier les réglages d'un pays (crédits de bienvenue, langue par défaut) | §6 | A06 | validée |
-| UC-082 | Enregistrer le coût de chaque appel IA (mécanisme ; aujourd'hui seulement dans les logs) | §7, §8, §9 | aucun | validée |
-| UC-083 | Voir le tableau des coûts IA (par action, modèle, version de prompt, pays ; ratio coût / revenu) | §10, §12, §13 | A07 | validée |
-| UC-084 | Choisir la version active d'un prompt | §8, §10 | A08 | validée |
-| UC-085 | Voir les indicateurs de la bêta | §12, §13 | A09 | validée |
-| UC-086 | Consulter le journal des actions d'administration | `[HYPOTHÈSE]` | A10 | validée |
+| UC-074 | Retrouver un compte par son numéro ou son e-mail | §14 (support) | A02 | terminé |
+| UC-075 | Voir la fiche de support d'un compte (crédits, paiements, tâches IA ; jamais le contenu des CV) | §14 | A03 | terminé |
+| UC-076 | Corriger le solde d'un compte (nouvelle ligne au grand livre, motif obligatoire) | §9, §10 (remboursements manuels) | A03 | terminé |
+| UC-077 | Créer un pack de crédits pour un pays (hors vente à la création) | §6, R11 | A04 | terminé |
+| UC-078 | Modifier un pack (prix, crédits, ordre, mise en avant) | §6, §12 | A04 | terminé |
+| UC-079 | Retirer un pack de la vente, ou l'y remettre | §9 | A04 | terminé |
+| UC-080 | Ouvrir ou fermer un moyen de paiement dans un pays | §6 | A05 | terminé |
+| UC-081 | Modifier les réglages d'un pays (crédits de bienvenue, langue par défaut) | §6 | A06 | terminé |
+| UC-082 | Enregistrer le coût de chaque appel IA (mécanisme ; aujourd'hui seulement dans les logs) | §7, §8, §9 | aucun | terminé |
+| UC-083 | Voir le tableau des coûts IA (par action, modèle, version de prompt, pays ; ratio coût / revenu) | §10, §12, §13 | A07 | terminé |
+| UC-084 | Choisir la version active d'un prompt | §8, §10 | A08 | terminé |
+| UC-085 | Voir les indicateurs de la bêta | §12, §13 | A09 | terminé |
+| UC-086 | Consulter le journal des actions d'administration | `[HYPOTHÈSE]` | A10 | terminé |
 
 Reporté après la bêta (raisons dans la fiche) : ajouter et ouvrir un pays, modèles par pays (avant la vague 2) ; ajout d'opérateur, choix du fournisseur et réconciliation quotidienne (avec l'agrégateur réel) ; écrire un prompt depuis l'admin ; rendre de l'argent ; suspendre un compte ; rôles admin séparés.
 
 ### Autres modules
 
-Les modules ci-dessous restent **à découper par `usecase-writer`**. Les identifiants viennent du PRD §4.
+Les identifiants viennent du PRD §4. Les modules sans « terminé » restent à découper par `usecase-writer`.
 
 | Phase PRD | Module | Exigences |
 |---|---|---|
@@ -182,12 +198,13 @@ Les modules ci-dessous restent **à découper par `usecase-writer`**. Les identi
 | 2. Cœur IA | Cv (CV adaptés, lettres) | **terminé** (UC-060 à UC-063, 2026-12-23) |
 | 2. Cœur IA | Cv (modification, versions) | **terminé** (UC-047, UC-064 à UC-067, 2026-12-23) |
 | 2. Cœur IA | Documents (modèles, PDF) | **terminé** (UC-040 à UC-046, 2026-12-22), EXP-01 à EXP-03 ; Word, formats par pays et retouche en plus |
-| 3. Bêta | Referral | PAY-04 ; vérifie le code parrain rattaché au compte à l'inscription (UC-003, UC-004) |
-| 3. Bêta | Admin | **découpé plus haut** (UC-070 à UC-086, 2026-12-23) : pays, packs, moyens de paiement, prompts, coûts |
-| MVP (ajout du 2026-12-22, PRD §3 et §4.8) | Documents | FMT-01 formats Europass et Canada (Canada déjà fait par UC-040 à UC-046) ; SHARE-01 envoi sur WhatsApp ; SHARE-02 lien public et QR code |
-| MVP (ajout du 2026-12-22) | Cv | TRAD-01 traduction FR et EN (2 crédits) ; MSG-01 message de candidature (1 crédit) |
-| MVP (ajout du 2026-12-22) | JobOffers | ALERT-01 alertes d'offres (offres déjà analysées et flux publics autorisés, notification push ou e-mail) ; TRACK-01 suivi des candidatures **terminé** (UC-090 à UC-092, 2026-12-24) |
-| MVP (ajout du 2026-12-22) | Portfolio (nouveau module) | PORT-01 portfolio en ligne avec modèles par métier ; PORT-02 description des projets par l'IA (1 crédit) |
+| 3. Bêta | Referral | **terminé** (UC-105 et UC-106, 2026-12-25). PAY-04 |
+| 3. Bêta | Billing (carte bancaire) | PAY-01 « Mobile Money et carte selon le pays » : **à faire**, avec l'agrégateur réel |
+| 3. Bêta | Admin | **terminé** (UC-070 à UC-086, 2026-12-25) : pays, packs, moyens de paiement, prompts, coûts |
+| MVP (ajout du 2026-12-22, PRD §3 et §4.8) | Documents, Sharing | **terminé** (2026-12-25) : FMT-01 Europass (UC-099) et Canada (UC-040 à UC-046) ; SHARE-01 envoi sur WhatsApp, sans lien privé vers le CV (UC-090) ; SHARE-02 lien public et QR code (UC-100) |
+| MVP (ajout du 2026-12-22) | Cv, JobApplications | **terminé** (2026-12-25) : TRAD-01 traduction FR et EN (UC-097) ; MSG-01 message de candidature (UC-098) |
+| MVP (ajout du 2026-12-22) | JobAlerts, JobApplications | **terminé** : ALERT-01 alertes d'offres (UC-103, 2026-12-25) ; TRACK-01 suivi des candidatures (UC-090 à UC-092, 2026-12-24) et rappels (UC-104, 2026-12-25) |
+| MVP (ajout du 2026-12-22) | Portfolios | **terminé** (UC-101 et UC-102, 2026-12-25) : PORT-01 portfolio en ligne avec modèles par métier ; PORT-02 description des projets par l'IA (1 crédit) |
 | V2 | WhatsApp, Interview, Concours | bot WhatsApp, simulation d'entretien texte et vocal, préparation aux concours administratifs, titre et résumé LinkedIn |
 | Après la V2 | JobOffers, application Android | OFF-06 (décision du user, 2026-12-23) : lire sur le téléphone du candidat les offres dont le site bloque notre serveur (ex. emploi.cm, 403 Cloudflare). Android seulement, avec Capacitor ; pas d'iPhone pour le moment. La page reste visible et le candidat répond lui-même à la vérification du site. Test du 2026-12-23 dans une fenêtre WebKit sur Mac : annonce lue (6 413 caractères) en 30 s environ. Prototype écrit dans `mobile/`, **jamais compilé ni testé sur un téléphone** : commencer par là. En attendant : « Ouvrir l'offre » puis « Coller l'annonce » (UC-052) |
 | Plus tard | B2B, Recruteurs | espace écoles et ONG, espace recruteurs |

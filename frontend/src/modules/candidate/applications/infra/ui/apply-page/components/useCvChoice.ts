@@ -11,8 +11,8 @@ import {
 } from "../../../../../cvs/infra/api/tailoredCvsApi";
 import { useTailorOffer } from "../../../../../cvs/infra/ui/tailor-offer/useTailorOffer";
 import type { TailorLanguage } from "../../../../../cvs/models/TailoredCv";
+import { inOfferLanguageFirst } from "../../../../../cvs/models/translation";
 import { useCvPaperSettings } from "../../../../../documents/infra/ui/components/useCvPaperSettings";
-import { useGetMyJobOfferMatchQuery } from "../../../../../offers/infra/api/offersApi";
 import { candidatePaths } from "../../../../../routes/candidateRoutes";
 
 const GLOBAL = "global";
@@ -32,10 +32,12 @@ export function useCvChoice(offerId: string, offerLanguage: TailorLanguage) {
   // 2. Lectures
   const listQuery = useListMyTailoredCvsQuery();
   const globalQuery = useGetMyGlobalCvQuery();
-  const matchQuery = useGetMyJobOfferMatchQuery(offerId);
   const paper = useCvPaperSettings();
-  const forOffer = (listQuery.data ?? []).filter(
-    (card) => card.offerId === offerId && card.status !== "failed",
+  const forOffer = inOfferLanguageFirst(
+    (listQuery.data ?? []).filter(
+      (card) => card.offerId === offerId && card.status !== "failed",
+    ),
+    offerLanguage,
   );
   const ready = forOffer.filter((card) => card.status === "ready");
   const generating = forOffer.find((card) => card.status === "generating");
@@ -75,6 +77,7 @@ export function useCvChoice(offerId: string, offerLanguage: TailorLanguage) {
             }),
           },
         }),
+        /** `null` : prêt, score à venir. */
         score: card.scoreAfter,
       })),
       ...(generating && ready.length === 0
@@ -83,7 +86,7 @@ export function useCvChoice(offerId: string, offerLanguage: TailorLanguage) {
               value: generating.id,
               title: formatMessage({ id: "applications.choice.adapted" }),
               hint: formatMessage({ id: "applications.choice.generating" }),
-              score: null,
+              score: undefined,
             },
           ]
         : []),
@@ -98,7 +101,7 @@ export function useCvChoice(offerId: string, offerLanguage: TailorLanguage) {
       adapted: tailoredQuery.data?.document ?? null,
       isGlobalInFront: isGlobal,
       score: isGlobal
-        ? (matchQuery.data?.score ?? null)
+        ? (tailor.comparison.score?.value ?? null)
         : (selectedReady?.scoreAfter ?? null),
     },
     action: isNew

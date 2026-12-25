@@ -18,6 +18,12 @@ import {
   TAILORING_STEPS,
   type TailoringChange,
 } from "../../../models/Tailoring";
+import {
+  DEMAND_LEVELS,
+  SCORE_STATUSES,
+  type OfferScore,
+  type TailoredCvScore,
+} from "../../../models/scores";
 import type {
   TailoredCv,
   TailoredCvCard,
@@ -27,6 +33,10 @@ import { CvsFactory } from "./CvsFactory";
 
 type Schemas = components["schemas"];
 export type TailoredCvApiDto = Schemas["TailoredCvReadModel"];
+export type TailoredCvScoreApiDto = Schemas["TailoredCvScoreReadModel"];
+export type RequestTailoredCvScoreApiDto =
+  Schemas["RequestTailoredCvScoreResponse"];
+export type OfferScoreApiDto = Schemas["OfferScoreReadModel"];
 export type OfferComparisonApiDto = Schemas["OfferComparisonReadModel"];
 export type RequestOfferComparisonApiRequest =
   Schemas["RequestOfferComparisonRequest"];
@@ -39,6 +49,10 @@ export type AnswerOfferQuestionsApiDto =
 export type TailoredCvCardApiDto = Schemas["TailoredCvSummary"];
 export type RequestTailoredCvApiRequest = Schemas["RequestTailoredCvRequest"];
 export type RequestTailoredCvApiDto = Schemas["RequestTailoredCvResponse"];
+export type RequestCvTranslationApiRequest =
+  Schemas["RequestCvTranslationRequest"];
+export type RequestCvTranslationApiDto =
+  Schemas["RequestCvTranslationResponse"];
 export type RenameTailoredCvApiRequest = Schemas["RenameTailoredCvRequest"];
 export type RenameTailoredCvApiDto = Schemas["RenameTailoredCvResponse"];
 export type DuplicateTailoredCvApiRequest =
@@ -96,20 +110,54 @@ const changesFromApi = (
       : [];
   });
 
+const sourceOf = (value: string) =>
+  value
+    ? (DEMAND_SOURCES.find((source) => source === value) ?? "summary")
+    : null;
+
+const scoreFromApi = (dto: OfferScoreApiDto): OfferScore => ({
+  value: dto.value,
+  parts: dto.parts.flatMap((part) =>
+    part.code === "demands" ||
+    part.code === "experience" ||
+    part.code === "diploma"
+      ? [{ code: part.code, points: part.points, max: part.max }]
+      : [],
+  ),
+  demands: dto.demands.map((demand) => ({
+    label: demand.label,
+    isEssential: demand.isEssential ?? false,
+    level: DEMAND_LEVELS.find((level) => level === demand.level) ?? "absent",
+    proof: demand.proof ?? "",
+    foundIn: sourceOf(demand.foundIn),
+  })),
+  experience: dto.experience
+    ? {
+        askedYears: dto.experience.askedYears,
+        months: dto.experience.months,
+      }
+    : null,
+  diploma: dto.diploma
+    ? {
+        askedLevel: dto.diploma.askedLevel,
+        askedField: dto.diploma.askedField,
+        proof: dto.diploma.proof,
+      }
+    : null,
+});
+
 /** Les conversions des CV adaptés ; une valeur inconnue de l'API devient une valeur sûre. */
 export const TailoredCvsFactory = {
   fromApi(dto: TailoredCvApiDto): TailoredCv {
     return {
       id: dto.id,
       offerId: dto.offerId,
+      isTranslation: dto.isTranslation === true,
       title: dto.title,
       status: statusOf(dto.status),
       errorCode: dto.errorCode,
       document: dto.document ? CvsFactory.documentFromApi(dto.document) : null,
       language: dto.language === "en" ? "en" : "fr",
-      scoreBefore: dto.scoreBefore,
-      scoreAfter: dto.scoreAfter,
-      missing: [...dto.missing],
       steps: TAILORING_STEPS.filter((step) =>
         dto.progress?.steps.includes(step),
       ),
@@ -124,6 +172,9 @@ export const TailoredCvsFactory = {
     return {
       id: dto.id,
       offerId: dto.offerId,
+      language:
+        dto.language === "en" || dto.language === "fr" ? dto.language : null,
+      isTranslation: dto.isTranslation,
       title: dto.title,
       status: statusOf(dto.status),
       scoreAfter: dto.scoreAfter,
@@ -138,10 +189,7 @@ export const TailoredCvsFactory = {
         COMPARISON_STATUSES.find((status) => status === dto.status) ?? "failed",
       demands: dto.demands.map((demand) => ({
         label: demand.label,
-        foundIn: demand.foundIn
-          ? (DEMAND_SOURCES.find((source) => source === demand.foundIn) ??
-            "summary")
-          : null,
+        foundIn: sourceOf(demand.foundIn),
         foundAt: demand.foundAt,
         question: demand.question,
         statement: demand.statement,
@@ -153,6 +201,17 @@ export const TailoredCvsFactory = {
       }),
       places: [...dto.places],
       isFar: dto.isFar,
+      score: dto.score ? scoreFromApi(dto.score) : null,
+    };
+  },
+
+  scoreFromApi(dto: TailoredCvScoreApiDto): TailoredCvScore {
+    return {
+      status:
+        SCORE_STATUSES.find((status) => status === dto.status) ?? "failed",
+      lastValue: dto.lastValue,
+      before: dto.before ? scoreFromApi(dto.before) : null,
+      after: dto.after ? scoreFromApi(dto.after) : null,
     };
   },
 

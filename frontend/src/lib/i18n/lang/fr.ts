@@ -1,3 +1,7 @@
+import type { AdminMessage } from "./admin/admin-fr";
+import { jobSearchesFrLang } from "./job-searches/job-searches-fr";
+import { scoreFrLang } from "./score/score-fr";
+import { alertsFrLang } from "./alerts/alerts-fr";
 import { applicationsFrLang } from "./applications/applications-fr";
 import { authFrLang } from "./auth/auth-fr";
 import { creditsFrLang } from "./credits/credits-fr";
@@ -12,6 +16,10 @@ import { errorsFrLang } from "./errors/errors-fr";
 import { pagesFrLang } from "./pages/pages-fr";
 import { shellFrLang } from "./shell/shell-fr";
 import { statusFrLang } from "./status/status-fr";
+import { portfolioFrLang } from "./portfolio/portfolio-fr";
+import { publicPageFrLang } from "./public-page/public-page-fr";
+import { referralFrLang } from "./referral/referral-fr";
+import { sharingFrLang } from "./sharing/sharing-fr";
 
 /** Langue de référence : ses clés typent toutes les autres langues. */
 export const FR_LOCALE_MESSAGE = {
@@ -20,6 +28,11 @@ export const FR_LOCALE_MESSAGE = {
   ...pagesFrLang,
   ...errorsFrLang,
   ...statusFrLang,
+  ...portfolioFrLang,
+  ...publicPageFrLang,
+  ...referralFrLang,
+  ...sharingFrLang,
+  ...alertsFrLang,
   ...applicationsFrLang,
   ...authFrLang,
   ...creditsFrLang,
@@ -27,8 +40,14 @@ export const FR_LOCALE_MESSAGE = {
   ...firstCvFrLang,
   ...documentsFrLang,
   ...offersFrLang,
+  ...jobSearchesFrLang,
   ...loadingFrLang,
   ...tailoringFrLang,
+  ...scoreFrLang,
 } as const;
 
-export type LocalMessage = keyof typeof FR_LOCALE_MESSAGE;
+/** Les clés chargées pour tout le monde. */
+export type BaseMessage = keyof typeof FR_LOCALE_MESSAGE;
+
+/** Toutes les clés ; celles de l'admin n'arrivent qu'avec son espace (`AdminMessages`). */
+export type LocalMessage = BaseMessage | AdminMessage;

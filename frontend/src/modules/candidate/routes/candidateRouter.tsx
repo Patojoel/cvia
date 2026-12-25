@@ -4,6 +4,7 @@ import type { AppStore } from "@/app/store/create-store";
 import { AppLoader } from "@/components/feedback/Loaders";
 import { crumbs, type AppCrumb } from "@/components/app-shell";
 import { createRequireSessionLoader } from "@/modules/auth/infra/loaders/sessionLoaders";
+import { createAlertsLoader } from "../alerts/infra/loaders/AlertsLoaders";
 import {
   createApplicationLoader,
   createApplicationsLoader,
@@ -27,7 +28,10 @@ import {
   createLayoutLoader,
   createPhotoLoader,
 } from "../documents/infra/loaders/DocumentsLoaders";
+import { createJobSearchLoader } from "../job-searches/infra/loaders/JobSearchesLoaders";
 import { createOfferLoader } from "../offers/infra/loaders/OffersLoaders";
+import { createReferralLoader } from "../referral/infra/loaders/ReferralLoaders";
+import { createPortfolioLoader } from "../portfolio/infra/loaders/PortfolioLoaders";
 import { createGetApiStatusLoader } from "@/modules/system/status/infra/loaders/GetApiStatusLoader";
 
 import { CandidateLayout } from "../layouts/CandidateLayout";
@@ -55,6 +59,14 @@ const credits: AppCrumb = {
   titleId: "nav.credits",
   href: candidatePaths.credits,
 };
+const profile: AppCrumb = {
+  titleId: "nav.profile",
+  href: candidatePaths.profile,
+};
+const alerts: AppCrumb = {
+  titleId: "crumb.alerts",
+  href: candidatePaths.alerts,
+};
 const newOffer: AppCrumb = {
   titleId: "nav.newOffer",
   href: candidatePaths.newOffer,
@@ -64,6 +76,10 @@ const applications: AppCrumb = {
   href: candidatePaths.applications,
 };
 const cvs: AppCrumb = { titleId: "nav.cvs", href: candidatePaths.cvs };
+const portfolio: AppCrumb = {
+  titleId: "crumb.portfolio",
+  href: candidatePaths.portfolio,
+};
 const offer: AppCrumb = {
   titleId: "crumb.offer",
   href: `${CANDIDATE_ROUTES.base}/${CANDIDATE_ROUTES.offer}`,
@@ -167,6 +183,26 @@ const dashboardRoutes = (store: AppStore): RouteObject[] => [
       Component: async () =>
         (await import("../cvs/infra/ui/tailored-cvs-page/TailoredCvsPageView"))
           .TailoredCvsPageView,
+    },
+  },
+  {
+    path: CANDIDATE_ROUTES.portfolio,
+    handle: crumbs(cvs, page("crumb.portfolio")),
+    loader: createPortfolioLoader(store),
+    lazy: {
+      Component: async () =>
+        (await import("../portfolio/infra/ui/portfolio-page/PortfolioPageView"))
+          .PortfolioPageView,
+    },
+  },
+  {
+    path: CANDIDATE_ROUTES.portfolioProject,
+    handle: crumbs(cvs, portfolio, page("crumb.project")),
+    loader: createPortfolioLoader(store),
+    lazy: {
+      Component: async () =>
+        (await import("../portfolio/infra/ui/project-page/ProjectPageView"))
+          .ProjectPageView,
     },
   },
   {
@@ -285,6 +321,27 @@ const dashboardRoutes = (store: AppStore): RouteObject[] => [
     },
   },
   {
+    path: CANDIDATE_ROUTES.findOffers,
+    handle: crumbs(newOffer, page("crumb.findOffers")),
+    loader: createGetMyCreditsLoader(store),
+    lazy: {
+      Component: async () =>
+        (
+          await import("../job-searches/infra/ui/search-form-page/SearchFormPageView")
+        ).SearchFormPageView,
+    },
+  },
+  {
+    path: CANDIDATE_ROUTES.jobSearch,
+    handle: crumbs(newOffer, page("crumb.findOffers")),
+    loader: createJobSearchLoader(store),
+    lazy: {
+      Component: async () =>
+        (await import("../job-searches/infra/ui/search-page/SearchPageView"))
+          .SearchPageView,
+    },
+  },
+  {
     path: CANDIDATE_ROUTES.offer,
     handle: crumbs(newOffer, page("crumb.offer")),
     loader: createOfferLoader(store),
@@ -383,6 +440,44 @@ const dashboardRoutes = (store: AppStore): RouteObject[] => [
         (
           await import("../credits/infra/ui/payment-status-page/PaymentStatusPageView")
         ).PaymentStatusPageView,
+    },
+  },
+  {
+    path: CANDIDATE_ROUTES.referral,
+    handle: crumbs(profile, page("crumb.referral")),
+    loader: createReferralLoader(store),
+    lazy: {
+      Component: async () =>
+        (await import("../referral/infra/ui/referral-page/ReferralPageView"))
+          .ReferralPageView,
+    },
+  },
+  {
+    path: CANDIDATE_ROUTES.alerts,
+    handle: crumbs(profile, page("crumb.alerts")),
+    loader: createAlertsLoader(store),
+    lazy: {
+      Component: async () =>
+        (await import("../alerts/infra/ui/alerts-page/AlertsPageView"))
+          .AlertsPageView,
+    },
+  },
+  {
+    path: CANDIDATE_ROUTES.newAlert,
+    handle: crumbs(profile, alerts, page("crumb.newAlert")),
+    lazy: {
+      Component: async () =>
+        (await import("../alerts/infra/ui/alert-form-page/AlertFormPageView"))
+          .AlertFormPageView,
+    },
+  },
+  {
+    path: CANDIDATE_ROUTES.alert,
+    handle: crumbs(profile, alerts, page("crumb.editAlert")),
+    lazy: {
+      Component: async () =>
+        (await import("../alerts/infra/ui/alert-form-page/AlertFormPageView"))
+          .AlertFormPageView,
     },
   },
   {

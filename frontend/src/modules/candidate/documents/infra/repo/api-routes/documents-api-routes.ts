@@ -17,6 +17,7 @@ const owner = (tailoredCvId?: string): string =>
 
 /** URL relatives à `VITE_API_BASE_URL`. */
 export const documentsApiRoutes = {
+  myData: "me/data-export",
   myCvLayout: "me/cv/layout",
   myCvStyle: "me/cv/style",
   myCvPhoto: "me/cv/photo",

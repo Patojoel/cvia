@@ -19,8 +19,8 @@ export function useCreditPacks() {
 
   return {
     packs: data?.packs ?? NO_PACK,
-    /** R3 : le nom du pack « le plus choisi », s'il est connu. */
-    featuredCode: featured && featured.code !== "other" ? featured.code : null,
+    /** R3 : le nom du pack « le plus choisi », s'il y en a un. */
+    featuredName: featured?.name ?? null,
     currency,
     priceOf: (pack: CreditPack) =>
       currency ? priceInMajorUnits(pack.priceMinor, currency) : 0,

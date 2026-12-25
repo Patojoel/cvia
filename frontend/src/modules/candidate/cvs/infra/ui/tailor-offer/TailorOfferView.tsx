@@ -1,11 +1,16 @@
 import type { ReactNode } from "react";
 
+import { FilePlusIcon } from "lucide-react";
+import { Link } from "react-router-dom";
+
 import { AppShellActionBar } from "@/components/app-shell";
-import { Button } from "@/components/ui/button";
+import { PageLoader } from "@/components/feedback/Loaders";
+import { buttonVariants } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { ApplyAction } from "@/modules/candidate/applications/infra/ui/components/ApplyAction";
 
 import type { TailorLanguage } from "../../../models/TailoredCv";
+import { ScoreNotice } from "../score/components/ScoreNotice";
 import { ComparisonHero } from "./components/ComparisonHero";
 import { DemandCards } from "./components/DemandCards";
 import { GenerateButton, TailorAction } from "./components/TailorAction";
@@ -16,14 +21,12 @@ export interface TailorOfferViewProps {
   offerId: string;
   offerLanguage: TailorLanguage;
   employer: string;
-  /** Le score par mots (UC-054), quand la comparaison n'est pas possible. */
-  fallback: ReactNode;
   /** La fiche de l'offre et ce qui l'accompagne. */
   children?: ReactNode;
 }
 
 /**
- * UC-068, UC-060 : ce que l'offre demande et ce que le CV dit déjà, puis
+ * UC-068, UC-060, UC-094 : le score, ce que le CV prouve, puis
  * « Répondre » ou « Adapter mon CV » en bas d'écran, avec le coût. Une fois le
  * CV prêt, l'action principale devient « Postuler » (UC-090) et un autre CV se
  * demande dans la carte.
@@ -32,7 +35,6 @@ export function TailorOfferView({
   offerId,
   offerLanguage,
   employer,
-  fallback,
   children,
 }: TailorOfferViewProps) {
   const tailor = useTailorOffer(offerId, offerLanguage);
@@ -41,13 +43,23 @@ export function TailorOfferView({
   return (
     <>
       <ComparisonHero comparison={comparison} employer={employer} />
+      {comparison.state === "comparing" && <Comparing />}
       {comparison.state === "ready" && <DemandCards tailor={tailor} />}
-      {comparison.state === "noGlobalCv" && fallback}
+      {comparison.state === "noGlobalCv" && (
+        <NoGlobalCv href={tailor.globalCvHref} />
+      )}
       {comparison.state === "unavailable" && (
         <>
-          {fallback}
-          <Unavailable
-            onRetry={comparison.retry}
+          {comparison.limitMessage && (
+            <p role="status" className="surface p-3 text-sm md:p-4">
+              {comparison.limitMessage}
+            </p>
+          )}
+          <ScoreNotice
+            phase="unavailable"
+            value={null}
+            subject="offer"
+            retry={comparison.retry}
             isRetrying={comparison.isRetrying}
           />
         </>
@@ -69,24 +81,27 @@ export function TailorOfferView({
   );
 }
 
-function Unavailable({
-  onRetry,
-  isRetrying,
-}: {
-  onRetry: () => void;
-  isRetrying: boolean;
-}) {
+/** Quelques secondes : la mascotte, et la fiche de l'offre se lit déjà en dessous. */
+function Comparing() {
   const { formatMessage } = useI18n();
   return (
-    <section className="surface flex flex-col items-start gap-2 p-3.5 text-sm md:p-4">
-      <p>{formatMessage({ id: "tailoring.failed.text" })}</p>
-      <Button
-        variant="secondary"
-        onClick={onRetry}
-        pendingLabel={isRetrying && formatMessage({ id: "loading.match" })}
-      >
-        {formatMessage({ id: "tailoring.failed.retry" })}
-      </Button>
+    <PageLoader
+      mood="read"
+      label={formatMessage({ id: "score.comparing" })}
+      hint={formatMessage({ id: "score.comparingHint" })}
+    />
+  );
+}
+
+function NoGlobalCv({ href }: { href: string }) {
+  const { formatMessage } = useI18n();
+  return (
+    <section className="surface flex flex-col gap-3 p-3 text-sm md:p-4">
+      <p>{formatMessage({ id: "score.noGlobalCv" })}</p>
+      <Link to={href} className={buttonVariants({ variant: "outline" })}>
+        <FilePlusIcon aria-hidden="true" />
+        {formatMessage({ id: "score.createGlobalCv" })}
+      </Link>
     </section>
   );
 }

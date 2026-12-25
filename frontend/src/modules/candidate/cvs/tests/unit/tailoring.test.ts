@@ -58,6 +58,7 @@ const comparison = (
   answers: [],
   places: ["Cabinet Mbarga"],
   isFar: false,
+  score: null,
   ...overrides,
 });
 
@@ -275,6 +276,7 @@ describe("UC-069 : ce qui a changé", () => {
       answers: [{ demand: "Paie", level: "peut-être", place: "" }],
       places: [],
       isFar: false,
+      score: null,
     });
 
     expect(read.status).toBe("failed");

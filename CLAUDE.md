@@ -8,6 +8,7 @@ Ce fichier contient les règles communes du projet pour Claude Code : orchestrat
 
 - `docs/cahier-des-charges/` : PRD et cahier des charges, source de `usecase-writer`. Ce dossier ne se modifie jamais.
 - `docs/backlog.md` : cas d'usage à faire, dans l'ordre, et celui en cours.
+- `docs/mise-en-service.md` : services à brancher, clés de configuration et réglages de production.
 - `docs/use-cases/` : une fiche par cas d'usage (partie métier, puis partie technique), validée avant le code.
 - `docs/domains.md` : modules backend, commandes et queries existantes, exceptions aux règles.
 - `docs/glossaire.md` : termes métier et leur nom dans le code.

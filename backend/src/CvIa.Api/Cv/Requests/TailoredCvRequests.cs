@@ -22,6 +22,22 @@ public sealed record RequestTailoredCvRequest
     public string? LetterTone { get; init; }
 }
 
+/// <summary>
+/// UC-097 : traduire un CV adapté (<see cref="TailoredCvId"/>) ou, sans lui, le CV global. <see cref="Id"/> : celui de la traduction, généré
+/// par le front (UUID v7).
+/// </summary>
+public sealed record RequestCvTranslationRequest
+{
+    [Required]
+    public required Guid Id { get; init; }
+
+    public Guid? TailoredCvId { get; init; }
+
+    [Required]
+    [RegularExpression("^(fr|en)$")]
+    public required string Language { get; init; }
+}
+
 /// <summary>UC-061 : le nouveau titre (1 à 60 caractères) et la <c>version</c> lue.</summary>
 public sealed record RenameTailoredCvRequest
 {

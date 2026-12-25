@@ -11,9 +11,11 @@ import type { SaveCvDraftCommand } from "../../../usecases/save-cv-draft/SaveCvD
 import type { AiJobStartedResponse } from "../../../usecases/start-cv-import/AiJobStartedResponse";
 import type { StartCvImportCommand } from "../../../usecases/start-cv-import/StartCvImportCommand";
 import type { TranscribeAudioCommand } from "../../../usecases/transcribe-audio/TranscribeAudioCommand";
+import type { RequestGlobalCvScoreResponse } from "../../../usecases/request-global-cv-score/RequestGlobalCvScoreResponse";
 import { cvsApiRoutes } from "../api-routes/cvs-api-routes";
 import {
   CvsFactory,
+  type RequestGlobalCvScoreApiDto,
   type AiJobStartedApiDto,
   type CreateGlobalCvApiRequest,
   type EditGlobalCvApiDto,
@@ -30,6 +32,13 @@ export class HttpCvsWriteGateway
   extends HttpProvider
   implements CvsWriteGateway
 {
+  async requestGlobalCvScore(): Promise<RequestGlobalCvScoreResponse> {
+    return this.postWithResult<
+      RequestGlobalCvScoreApiDto,
+      Record<string, never>
+    >({ url: cvsApiRoutes.myCvScore, command: {} });
+  }
+
   async saveCvDraft(command: SaveCvDraftCommand): Promise<void> {
     await this.putWithResult<unknown, SaveCvDraftApiRequest>({
       url: cvsApiRoutes.myCvDraft,

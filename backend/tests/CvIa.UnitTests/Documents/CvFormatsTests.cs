@@ -64,6 +64,18 @@ public sealed class CvFormatsTests
     }
 
     [Fact]
+    public void UC099_europass_has_its_order_its_title_and_the_personal_details_that_were_given()
+    {
+        var printable = CvFormats.Apply(Detailed, CvFormats.Europass, showPhoto: true, hasPhoto: true);
+
+        Assert.Equal((CvSectionOrder.Europass, CvSummaryTitle.AboutMe), (printable.Order, printable.SummaryTitle));
+        Assert.True(printable.ShowsPhoto);
+        Assert.Equal(("1998-04-12", "Camerounaise"), (printable.Document.Identity.BirthDate, printable.Document.Identity.Nationality));
+        Assert.Equal("", printable.Document.Identity.MaritalStatus);
+        Assert.Equal(CvSectionOrder.Usual, CvFormats.Apply(Detailed, CvFormats.France, true, true).Order);
+    }
+
+    [Fact]
     public void A_format_hides_only_in_its_copy_the_global_cv_keeps_everything()
     {
         _ = CvFormats.Apply(Detailed, CvFormats.Canada, true, true);
@@ -79,7 +91,7 @@ public sealed class CvFormatsTests
 
         Assert.Throws<CvTemplateNotAvailable>(() => CvLayout.Choose(Guid.CreateVersion7(), CvTemplates.Elegant, CvFormats.France, true, offered, now));
         Assert.Throws<CvTemplateNotAvailable>(() => CvLayout.Choose(Guid.CreateVersion7(), "fancy", CvFormats.France, true, offered, now));
-        Assert.Throws<CvFormatUnknown>(() => CvLayout.Choose(Guid.CreateVersion7(), CvTemplates.Modern, "europass", true, offered, now));
+        Assert.Throws<CvFormatUnknown>(() => CvLayout.Choose(Guid.CreateVersion7(), CvTemplates.Modern, "mars", true, offered, now));
         Assert.Equal(CvTemplates.Modern, CvLayout.Choose(Guid.CreateVersion7(), CvTemplates.Modern, CvFormats.Canada, false, offered, now).Template);
     }
 }

@@ -1,10 +1,18 @@
 /**
  * La nature d'un mouvement ; `other` pour une nature que ce front ne connaît
  * pas encore. `expiry` : crédits offerts échus (UC-024) ; `debit` et `refund` :
- * crédits pris puis rendus par une action IA (UC-025).
+ * crédits pris puis rendus par une action IA (UC-025). `referral_bonus` :
+ * crédits du parrainage (UC-106) ; `adjustment` : correction par le support.
  */
 export type CreditEntryKind =
-  "welcome_bonus" | "purchase" | "expiry" | "debit" | "refund" | "other";
+  | "welcome_bonus"
+  | "referral_bonus"
+  | "purchase"
+  | "expiry"
+  | "debit"
+  | "refund"
+  | "adjustment"
+  | "other";
 
 /** Un mouvement du grand livre (UC-021 R9). */
 export interface CreditEntry {
@@ -54,7 +62,7 @@ export const offeredReminder = (
 ): { count: number; expiresAt: string } | undefined => {
   if (credits.offered <= 0) return undefined;
   const next = credits.entries
-    .filter((entry) => entry.kind === "welcome_bonus" && entry.expiresAt)
+    .filter((entry) => entry.amount > 0 && entry.expiresAt)
     .map((entry) => entry.expiresAt as string)
     .filter((expiresAt) => new Date(expiresAt) > now)
     .sort()[0];

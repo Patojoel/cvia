@@ -22,6 +22,23 @@ public sealed class CvDocumentRulesTests
     }
 
     [Fact]
+    public void A_cv_of_more_than_40_000_characters_is_refused_even_when_each_text_is_short_enough()
+    {
+        // 19 textes de 2 000 caractères passent ; avec 21, le CV dépasse 40 000 caractères.
+        Assert.Equal(40_000, CvDocumentRules.MaxText);
+        _ = CvDocumentRules.Validate(CvOf(missions: 19));
+
+        Assert.Throws<CvDocumentInvalid>(() => CvDocumentRules.Validate(CvOf(missions: 21)));
+    }
+
+    private static CvDocument CvOf(int missions) => CvDocument.Empty with
+    {
+        Experiences = [.. Enumerable.Repeat(new string('a', CvDocumentRules.LongText), missions)
+            .Chunk(CvDocumentRules.MaxMissions)
+            .Select(texts => new CvExperience("Comptable", "Société Exemple", "Douala", "2021-01", "", texts))],
+    };
+
+    [Fact]
     public void Too_many_skills_are_refused()
     {
         var cv = ACvDocument.Complete() with { Skills = Enumerable.Range(0, CvDocumentRules.MaxTags + 1).Select(i => $"S{i}").ToList() };

@@ -11,7 +11,7 @@ internal sealed class EfPaymentMethodsReader(CvIaDbContext db) : IPaymentMethods
     public async Task<PaymentMethodsReadModel> ForCountry(string countryCode, CancellationToken cancellationToken)
     {
         var methods = await db.PaymentMethods.AsNoTracking()
-            .Where(m => m.CountryCode == countryCode)
+            .Where(m => m.CountryCode == countryCode && m.IsOpen)
             .OrderBy(m => m.Position)
             .Select(m => m.Method)
             .ToListAsync(cancellationToken);

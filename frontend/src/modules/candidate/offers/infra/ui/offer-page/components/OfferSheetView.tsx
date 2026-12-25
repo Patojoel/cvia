@@ -1,7 +1,7 @@
-import { CalendarX2Icon, PencilIcon } from "lucide-react";
+import { CalendarX2Icon, ExternalLinkIcon, PencilIcon } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { PillList } from "@/components/ui/pill";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import type { LocalMessage } from "@/lib/i18n/lang/fr";
@@ -93,6 +93,21 @@ export function OfferSheetView({
             ))}
           </ul>
         </div>
+      )}
+
+      {offer.adUrl && (
+        <a
+          href={offer.adUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={buttonVariants({
+            variant: "outline",
+            className: "mt-3 w-full",
+          })}
+        >
+          <ExternalLinkIcon aria-hidden="true" />
+          {formatMessage({ id: "jobSearches.seeAd" })}
+        </a>
       )}
 
       <OfferSheetFormView form={form} />

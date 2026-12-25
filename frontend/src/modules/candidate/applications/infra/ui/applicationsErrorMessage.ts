@@ -4,7 +4,10 @@ import type { ErrorState } from "@/shared/errors/getErrorState";
 
 /** Codes métier que les écrans des candidatures savent expliquer (`applications.errors.<CODE>`). */
 const KNOWN_CODES = new Set([
+  "AI_TOO_MANY_REJECTIONS",
   "APPLICATION_NOT_FOUND",
+  "WRITTEN_MESSAGE_NOT_FOUND",
+  "INSUFFICIENT_CREDITS",
   "APPLICATION_ALREADY_EXISTS",
   "APPLICATION_RECIPIENT_INVALID",
   "APPLICATION_MESSAGE_INVALID",

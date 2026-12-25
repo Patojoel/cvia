@@ -1,5 +1,3 @@
-using System.Globalization;
-using System.Text;
 using System.Text.RegularExpressions;
 
 using CvIa.Domain.Ai.Errors;
@@ -33,23 +31,19 @@ public static partial class CoverLetterRules
     };
 
     /// <summary>
-    /// R1 : la lettre écrite par l'IA. Trop courte ou trop longue : refusée. Un nombre doit venir de <paramref name="facts"/> (le CV adapté,
-    /// le titre et l'entreprise de l'offre : jamais l'expérience ou le diplôme demandés) ; un nom propre (majuscule au milieu d'une phrase)
-    /// doit venir de <paramref name="facts"/> ou de <paramref name="offerNames"/> (lieu, missions, compétences de l'offre). Sinon : sortie
-    /// refusée (nouvelle tentative, puis remboursement).
+    /// R1 : la lettre écrite par l'IA. Trop courte, trop longue, ou qui dit du candidat ce que son CV (<paramref name="cvFacts"/>) ne dit pas
+    /// (<see cref="EmployerTexts.IsFaithful"/>) : sortie refusée (nouvelle tentative, puis remboursement).
     /// </summary>
-    public static string Check(string written, string facts, string offerNames)
+    public static string Check(string written, string cvFacts, OfferMention offer)
     {
         var body = Clean(written);
-        return body.Length is < MinBody or > MaxBody || CvFacts.AddsNumbers(facts, body) || AddsNames(facts + "\n" + offerNames, body)
-            ? throw new AiOutputRejected()
-            : body;
+        return body.Length is < MinBody or > MaxBody || !EmployerTexts.IsFaithful(body, cvFacts, offer) ? throw new AiOutputRejected() : body;
     }
 
     /// <summary>Un mot à majuscule qui ne commence pas une phrase, absent des sources (casse et accents ignorés).</summary>
     public static bool AddsNames(string sources, string written)
     {
-        var known = Word().Matches(sources).Select(match => Plain(match.Value)).ToHashSet(StringComparer.Ordinal);
+        var known = Word().Matches(sources).Select(match => WrittenTexts.Plain(match.Value)).ToHashSet(StringComparer.Ordinal);
         foreach (Match match in Word().Matches(written))
         {
             if (!char.IsUpper(match.Value[0]) || StartsSentence(written, match.Index))
@@ -57,8 +51,8 @@ public static partial class CoverLetterRules
                 continue;
             }
 
-            var word = Plain(match.Value);
-            if (!known.Contains(word) && !CourtesyWords.Contains(word))
+            var word = WrittenTexts.Plain(match.Value);
+            if (!known.Contains(word) && !CourtesyWords.Contains(word) && !WrittenTexts.IsCommonCapital(word))
             {
                 return true;
             }
@@ -76,20 +70,6 @@ public static partial class CoverLetterRules
         }
 
         return i < 0 || text[i] is '.' or '!' or '?' or ':' or '\n';
-    }
-
-    private static string Plain(string word)
-    {
-        var plain = new StringBuilder();
-        foreach (var c in word.Normalize(NormalizationForm.FormD))
-        {
-            if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark)
-            {
-                plain.Append(char.ToLowerInvariant(c));
-            }
-        }
-
-        return plain.ToString();
     }
 
     [GeneratedRegex(@"\p{L}[\p{L}\p{Mn}]*")]

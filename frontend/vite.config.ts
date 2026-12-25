@@ -45,6 +45,8 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // UC-104 : affiche la notification reçue et ouvre les alertes.
+        importScripts: ["push-sw.js"],
         // L'application (JS, CSS, polices) est en cache ; l'API ne l'est jamais.
         globPatterns: ["**/*.{js,css,html,svg,png,woff2}"],
         // UC-048 : les polices du CV ne se chargent qu'au besoin, puis restent en cache.

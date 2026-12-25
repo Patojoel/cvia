@@ -9,6 +9,7 @@ export const shellFrLang = {
   "nav.credits": "Crédits",
   "nav.profile": "Profil",
 
+  "nav.admin": "Administration",
   "appShell.sidebar": "Menu de navigation",
   "appShell.sidebarDescription": "Toutes les pages de l'application.",
   "appShell.toggleSidebar": "Afficher ou masquer le menu",
@@ -35,4 +36,7 @@ export const shellFrLang = {
   "crumb.retouchResult": "Résultat",
   "crumb.payPack": "Paiement",
   "crumb.payment": "Suivi du paiement",
+  "crumb.referral": "Parrainage",
+  "crumb.portfolio": "Portfolio",
+  "crumb.project": "Projet",
 } as const;

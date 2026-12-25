@@ -1,7 +1,6 @@
 export const pagesFrLang = {
   "common.soon": "Bientôt disponible",
   "common.free": "Gratuit",
-  "common.comingSoon": "Bientôt disponible",
 
   "pages.home.heroTitle": "Un CV adapté à chaque offre",
   "pages.home.phoneReminder.title": "Ajoutez votre numéro",
@@ -48,17 +47,17 @@ export const pagesFrLang = {
   "pages.credits.balanceValue":
     "{count, plural, one {# crédit} other {# crédits}}",
   "pages.credits.packs.title": "Recharger",
-  "pages.credits.packs.names.discovery": "Découverte",
-  "pages.credits.packs.names.standard": "Standard",
-  "pages.credits.packs.names.pro": "Pro",
   "pages.credits.packs.credits":
     "{count, plural, one {# crédit} other {# crédits}}",
   "pages.credits.packs.closed":
     "La recharge n'est pas encore ouverte dans votre pays.",
+  "pages.credits.packs.recheck": "Vérifier à nouveau",
   "pages.credits.historyTitle": "Historique",
   "pages.credits.historyEmpty":
     "Aucun mouvement pour l'instant. Vos crédits offerts arrivent dès que votre numéro est vérifié.",
   "pages.credits.kinds.welcome_bonus": "Crédits de bienvenue",
+  "pages.credits.kinds.referral_bonus": "Parrainage",
+  "pages.credits.kinds.adjustment": "Correction par le support",
   "pages.credits.kinds.expiry": "Crédits offerts expirés",
   "pages.credits.kinds.debit": "Crédits utilisés",
   "pages.credits.kinds.refund": "Crédits rendus",
@@ -167,6 +166,10 @@ export const pagesFrLang = {
   "pages.profile.logOutHint": "Sur ce téléphone seulement",
   "pages.profile.data": "Mes données",
   "pages.profile.export": "Télécharger mes données",
+  "pages.profile.exportHint": "CV, offres, crédits et photos dans un fichier",
+  "pages.profile.exportFile": "mes-donnees-cv-ia.zip",
+  "pages.profile.exportDone":
+    "Le fichier de vos données est dans vos téléchargements. Gardez-le pour vous.",
   "pages.profile.delete": "Supprimer mon compte",
   "pages.profile.deleteHint": "Bloqué tout de suite, effacé sous 30 jours",
 
@@ -184,6 +187,10 @@ export const pagesFrLang = {
     "{count, plural, =0 {Aucun CV adapté} one {# CV adapté} other {# CV adaptés}}",
   "pages.home.tiles.capture": "Photo d'offre",
   "pages.home.tiles.text": "Coller l'offre",
+  "pages.home.tiles.alerts": "Alertes",
+  "pages.home.tiles.alertsHint": "Offres du jour",
+  "pages.home.tiles.referral": "Parrainer",
+  "pages.home.tiles.referralHint": "Crédits offerts",
   "pages.home.latest.title": "Derniers CV adaptés",
   "pages.home.latest.all": "Tout voir",
   "pages.home.globalCvTitle": "Mon CV global",

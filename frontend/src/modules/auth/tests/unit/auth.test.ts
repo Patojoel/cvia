@@ -233,6 +233,7 @@ describe("Langue du compte (UC-007a)", () => {
       email: null,
       emailVerified: false,
       hasGoogleSignIn: false,
+      isAdmin: false,
     });
     await store.dispatch(authApi.endpoints.getMe.initiate());
     let release = () => undefined as void;

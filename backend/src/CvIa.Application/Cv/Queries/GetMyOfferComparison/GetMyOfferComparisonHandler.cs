@@ -10,15 +10,19 @@ public sealed class GetMyOfferComparisonHandler(IMyOfferComparisonReader reader,
 {
     public async Task<OfferComparisonReadModel> Handle(GetMyOfferComparisonQuery query, CancellationToken cancellationToken)
     {
-        var sheet = await TailoredCvScores.SheetOf(queries, query.UserId, query.OfferId, cancellationToken);
+        var sheet = await OfferSheets.SheetOf(queries, query.UserId, query.OfferId, cancellationToken);
         var cv = (await queries.Send(new GetMyGlobalCvQuery(query.UserId), cancellationToken)).Document;
         var places = cv.Experiences.Select(job => job.Company).Where(company => company.Length > 0).Distinct(StringComparer.Ordinal).ToList();
         var row = await reader.Find(query.UserId, query.OfferId, cancellationToken);
         var status = row is null ? "none"
-            : row.SourceHash != OfferComparisonSource.HashOf(sheet, cv) ? "outdated"
-            : row.Demands is not null ? "ready"
+            : row.SourceHash != CvSourceHash.OfComparison(sheet, cv) ? "outdated"
+            : row.Score is not null ? "ready"
             : row.Outcome is null ? "comparing" : "failed";
-        var demands = status == "ready" ? row!.Demands! : [];
-        return new OfferComparisonReadModel(status, demands, row?.Answers ?? [], places, OfferComparisonRules.IsFar(demands));
+        var score = status == "ready" ? row!.Score : null;
+        var demands = score?.Demands ?? [];
+        var answers = row?.Answers ?? [];
+        return new OfferComparisonReadModel(
+            status, demands, answers.Select(a => new OfferAnswerReadModel(a.Demand, a.Level, a.Place)).ToList(), places, OfferComparisonRules.IsFar(demands),
+            score is null ? null : OfferScoreReadModel.Of(score.With(answers)));
     }
 }

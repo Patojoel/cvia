@@ -25,6 +25,7 @@ const ME: SessionUser = {
   email: null,
   emailVerified: false,
   hasGoogleSignIn: false,
+  isAdmin: false,
 };
 
 const settled = () => new Promise((resolve) => setTimeout(resolve, 0));

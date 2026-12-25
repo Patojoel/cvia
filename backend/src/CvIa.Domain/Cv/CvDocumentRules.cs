@@ -17,6 +17,9 @@ public static partial class CvDocumentRules
     public const int MaxTags = 50;
     public const int MaxReferees = 5;
 
+    /// <summary>Tout le texte d'un CV : quinze pages environ. Au-delà, un seul CV coûterait des centaines de pages d'IA à chaque demande.</summary>
+    public const int MaxText = 40_000;
+
     public static CvDocument Validate(CvDocument document)
     {
         ArgumentNullException.ThrowIfNull(document);
@@ -51,7 +54,7 @@ public static partial class CvDocumentRules
         });
         Entries(document.Interests, interest => Short(interest), MaxTags);
         Entries(document.Referees, referee => Short(referee.Name, referee.Role, referee.Organization, referee.Contact), MaxReferees);
-        return document;
+        return TailoredCvRules.FactsOf(document).Length > MaxText ? throw new CvDocumentInvalid() : document;
     }
 
     private static void Entries<T>(IReadOnlyList<T>? entries, Action<T> check, int max = MaxEntries)

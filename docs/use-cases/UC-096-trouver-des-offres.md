@@ -1,6 +1,6 @@
 # UC-096 : trouver des offres qui correspondent à son CV
 
-**Statut** : métier et écrans validés par le user le 2026-12-25 (maquettes 7 à 12). Mode light.
+**Statut** : terminé le 2026-12-25 (back et front, mode light). Métier et écrans validés par le user le même jour (maquettes 7 à 12).
 **Module** : `JobOffers`. **Prépare** ALERT-01 (alertes d'offres).
 **Demande du user (2026-12-25)** : « utilise Apify pour trouver les offres d'emploi qui correspondent au CV adapté ou au CV global ; pour tel nombre de crédits, on peut rechercher les offres pour lui ».
 **Coût en crédits** : **2 crédits par recherche** (proposition, Q1). **Périmètre critique** : oui (crédits, texte non fiable, liens externes, données envoyées à un fournisseur).

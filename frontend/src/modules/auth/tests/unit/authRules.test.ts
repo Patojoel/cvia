@@ -118,6 +118,7 @@ describe("Compte connecté (E20)", () => {
     email: "awa@example.com",
     emailVerified: false,
     hasGoogleSignIn: true,
+    isAdmin: false,
   };
 
   it("propose d'ajouter un numéro seulement à un compte qui n'en a pas (UC-012 R13)", () => {

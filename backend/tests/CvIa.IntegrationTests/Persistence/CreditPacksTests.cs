@@ -1,7 +1,11 @@
 using CvIa.Application.Billing.Queries.GetMyCreditPacks;
 using CvIa.Infrastructure;
+using CvIa.Infrastructure.Shared.Persistence;
 using CvIa.IntegrationTests.Infrastructure;
 
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -29,16 +33,41 @@ public sealed class CreditPacksTests(PostgresFixture postgres) : IAsyncLifetime
 
     public ValueTask DisposeAsync() => _services.DisposeAsync();
 
-    [Fact]
-    public async Task S1_S2_R4_Cameroon_has_three_packs_in_XAF_in_order_and_Standard_is_featured()
+    [Theory]
+    [InlineData("fr", "Découverte")]
+    [InlineData("en", "Discovery")]
+    public async Task S1_S2_R4_Cameroon_has_three_named_packs_in_XAF_in_order_and_Standard_is_featured(string language, string first)
     {
-        var packs = await Read("CM");
+        var packs = await Read("CM", language);
 
         Assert.Equal("XAF", packs.Currency);
-        Assert.Equal(["discovery", "standard", "pro"], packs.Packs.Select(p => p.Code));
+        Assert.Equal([first, "Standard", "Pro"], packs.Packs.Select(p => p.Name));
         Assert.Equal([10, 30, 70], packs.Packs.Select(p => p.Credits));
         Assert.Equal([1_000L, 2_500L, 5_000L], packs.Packs.Select(p => p.PriceMinor));
-        Assert.Equal(["standard"], packs.Packs.Where(p => p.IsFeatured).Select(p => p.Code));
+        Assert.Equal(["Standard"], packs.Packs.Where(p => p.IsFeatured).Select(p => p.Name));
+    }
+
+    [Fact]
+    public async Task UC079_R1_a_pack_off_sale_is_not_read()
+    {
+        await Execute("UPDATE credit_packs SET is_on_sale = false WHERE position = 2");
+
+        Assert.Equal([10, 70], (await Read("CM")).Packs.Select(p => p.Credits));
+    }
+
+    [Fact]
+    public async Task UC078_the_packs_settings_survive_a_step_back_and_forth_of_the_migration()
+    {
+        var options = new DbContextOptionsBuilder<CvIaDbContext>().UseNpgsql(_connectionString).UseSnakeCaseNamingConvention().Options;
+        await using var db = new CvIaDbContext(options);
+        var migrator = db.GetService<IMigrator>();
+
+        await migrator.MigrateAsync("20261225073100_CreditAdjustments", TestContext.Current.CancellationToken);
+        await migrator.MigrateAsync(cancellationToken: TestContext.Current.CancellationToken);
+
+        var packs = await Read("CM", "en");
+        Assert.Equal(["Discovery", "Standard", "Pro"], packs.Packs.Select(p => p.Name));
+        Assert.Equal(["Standard"], packs.Packs.Where(p => p.IsFeatured).Select(p => p.Name));
     }
 
     [Fact]
@@ -51,30 +80,27 @@ public sealed class CreditPacksTests(PostgresFixture postgres) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task R3_the_database_refuses_a_second_featured_pack_in_a_country()
+    public async Task R3_the_database_refuses_to_feature_the_pack_of_another_country()
     {
-        var error = await Assert.ThrowsAsync<PostgresException>(() => Insert("max", 100, 9_000, 4, featured: true));
+        await Execute("INSERT INTO billing_countries (country_code, welcome_bonus_credits, currency) VALUES ('SN', 0, 'XOF')");
 
-        Assert.Equal(PostgresErrorCodes.UniqueViolation, error.SqlState);
+        var error = await Assert.ThrowsAsync<PostgresException>(() =>
+            Execute("UPDATE billing_countries SET featured_pack_id = '0193f2c0-0000-7000-8000-000000000001' WHERE country_code = 'SN'"));
+
+        Assert.Equal(PostgresErrorCodes.ForeignKeyViolation, error.SqlState);
     }
 
     [Theory]
-    [InlineData("zero", 0, 1_000)]
-    [InlineData("free", 10, 0)]
-    [InlineData("Bad-Code", 10, 1_000)]
-    public async Task R2_the_database_refuses_a_pack_without_credits_without_price_or_with_a_bad_code(string code, int credits, long priceMinor)
+    [InlineData(0, 1_000)]
+    [InlineData(1_001, 1_000)]
+    [InlineData(10, 0)]
+    public async Task R2_the_database_refuses_a_pack_outside_the_credit_bounds_or_without_price(int credits, long priceMinor)
     {
-        var error = await Assert.ThrowsAsync<PostgresException>(() => Insert(code, credits, priceMinor, 9, featured: false));
+        var error = await Assert.ThrowsAsync<PostgresException>(() => Execute(
+            "INSERT INTO credit_packs (id, country_code, credits, price_minor, position, is_on_sale) " +
+            $"VALUES ('{Guid.CreateVersion7()}', 'CM', {credits}, {priceMinor}, 9, false)"));
 
         Assert.Equal(PostgresErrorCodes.CheckViolation, error.SqlState);
-    }
-
-    [Fact]
-    public async Task R4_two_packs_of_a_country_never_share_a_position()
-    {
-        var error = await Assert.ThrowsAsync<PostgresException>(() => Insert("other", 15, 1_500, 1, featured: false));
-
-        Assert.Equal(PostgresErrorCodes.UniqueViolation, error.SqlState);
     }
 
     [Fact]
@@ -87,15 +113,12 @@ public sealed class CreditPacksTests(PostgresFixture postgres) : IAsyncLifetime
 
     // --- Mise en place ---
 
-    private async Task<CreditPacksReadModel> Read(string countryCode)
+    private async Task<CreditPacksReadModel> Read(string countryCode, string language = "fr")
     {
         await using var scope = _services.CreateAsyncScope();
-        return await scope.ServiceProvider.GetRequiredService<ICreditPacksReader>().ForCountry(countryCode, TestContext.Current.CancellationToken);
+        return await scope.ServiceProvider.GetRequiredService<ICreditPacksReader>()
+            .ForCountry(countryCode, language, TestContext.Current.CancellationToken);
     }
-
-    private Task Insert(string code, int credits, long priceMinor, short position, bool featured) => Execute(
-        "INSERT INTO credit_packs (id, country_code, code, credits, price_minor, position, is_featured) " +
-        $"VALUES ('{Guid.CreateVersion7()}', 'CM', '{code}', {credits}, {priceMinor}, {position}, {featured})");
 
     private async Task Execute(string sql)
     {

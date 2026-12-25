@@ -1,9 +1,14 @@
 import { useMemo } from "react";
 
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
+import { useGetMeQuery } from "@/modules/auth/infra/api/authApi";
 
 import { useGetMyCreditsQuery } from "../credits/infra/api/creditsApi";
-import { candidateNavigation, withCreditsBadge } from "./navigation.config";
+import {
+  candidateNavigation,
+  withAdminLink,
+  withCreditsBadge,
+} from "./navigation.config";
 
 /**
  * La navigation de l'espace candidat, avec le solde de crédits sur le lien
@@ -16,5 +21,10 @@ export function useCandidateNavigation() {
   const balance = credits.isError ? undefined : credits.data?.balance;
   const badge = balance === undefined ? undefined : formatNumber(balance);
 
-  return useMemo(() => withCreditsBadge(candidateNavigation, badge), [badge]);
+  const isAdmin = useGetMeQuery().data?.isAdmin === true;
+
+  return useMemo(
+    () => withAdminLink(withCreditsBadge(candidateNavigation, badge), isAdmin),
+    [badge, isAdmin],
+  );
 }

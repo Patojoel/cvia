@@ -8,7 +8,7 @@ namespace CvIa.Api.Billing.Mappers;
 internal static class StartPaymentMapper
 {
     public static StartPaymentCommand ToCommand(string idempotencyKey, StartPaymentRequest body, ICurrentUser user) =>
-        new(user.UserId, idempotencyKey, body.PackId, MethodOf(body.Method), body.PayerNationalNumber);
+        new(user.UserId, idempotencyKey, body.PackId, body.Credits, body.PriceMinor, MethodOf(body.Method), body.PayerNationalNumber);
 
     // La validation de la requête n'a laissé passer que les deux codes connus.
     private static PaymentMethod MethodOf(string code) =>

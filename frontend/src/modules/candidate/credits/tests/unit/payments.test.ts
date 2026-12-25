@@ -34,13 +34,15 @@ const PAYMENT: Payment = {
 const COMMAND: StartPaymentCommand = {
   idempotencyKey: "0193d5a0-0000-7000-8000-0000000000aa",
   packId: "0193f2c0-0000-7000-8000-000000000002",
+  credits: 30,
+  priceMinor: 2500,
   method: "mtn_momo",
   payerNationalNumber: "699887766",
 };
 
 const STANDARD: CreditPack = {
   id: "0193f2c0-0000-7000-8000-000000000002",
-  code: "standard",
+  name: "Standard",
   credits: 30,
   priceMinor: 2500,
   isFeatured: true,
@@ -83,9 +85,11 @@ describe("Recharger par Mobile Money (UC-023)", () => {
     expect(paymentPollingInterval(undefined)).toBe(0);
   });
 
-  it("R3, R7 : le corps envoyé ne porte ni prix ni clé ; la clé part dans l'en-tête", () => {
+  it("UC-078 R4, R7 : le corps dit les crédits et le prix montrés ; la clé part dans l'en-tête", () => {
     expect(CreditsFactory.toStartPaymentApi(COMMAND)).toEqual({
       packId: COMMAND.packId,
+      credits: 30,
+      priceMinor: 2500,
       method: "mtn_momo",
       payerNationalNumber: "699887766",
     });
@@ -163,5 +167,38 @@ describe("Recharger par Mobile Money (UC-023)", () => {
         code: "PAYER_NUMBER_INVALID",
       }),
     ).toBe(false);
+  });
+
+  it.each([
+    ["un pack retiré de la vente", 422, "CREDIT_PACK_UNAVAILABLE"],
+    ["un pack qui a changé (UC-078 R4)", 409, "CREDIT_PACK_CHANGED"],
+  ])("%s fait relire les packs", async (_case, status, code) => {
+    const { store, dispatch, read, write } = setup();
+    await store.dispatch(creditsApi.endpoints.getMyCreditPacks.initiate());
+    write.startAnswer = () =>
+      Promise.reject(new HttpException({ status, message: "", code }));
+
+    await dispatch(startPaymentAsync(COMMAND));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(read.packsCalls).toBe(2);
+  });
+
+  it("un autre refus ne relit pas les packs", async () => {
+    const { store, dispatch, read, write } = setup();
+    await store.dispatch(creditsApi.endpoints.getMyCreditPacks.initiate());
+    write.startAnswer = () =>
+      Promise.reject(
+        new HttpException({
+          status: 409,
+          message: "",
+          code: "PAYMENT_ALREADY_PENDING",
+        }),
+      );
+
+    await dispatch(startPaymentAsync(COMMAND));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(read.packsCalls).toBe(1);
   });
 });

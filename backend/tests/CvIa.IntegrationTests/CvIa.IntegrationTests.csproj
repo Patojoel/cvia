@@ -21,4 +21,8 @@
     <ProjectReference Include="..\..\src\CvIa.Infrastructure\CvIa.Infrastructure.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Update="Http\MyDataExport.columns.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

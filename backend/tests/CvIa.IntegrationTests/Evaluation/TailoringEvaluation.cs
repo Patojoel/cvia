@@ -37,7 +37,7 @@ public sealed class TailoringEvaluation
                 [
                     new CvExperience("Aide-comptable", "Cabinet Mbarga", "Douala", "2022-01", "2024-06",
                         ["Je faisais les factures des clients sur sage, environ 300 par mois", "Les comptes avec la banque tous les mois", "je classais les pièces"]),
-                    new CvExperience("Caissière", "Super U", "Douala", "2020-01", "2021-12", ["la caisse", "Accueil des client"]),
+                    new CvExperience("Caissière", "Supérette Exemple", "Douala", "2020-01", "2021-12", ["la caisse", "Accueil des client"]),
                 ],
                 Educations = [new CvEducation("Baccalauréat", "Lycée de New-Bell", "Douala", "2018"), new CvEducation("BTS Comptabilité", "IUT de Douala", "Douala", "2021")],
                 Skills = ["Accueil", "Excel", "Sage"],
@@ -54,14 +54,14 @@ public sealed class TailoringEvaluation
                 Identity = new CvIdentity("Brice Talla", "Cashier", "Buea", "", ""),
                 Experiences =
                 [
-                    new CvExperience("Cashier", "Mahima", "Buea", "2022", "", ["Handled cash and card payments", "Served about 80 customers a day", "Trained new cashiers"]),
+                    new CvExperience("Cashier", "Boutique Exemple", "Buea", "2022", "", ["Handled cash and card payments", "Served about 80 customers a day", "Trained new cashiers"]),
                     new CvExperience("Intern", "Buea Digital Hub", "Buea", "2021", "2021", ["helped to update the website of a school with WordPress"]),
                 ],
                 Educations = [new CvEducation("HND Software Engineering", "HTTTC Kumba", "Kumba", "2021")],
                 Skills = ["Customer service", "Cash handling", "Teamwork", "WordPress", "HTML", "Point of sale"],
                 Languages = [new CvLanguage("English", "Fluent"), new CvLanguage("French", "Intermediate")],
             },
-            new JobOfferSheet("Développeur web junior", "Kiro'o Studio", "Yaoundé", "cdd",
+            new JobOfferSheet("Développeur web junior", "Studio Exemple", "Yaoundé", "cdd",
                 ["Développer et maintenir des sites web", "Corriger les anomalies", "Travailler avec les designers", "Écrire des tests"],
                 ["HTML", "CSS", "JavaScript", "PHP", "Git", "WordPress"], "Bac+2 informatique", "", "fr", null), "fr"),
         new("Commercial (fr) vers Sales representative (en)",
@@ -93,7 +93,9 @@ public sealed class TailoringEvaluation
         var client = CvServiceCollectionExtensions.GeminiClient(new GeminiOptions { ApiKey = key })!;
         var models = (Environment.GetEnvironmentVariable("EVAL_MODELS") ?? new GeminiOptions().Model).Split(',');
 
-        var reports = await Task.WhenAll(models.SelectMany(model => Cases.Select(c => Report(client, model, c))));
+        // EVAL_CASE=0 : un seul cas, pour rester sous le quota par minute de l'offre gratuite.
+        var cases = int.TryParse(Environment.GetEnvironmentVariable("EVAL_CASE"), CultureInfo.InvariantCulture, out var only) ? [Cases[only]] : Cases;
+        var reports = await Task.WhenAll(models.SelectMany(model => cases.Select(c => Report(client, model, c))));
 
         await File.WriteAllTextAsync(
             Environment.GetEnvironmentVariable("EVAL_OUT") ?? Path.Combine(Path.GetTempPath(), "cvia-eval.md"), string.Join("\n\n", reports),
@@ -127,14 +129,17 @@ public sealed class TailoringEvaluation
         try
         {
             using var chat = new Watched(client.AsIChatClient(model), text);
-            var assistant = new ChatClientCvAssistant(chat, NullLogger<ChatClientCvAssistant>.Instance);
+            var assistant = new ChatClientCvAssistant(chat, new GeminiOptions().Model, new CvIa.IntegrationTests.Infrastructure.RecordingAiCallLog(), new CvIa.IntegrationTests.Infrastructure.FixedPrompts(), NullLogger<ChatClientCvAssistant>.Instance);
             var request = new CvTailorRequest(c.Offer.Title, c.Offer.Company, c.Offer.Missions, c.Offer.Skills, c.Offer.Education, c.Offer.Experience, c.Language)
             {
                 CvLanguage = CvLanguages.Of(c.Cv, c.Language),
             };
             var watch = Stopwatch.StartNew();
             var comparison = OfferComparison.Request(Guid.CreateVersion7(), Guid.CreateVersion7(), Guid.CreateVersion7(), "eval", DateTimeOffset.UnixEpoch);
-            comparison.Fill(OfferComparisonRules.Keep(await assistant.Compare(c.Cv, request, ct), c.Cv));
+            var grid = OfferGridRules.Keep(await assistant.ReadGrid(request, ct));
+            async Task<OfferScore> ScoreOf(CvDocument document, OfferScore? before) =>
+                OfferScoring.Judge(grid, await assistant.Judge(document, grid, request, withQuestions: before is null, ct), document, TimeProvider.System.GetUtcNow(), before);
+            comparison.Fill(await ScoreOf(c.Cv, before: null));
             text.AppendLine(CultureInfo.InvariantCulture, $"Comparaison en {watch.Elapsed.TotalSeconds:0.0} s, loin : {comparison.IsFar}");
             foreach (var d in comparison.Demands!)
             {
@@ -160,8 +165,8 @@ public sealed class TailoringEvaluation
             }
 
             var result = TailoringRules.Assemble(cv, TailoringRules.Correct(written, corrections), context);
-            int Score(CvDocument document) => JobOfferMatch.Compute(c.Offer, Application.JobOffers.Queries.GetMyJobOfferMatch.GetMyJobOfferMatchHandler.TextOf(document)).Score;
-            text.AppendLine(CultureInfo.InvariantCulture, $"Score {Score(c.Cv)} puis {Score(result.Document)} ; {result.Changes.Count} changements");
+            var after = await ScoreOf(result.Document, comparison.Score!.With(comparison.Answers));
+            text.AppendLine(CultureInfo.InvariantCulture, $"Score {comparison.Score.Value()} puis {after.Value()} ; {result.Changes.Count} changements");
             foreach (var change in result.Changes)
             {
                 text.AppendLine(CultureInfo.InvariantCulture, $"  {change.Section}[{change.Entry}] {string.Join(" / ", change.Before)}\n     => {string.Join(" / ", change.After)}   ({change.Demand ?? change.Answer ?? "-"})");

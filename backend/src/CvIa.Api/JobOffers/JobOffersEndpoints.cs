@@ -4,7 +4,6 @@ using CvIa.Application.JobOffers.Commands.CorrectJobOfferSheet;
 using CvIa.Application.JobOffers.Commands.SubmitJobOffer;
 using CvIa.Application.JobOffers.Commands.SubmitJobOfferLink;
 using CvIa.Application.JobOffers.Queries.GetMyJobOffer;
-using CvIa.Application.JobOffers.Queries.GetMyJobOfferMatch;
 using CvIa.Application.Shared;
 using CvIa.Domain.JobOffers;
 using CvIa.Domain.JobOffers.Errors;
@@ -79,15 +78,6 @@ public static class JobOffersEndpoints
             .WithSummary("Lire une offre : en lecture, prête avec sa fiche, ou en échec avec son code")
             .Produces<JobOfferReadModel>()
             .ProducesProblem(StatusCodes.Status404NotFound);
-
-        // UC-054 : gratuit, recalculé à chaque lecture (fiche corrigée, CV modifié). Sans CV global : 404 GLOBAL_CV_NOT_FOUND.
-        offers.MapGet("/{offerId:guid}/match", (Guid offerId, ICurrentUser user, IQueryDispatcher queries, CancellationToken ct) =>
-                queries.Send(new GetMyJobOfferMatchQuery(user.UserId, offerId), ct))
-            .WithName("GetMyJobOfferMatch")
-            .WithSummary("Voir son score de correspondance avec l'offre, et les compétences présentes et manquantes (gratuit)")
-            .Produces<JobOfferMatchResult>()
-            .ProducesProblem(StatusCodes.Status404NotFound)
-            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
 
         // UC-053 : gratuit ; la correction ne vaut que pour ce candidat (R2).
         offers.MapPut("/{offerId:guid}/sheet", (

@@ -11,8 +11,8 @@ public sealed class GetMyCreditPacksTests
 
     private static readonly CreditPacksReadModel Cameroon = new("XAF",
     [
-        new CreditPackReadModel(Guid.CreateVersion7(), "discovery", 10, 1_000, false),
-        new CreditPackReadModel(Guid.CreateVersion7(), "standard", 30, 2_500, true),
+        new CreditPackReadModel(Guid.CreateVersion7(), "Découverte", 10, 1_000, false),
+        new CreditPackReadModel(Guid.CreateVersion7(), "Standard", 30, 2_500, true),
     ]);
 
     private readonly RecordingQueryDispatcher _queries = new();
@@ -29,6 +29,7 @@ public sealed class GetMyCreditPacksTests
 
         Assert.Same(Cameroon, packs);
         Assert.Equal(["CM"], _reader.Asked);
+        Assert.Equal(["fr"], _reader.Languages);
         var asked = Assert.IsType<GetMeQuery>(Assert.Single(_queries.Sent));
         Assert.Equal(UserId, asked.UserId);
     }

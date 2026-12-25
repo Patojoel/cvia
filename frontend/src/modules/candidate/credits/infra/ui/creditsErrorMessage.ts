@@ -6,6 +6,8 @@ import type { ErrorState } from "@/shared/errors/getErrorState";
 const KNOWN_CODES = new Set([
   "PHONE_NUMBER_REQUIRED",
   "CREDIT_PACK_NOT_FOUND",
+  "CREDIT_PACK_UNAVAILABLE",
+  "CREDIT_PACK_CHANGED",
   "PAYMENT_METHOD_UNAVAILABLE",
   "PAYER_NUMBER_INVALID",
   "PAYMENT_ALREADY_PENDING",

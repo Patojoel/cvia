@@ -36,6 +36,17 @@ export function TailorAction({ tailor }: { tailor: TailorOfferBehavior }) {
       <Frame>
         <GenerateButton tailor={tailor} />
         <Balance tailor={tailor} />
+        {tailor.comparison.state === "unavailable" && (
+          <Link
+            to={tailor.applyGlobalHref}
+            className={buttonVariants({
+              variant: "ghost",
+              className: "w-full text-primary md:w-auto",
+            })}
+          >
+            {formatMessage({ id: "score.applyGlobal" })}
+          </Link>
+        )}
       </Frame>
     );
 

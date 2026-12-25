@@ -5,8 +5,8 @@ using CvIa.Domain.Shared.Errors;
 
 namespace CvIa.Application.Cv.Commands.EditTailoredCv;
 
-/// <summary>UC-064 : le document est vérifié (bornes), le score recalculé sur la fiche du moment ; ni le CV global ni les autres CV ne changent (R4).</summary>
-public sealed class EditTailoredCvHandler(ITailoredCvRepository tailoredCvs, IQueryDispatcher queries)
+/// <summary>UC-064 : le document est vérifié (bornes) et son score est à recalculer (UC-094) ; ni le CV global ni les autres CV ne changent (R4).</summary>
+public sealed class EditTailoredCvHandler(ITailoredCvRepository tailoredCvs)
     : ICommandHandler<EditTailoredCvCommand, EditTailoredCvResponse>
 {
     public async Task<EditTailoredCvResponse> Handle(EditTailoredCvCommand command, CancellationToken cancellationToken)
@@ -17,10 +17,8 @@ public sealed class EditTailoredCvHandler(ITailoredCvRepository tailoredCvs, IQu
             throw new ConcurrencyConflictError();
         }
 
-        var document = CvDocumentRules.Validate(command.Document);
-        var score = await TailoredCvScores.Of(queries, command.UserId, cv.OfferId, document, cancellationToken);
-        cv.Edit(document, score);
+        cv.Edit(CvDocumentRules.Validate(command.Document));
         await tailoredCvs.Save(cv, cancellationToken);
-        return new EditTailoredCvResponse(cv.Id, cv.Version + 1, score);
+        return new EditTailoredCvResponse(cv.Id, cv.Version + 1);
     }
 }

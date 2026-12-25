@@ -1,5 +1,6 @@
 using CvIa.Application.Identity.Commands.AddPhoneNumber;
 using CvIa.Application.Identity.Commands.ChangeCountry;
+using CvIa.Application.Identity.Commands.ChangeCountryDefaultLanguage;
 using CvIa.Application.Identity.Commands.ChangeUiLanguage;
 using CvIa.Application.Identity.Commands.ConfirmEmail;
 using CvIa.Application.Identity.Commands.DeleteAccount;
@@ -20,6 +21,7 @@ using CvIa.Application.Identity.Ports;
 using CvIa.Application.Identity.Queries.GetAccountAccess;
 using CvIa.Application.Identity.Queries.GetMe;
 using CvIa.Application.Identity.Queries.ListActiveCountries;
+using CvIa.Application.Identity.Queries.NormalizePhoneNumber;
 using CvIa.Application.Shared;
 using CvIa.Domain.Identity;
 using CvIa.Infrastructure.Identity.Deletion;
@@ -28,6 +30,7 @@ using CvIa.Infrastructure.Identity.Persistence;
 using CvIa.Infrastructure.Identity.Providers;
 using CvIa.Infrastructure.Identity.Readers;
 using CvIa.Infrastructure.Identity.Tokens;
+using CvIa.Infrastructure.Shared.Email;
 
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Http.Resilience;
@@ -110,6 +113,8 @@ internal static class IdentityServiceCollectionExtensions
 
         services.AddScoped<IListActiveCountriesReader, EfListActiveCountriesReader>();
         services.AddScoped<IQueryHandler<ListActiveCountriesQuery, IReadOnlyList<CountryReadModel>>, ListActiveCountriesHandler>();
+        services.AddScoped<IQueryHandler<NormalizePhoneNumberQuery, PhoneNumberReadModel>, NormalizePhoneNumberHandler>();
+        services.AddScoped<ICommandHandler<ChangeCountryDefaultLanguageCommand, ChangeCountryDefaultLanguageResponse>, ChangeCountryDefaultLanguageHandler>();
 
         return services;
     }

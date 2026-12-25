@@ -17,6 +17,7 @@ internal sealed class PaymentMethodRecordConfiguration : IEntityTypeConfiguratio
         builder.Property(m => m.Method).HasColumnType("text").ValueGeneratedNever();
         builder.Property(m => m.Provider).HasColumnType("text").IsRequired();
         builder.Property(m => m.Position).HasColumnType("smallint");
+        builder.Property(m => m.IsOpen).HasColumnType("boolean").HasDefaultValue(true).ValueGeneratedNever();
 
         // Sert aussi d'index à la lecture : les moyens d'un pays triés par position (UC-023 R4).
         builder.HasIndex(m => new { m.CountryCode, m.Position }).IsUnique().HasDatabaseName("ux_payment_methods_country_position");
@@ -24,8 +25,8 @@ internal sealed class PaymentMethodRecordConfiguration : IEntityTypeConfiguratio
 
         // Cameroun (décision du user 2026-12-21, UC-023 Q4) : le simulateur, en attendant l'agrégateur réel (Q1).
         builder.HasData(
-            new PaymentMethodRecord { CountryCode = "CM", Method = PaymentMethodCodes.MtnMomo, Provider = "simulator", Position = 1 },
-            new PaymentMethodRecord { CountryCode = "CM", Method = PaymentMethodCodes.OrangeMoney, Provider = "simulator", Position = 2 });
+            new PaymentMethodRecord { CountryCode = "CM", Method = PaymentMethodCodes.MtnMomo, Provider = "simulator", Position = 1, IsOpen = true },
+            new PaymentMethodRecord { CountryCode = "CM", Method = PaymentMethodCodes.OrangeMoney, Provider = "simulator", Position = 2, IsOpen = true });
     }
 }
 

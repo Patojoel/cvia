@@ -48,7 +48,7 @@ public sealed class JobOfferPageFetcherTests
     {
         var fetcher = new HttpJobOfferPageFetcher(new OneClientFactory());
 
-        await Assert.ThrowsAsync<JobOfferLinkInvalid>(() => fetcher.FetchText(url, TestContext.Current.CancellationToken));
+        await Assert.ThrowsAsync<JobOfferLinkInvalid>(() => fetcher.Fetch(url, TestContext.Current.CancellationToken));
     }
 
     [Fact]

@@ -85,25 +85,6 @@ public sealed class JobOfferTests
             AiJob.Request(Guid.CreateVersion7(), Guid.CreateVersion7(), AiJobKinds.OfferRead, Guid.Empty, "offer:2", Now));
     }
 
-    [Fact]
-    public void UC054_R1_skills_are_found_whatever_the_case_accents_and_plurals()
-    {
-        var sheet = Sheet with { Title = "Comptable", Skills = ["Sage", "Fiscalité", "Déclarations TVA", "SAP"] };
-
-        var match = JobOfferMatch.Compute(sheet, "Aide-comptable chez Sotraco. Saisie sur SAGE, declaration tva, fiscalite des entreprises.");
-
-        Assert.Equal(["Sage", "Fiscalité", "Déclarations TVA"], match.Present);
-        Assert.Equal(["SAP"], match.Missing);
-        Assert.Equal(80, match.Score); // 3/4 des compétences (60) + l'intitulé retrouvé (20)
-    }
-
-    [Fact]
-    public void UC054_an_offer_without_listed_skills_is_scored_on_its_title_only()
-    {
-        Assert.Equal(100, JobOfferMatch.Compute(Sheet with { Title = "Comptable", Skills = [] }, "Comptable").Score);
-        Assert.Equal(0, JobOfferMatch.Compute(Sheet with { Title = "Chauffeur", Skills = [] }, "Comptable").Score);
-    }
-
     [Theory]
     [InlineData("https://Emploi.CM:443/offres/42/?utm_source=wa&ref=1&fbclid=x#apply", "https://emploi.cm/offres/42?ref=1")]
     [InlineData("  http://emploi.cm/offre  ", "http://emploi.cm/offre")]

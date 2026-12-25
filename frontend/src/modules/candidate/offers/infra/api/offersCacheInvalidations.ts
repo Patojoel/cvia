@@ -4,6 +4,6 @@ import { correctJobOfferSheetAsync } from "../../usecases/correct-job-offer-shee
 
 /** Ce que chaque écriture du module change. Donner une offre ne change rien de déjà lu. */
 export const offersCacheInvalidations = [
-  // UC-053 : la fiche et sa version changent ; UC-054 R2 : le score se recalcule.
-  invalidateWhen(correctJobOfferSheetAsync, ["JobOffers", "JobOfferMatches"]),
+  // UC-053 : la fiche et sa version changent ; la comparaison, liée à l'offre, se relit.
+  invalidateWhen(correctJobOfferSheetAsync, ["JobOffers"]),
 ];

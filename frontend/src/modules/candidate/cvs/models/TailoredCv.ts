@@ -6,16 +6,14 @@ export type TailoredCvStatus = "generating" | "ready" | "failed";
 /** UC-060 : un CV adapté à une offre, et son statut déduit par l'API. */
 export interface TailoredCv {
   id: string;
-  offerId: string;
+  /** `null` : la traduction du CV global, sans offre (UC-097 R5). */
+  offerId: string | null;
+  isTranslation: boolean;
   title: string;
   status: TailoredCvStatus;
   errorCode: string | null;
   document: CvDocument | null;
   language: "fr" | "en";
-  scoreBefore: number | null;
-  scoreAfter: number | null;
-  /** CVA-03 : les compétences de l'offre encore absentes. */
-  missing: string[];
   /** UC-069 R9 : les étapes terminées pendant la génération. */
   steps: TailoringStep[];
   /** UC-069 R10 : le CV global d'origine et les changements ; vides pour un ancien CV adapté. */
@@ -28,7 +26,9 @@ export interface TailoredCv {
 /** UC-061 R1 : une carte de Mes CV. */
 export interface TailoredCvCard {
   id: string;
-  offerId: string;
+  offerId: string | null;
+  language: "fr" | "en" | null;
+  isTranslation: boolean;
   title: string;
   status: TailoredCvStatus;
   scoreAfter: number | null;
@@ -53,11 +53,6 @@ export const hasCvForOffer = (
     (card) => card.offerId === offerId && card.status !== "failed",
   );
 
-/** CVA-03 : ce que l'adaptation a gagné, jamais négatif à l'affichage. */
-export const scoreGain = (
-  cv: Pick<TailoredCv, "scoreBefore" | "scoreAfter">,
-): number => Math.max(0, (cv.scoreAfter ?? 0) - (cv.scoreBefore ?? 0));
-
 /** UC-061 R2 : 1 à 60 caractères, espaces du bord ignorés. */
 export const isTailoredTitleValid = (title: string): boolean => {
   const length = title.trim().length;
@@ -71,22 +66,29 @@ export type TailorLanguage = (typeof TAILOR_LANGUAGES)[number];
 export const canAffordTailor = (balance: number | undefined): boolean =>
   (balance ?? 0) >= TAILOR_COST;
 
-/** Vert à partir de 70 (comme `matchLevel`), orange en dessous. */
+/** Vert à partir de 70, orange en dessous. */
 export const scoreTone = (score: number): "success" | "warning" =>
   score >= 70 ? "success" : "warning";
 
 export type TailoredCvBadge =
   | { kind: "generating"; tone: "info" }
   | { kind: "failed"; tone: "danger" }
+  /** R9 : prêt, mais pas encore noté. Jamais 0. */
+  | { kind: "pending"; tone: "neutral" }
+  /** UC-097 : sans offre, pas de score ; la langue à la place. */
+  | { kind: "language"; tone: "neutral"; language: "fr" | "en" }
   | { kind: "score"; tone: "success" | "warning"; score: number };
 
-/** UC-061 R1 : l'étiquette d'une carte : en préparation, échec, ou le score. */
+/** UC-061 R1 : l'étiquette d'une carte : en préparation, échec, le score ou son attente. */
 export const tailoredCvBadge = (
-  card: Pick<TailoredCvCard, "status" | "scoreAfter">,
+  card: Pick<TailoredCvCard, "status" | "scoreAfter" | "offerId" | "language">,
 ): TailoredCvBadge => {
   if (card.status === "generating") return { kind: "generating", tone: "info" };
   if (card.status === "failed") return { kind: "failed", tone: "danger" };
-  const score = card.scoreAfter ?? 0;
+  if (card.offerId === null && card.language !== null)
+    return { kind: "language", tone: "neutral", language: card.language };
+  const score = card.scoreAfter;
+  if (score === null) return { kind: "pending", tone: "neutral" };
   return { kind: "score", tone: scoreTone(score), score };
 };
 

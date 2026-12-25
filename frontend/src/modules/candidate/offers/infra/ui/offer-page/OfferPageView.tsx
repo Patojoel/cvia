@@ -11,7 +11,6 @@ import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { ApplyCard } from "@/modules/candidate/applications/infra/ui/components/ApplyCard";
 import { TailorOfferView } from "@/modules/candidate/cvs/infra/ui/tailor-offer/TailorOfferView";
 
-import { OfferMatchView } from "./components/OfferMatchView";
 import { OfferSheetView } from "./components/OfferSheetView";
 import { PasteBlockedOfferView } from "./components/PasteBlockedOfferView";
 import { useOfferPage } from "./useOfferPage";
@@ -94,7 +93,6 @@ export function OfferPageView() {
         offerId={page.offer.id}
         offerLanguage={page.sheet.language}
         employer={page.employer}
-        fallback={<OfferMatchView offerId={page.offer.id} />}
       >
         <OfferSheetView
           offer={page.offer}

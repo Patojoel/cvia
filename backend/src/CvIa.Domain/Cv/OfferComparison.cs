@@ -3,16 +3,22 @@ using CvIa.Domain.Shared;
 
 namespace CvIa.Domain.Cv;
 
-/// <summary>Une demande de l'offre telle que lue par l'assistant ; <see cref="Evidence"/> : les repères du CV qui la prouvent.</summary>
-public sealed record OfferDemandProposal(string Label, IReadOnlyList<string> Evidence, string Question, string Statement, string HelpStatement);
-
 /// <summary>
 /// UC-068 : une demande de l'offre, trouvée dans le CV (<see cref="FoundIn"/> : la section, <see cref="FoundAt"/> : l'entreprise ou l'école),
 /// ou à préciser par une question. Un oui écrit <see cref="Statement"/>, un « un peu » <see cref="HelpStatement"/> ; vides : la compétence seule.
+/// UC-094 : son poids, son niveau (<see cref="OfferDemandLevels"/>) et la ligne du CV qui la prouve.
 /// </summary>
 public sealed record OfferDemand(string Label, string FoundIn, string FoundAt, string Question, string Statement, string HelpStatement)
 {
     public bool IsFound => FoundIn.Length > 0;
+
+    public string Kind { get; init; } = OfferDemandKinds.Skill;
+
+    public bool IsEssential { get; init; }
+
+    public string Level { get; init; } = OfferDemandLevels.Absent;
+
+    public string Proof { get; init; } = "";
 }
 
 /// <summary>Une réponse du candidat ; <see cref="Statement"/> : la phrase entrée dans son CV global, vide sinon.</summary>
@@ -53,7 +59,7 @@ public sealed class OfferComparison : AggregateRoot
     }
 
     private OfferComparison(
-        Guid offerId, Guid userId, Guid jobId, string sourceHash, DateTimeOffset requestedAt, IReadOnlyList<OfferDemand>? demands,
+        Guid offerId, Guid userId, Guid jobId, string sourceHash, DateTimeOffset requestedAt, OfferScore? score,
         IEnumerable<OfferAnswer> answers, int version)
         : base(offerId, version)
     {
@@ -61,7 +67,7 @@ public sealed class OfferComparison : AggregateRoot
         JobId = jobId;
         SourceHash = sourceHash;
         RequestedAt = requestedAt;
-        Demands = demands;
+        Score = score;
         _answers = answers.ToList();
     }
 
@@ -73,8 +79,10 @@ public sealed class OfferComparison : AggregateRoot
 
     public DateTimeOffset RequestedAt { get; private set; }
 
-    /// <summary><c>null</c> tant que la comparaison n'est pas faite.</summary>
-    public IReadOnlyList<OfferDemand>? Demands { get; private set; }
+    /// <summary>UC-094 : le score du CV global tel qu'il a été comparé, sans les réponses ; <c>null</c> tant que la comparaison n'est pas faite.</summary>
+    public OfferScore? Score { get; private set; }
+
+    public IReadOnlyList<OfferDemand>? Demands => Score?.Demands;
 
     public IReadOnlyList<OfferAnswer> Answers => _answers;
 
@@ -105,9 +113,9 @@ public sealed class OfferComparison : AggregateRoot
     }
 
     public static OfferComparison Restore(
-        Guid offerId, Guid userId, Guid jobId, string sourceHash, DateTimeOffset requestedAt, IReadOnlyList<OfferDemand>? demands,
+        Guid offerId, Guid userId, Guid jobId, string sourceHash, DateTimeOffset requestedAt, OfferScore? score,
         IEnumerable<OfferAnswer> answers, int version) =>
-        new(offerId, userId, jobId, sourceHash, requestedAt, demands, answers, version);
+        new(offerId, userId, jobId, sourceHash, requestedAt, score, answers, version);
 
     /// <summary>R10 : l'offre ou le CV a changé, ou la comparaison a échoué : elle se refait. Les réponses restent.</summary>
     public void Restart(Guid jobId, string sourceHash, DateTimeOffset now)
@@ -115,10 +123,10 @@ public sealed class OfferComparison : AggregateRoot
         JobId = jobId;
         SourceHash = sourceHash;
         RequestedAt = now;
-        Demands = null;
+        Score = null;
     }
 
-    public void Fill(IReadOnlyList<OfferDemand> demands) => Demands = demands;
+    public void Fill(OfferScore score) => Score = score;
 
     /// <summary>
     /// R3 : enregistre les réponses. Une demande inconnue ou déjà trouvée, un niveau inconnu ou une entreprise absente du CV :
@@ -191,18 +199,6 @@ public sealed class OfferComparison : AggregateRoot
         }
 
         return cv;
-    }
-
-    /// <summary>Le CV tel qu'il était avant les réponses : le score « avant » se calcule dessus.</summary>
-    public CvDocument WithoutAnswers(CvDocument cv)
-    {
-        ArgumentNullException.ThrowIfNull(cv);
-        var confirmed = _answers.Where(a => a.Level != OfferAnswerLevels.Never).ToList();
-        return cv with
-        {
-            Experiences = cv.Experiences.Select(e => e with { Missions = e.Missions.Where(m => !confirmed.Exists(a => a.Statement == m)).ToList() }).ToList(),
-            Skills = cv.Skills.Where(skill => !confirmed.Exists(a => a.Demand == skill)).ToList(),
-        };
     }
 
     /// <summary>Après des réponses, la comparaison vaut pour le CV enrichi : elle n'est pas à refaire.</summary>

@@ -16,47 +16,17 @@ public sealed class OfferComparisonTests
         Skills = ["Excel"],
     };
 
-    private static readonly OfferDemandProposal Tva = new(
-        "Déclarations fiscales", [], "Avez-vous déjà préparé une déclaration de TVA ?", "Préparation des déclarations de TVA", "Participation aux déclarations de TVA");
+    private static readonly OfferDemand Tva = new(
+        "Déclarations fiscales", "", "", "Avez-vous déjà préparé une déclaration de TVA ?", "Préparation des déclarations de TVA",
+        "Participation aux déclarations de TVA");
 
-    private static readonly OfferDemandProposal Pay = new("Paie", [], "Avez-vous déjà calculé des salaires ?", "Calcul des salaires", "Aide au calcul des salaires");
+    private static readonly OfferDemand Pay = new("Paie", "", "", "Avez-vous déjà calculé des salaires ?", "Calcul des salaires", "Aide au calcul des salaires");
 
-    private static OfferComparison Ready(params OfferDemandProposal[] proposals)
+    private static OfferComparison Ready(params OfferDemand[] demands)
     {
         var comparison = OfferComparison.Request(Guid.CreateVersion7(), User, Guid.CreateVersion7(), "hash", Now);
-        comparison.Fill(OfferComparisonRules.Keep(proposals, Global));
+        comparison.Fill(new OfferScore(demands, null, null));
         return comparison;
-    }
-
-    [Fact]
-    public void UC068_R1_R2_a_demand_is_found_only_where_the_cv_says_it()
-    {
-        var demands = OfferComparisonRules.Keep(
-            [new("Facturation", ["M0.0"], "", "", ""), new("Excel", ["S0"], "", "", ""), new("Paie", ["M9.9"], "Avez-vous déjà calculé des salaires ?", "", "")], Global);
-
-        Assert.Equal(("experience", "Cabinet Mbarga"), (demands[0].FoundIn, demands[0].FoundAt));
-        Assert.Equal("skills", demands[1].FoundIn);
-        Assert.False(demands[2].IsFound);
-    }
-
-    [Fact]
-    public void UC068_R3_at_most_8_demands_and_6_questions()
-    {
-        var many = Enumerable.Range(0, 12).Select(i => new OfferDemandProposal($"Demande {(char)('a' + i)}", [], "Avez-vous déjà fait cela ?", "", "")).ToList();
-
-        Assert.Equal(6, OfferComparisonRules.Keep(many, Global).Count);
-        Assert.Equal(8, OfferComparisonRules.Keep([.. Enumerable.Range(0, 5).Select(i => new OfferDemandProposal($"Trouvée {(char)('a' + i)}", ["S0"], "", "", "")), .. many], Global).Count);
-    }
-
-    [Theory]
-    [InlineData("Gestion de 40 salariés")]
-    [InlineData("Visitez www.exemple.com")]
-    [InlineData("Écrivez à rh@exemple.com")]
-    public void UC068_a_sentence_with_a_number_or_an_address_never_reaches_the_cv(string statement)
-    {
-        var demand = Assert.Single(OfferComparisonRules.Keep([Tva with { Statement = statement }], Global));
-
-        Assert.Equal("", demand.Statement);
     }
 
     [Fact]
@@ -76,8 +46,6 @@ public sealed class OfferComparisonTests
         var again = OfferComparison.AddAnswersTo(cv, added);
         Assert.Equal(cv.Skills, again.Skills);
         Assert.Equal(cv.Experiences[0].Missions, again.Experiences[0].Missions);
-        Assert.Equal(Global.Skills, comparison.WithoutAnswers(cv).Skills);
-        Assert.Equal(Global.Experiences[0].Missions, comparison.WithoutAnswers(cv).Experiences[0].Missions);
     }
 
     [Fact]
@@ -136,21 +104,6 @@ public sealed class OfferComparisonTests
         Assert.Equal(["Paie"], comparison.Absent);
     }
 
-    [Theory]
-    [InlineData("Formation 677 12 34 56 WhatsApp")]
-    [InlineData("bit.ly/3xYz")]
-    [InlineData("wa.me/237677")]
-    [InlineData("exemple.africa")]
-    [InlineData("Venez vite vous former chez nous à Douala")]
-    [InlineData("<b>Paie</b>")]
-    public void UC068_an_advert_is_never_a_demand(string label) => Assert.Empty(OfferComparisonRules.Keep([Pay with { Label = label }], Global));
-
-    [Theory]
-    [InlineData("Node.js")]
-    [InlineData("ASP.NET")]
-    [InlineData("Norme ISO 9001")]
-    public void UC068_a_tool_or_a_standard_stays_a_demand(string label) => Assert.Single(OfferComparisonRules.Keep([Pay with { Label = label }], Global));
-
     [Fact]
     public void UC068_at_most_40_comparisons_in_24_hours()
     {
@@ -164,7 +117,7 @@ public sealed class OfferComparisonTests
     {
         Assert.True(Ready(Tva, Pay, Pay with { Label = "Audit" }).IsFar);
         Assert.False(Ready(Tva, Pay).IsFar);
-        Assert.False(Ready(Tva, Pay, Pay with { Label = "Audit" }, new("Excel", ["S0"], "", "", ""), new("Facturation", ["M0.0"], "", "", "")).IsFar);
+        Assert.False(Ready(Tva, Pay, Pay with { Label = "Audit" }, new("Excel", "skills", "", "", "", ""), new("Facturation", "experience", "Cabinet Mbarga", "", "", "")).IsFar);
     }
 }
 

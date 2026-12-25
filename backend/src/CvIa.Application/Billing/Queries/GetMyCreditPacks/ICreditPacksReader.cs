@@ -2,5 +2,6 @@ namespace CvIa.Application.Billing.Queries.GetMyCreditPacks;
 
 public interface ICreditPacksReader
 {
-    Task<CreditPacksReadModel> ForCountry(string countryCode, CancellationToken cancellationToken);
+    /// <summary>Les packs en vente du pays, nommés dans la langue donnée (<c>fr</c> ou <c>en</c>).</summary>
+    Task<CreditPacksReadModel> ForCountry(string countryCode, string language, CancellationToken cancellationToken);
 }

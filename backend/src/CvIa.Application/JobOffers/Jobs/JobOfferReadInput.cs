@@ -8,5 +8,8 @@ namespace CvIa.Application.JobOffers.Jobs;
 /// </summary>
 public sealed record JobOfferReadInput(Guid OfferId, string? Text, byte[]? Image, string? ImageContentType, string? Url = null)
 {
+    /// <summary>UC-096 : l'adresse où postuler d'une offre trouvée par une recherche ; elle est gardée, jamais ouverte.</summary>
+    public string? PageUrl { get; init; }
+
     public static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 }

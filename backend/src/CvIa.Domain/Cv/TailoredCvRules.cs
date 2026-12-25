@@ -21,17 +21,35 @@ public static class TailoredCvRules
     /// CV global (le titre du CV adapté reste) ; un poste ou un diplôme connu garde son texte adapté et prend les faits du CV global ; ceux
     /// qui manquent s'ajoutent à la fin ; compétences, langues, projets, engagements, centres d'intérêt et référents absents s'ajoutent. Rien
     /// n'est retiré (question 5 de la fiche). Avec <paramref name="original"/> (UC-069), seul ce qui est entré au CV global depuis
-    /// l'adaptation s'ajoute : une compétence reformulée n'est pas une compétence manquante.
+    /// l'adaptation s'ajoute : une compétence reformulée n'est pas une compétence manquante. UC-097 R6 : vers un CV écrit dans l'autre
+    /// langue, seuls les faits qui ne se traduisent pas (nom, contacts, dates) sont recopiés.
     /// </summary>
     public static CvDocument Refresh(CvDocument global, CvDocument tailored, CvDocument? original = null)
     {
         ArgumentNullException.ThrowIfNull(global);
         ArgumentNullException.ThrowIfNull(tailored);
 
+        var isTranslated = AreInTwoLanguages(global, tailored);
         var experiences = tailored.Experiences.Select(mine =>
             global.Experiences.FirstOrDefault(e => Same(e.Company, mine.Company) && Same(e.Start, mine.Start)) is { } fact
-                ? mine with { Company = fact.Company, City = fact.City, Start = fact.Start, End = fact.End }
+                ? mine with { Company = fact.Company, City = isTranslated ? mine.City : fact.City, Start = fact.Start, End = fact.End }
                 : mine).ToList();
+        if (isTranslated)
+        {
+            var identity = global.Identity;
+            return tailored with
+            {
+                Identity = tailored.Identity with
+                {
+                    FullName = identity.FullName,
+                    Phone = identity.Phone,
+                    Email = identity.Email,
+                    BirthDate = identity.BirthDate,
+                },
+                Experiences = experiences,
+            };
+        }
+
         experiences.AddRange(global.Experiences.Where(e => !tailored.Experiences.Any(mine => Same(mine.Company, e.Company) && Same(mine.Start, e.Start))));
 
         var educations = tailored.Educations.Select(mine =>
@@ -69,6 +87,10 @@ public static class TailoredCvRules
             || !refreshed.Interests.SequenceEqual(tailored.Interests)
             || !refreshed.Referees.SequenceEqual(tailored.Referees);
     }
+
+    // Deux textes trop courts pour trancher passent pour la même langue.
+    private static bool AreInTwoLanguages(CvDocument one, CvDocument other) =>
+        (CvLanguages.Of(one, ""), CvLanguages.Of(other, "")) is ("fr", "en") or ("en", "fr");
 
     private static List<T> Added<T>(IReadOnlyList<T> mine, IReadOnlyList<T> global, IReadOnlyList<T>? original, Func<T, string> key, int max)
     {

@@ -1,29 +1,38 @@
 import { FileTextIcon, ListChecksIcon, SendIcon } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 
 import { Mascot } from "@/components/mascot";
-import { PageLoader } from "@/components/feedback/Loaders";
+import { PageLoader, TaskLoader } from "@/components/feedback/Loaders";
 import { AppShellActionBar, AppShellHeaderTitle } from "@/components/app-shell";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
 import { QueryError } from "@/components/ui/query-error";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
+import { FindOffersCardView } from "@/modules/candidate/job-searches/infra/ui/find-offers-card/FindOffersCardView";
+import { ShareLinkView } from "@/modules/candidate/sharing/infra/ui/share-link/ShareLinkView";
 
+import { TranslateCvView } from "../translate-cv/TranslateCvView";
 import { PushToGlobalSheetView } from "../push-to-global/PushToGlobalSheetView";
 import { LiveTailoringView } from "./components/LiveTailoringView";
 import { TailoredCvPaper } from "./components/TailoredCvPaper";
 import { TailoredCvSheets } from "./components/TailoredCvSheets";
 import {
   ChangeList,
-  MissingCard,
   ResultActions,
   ResultCard,
   ResultHero,
+  ScoreCards,
 } from "./components/TailoredResult";
 import { useTailoredCvPage } from "./useTailoredCvPage";
 
 /** E11, E12 (UC-060, UC-069) : le CV qui s'adapte en direct, puis son score, ses changements et la suite. */
 export function TailoredCvPageView() {
+  const { tailoredCvId } = useParams();
+  // Un autre CV (copie, traduction) repart d'un écran neuf.
+  return <TailoredCv key={tailoredCvId} />;
+}
+
+function TailoredCv() {
   const { formatMessage } = useI18n();
   const page = useTailoredCvPage();
 
@@ -37,6 +46,18 @@ export function TailoredCvPageView() {
         onRetry={page.retry}
         isRetrying={page.isRetrying}
       />
+    );
+
+  if (page.isTranslating)
+    return (
+      <>
+        <AppShellHeaderTitle>{page.title}</AppShellHeaderTitle>
+        <TaskLoader
+          mood="write"
+          label={formatMessage({ id: "loading.translation" })}
+          hint={formatMessage({ id: "cvs.translation.waitHint" })}
+        />
+      </>
     );
 
   if (page.live)
@@ -53,7 +74,11 @@ export function TailoredCvPageView() {
       <section className="flex flex-1 flex-col gap-4 py-6">
         <Mascot mood="sorry" className="mx-auto w-32" />
         <h2 className="text-center text-xl">
-          {formatMessage({ id: "cvs.tailored.failed.title" })}
+          {formatMessage({
+            id: page.isTranslation
+              ? "cvs.translation.failed"
+              : "cvs.tailored.failed.title",
+          })}
         </h2>
         <Alert variant="destructive">
           <AlertDescription>{page.failure}</AlertDescription>
@@ -70,7 +95,11 @@ export function TailoredCvPageView() {
             })}
           >
             <FileTextIcon aria-hidden="true" />
-            {formatMessage({ id: "cvs.tailored.failed.back" })}
+            {formatMessage({
+              id: page.isTranslation
+                ? "cvs.translation.back"
+                : "cvs.tailored.failed.back",
+            })}
           </Link>
         </AppShellActionBar>
       </section>
@@ -94,9 +123,12 @@ export function TailoredCvPageView() {
               <AlertDescription>{page.errorMessage}</AlertDescription>
             </Alert>
           )}
+          <ScoreCards page={page} />
           <ChangeList page={page} />
-          <MissingCard missing={page.missing} />
           <ResultActions page={page} />
+          <ShareLinkView page={{ kind: "cv", tailoredCvId: page.cv.id }} />
+          <TranslateCvView sourceCvId={page.cv.id} language={page.language} />
+          <FindOffersCardView tailoredCvId={page.cv.id} />
           <p className="px-1 text-center text-xs text-muted-foreground">
             {formatMessage({
               id: "cvs.tailored.createdOn",
@@ -106,37 +138,39 @@ export function TailoredCvPageView() {
         </div>
       </div>
 
-      <AppShellActionBar>
-        <div className="flex w-full gap-2 md:justify-end">
-          {page.changes.total > 0 && (
+      {page.hasOffer && (
+        <AppShellActionBar>
+          <div className="flex w-full gap-2 md:justify-end">
+            {page.changes.total > 0 && (
+              <Link
+                to={page.changes.hrefOf()}
+                className={buttonVariants({
+                  size: "lg",
+                  variant: "outline",
+                  className: "flex-1 px-3 md:flex-none md:px-8",
+                })}
+              >
+                <ListChecksIcon aria-hidden="true" />
+                {formatMessage({ id: "tailoring.result.review" })}
+              </Link>
+            )}
             <Link
-              to={page.changes.hrefOf()}
+              to={page.application.href}
               className={buttonVariants({
                 size: "lg",
-                variant: "outline",
-                className: "flex-1 px-3 md:flex-none md:px-8",
+                className: "min-w-0 flex-[1.5] px-3 md:flex-none md:px-8",
               })}
             >
-              <ListChecksIcon aria-hidden="true" />
-              {formatMessage({ id: "tailoring.result.review" })}
+              <SendIcon aria-hidden="true" />
+              {formatMessage({
+                id: page.application.isSent
+                  ? "applications.link.see"
+                  : "applications.link.apply",
+              })}
             </Link>
-          )}
-          <Link
-            to={page.application.href}
-            className={buttonVariants({
-              size: "lg",
-              className: "min-w-0 flex-[1.5] px-3 md:flex-none md:px-8",
-            })}
-          >
-            <SendIcon aria-hidden="true" />
-            {formatMessage({
-              id: page.application.isSent
-                ? "applications.link.see"
-                : "applications.link.apply",
-            })}
-          </Link>
-        </div>
-      </AppShellActionBar>
+          </div>
+        </AppShellActionBar>
+      )}
 
       <TailoredCvSheets page={page} />
       <PushToGlobalSheetView push={page.push} />

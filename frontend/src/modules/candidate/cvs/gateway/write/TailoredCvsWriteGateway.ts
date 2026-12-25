@@ -1,3 +1,5 @@
+import type { RequestTailoredCvScoreCommand } from "../../usecases/request-tailored-cv-score/RequestTailoredCvScoreCommand";
+import type { RequestTailoredCvScoreResponse } from "../../usecases/request-tailored-cv-score/RequestTailoredCvScoreResponse";
 import type { AnswerOfferQuestionsCommand } from "../../usecases/answer-offer-questions/AnswerOfferQuestionsCommand";
 import type { AnswerOfferQuestionsResponse } from "../../usecases/answer-offer-questions/AnswerOfferQuestionsResponse";
 import type { RequestOfferComparisonCommand } from "../../usecases/request-offer-comparison/RequestOfferComparisonCommand";
@@ -9,6 +11,8 @@ import type { RenameTailoredCvResponse } from "../../usecases/rename-tailored-cv
 import type { RequestTailoredCvCommand } from "../../usecases/request-tailored-cv/RequestTailoredCvCommand";
 import type { RequestTailoredCvResponse } from "../../usecases/request-tailored-cv/RequestTailoredCvResponse";
 
+import type { RequestCvTranslationCommand } from "../../usecases/request-cv-translation/RequestCvTranslationCommand";
+import type { RequestCvTranslationResponse } from "../../usecases/request-cv-translation/RequestCvTranslationResponse";
 import type { DownloadCoverLetterCommand } from "../../usecases/download-cover-letter/DownloadCoverLetterCommand";
 import type { EditCoverLetterCommand } from "../../usecases/edit-cover-letter/EditCoverLetterCommand";
 import type { EditCoverLetterResponse } from "../../usecases/edit-cover-letter/EditCoverLetterResponse";
@@ -23,6 +27,14 @@ import type { UpdateTailoredCvsResponse } from "../../usecases/update-tailored-c
 
 /** Port d'écriture des CV adaptés, de leurs versions et de leur lettre. */
 export interface TailoredCvsWriteGateway {
+  /** UC-097 : 2 crédits, `Idempotency-Key`. */
+  requestCvTranslation(
+    command: RequestCvTranslationCommand,
+  ): Promise<RequestCvTranslationResponse>;
+  /** UC-094 : gratuit, limité par jour. */
+  requestTailoredCvScore(
+    command: RequestTailoredCvScoreCommand,
+  ): Promise<RequestTailoredCvScoreResponse>;
   /** UC-068 : gratuit. */
   requestOfferComparison(
     command: RequestOfferComparisonCommand,

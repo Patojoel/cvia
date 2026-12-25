@@ -21,6 +21,9 @@ internal sealed class EfPaymentRepository(CvIaDbContext db, OutboxWriter outbox)
         return paymentId is null ? null : await Load(paymentId.Value, cancellationToken);
     }
 
+    public Task<int?> CreditsOf(Guid userId, Guid paymentId, CancellationToken cancellationToken) =>
+        db.Payments.AsNoTracking().Where(p => p.Id == paymentId && p.UserId == userId).Select(p => (int?)p.Credits).SingleOrDefaultAsync(cancellationToken);
+
     public Task<bool> HasPendingSince(Guid userId, DateTimeOffset since, CancellationToken cancellationToken) =>
         db.PaymentStates.AsNoTracking()
             .Where(s => s.UserId == userId && s.RequestedAt > since)

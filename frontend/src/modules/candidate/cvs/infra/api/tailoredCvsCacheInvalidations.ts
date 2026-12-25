@@ -1,7 +1,9 @@
 import { invalidateWhen } from "@/app/store/invalidate-when";
 
 import type { CoverLetter } from "../../models/CoverLetter";
+import type { TailoredCvScore } from "../../models/scores";
 import type { TailoredCv } from "../../models/TailoredCv";
+import { requestTailoredCvScoreAsync } from "../../usecases/request-tailored-cv-score/RequestTailoredCvScoreAsync";
 import { answerOfferQuestionsAsync } from "../../usecases/answer-offer-questions/AnswerOfferQuestionsAsync";
 import { requestOfferComparisonAsync } from "../../usecases/request-offer-comparison/RequestOfferComparisonAsync";
 import { deleteTailoredCvAsync } from "../../usecases/delete-tailored-cv/DeleteTailoredCvAsync";
@@ -10,6 +12,7 @@ import { editCoverLetterAsync } from "../../usecases/edit-cover-letter/EditCover
 import { editGlobalCvAsync } from "../../usecases/edit-global-cv/EditGlobalCvAsync";
 import { editTailoredCvAsync } from "../../usecases/edit-tailored-cv/EditTailoredCvAsync";
 import { renameTailoredCvAsync } from "../../usecases/rename-tailored-cv/RenameTailoredCvAsync";
+import { requestCvTranslationAsync } from "../../usecases/request-cv-translation/RequestCvTranslationAsync";
 import { requestCoverLetterAsync } from "../../usecases/request-cover-letter/RequestCoverLetterAsync";
 import { requestTailoredCvAsync } from "../../usecases/request-tailored-cv/RequestTailoredCvAsync";
 import { restoreCoverLetterVersionAsync } from "../../usecases/restore-cover-letter-version/RestoreCoverLetterVersionAsync";
@@ -36,6 +39,7 @@ export const tailoredCvsCacheInvalidations = [
     UPDATES,
   ]),
   // Les crédits sont réservés : le solde baisse tout de suite.
+  invalidateWhen(requestCvTranslationAsync, [MY_CREDITS, LIST]),
   invalidateWhen(requestTailoredCvAsync, [MY_CREDITS, LIST, "CoverLetters"]),
   invalidateWhen(renameTailoredCvAsync, ["TailoredCvs"]),
   invalidateWhen(duplicateTailoredCvAsync, [LIST, UPDATES]),
@@ -53,6 +57,17 @@ export const tailoredCvsCacheInvalidations = [
     "CoverLetters",
     "CvVersions",
   ]),
+  // UC-094 : le calcul est lancé ; une fois fini, les cartes montrent la note.
+  invalidateWhen(requestTailoredCvScoreAsync, ["CvScores"]),
+  invalidateWhen<TailoredCvScore>(
+    {
+      fulfilled: {
+        match: tailoredCvsApi.endpoints.getMyTailoredCvScore.matchFulfilled,
+      },
+    },
+    [LIST],
+    (score) => score.status === "ready",
+  ),
   invalidateWhen<CoverLetter>(
     {
       fulfilled: {

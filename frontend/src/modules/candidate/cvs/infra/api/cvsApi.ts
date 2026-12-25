@@ -5,6 +5,7 @@ import type { CvChoices, JobChoices } from "../../models/CvChoices";
 import type { CvDocument } from "../../models/CvDocument";
 import type { CvImprovement } from "../../models/cvImprovement";
 import type { CvDraft, GlobalCv } from "../../models/GlobalCv";
+import type { GlobalCvScore } from "../../models/scores";
 
 export const cvsApi = api.injectEndpoints({
   endpoints: (build) => ({
@@ -13,6 +14,16 @@ export const cvsApi = api.injectEndpoints({
         candidate.cvs.cvsReadGateway.getMyGlobalCv(signal),
       ),
       providesTags: [{ type: "GlobalCv", id: "MINE" }],
+    }),
+    // UC-095 R14 : un CV enregistré relit sa note.
+    getMyGlobalCvScore: build.query<GlobalCvScore, void>({
+      queryFn: gatewayQuery(({ candidate }, _arg, signal) =>
+        candidate.cvs.cvsReadGateway.getMyGlobalCvScore(signal),
+      ),
+      providesTags: [
+        { type: "CvScores", id: "GLOBAL" },
+        { type: "GlobalCv", id: "MINE" },
+      ],
     }),
     getMyCvDraft: build.query<CvDraft, void>({
       queryFn: gatewayQuery(({ candidate }, _arg, signal) =>
@@ -62,6 +73,7 @@ export const cvsApi = api.injectEndpoints({
 
 export const {
   useGetMyGlobalCvQuery,
+  useGetMyGlobalCvScoreQuery,
   useGetMyCvDraftQuery,
   useGetMyCvChoicesQuery,
   useGetMyCvImportQuery,

@@ -4,6 +4,9 @@ import type { ApplicationsReadGateway } from "../../gateway/read/ApplicationsRea
 import type { ApplicationsWriteGateway } from "../../gateway/write/ApplicationsWriteGateway";
 import type { Application, MyApplications } from "../../models/Application";
 import type { ApplicationDraft } from "../../models/ApplicationMessage";
+import type { WrittenMessage } from "../../models/WrittenMessage";
+import type { RequestWrittenMessageCommand } from "../../usecases/request-written-message/RequestWrittenMessageCommand";
+import type { RequestWrittenMessageResponse } from "../../usecases/request-written-message/RequestWrittenMessageResponse";
 import type { DeleteApplicationCommand } from "../../usecases/delete-application/DeleteApplicationCommand";
 import type { RecordApplicationStepCommand } from "../../usecases/record-application-step/RecordApplicationStepCommand";
 import type { SendApplicationCommand } from "../../usecases/send-application/SendApplicationCommand";
@@ -33,6 +36,14 @@ export class FakeApplicationsReadGateway implements ApplicationsReadGateway {
     cvLanguage: "fr",
     hasLetter: false,
   };
+  written = new Map<string, WrittenMessage>();
+
+  async getMyWrittenMessage(messageId: string): Promise<WrittenMessage> {
+    const message = this.written.get(messageId);
+    if (!message) throw notFound();
+    return message;
+  }
+
   draftsRead: { offerId: string; tailoredCvId: string | null }[] = [];
   calls = { list: 0, one: 0 };
 
@@ -69,6 +80,15 @@ export class FakeApplicationsWriteGateway implements ApplicationsWriteGateway {
   notes: WriteApplicationNoteCommand[] = [];
   deleted: DeleteApplicationCommand[] = [];
   refuse: Error | null = null;
+  writtenRequests: RequestWrittenMessageCommand[] = [];
+
+  async requestWrittenMessage(
+    command: RequestWrittenMessageCommand,
+  ): Promise<RequestWrittenMessageResponse> {
+    this.check();
+    this.writtenRequests.push(command);
+    return { messageId: command.messageId, jobId: "job-1", credits: 1 };
+  }
 
   async sendApplication(
     command: SendApplicationCommand,

@@ -52,7 +52,7 @@ public sealed class ApplicationMessagesTests
     {
         var trapped = (Facts with { OfferTitle = "Comptable\r\nBcc: autre@mail.cm\u202E", MatchedSkills = ["Sa\u200Bge\n"] }).Clean();
 
-        Assert.Equal("Candidature : Comptable Bcc: autre@mail.cm, Awa Ngono", ApplicationMessages.Subject(trapped));
+        Assert.Equal("Candidature : Comptable Bcc, Awa Ngono", ApplicationMessages.Subject(trapped));
         Assert.Equal(["Sage"], trapped.MatchedSkills);
         Assert.DoesNotContain('\u202E', ApplicationMessages.WhatsApp(trapped));
     }

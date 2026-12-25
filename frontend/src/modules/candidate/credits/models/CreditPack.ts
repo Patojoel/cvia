@@ -1,10 +1,8 @@
-/** Code d'un pack, traduit à l'écran ; `other` pour un code que ce front ne connaît pas encore. */
-export type CreditPackCode = "discovery" | "standard" | "pro" | "other";
-
 /** Un pack de crédits du pays du compte (UC-022). */
 export interface CreditPack {
   id: string;
-  code: CreditPackCode;
+  /** Nom du pack, déjà dans la langue du compte. */
+  name: string;
   credits: number;
   /** Prix dans la plus petite unité de la devise (XAF : 2 500 FCFA = 2500). */
   priceMinor: number;

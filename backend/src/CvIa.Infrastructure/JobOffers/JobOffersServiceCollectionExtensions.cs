@@ -1,13 +1,14 @@
 using CvIa.Application.Ai.Ports;
 using CvIa.Application.JobOffers.Commands.CorrectJobOfferSheet;
 using CvIa.Application.JobOffers.Commands.SaveJobOfferSheet;
+using CvIa.Application.JobOffers.Commands.SubmitFoundJobOffer;
 using CvIa.Application.JobOffers.Commands.SubmitJobOffer;
 using CvIa.Application.JobOffers.Commands.SubmitJobOfferLink;
 using CvIa.Application.JobOffers.Jobs;
 using CvIa.Application.JobOffers.Ports;
 using CvIa.Application.JobOffers.Queries.GetMyJobOffer;
-using CvIa.Application.JobOffers.Queries.GetMyJobOfferMatch;
 using CvIa.Application.Shared;
+using CvIa.Domain.Ai;
 using CvIa.Domain.JobOffers;
 using CvIa.Infrastructure.Ai.Jobs;
 using CvIa.Infrastructure.Cv;
@@ -36,16 +37,17 @@ internal static class JobOffersServiceCollectionExtensions
         services.AddSingleton<ScriptedJobOfferReader>();
         services.AddSingleton<UnavailableJobOfferReader>();
         services.AddSingleton<IJobOfferReader>(SelectReader);
+        services.AddSingleton(new PromptFamily(PromptFamily.JobOfferReader, [PromptVersion.AsWritten(JobOfferReaderPrompts.Version)]));
 
         services.AddScoped<ICommandHandler<SubmitJobOfferCommand, SubmitJobOfferResponse>, SubmitJobOfferHandler>();
         services.AddScoped<ICommandHandler<SubmitJobOfferLinkCommand, SubmitJobOfferResponse>, SubmitJobOfferLinkHandler>();
+        services.AddScoped<ICommandHandler<SubmitFoundJobOfferCommand, SubmitJobOfferResponse>, SubmitFoundJobOfferHandler>();
         services.AddScoped<ICommandHandler<SaveJobOfferSheetCommand, SaveJobOfferSheetResponse>, SaveJobOfferSheetHandler>();
         services.AddScoped<ICommandHandler<CorrectJobOfferSheetCommand, CorrectJobOfferSheetResponse>, CorrectJobOfferSheetHandler>();
         services.AddScoped<IAiJobExecutor, JobOfferReadExecutor>();
 
         services.AddScoped<IMyJobOfferReader, SqlMyJobOfferReader>();
         services.AddScoped<IQueryHandler<GetMyJobOfferQuery, JobOfferReadModel>, GetMyJobOfferHandler>();
-        services.AddScoped<IQueryHandler<GetMyJobOfferMatchQuery, JobOfferMatchResult>, GetMyJobOfferMatchHandler>();
         return services;
     }
 
@@ -55,11 +57,11 @@ internal static class JobOffersServiceCollectionExtensions
         var gemini = provider.GetRequiredService<IOptions<GeminiOptions>>().Value;
         if (CvServiceCollectionExtensions.GeminiClient(gemini) is { } client)
         {
-            return new ChatClientJobOfferReader(client.AsIChatClient(gemini.Model), provider.GetRequiredService<ILogger<ChatClientJobOfferReader>>());
+            return new ChatClientJobOfferReader(client.AsIChatClient(gemini.Model), gemini.Model, provider.GetRequiredService<IAiCallLog>(), provider.GetRequiredService<IActivePrompts>(), provider.GetRequiredService<ILogger<ChatClientJobOfferReader>>());
         }
 
         return provider.GetRequiredService<IOptions<AiJobOptions>>().Value.EnableScriptedAssistant
-            ? provider.GetRequiredService<ScriptedJobOfferReader>()
+            ? new ReportedJobOfferReader(provider.GetRequiredService<ScriptedJobOfferReader>(), provider.GetRequiredService<IAiCallLog>(), provider.GetRequiredService<IActivePrompts>())
             : provider.GetRequiredService<UnavailableJobOfferReader>();
     }
 }

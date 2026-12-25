@@ -1,4 +1,4 @@
-import { FileTextIcon, PlusIcon } from "lucide-react";
+import { BriefcaseIcon, FileTextIcon, PlusIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { PageLoader } from "@/components/feedback/Loaders";
@@ -18,6 +18,8 @@ import { QueryError } from "@/components/ui/query-error";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { cn } from "@/shared/lib/utils";
 
+import { candidatePaths } from "../../../../routes/candidateRoutes";
+
 import { TailoredCvPill } from "../components/TailoredCvPill";
 import { MiniPaper } from "./components/MiniPaper";
 import {
@@ -28,7 +30,7 @@ import {
 const cardClassName =
   "surface flex h-full items-center gap-3 p-3 outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/40";
 
-/** Mes CV : un CV adapté par offre, en cartes, sous le CV global dont ils partent. */
+/** Mes CV : les CV adaptés et les traductions, en cartes, sous le CV global dont ils partent. */
 export function TailoredCvsPageView() {
   const { formatMessage } = useI18n();
   const page = useTailoredCvsPage();
@@ -56,11 +58,37 @@ export function TailoredCvsPageView() {
         <GlobalCvCard href={page.globalCvHref} score={page.globalScore} />
       )}
       {page.cards.length > 0 ? <Cards page={page} /> : <NoCard page={page} />}
+      <PortfolioCard />
     </section>
   );
 }
 
 type Page = { page: TailoredCvsPageBehavior };
+
+/** UC-101 : le portfolio se range avec les CV. */
+function PortfolioCard() {
+  const { formatMessage } = useI18n();
+  return (
+    <Link
+      to={candidatePaths.portfolio}
+      className={cn(cardClassName, "min-h-18")}
+    >
+      <BriefcaseIcon
+        className="size-7.5 shrink-0 text-tile-teal"
+        strokeWidth={1.8}
+        aria-hidden="true"
+      />
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="font-semibold">
+          {formatMessage({ id: "portfolio.title" })}
+        </span>
+        <span className="text-[0.8125rem] text-muted-foreground">
+          {formatMessage({ id: "portfolio.cardHint" })}
+        </span>
+      </span>
+    </Link>
+  );
+}
 
 /** La base de tous les CV adaptés, toujours en tête. */
 function GlobalCvCard({
@@ -87,7 +115,9 @@ function GlobalCvCard({
         </span>
       </span>
       <Pill tone={score.tone}>
-        {formatMessage({ id: "cvs.score", values: { score: score.value } })}
+        {score.value === null
+          ? formatMessage({ id: "score.soon" })
+          : formatMessage({ id: "cvs.score", values: { score: score.value } })}
       </Pill>
     </Link>
   );
@@ -152,7 +182,10 @@ function Cards({ page }: Page) {
                 </span>
                 <span className="text-[0.8125rem] text-muted-foreground">
                   {formatMessage({
-                    id: `cvs.tailored.card.${card.status}`,
+                    id:
+                      card.status === "ready" && card.translatedTo
+                        ? `cvs.translation.card.${card.translatedTo}`
+                        : `cvs.tailored.card.${card.status}`,
                     values: { date: card.createdOn },
                   })}
                 </span>

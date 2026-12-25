@@ -12,6 +12,9 @@ internal sealed class PaymentMethodRecord
     public string Provider { get; set; } = "";
 
     public short Position { get; set; }
+
+    /// <summary>UC-080 : fermé, il n'est plus proposé.</summary>
+    public bool IsOpen { get; set; }
 }
 
 /// <summary>L'achat d'un pack, figé à sa création (UC-023 R3). Racine de l'agrégat <c>Payment</c>.</summary>

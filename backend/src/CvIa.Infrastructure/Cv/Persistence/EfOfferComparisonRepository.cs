@@ -20,7 +20,7 @@ internal sealed class EfOfferComparisonRepository(CvIaDbContext db) : IOfferComp
         var answers = await db.OfferAnswers.Where(a => a.OfferId == offerId && a.UserId == userId).ToListAsync(cancellationToken);
         return OfferComparison.Restore(
             record.OfferId, record.UserId, record.JobId, record.SourceHash, record.RequestedAt,
-            record.Demands is null ? null : TailoringJson.Demands(record.Demands),
+            record.Score is null ? null : TailoringJson.Score<OfferScore>(record.Score),
             answers.OrderBy(a => a.AnsweredAt).Select(a => new OfferAnswer(a.Demand, a.Level, a.Place, a.Statement, a.AnsweredAt)),
             record.Version);
     }
@@ -42,7 +42,7 @@ internal sealed class EfOfferComparisonRepository(CvIaDbContext db) : IOfferComp
 
         record.JobId = comparison.JobId;
         record.SourceHash = comparison.SourceHash;
-        record.Demands = comparison.Demands is { } demands ? TailoringJson.Serialize(demands) : null;
+        record.Score = comparison.Score is { } score ? TailoringJson.SerializeScore(score) : null;
         record.RequestedAt = comparison.RequestedAt;
         foreach (var answer in comparison.Answers)
         {

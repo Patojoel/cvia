@@ -6,6 +6,7 @@ import { deleteGlobalCvAsync } from "../../usecases/delete-global-cv/DeleteGloba
 import { editGlobalCvAsync } from "../../usecases/edit-global-cv/EditGlobalCvAsync";
 import { saveCvDraftAsync } from "../../usecases/save-cv-draft/SaveCvDraftAsync";
 import { requestCvImprovementAsync } from "../../usecases/request-cv-improvement/RequestCvImprovementAsync";
+import { requestGlobalCvScoreAsync } from "../../usecases/request-global-cv-score/RequestGlobalCvScoreAsync";
 import { startCvImportAsync } from "../../usecases/start-cv-import/StartCvImportAsync";
 import { cvsApi } from "./cvsApi";
 
@@ -20,6 +21,10 @@ const MY_DRAFT = { type: "CvDraft" as const, id: "MINE" };
  */
 export const cvsCacheInvalidations = [
   invalidateWhen(saveCvDraftAsync, [MY_DRAFT]),
+  // UC-095 : le calcul est lancé, la note passe à « en cours ».
+  invalidateWhen(requestGlobalCvScoreAsync, [
+    { type: "CvScores" as const, id: "GLOBAL" },
+  ]),
   // UC-038 : le CV existe, son brouillon est effacé.
   invalidateWhen(createGlobalCvAsync, [MY_GLOBAL_CV, MY_DRAFT]),
   // Les crédits sont réservés : le solde baisse tout de suite.

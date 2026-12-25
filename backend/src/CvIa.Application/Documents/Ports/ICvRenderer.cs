@@ -13,11 +13,11 @@ public sealed record CvRendering(CvPrintable Printable, CvImage? Photo, string T
 public interface ICvRenderer
 {
     /// <summary>UC-042 : un PDF au texte sélectionnable, de moins de 500 Ko.</summary>
-    byte[] Pdf(CvRendering rendering);
+    Task<byte[]> Pdf(CvRendering rendering, CancellationToken cancellationToken);
 
     /// <summary>UC-041 : l'aperçu de la première page, en PNG.</summary>
-    byte[] Preview(CvRendering rendering);
+    Task<byte[]> Preview(CvRendering rendering, CancellationToken cancellationToken);
 
     /// <summary>UC-043 : un Word (.docx) simple et modifiable, sans photo.</summary>
-    byte[] Word(CvRendering rendering);
+    Task<byte[]> Word(CvRendering rendering, CancellationToken cancellationToken);
 }

@@ -4,6 +4,7 @@ import { candidatePaths } from "../../../../routes/candidateRoutes";
 import { scoreTone, tailoredCvBadge } from "../../../models/TailoredCv";
 import { useGetMyGlobalCvQuery } from "../../api/cvsApi";
 import { useListMyTailoredCvsQuery } from "../../api/tailoredCvsApi";
+import { useGlobalCvScore } from "../score/useGlobalCvScore";
 
 /**
  * E15 (UC-061) : les CV adaptés, un par offre, en cartes, du plus récent au
@@ -23,11 +24,13 @@ export function useTailoredCvsPage() {
   const hasNoGlobalCv =
     !!globalError && "kind" in globalError && globalError.kind === "notFound";
   const globalCv = hasNoGlobalCv ? undefined : globalCvQuery.data;
+  const score = useGlobalCvScore(!!globalCv).value;
   const cards = (listQuery.data ?? []).map((card) => ({
     id: card.id,
     title: card.title,
     status: card.status,
     badge: tailoredCvBadge(card),
+    translatedTo: card.isTranslation ? card.language : null,
     createdOn: formatDate(card.createdAt, { day: "numeric", month: "long" }),
     href: candidatePaths.tailoredCv(card.id),
   }));
@@ -45,7 +48,11 @@ export function useTailoredCvsPage() {
     hasGlobalCv: !!globalCv,
     /** Le score du CV global, base de tous les CV adaptés. */
     globalScore: globalCv
-      ? { value: globalCv.score.value, tone: scoreTone(globalCv.score.value) }
+      ? {
+          value: score ?? null,
+          tone:
+            typeof score === "number" ? scoreTone(score) : ("neutral" as const),
+        }
       : null,
     cards,
     globalCvHref: candidatePaths.globalCv,

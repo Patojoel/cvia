@@ -37,7 +37,19 @@ public sealed class RequestPaymentHandler(
             throw new PhoneNumberRequired();
         }
 
-        var pack = await catalog.FindPack(command.PackId, me.CountryCode, cancellationToken) ?? throw new CreditPackNotFound();
+        var pack = await catalog.FindPack(command.PackId, me.CountryCode, cancellationToken);
+        if (pack is null)
+        {
+            throw await catalog.HasPack(command.PackId, me.CountryCode, cancellationToken)
+                ? new CreditPackUnavailable()
+                : new CreditPackNotFound();
+        }
+
+        if (pack.Credits != command.ShownCredits || pack.AmountMinor != command.ShownAmountMinor)
+        {
+            throw new CreditPackChanged();
+        }
+
         var providerName = await catalog.ProviderFor(me.CountryCode, command.Method, cancellationToken) ?? throw new PaymentMethodUnavailable();
         var countries = await queries.Send(new ListActiveCountriesQuery(), cancellationToken);
         var country = countries.SingleOrDefault(c => c.Code == me.CountryCode) ?? throw new PaymentMethodUnavailable();

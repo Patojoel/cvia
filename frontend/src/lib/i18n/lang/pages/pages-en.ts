@@ -3,7 +3,6 @@ import type { pagesFrLang } from "./pages-fr";
 export const pagesEnLang: Record<keyof typeof pagesFrLang, string> = {
   "common.soon": "Coming soon",
   "common.free": "Free",
-  "common.comingSoon": "Coming soon",
 
   "pages.home.heroTitle": "A CV tailored to every offer",
   "pages.home.phoneReminder.title": "Add your phone number",
@@ -50,16 +49,16 @@ export const pagesEnLang: Record<keyof typeof pagesFrLang, string> = {
   "pages.credits.balanceValue":
     "{count, plural, one {# credit} other {# credits}}",
   "pages.credits.packs.title": "Top up",
-  "pages.credits.packs.names.discovery": "Starter",
-  "pages.credits.packs.names.standard": "Standard",
-  "pages.credits.packs.names.pro": "Pro",
   "pages.credits.packs.credits":
     "{count, plural, one {# credit} other {# credits}}",
   "pages.credits.packs.closed": "Top-up is not open in your country yet.",
+  "pages.credits.packs.recheck": "Check again",
   "pages.credits.historyTitle": "History",
   "pages.credits.historyEmpty":
     "No activity yet. Your free credits arrive as soon as your number is verified.",
   "pages.credits.kinds.welcome_bonus": "Welcome credits",
+  "pages.credits.kinds.referral_bonus": "Referral",
+  "pages.credits.kinds.adjustment": "Correction by support",
   "pages.credits.kinds.expiry": "Free credits expired",
   "pages.credits.kinds.debit": "Credits used",
   "pages.credits.kinds.refund": "Credits returned",
@@ -166,6 +165,10 @@ export const pagesEnLang: Record<keyof typeof pagesFrLang, string> = {
   "pages.profile.logOutHint": "On this phone only",
   "pages.profile.data": "My data",
   "pages.profile.export": "Download my data",
+  "pages.profile.exportHint": "CVs, offers, credits and photos in one file",
+  "pages.profile.exportFile": "my-data-cv-ia.zip",
+  "pages.profile.exportDone":
+    "The file with your data is in your downloads. Keep it to yourself.",
   "pages.profile.delete": "Delete my account",
   "pages.profile.deleteHint": "Blocked at once, erased within 30 days",
 
@@ -183,6 +186,10 @@ export const pagesEnLang: Record<keyof typeof pagesFrLang, string> = {
     "{count, plural, =0 {No tailored CV} one {# tailored CV} other {# tailored CVs}}",
   "pages.home.tiles.capture": "Photo of an offer",
   "pages.home.tiles.text": "Paste the offer",
+  "pages.home.tiles.alerts": "Alerts",
+  "pages.home.tiles.alertsHint": "Daily offers",
+  "pages.home.tiles.referral": "Refer",
+  "pages.home.tiles.referralHint": "Free credits",
   "pages.home.latest.title": "Latest tailored CVs",
   "pages.home.latest.all": "See all",
   "pages.home.globalCvTitle": "My main CV",

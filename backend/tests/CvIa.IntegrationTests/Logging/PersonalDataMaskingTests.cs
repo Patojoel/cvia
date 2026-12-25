@@ -27,6 +27,13 @@ public sealed class PersonalDataMaskingTests
     }
 
     [Theory]
+    [InlineData("/api/v1/public/Ab3dEf6hIj9kLm2nOp5q_-", "/api/v1/public/***")]
+    [InlineData("/api/v1/public/Ab3dEf6hIj9kLm2nOp5q_-/photo", "/api/v1/public/***/photo")]
+    [InlineData("https://exemple.test/p/Ab3dEf6hIj9kLm2nOp5q_-", "https://exemple.test/p/***")]
+    public void Hides_the_token_of_a_public_page_in_an_address(string path, string masked) =>
+        Assert.Equal($"GET \"{masked}\"", Log("GET {RequestPath}", path));
+
+    [Theory]
     [InlineData("Otp")]
     [InlineData("Password")]
     [InlineData("RefreshToken")]

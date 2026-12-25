@@ -10,7 +10,7 @@ internal sealed class JobOfferRecordConfiguration : IEntityTypeConfiguration<Job
 {
     public void Configure(EntityTypeBuilder<JobOfferRecord> builder)
     {
-        builder.ToTable("job_offers", table => table.HasCheckConstraint("ck_job_offers_source", "source IN ('text','image','link')"));
+        builder.ToTable("job_offers", table => table.HasCheckConstraint("ck_job_offers_source", "source IN ('text','image','link','search')"));
         builder.HasKey(o => o.Id);
         builder.Property(o => o.Id).HasColumnType("uuid").ValueGeneratedNever();
         builder.Property(o => o.UserId).HasColumnType("uuid");

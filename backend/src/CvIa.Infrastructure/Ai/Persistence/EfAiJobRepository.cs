@@ -27,6 +27,9 @@ internal sealed class EfAiJobRepository(CvIaDbContext db) : IAiJobRepository
     public Task<int> CountSince(Guid userId, string kind, DateTimeOffset since, CancellationToken cancellationToken) =>
         db.AiJobs.CountAsync(j => j.UserId == userId && j.Kind == kind && j.RequestedAt >= since, cancellationToken);
 
+    public Task<int> CountFailedSince(Guid userId, string errorCode, DateTimeOffset since, CancellationToken cancellationToken) =>
+        db.AiJobCompletedSteps.CountAsync(s => s.UserId == userId && s.ErrorCode == errorCode && s.CompletedAt >= since, cancellationToken);
+
     public async Task<AiJobInput?> FindInput(Guid userId, Guid jobId, CancellationToken cancellationToken)
     {
         var input = await db.AiJobInputs.AsNoTracking()

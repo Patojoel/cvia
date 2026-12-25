@@ -1,5 +1,10 @@
 import HttpException from "@/shared/exceptions/HttpException";
 
+import type { TailoredCvScore } from "../../models/scores";
+import type { RequestCvTranslationCommand } from "../../usecases/request-cv-translation/RequestCvTranslationCommand";
+import type { RequestCvTranslationResponse } from "../../usecases/request-cv-translation/RequestCvTranslationResponse";
+import type { RequestTailoredCvScoreCommand } from "../../usecases/request-tailored-cv-score/RequestTailoredCvScoreCommand";
+import type { RequestTailoredCvScoreResponse } from "../../usecases/request-tailored-cv-score/RequestTailoredCvScoreResponse";
 import type { TailoredCvsReadGateway } from "../../gateway/read/TailoredCvsReadGateway";
 import type { TailoredCvsWriteGateway } from "../../gateway/write/TailoredCvsWriteGateway";
 import type { CoverLetter } from "../../models/CoverLetter";
@@ -36,7 +41,28 @@ export class FakeTailoredCvsReadGateway implements TailoredCvsReadGateway {
   letters = new Map<string, CoverLetter>();
   versions = new Map<string, CvVersion[]>();
   comparisons = new Map<string, OfferComparison>();
-  calls = { cv: 0, list: 0, letter: 0, versions: 0, updates: 0, comparison: 0 };
+  scores = new Map<string, TailoredCvScore>();
+  calls = {
+    cv: 0,
+    list: 0,
+    letter: 0,
+    versions: 0,
+    updates: 0,
+    comparison: 0,
+    score: 0,
+  };
+
+  async getMyTailoredCvScore(tailoredCvId: string): Promise<TailoredCvScore> {
+    this.calls.score++;
+    return (
+      this.scores.get(tailoredCvId) ?? {
+        status: "none",
+        lastValue: null,
+        before: null,
+        after: null,
+      }
+    );
+  }
 
   async getMyOfferComparison(offerId: string): Promise<OfferComparison> {
     this.calls.comparison++;
@@ -47,6 +73,7 @@ export class FakeTailoredCvsReadGateway implements TailoredCvsReadGateway {
         answers: [],
         places: [],
         isFar: false,
+        score: null,
       }
     );
   }
@@ -97,6 +124,15 @@ export class FakeTailoredCvsWriteGateway implements TailoredCvsWriteGateway {
   comparisons: RequestOfferComparisonCommand[] = [];
   answers: AnswerOfferQuestionsCommand[] = [];
 
+  scoreRequests: RequestTailoredCvScoreCommand[] = [];
+
+  async requestTailoredCvScore(
+    command: RequestTailoredCvScoreCommand,
+  ): Promise<RequestTailoredCvScoreResponse> {
+    this.scoreRequests.push(command);
+    return { tailoredCvId: command.tailoredCvId, jobId: "job-score-1" };
+  }
+
   async requestOfferComparison(
     command: RequestOfferComparisonCommand,
   ): Promise<RequestOfferComparisonResponse> {
@@ -110,6 +146,19 @@ export class FakeTailoredCvsWriteGateway implements TailoredCvsWriteGateway {
     this.answers.push(command);
     return { offerId: command.offerId, isGlobalCvEnriched: true };
   }
+  translations: RequestCvTranslationCommand[] = [];
+
+  async requestCvTranslation(
+    command: RequestCvTranslationCommand,
+  ): Promise<RequestCvTranslationResponse> {
+    this.translations.push(command);
+    return {
+      tailoredCvId: command.translationId,
+      jobId: "job-5",
+      credits: 2,
+    };
+  }
+
   renames: RenameTailoredCvCommand[] = [];
   copies: DuplicateTailoredCvCommand[] = [];
   deletions: DeleteTailoredCvCommand[] = [];
@@ -157,7 +206,6 @@ export class FakeTailoredCvsWriteGateway implements TailoredCvsWriteGateway {
     return {
       tailoredCvId: command.tailoredCvId,
       version: command.version + 1,
-      scoreAfter: 80,
     };
   }
 

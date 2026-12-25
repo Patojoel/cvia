@@ -1,29 +1,15 @@
 /** UC-068 et UC-069 : adapter le CV à une offre. */
 export const tailoringFrLang = {
-  "tailoring.comparing.title": "Nous comparons l'offre à votre CV",
-  "tailoring.comparing.text": "Quelques secondes. C'est gratuit.",
   "tailoring.comparing.cta": "Comparaison en cours",
-  "tailoring.found.title":
-    "{found, plural, =0 {demande sur {total} n'est dans votre CV} one {demande sur {total} est dans votre CV} other {demandes sur {total} sont dans votre CV}}",
   "tailoring.pending.title":
     "{count, plural, one {# point à préciser} other {# points à préciser}}",
   "tailoring.pending.text":
     "Vous l'avez peut-être fait sans l'écrire. Dites-le, et votre CV en parlera.",
   "tailoring.pending.answer": "Répondre",
-  "tailoring.already.title": "Déjà dans votre CV",
-  "tailoring.already.none": "Rien pour l'instant.",
   "tailoring.never.title": "Pas dans votre CV",
   "tailoring.never.text":
     "Votre CV n'en parlera pas. Préparez une réponse pour l'entretien.",
   "tailoring.never.review": "Revoir mes réponses",
-  "tailoring.source.experience": "Expérience",
-  "tailoring.source.education": "Formation",
-  "tailoring.source.project": "Projet",
-  "tailoring.source.volunteering": "Bénévolat",
-  "tailoring.source.languages": "Langues",
-  "tailoring.source.interests": "Centres d'intérêt",
-  "tailoring.source.skills": "Compétences",
-  "tailoring.source.summary": "Résumé",
   "tailoring.far.title": "Cette offre est loin de votre CV",
   "tailoring.far.count":
     "{found, plural, =0 {Aucune demande sur {total} n'est dans votre CV} one {# demande sur {total} est dans votre CV} other {# demandes sur {total} sont dans votre CV}}",
@@ -33,9 +19,6 @@ export const tailoringFrLang = {
     "{count, plural, one {Répondez à # question courte.} other {Répondez à # questions courtes.}} Sans réponse, le CV adapté changera peu : nous n'écrivons jamais ce que vous n'avez pas fait.",
   "tailoring.far.noDebit": "Aucun crédit n'a été débité.",
   "tailoring.far.other": "Essayer une autre offre",
-  "tailoring.failed.text":
-    "La comparaison détaillée n'est pas disponible pour le moment. Vous pouvez quand même adapter votre CV.",
-  "tailoring.failed.retry": "Comparer de nouveau",
   "tailoring.settings.title": "Votre CV adapté",
   "tailoring.settings.letter": "Lettre de motivation",
   "tailoring.settings.letterHint":
@@ -103,7 +86,10 @@ export const tailoringFrLang = {
   "tailoring.result.pdfHint": "Pour envoyer",
   "tailoring.result.word": "Word",
   "tailoring.result.wordHint": "Pour modifier",
+  "tailoring.result.letterHint": "Pour l'offre",
+  "tailoring.result.versionsHint": "Revenir avant",
   "tailoring.result.more": "Plus",
+  "tailoring.result.moreHint": "Autres actions",
   "tailoring.group.top": "Titre et résumé",
   "tailoring.group.experience": "Expériences",
   "tailoring.group.skills": "Compétences",
@@ -153,9 +139,6 @@ export const tailoringFrLang = {
   "tailoring.changes.ok": "Tout me convient",
   "tailoring.changes.save":
     "{count, plural, one {Enregistrer, # texte gardé} other {Enregistrer, # textes gardés}}",
-  "tailoring.missing.title": "Toujours absent : {list}",
-  "tailoring.missing.text":
-    "L'offre le demande, votre CV n'en parle pas. Préparez une réponse pour l'entretien.",
   "cvs.errors.TAILORING_UNCHANGED":
     "Votre CV aurait à peine changé pour cette offre : nous avons préféré ne rien vous faire payer. Complétez vos expériences, puis réessayez.",
   "cvs.errors.OFFER_ANSWERS_INVALID":

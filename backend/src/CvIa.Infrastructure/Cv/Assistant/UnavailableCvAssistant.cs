@@ -19,7 +19,19 @@ internal sealed class UnavailableCvAssistant : ICvAssistant
 
     public Task<JobChoices> SuggestForJob(JobChoicesSubject subject, CancellationToken cancellationToken) => throw new AiUnavailable();
 
-    public Task<IReadOnlyList<OfferDemandProposal>> Compare(CvDocument cv, CvTailorRequest request, CancellationToken cancellationToken) => throw new AiUnavailable();
+    public Task<OfferGrid> ReadGrid(CvTailorRequest request, CancellationToken cancellationToken) => throw new AiUnavailable();
+
+    public Task<OfferJudgement> Judge(CvDocument cv, OfferGrid grid, CvTailorRequest request, bool withQuestions, CancellationToken cancellationToken) => throw new AiUnavailable();
+
+    public Task<IReadOnlyList<TranslatedText>> Translate(IReadOnlyList<TranslatableText> texts, string language, CancellationToken cancellationToken) => throw new AiUnavailable();
+
+    public Task<string> DescribeProject(ProjectNotes notes, string language, CancellationToken cancellationToken) => throw new AiUnavailable();
+
+    public Task<WrittenOfferMessage> Message(CvDocument cv, CoverLetterRequest request, bool isEmail, CancellationToken cancellationToken) => throw new AiUnavailable();
+
+    public Task<CvReview> Review(CvDocument cv, CancellationToken cancellationToken) => throw new AiUnavailable();
+
+    public Task<IReadOnlyList<OfferFitVerdict>> RankOffers(CvDocument cv, IReadOnlyList<OfferBrief> offers, string language, CancellationToken cancellationToken) => throw new AiUnavailable();
 
     public Task<WrittenProfile> TailorProfile(CvDocument cv, CvTailorRequest request, CancellationToken cancellationToken) => throw new AiUnavailable();
 

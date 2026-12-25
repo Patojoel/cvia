@@ -1,5 +1,6 @@
 import { api } from "@/app/store/api";
 import { createAppAsyncThunk } from "@/app/store/create-app-thunk";
+import { forgetThisDevice } from "@/modules/candidate/alerts/usecases/forget-device/forgetThisDevice";
 import { getErrorState } from "@/shared/errors/getErrorState";
 
 import { authLocalStorage } from "../../infra/storage/authLocalStorage";
@@ -12,6 +13,8 @@ import { authLocalStorage } from "../../infra/storage/authLocalStorage";
 export const logOutAsync = createAppAsyncThunk<void, void>(
   "auth/logOut",
   async (_arg, { dispatch, extra }) => {
+    // UC-104 : la demande part avant la fermeture de la session, sans l'attendre.
+    forgetThisDevice(extra.candidate.alerts);
     dispatch(api.util.resetApiState());
     authLocalStorage.setSignedIn(false);
     // UC-007a Q3 : la langue reste sur le téléphone, mais n'ira à aucun compte.

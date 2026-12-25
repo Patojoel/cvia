@@ -17,7 +17,7 @@ internal sealed class OfferComparisonRecordConfiguration : IEntityTypeConfigurat
         builder.Property(c => c.UserId).HasColumnType("uuid");
         builder.Property(c => c.JobId).HasColumnType("uuid");
         builder.Property(c => c.SourceHash).HasColumnType("text").HasMaxLength(64).IsRequired();
-        builder.Property(c => c.Demands).HasColumnType("jsonb");
+        builder.Property(c => c.Score).HasColumnType("jsonb");
         builder.Property(c => c.RequestedAt).HasColumnType("timestamptz");
         builder.Property(c => c.Version).HasColumnType("integer").IsConcurrencyToken();
 

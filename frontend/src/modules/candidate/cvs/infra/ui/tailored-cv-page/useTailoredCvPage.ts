@@ -17,9 +17,9 @@ import { generateUuid } from "@/shared/utils/generateUuid";
 import { useOfferApplication } from "../../../../applications/infra/ui/components/useOfferApplication";
 import { candidatePaths } from "../../../../routes/candidateRoutes";
 import { canRestoreVersion } from "../../../models/CvVersion";
+import { tailoringReview } from "../../../models/scores";
 import {
   isTailoredTitleValid,
-  scoreGain,
   scoreTone,
   TAILORED_TITLE_MAX,
   tailoredPollingInterval,
@@ -40,6 +40,7 @@ import {
 } from "../../api/tailoredCvsApi";
 import { cvsErrorMessage, failedJobMessage } from "../cvsErrorMessage";
 import { usePushToGlobal } from "../push-to-global/usePushToGlobal";
+import { useTailoredCvScore } from "../score/useTailoredCvScore";
 import { useLiveTailoring } from "./useLiveTailoring";
 
 type Sheet = "rename" | "delete" | "versions" | null;
@@ -56,7 +57,7 @@ const saveFile = (url: string, name: string) => {
 /**
  * E11, E12 (UC-060, UC-061, UC-069) : le CV adapté se relit toutes les 2 s
  * pendant sa génération, suivie en direct ; prêt, son aperçu, le score avant et
- * après, ce qui a changé, ce qui manque encore, le PDF et le Word, et Renommer,
+ * après (UC-094), ce qui l'a fait monter et ce qui bloque encore, le PDF et le Word, et Renommer,
  * Dupliquer, Supprimer.
  */
 export function useTailoredCvPage() {
@@ -79,6 +80,12 @@ export function useTailoredCvPage() {
   const live = useLiveTailoring(cv);
   const isReady = cv?.status === "ready" && !!cv.document;
 
+  // UC-097 R5 : sans offre, ni score, ni lettre, ni candidature.
+  const offerId = cv?.offerId ?? null;
+  const hasOffer = offerId !== null;
+
+  const score = useTailoredCvScore(tailoredCvId, isReady && hasOffer);
+
   // 3. État local
   const [sheet, setSheet] = useState<Sheet>(null);
   // UC-066 : un CV adapté qu'on vient d'enregistrer propose ses ajouts au CV global.
@@ -90,7 +97,11 @@ export function useTailoredCvPage() {
       ? { tailoredCvId, letter: false }
       : skipToken,
   );
-  const push = usePushToGlobal(cv?.document ?? null, justSaved && isReady);
+  const push = usePushToGlobal(
+    cv?.document ?? null,
+    // Un texte traduit ne remonte pas dans le CV global, écrit dans l'autre langue.
+    justSaved && isReady && !cv?.isTranslation,
+  );
   const [previewOpen, setPreviewOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [pending, setPending] = useState<
@@ -104,7 +115,10 @@ export function useTailoredCvPage() {
     paper.options && cv ? { ...paper.options, language: cv.language } : null;
   const fullName = cv?.document?.identity.fullName ?? "";
   // Un texte modifié ou repris depuis n'est plus un changement à relire.
-  const changes = cv?.document ? presentChanges(cv.document, cv.changes) : [];
+  const changes =
+    cv?.document && hasOffer ? presentChanges(cv.document, cv.changes) : [];
+
+  const { gains, blockers } = tailoringReview(score.before, score.after);
 
   // 5. Actions
   const run = async <T>(
@@ -209,7 +223,14 @@ export function useTailoredCvPage() {
       cv?.status === "failed"
         ? failedJobMessage(cv.errorCode, formatMessage)
         : null,
-    offerHref: cv ? candidatePaths.offer(cv.offerId) : candidatePaths.cvs,
+    offerHref:
+      offerId && !cv?.isTranslation
+        ? candidatePaths.offer(offerId)
+        : candidatePaths.cvs,
+    hasOffer,
+    language: cv?.language ?? "fr",
+    isTranslation: cv?.isTranslation === true,
+    isTranslating: cv?.status === "generating" && cv.isTranslation,
     cv: isReady ? cv : null,
     /** UC-090 : postuler avec ce CV, ou la candidature déjà partie. */
     application,
@@ -218,11 +239,23 @@ export function useTailoredCvPage() {
     push,
     document: cv?.document ?? null,
     createdOn: cv ? formatDate(cv.createdAt, { dateStyle: "long" }) : "",
-    scoreBefore: cv?.scoreBefore ?? null,
-    scoreAfter: cv?.scoreAfter ?? null,
-    gain: cv ? scoreGain(cv) : 0,
-    isGoodFit: scoreTone(cv?.scoreAfter ?? 0) === "success",
-    missing: cv?.missing ?? [],
+    score,
+    scoreBefore: score.before?.value ?? null,
+    /** R7 : « contre N avant » seulement quand le score a monté. */
+    hasGained:
+      score.value !== null &&
+      score.before !== null &&
+      score.value > score.before.value,
+    isGoodFit: score.value !== null && scoreTone(score.value) === "success",
+    gains,
+    blockers,
+    /** « Je l'ai déjà fait » : les questions de l'offre, pour ce qui est absent. */
+    questionsHref:
+      offerId &&
+      cv &&
+      blockers.some((row) => row.kind === "demand" && row.mark === "absent")
+        ? candidatePaths.offerQuestions(offerId, { language: cv.language })
+        : null,
     changes: {
       total: changes.length,
       counts: countChanges(changes),

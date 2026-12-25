@@ -3,12 +3,14 @@ import { HttpProvider } from "@/infrastructure/http/HttpProvider";
 import type { ApplicationsReadGateway } from "../../../gateway/read/ApplicationsReadGateway";
 import type { Application, MyApplications } from "../../../models/Application";
 import type { ApplicationDraft } from "../../../models/ApplicationMessage";
+import type { WrittenMessage } from "../../../models/WrittenMessage";
 import { applicationsApiRoutes } from "../api-routes/applications-api-routes";
 import {
   ApplicationsFactory,
   type ApplicationApiDto,
   type ApplicationDraftApiDto,
   type MyApplicationsApiDto,
+  type WrittenMessageApiDto,
 } from "../factory/ApplicationsFactory";
 
 export class HttpApplicationsReadGateway
@@ -43,6 +45,17 @@ export class HttpApplicationsReadGateway
       applicationsApiRoutes.draft(offerId, tailoredCvId),
       signal,
     );
+  }
+
+  async getMyWrittenMessage(
+    messageId: string,
+    signal?: AbortSignal,
+  ): Promise<WrittenMessage> {
+    const body = await this.getWithResult<WrittenMessageApiDto>({
+      url: applicationsApiRoutes.writtenMessage(messageId),
+      signal,
+    });
+    return ApplicationsFactory.writtenMessageFromApi(body);
   }
 
   getFollowUpDraft(

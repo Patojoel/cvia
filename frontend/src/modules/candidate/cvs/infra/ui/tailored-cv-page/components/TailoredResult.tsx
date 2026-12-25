@@ -12,6 +12,7 @@ import {
 import { Link } from "react-router-dom";
 
 import { AppShellHero } from "@/components/app-shell";
+import { buttonVariants } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -22,23 +23,20 @@ import { Tile, TileGrid } from "@/components/ui/tile-grid";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
 import type { ChangeCount } from "../../../../models/Tailoring";
+import { ScoreNotice } from "../../score/components/ScoreNotice";
+import { ScoreRows } from "../../score/components/ScoreRows";
 import type { TailoredCvPageBehavior } from "../useTailoredCvPage";
 import { TailoredCvPaper } from "./TailoredCvPaper";
 
 /** Mobile : le score en grand et la feuille, sur le bleu de l'en-tête. */
 export function ResultHero({ page }: { page: TailoredCvPageBehavior }) {
   const { formatMessage } = useI18n();
+  const headline = useHeadline(page);
   return (
     <AppShellHero className="relative h-72 overflow-hidden pb-4 md:hidden">
       <div className="flex w-[46%] flex-1 flex-col justify-between">
-        <h2 className="text-2xl leading-[1.12]">
-          {formatMessage({
-            id: page.isGoodFit
-              ? "tailoring.result.good"
-              : "tailoring.result.fair",
-          })}
-        </h2>
-        <Score page={page} />
+        <h2 className="text-2xl leading-[1.12]">{headline}</h2>
+        {page.hasOffer && <Score page={page} />}
       </div>
       <button
         type="button"
@@ -54,30 +52,43 @@ export function ResultHero({ page }: { page: TailoredCvPageBehavior }) {
 
 /** Ordinateur : la même chose, dans la colonne de droite. */
 export function ResultCard({ page }: { page: TailoredCvPageBehavior }) {
-  const { formatMessage } = useI18n();
+  const headline = useHeadline(page);
   return (
     <section className="flex flex-col gap-5 rounded-3xl bg-header p-5 text-header-foreground max-md:hidden">
-      <h2 className="text-xl leading-tight">
-        {formatMessage({
-          id: page.isGoodFit
-            ? "tailoring.result.good"
-            : "tailoring.result.fair",
-        })}
-      </h2>
-      <Score page={page} />
+      <h2 className="text-xl leading-tight">{headline}</h2>
+      {page.hasOffer && <Score page={page} />}
     </section>
   );
 }
 
+/** La comparaison à l'offre ; sans offre, la langue de la traduction. */
+function useHeadline(page: TailoredCvPageBehavior) {
+  const { formatMessage } = useI18n();
+  if (!page.hasOffer)
+    return formatMessage({ id: `cvs.translation.ready.${page.language}` });
+  return formatMessage({
+    id: page.isGoodFit ? "tailoring.result.good" : "tailoring.result.fair",
+  });
+}
+
 function Score({ page }: { page: TailoredCvPageBehavior }) {
   const { formatMessage } = useI18n();
+  const { value, phase } = page.score;
+  if (value === null)
+    return (
+      <p className="text-3xl leading-tight font-extrabold">
+        {formatMessage({
+          id: phase === "computing" ? "score.computingShort" : "score.soon",
+        })}
+      </p>
+    );
   return (
-    <div className="flex flex-col gap-3">
+    <div aria-live="polite" className="flex flex-col gap-3">
       <p className="text-[6rem] leading-[0.78] font-extrabold tracking-tighter text-highlight tabular-nums">
-        {page.scoreAfter ?? 0}
+        {value}
       </p>
       <p className="text-[0.9375rem] font-medium">
-        {page.gain > 0
+        {page.hasGained
           ? formatMessage({
               id: "tailoring.result.score",
               values: { before: page.scoreBefore ?? 0 },
@@ -85,6 +96,53 @@ function Score({ page }: { page: TailoredCvPageBehavior }) {
           : formatMessage({ id: "tailoring.result.scoreSame" })}
       </p>
     </div>
+  );
+}
+
+/** UC-094 : le calcul en cours ou en échec, ce qui a monté, ce qui bloque encore. */
+export function ScoreCards({ page }: { page: TailoredCvPageBehavior }) {
+  const { formatMessage } = useI18n();
+  const { score, gains, blockers, questionsHref } = page;
+  if (!page.hasOffer) return null;
+  return (
+    <>
+      <ScoreNotice
+        phase={score.phase}
+        value={score.value}
+        subject="cv"
+        retry={score.retry}
+        isRetrying={score.isRetrying}
+      />
+      {gains.length > 0 && (
+        <section className="surface px-3 pt-3 pb-1">
+          <h2 className="text-base">{formatMessage({ id: "score.gains" })}</h2>
+          <ScoreRows rows={gains} />
+        </section>
+      )}
+      {blockers.length > 0 && (
+        <section className="surface flex flex-col gap-2 p-3">
+          <h2 className="text-base">
+            {formatMessage({ id: "score.blockers" })}
+          </h2>
+          <ScoreRows rows={blockers} isBlocker />
+          <p className="text-[0.8125rem] text-muted-foreground">
+            {formatMessage({ id: "score.blockersPromise" })}
+          </p>
+          {questionsHref && (
+            <Link
+              to={questionsHref}
+              className={buttonVariants({
+                variant: "outline",
+                className: "min-h-11",
+              })}
+            >
+              <PencilLineIcon aria-hidden="true" />
+              {formatMessage({ id: "score.alreadyDid" })}
+            </Link>
+          )}
+        </section>
+      )}
+    </>
   );
 }
 
@@ -139,23 +197,6 @@ function CountHint({ count }: { count: ChangeCount }) {
   });
 }
 
-/** Ce que l'offre demande et que le CV ne dit pas. */
-export function MissingCard({ missing }: { missing: readonly string[] }) {
-  const { formatMessage, locale } = useI18n();
-  if (missing.length === 0) return null;
-  const list = new Intl.ListFormat(locale, { type: "conjunction" }).format(
-    missing,
-  );
-  return (
-    <section className="surface p-3.5 text-sm leading-normal">
-      <h2 className="text-[0.9375rem] leading-snug">
-        {formatMessage({ id: "tailoring.missing.title", values: { list } })}
-      </h2>
-      <p>{formatMessage({ id: "tailoring.missing.text" })}</p>
-    </section>
-  );
-}
-
 export function ResultActions({ page }: { page: TailoredCvPageBehavior }) {
   const { formatMessage } = useI18n();
   const busy = page.pending !== null;
@@ -183,22 +224,27 @@ export function ResultActions({ page }: { page: TailoredCvPageBehavior }) {
         onClick={page.downloadWord}
         disabled={busy}
       />
-      <Tile
-        icon={MailIcon}
-        tone="orange"
-        label={formatMessage({ id: "cvs.tailored.letter" })}
-        render={<Link to={page.letterHref} />}
-      />
+      {page.hasOffer && (
+        <Tile
+          icon={MailIcon}
+          tone="orange"
+          label={formatMessage({ id: "cvs.tailored.letter" })}
+          detail={formatMessage({ id: "tailoring.result.letterHint" })}
+          render={<Link to={page.letterHref} />}
+        />
+      )}
       <Tile
         icon={SquarePenIcon}
         tone="green"
         label={formatMessage({ id: "cvs.tailored.edit" })}
+        detail={formatMessage({ id: "common.free" })}
         render={<Link to={page.editHref} />}
       />
       <Tile
         icon={HistoryIcon}
         tone="purple"
         label={formatMessage({ id: "cvs.tailored.versions" })}
+        detail={formatMessage({ id: "tailoring.result.versionsHint" })}
         onClick={page.versions.open}
         disabled={busy}
       />
@@ -214,6 +260,7 @@ export function ResultActions({ page }: { page: TailoredCvPageBehavior }) {
               icon={EllipsisIcon}
               tone="teal"
               label={formatMessage({ id: "tailoring.result.more" })}
+              detail={formatMessage({ id: "tailoring.result.moreHint" })}
             />
           }
         />

@@ -35,7 +35,7 @@ public sealed class JobChoicesEvaluation
         var options = new GeminiOptions { ApiKey = key };
         Client client = CvServiceCollectionExtensions.GeminiClient(options)!;
         using var chat = client.AsIChatClient(options.Model);
-        var assistant = new ChatClientCvAssistant(chat, NullLogger<ChatClientCvAssistant>.Instance);
+        var assistant = new ChatClientCvAssistant(chat, new GeminiOptions().Model, new CvIa.IntegrationTests.Infrastructure.RecordingAiCallLog(), new CvIa.IntegrationTests.Infrastructure.FixedPrompts(), NullLogger<ChatClientCvAssistant>.Instance);
         var report = new StringBuilder();
         foreach (var (title, language) in Jobs)
         {

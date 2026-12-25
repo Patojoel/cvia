@@ -1,4 +1,5 @@
 using CvIa.Application.Documents.Ports;
+using CvIa.Infrastructure.Shared.Images;
 
 using DocumentFormat.OpenXml.Packaging;
 
@@ -14,7 +15,7 @@ namespace CvIa.Infrastructure.Documents.Rendering;
 /// UC-062 R6 : une lettre sobre sur une page A4, PDF par QuestPDF (licence réglée par <see cref="QuestPdfCvRenderer"/>), Word par Open
 /// XML. Expéditeur en haut à gauche, destinataire à droite, lieu et date, objet, puis le texte paragraphe par paragraphe.
 /// </summary>
-internal sealed class CoverLetterRenderer : ICoverLetterRenderer
+internal sealed class CoverLetterRenderer(RenderingLimit limit) : ICoverLetterRenderer
 {
     private const string Font = "Lato";
     private const string Ink = "1F2937";
@@ -22,7 +23,11 @@ internal sealed class CoverLetterRenderer : ICoverLetterRenderer
 
     static CoverLetterRenderer() => QuestPDF.Settings.License = LicenseType.Community;
 
-    public byte[] Pdf(CoverLetterRendering rendering) =>
+    public Task<byte[]> Pdf(CoverLetterRendering rendering, CancellationToken cancellationToken) => limit.Run(() => Pdf(rendering), cancellationToken);
+
+    public Task<byte[]> Word(CoverLetterRendering rendering, CancellationToken cancellationToken) => limit.Run(() => Word(rendering), cancellationToken);
+
+    private static byte[] Pdf(CoverLetterRendering rendering) =>
         Document.Create(document => document.Page(page =>
         {
             page.Size(PageSizes.A4);
@@ -54,7 +59,7 @@ internal sealed class CoverLetterRenderer : ICoverLetterRenderer
             });
         })).GeneratePdf();
 
-    public byte[] Word(CoverLetterRendering rendering)
+    private static byte[] Word(CoverLetterRendering rendering)
     {
         using var stream = new MemoryStream();
         using (var word = WordprocessingDocument.Create(stream, DocumentFormat.OpenXml.WordprocessingDocumentType.Document))

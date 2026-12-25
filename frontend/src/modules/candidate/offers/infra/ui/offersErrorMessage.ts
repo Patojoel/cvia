@@ -4,6 +4,7 @@ import type { ErrorState } from "@/shared/errors/getErrorState";
 
 /** Codes métier que les écrans des offres savent expliquer (`offers.errors.<CODE>`). */
 const KNOWN_CODES = new Set([
+  "AI_TOO_MANY_REJECTIONS",
   "JOB_OFFER_NOT_FOUND",
   "JOB_OFFER_TEXT_TOO_SHORT",
   "JOB_OFFER_TEXT_TOO_LONG",

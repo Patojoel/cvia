@@ -92,8 +92,6 @@ public sealed class GlobalCvTests(PostgresFixture postgres) : IAsyncLifetime
         Assert.Equal("Awa Ngono", body.GetProperty("document").GetProperty("identity").GetProperty("fullName").GetString());
         var missions = body.GetProperty("document").GetProperty("experiences")[0].GetProperty("missions").EnumerateArray().Select(m => m.GetString()).ToList();
         Assert.Equal(["Je faisais la saisie des factures.", "Je preparais les declarations tva."], missions);
-        Assert.InRange(body.GetProperty("score").GetProperty("value").GetInt32(), 1, 99);
-        Assert.InRange(body.GetProperty("score").GetProperty("tips").GetArrayLength(), 3, 5);
 
         using var emptied = await Send(access, HttpMethod.Get, "/api/v1/me/cv/draft");
         Assert.Equal("", (await Body(emptied)).GetProperty("step").GetString());
@@ -272,8 +270,68 @@ public sealed class GlobalCvTests(PostgresFixture postgres) : IAsyncLifetime
         using var after = await Send(access, HttpMethod.Get, "/api/v1/me/cv");
         var body = await Body(after);
         Assert.Equal("Assistante comptable rigoureuse.", body.GetProperty("document").GetProperty("summary").GetString());
-        Assert.True(body.GetProperty("score").GetProperty("value").GetInt32() > before.GetProperty("score").GetProperty("value").GetInt32());
         Assert.Equal(2, await Balance(access));
+    }
+
+    [Fact]
+    public async Task UC095_the_score_of_the_global_cv_is_free_says_what_to_redo_and_follows_the_cv()
+    {
+        var access = await SignUp();
+        using (var noCv = await Send(access, HttpMethod.Post, "/api/v1/me/cv/score"))
+        {
+            Assert.Equal("GLOBAL_CV_NOT_FOUND", (await Body(noCv)).GetProperty("code").GetString());
+        }
+
+        await Relay();
+        using var saved = await Send(access, HttpMethod.Put, "/api/v1/me/cv/draft", DraftJson);
+        using var completed = await Send(access, HttpMethod.Post, "/api/v1/me/cv/draft/complete", key: "compose-1");
+        await RunJobs();
+        var balance = await Balance(access);
+        Assert.Equal("none", (await Score(access)).GetProperty("status").GetString());
+
+        using var requested = await Send(access, HttpMethod.Post, "/api/v1/me/cv/score");
+        Assert.Equal(HttpStatusCode.Accepted, requested.StatusCode);
+        Assert.Equal("computing", (await Score(access)).GetProperty("status").GetString());
+        // Demandé deux fois : la même tâche.
+        using var again = await Send(access, HttpMethod.Post, "/api/v1/me/cv/score");
+        Assert.Equal((await Body(requested)).GetProperty("jobId").GetGuid(), (await Body(again)).GetProperty("jobId").GetGuid());
+        Assert.Equal(1, await RunJobs());
+
+        var score = await Score(access);
+        Assert.Equal("ready", score.GetProperty("status").GetString());
+        var parts = score.GetProperty("parts").EnumerateArray().ToList();
+        Assert.Equal(9, parts.Count);
+        Assert.Equal(score.GetProperty("value").GetInt32(), parts.Sum(p => p.GetProperty("points").GetInt32()));
+        Assert.Contains(score.GetProperty("weaknesses").EnumerateArray(), w => w.GetProperty("code").GetString() == "SUMMARY_MISSING");
+        using (var known = await Send(access, HttpMethod.Post, "/api/v1/me/cv/score"))
+        {
+            Assert.Equal(JsonValueKind.Null, (await Body(known)).GetProperty("jobId").ValueKind);
+        }
+
+        // R14 : le CV enregistré change, le dernier score reste lisible, un nouveau se demande.
+        using var read = await Send(access, HttpMethod.Get, "/api/v1/me/cv");
+        var document = (await Body(read)).GetProperty("document").GetRawText()
+            .Replace("\"summary\":\"\"", "\"summary\":\"Assistante comptable : saisie des factures et déclarations de TVA en cabinet.\"", StringComparison.Ordinal);
+        using var edited = await Send(access, HttpMethod.Put, "/api/v1/me/cv", $$"""{"document":{{document}},"version":0}""");
+        var outdated = await Score(access);
+        Assert.Equal(("outdated", score.GetProperty("value").GetInt32()), (outdated.GetProperty("status").GetString(), outdated.GetProperty("lastValue").GetInt32()));
+        using var more = await Send(access, HttpMethod.Post, "/api/v1/me/cv/score");
+        await RunJobs();
+        Assert.Equal(score.GetProperty("value").GetInt32() + 15, (await Score(access)).GetProperty("value").GetInt32());
+        Assert.Equal(balance, await Balance(access));
+
+        // UC-037 : le score part avec le CV.
+        using var deleted = await Send(access, HttpMethod.Delete, "/api/v1/me/cv");
+        Assert.True(deleted.IsSuccessStatusCode, $"{deleted.StatusCode}");
+        using var gone = await Send(access, HttpMethod.Get, "/api/v1/me/cv/score");
+        Assert.Equal(HttpStatusCode.NotFound, gone.StatusCode);
+    }
+
+    private async Task<JsonElement> Score(string access)
+    {
+        using var response = await Send(access, HttpMethod.Get, "/api/v1/me/cv/score");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        return await Body(response);
     }
 
     [Fact]

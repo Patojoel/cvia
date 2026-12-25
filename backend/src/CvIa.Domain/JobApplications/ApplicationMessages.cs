@@ -1,5 +1,7 @@
 using System.Globalization;
 
+using CvIa.Domain.Cv;
+
 namespace CvIa.Domain.JobApplications;
 
 /// <summary>
@@ -103,6 +105,9 @@ public static class ApplicationMessages
 
     private static string In(string city, string word) => city.Length == 0 ? "" : $" {word} {city}";
 
+    /// <summary>UC-098 : un corps d'e-mail suivi de la formule et des coordonnées du candidat.</summary>
+    public static string WithSignature(string body, ApplicationFacts facts) => Paragraphs(body, Signature(facts));
+
     private static string Signature(ApplicationFacts facts) =>
         string.Join('\n', new[] { facts.IsEnglish ? "Kind regards," : "Cordialement,", facts.FullName, facts.Phone }.Where(line => line.Length > 0));
 
@@ -132,16 +137,16 @@ public sealed record ApplicationFacts(
     bool IsCurrentJob,
     IReadOnlyList<string> MatchedSkills)
 {
-    /// <summary>Chaque fait sur une ligne, sans caractère invisible : l'annonce est un texte non fiable, et le message part tel quel (UC-090 R3).</summary>
+    /// <summary>Chaque fait sur une ligne, sans caractère invisible, le titre sans lien ni numéro : l'annonce est un texte non fiable, et le message part tel quel (UC-090 R3).</summary>
     public ApplicationFacts Clean() => this with
     {
-        OfferTitle = ApplicationRules.OneLine(OfferTitle),
+        OfferTitle = EmployerTexts.Title(ApplicationRules.OneLine(OfferTitle)),
         FullName = ApplicationRules.OneLine(FullName),
         Headline = ApplicationRules.OneLine(Headline),
         City = ApplicationRules.OneLine(City),
         Phone = ApplicationRules.OneLine(Phone),
         LastJobTitle = ApplicationRules.OneLine(LastJobTitle),
         LastJobCompany = ApplicationRules.OneLine(LastJobCompany),
-        MatchedSkills = [.. MatchedSkills.Select(ApplicationRules.OneLine)],
+        MatchedSkills = [.. MatchedSkills.Select(skill => EmployerTexts.Title(ApplicationRules.OneLine(skill))).Where(skill => skill.Length > 0)],
     };
 }

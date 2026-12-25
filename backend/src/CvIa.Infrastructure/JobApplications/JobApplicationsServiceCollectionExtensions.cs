@@ -1,14 +1,22 @@
+using CvIa.Application.Ai.Ports;
 using CvIa.Application.JobApplications;
 using CvIa.Application.JobApplications.Commands.DeleteApplication;
+using CvIa.Application.JobApplications.Commands.ForgetWrittenMessages;
 using CvIa.Application.JobApplications.Commands.RecordApplicationStep;
+using CvIa.Application.JobApplications.Commands.RequestWrittenMessage;
+using CvIa.Application.JobApplications.Commands.SaveWrittenMessage;
 using CvIa.Application.JobApplications.Commands.SendApplication;
 using CvIa.Application.JobApplications.Commands.SendFollowUp;
 using CvIa.Application.JobApplications.Commands.WriteApplicationNote;
+using CvIa.Application.JobApplications.Jobs;
 using CvIa.Application.JobApplications.Queries.GetApplicationDraft;
 using CvIa.Application.JobApplications.Queries.GetFollowUpDraft;
 using CvIa.Application.JobApplications.Queries.GetMyApplication;
+using CvIa.Application.JobApplications.Queries.GetMyWrittenMessage;
 using CvIa.Application.JobApplications.Queries.ListMyApplications;
+using CvIa.Application.JobApplications.Subscribers;
 using CvIa.Application.Shared;
+using CvIa.Domain.Cv;
 using CvIa.Domain.JobApplications;
 using CvIa.Infrastructure.JobApplications.Persistence;
 using CvIa.Infrastructure.JobApplications.Readers;
@@ -32,6 +40,15 @@ internal static class JobApplicationsServiceCollectionExtensions
         services.AddScoped<ICommandHandler<WriteApplicationNoteCommand, ApplicationChangedResponse>, WriteApplicationNoteHandler>();
         services.AddScoped<ICommandHandler<DeleteApplicationCommand, DeleteApplicationResponse>, DeleteApplicationHandler>();
 
+        services.AddScoped<IWrittenMessageRepository, EfWrittenMessageRepository>();
+        services.AddScoped<ICommandHandler<RequestWrittenMessageCommand, RequestWrittenMessageResponse>, RequestWrittenMessageHandler>();
+        services.AddScoped<ICommandHandler<SaveWrittenMessageCommand, SaveWrittenMessageResponse>, SaveWrittenMessageHandler>();
+        services.AddScoped<IAiJobExecutor, WrittenMessageExecutor>();
+        services.AddScoped<ICommandHandler<ForgetWrittenMessagesCommand, ForgetWrittenMessagesResponse>, ForgetWrittenMessagesHandler>();
+        services.AddScoped<IIntegrationEventConsumer<GlobalCvDeleted>, WhenGlobalCvDeleted>();
+
+        services.AddScoped<IMyWrittenMessagesReader, SqlMyWrittenMessagesReader>();
+        services.AddScoped<IQueryHandler<GetMyWrittenMessageQuery, WrittenMessageReadModel>, GetMyWrittenMessageHandler>();
         services.AddScoped<IMyApplicationsReader, SqlMyApplicationsReader>();
         services.AddScoped<IMyApplicationReader, SqlMyApplicationReader>();
         services.AddScoped<IQueryHandler<ListMyApplicationsQuery, ApplicationsReadModel>, ListMyApplicationsHandler>();

@@ -27,10 +27,13 @@ internal sealed partial class PersonalDataMaskingEnricher : ILogEventEnricher
         }
     }
 
-    /// <summary>Masque l'e-mail et le numéro international d'un texte libre, comme un message d'exception.</summary>
+    /// <summary>
+    /// Masque l'e-mail et le numéro international d'un texte libre, comme un message d'exception, et le jeton d'une page publique dans une
+    /// adresse : il ouvre le CV de quelqu'un.
+    /// </summary>
     public static string MaskText(string text) =>
         InternationalPhone().Replace(
-            Email().Replace(text, match => $"{match.Groups["first"].Value}{Hidden}@{match.Groups["domain"].Value}"),
+            Email().Replace(PublicPage().Replace(text, "${path}" + Hidden), match => $"{match.Groups["first"].Value}{Hidden}@{match.Groups["domain"].Value}"),
             match => MaskPhone(match.Value));
 
     private static LogEventPropertyValue MaskValue(string name, LogEventPropertyValue value)
@@ -76,6 +79,9 @@ internal sealed partial class PersonalDataMaskingEnricher : ILogEventEnricher
 
     [GeneratedRegex(@"(?<first>[A-Za-z0-9])[A-Za-z0-9._%+-]*@(?<domain>[A-Za-z0-9.-]+\.[A-Za-z]{2,})")]
     private static partial Regex Email();
+
+    [GeneratedRegex(@"(?<path>/(?:public|p)/)[A-Za-z0-9_-]{22}(?![A-Za-z0-9_-])")]
+    private static partial Regex PublicPage();
 
     [GeneratedRegex(@"\+\d{8,15}")]
     private static partial Regex InternationalPhone();

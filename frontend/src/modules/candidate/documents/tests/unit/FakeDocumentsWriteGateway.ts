@@ -1,6 +1,7 @@
 import type { DocumentsWriteGateway } from "../../gateway/write/DocumentsWriteGateway";
 import type { ChooseCvPhotoCommand } from "../../usecases/choose-cv-photo/ChooseCvPhotoCommand";
 import type { DownloadCvDocumentCommand } from "../../usecases/download-cv-document/DownloadCvDocumentCommand";
+import type { DownloadMyDataResponse } from "../../usecases/download-my-data/DownloadMyDataResponse";
 import type { DownloadCvDocumentResponse } from "../../usecases/download-cv-document/DownloadCvDocumentResponse";
 import type { RequestPhotoRetouchCommand } from "../../usecases/request-photo-retouch/RequestPhotoRetouchCommand";
 import type { RequestPhotoRetouchResponse } from "../../usecases/request-photo-retouch/RequestPhotoRetouchResponse";
@@ -56,5 +57,12 @@ export class FakeDocumentsWriteGateway implements DocumentsWriteGateway {
   ): Promise<DownloadCvDocumentResponse> {
     this.downloads.push(command);
     return { url: `blob:${command.kind}` };
+  }
+
+  dataDownloads = 0;
+
+  async downloadMyData(): Promise<DownloadMyDataResponse> {
+    this.dataDownloads += 1;
+    return { url: "blob:data" };
   }
 }

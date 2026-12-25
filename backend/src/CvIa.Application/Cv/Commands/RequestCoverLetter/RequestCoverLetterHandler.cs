@@ -21,6 +21,7 @@ public sealed class RequestCoverLetterHandler(
     {
         var cv = await tailoredCvs.FindOfOwner(command.UserId, command.TailoredCvId, cancellationToken) ?? throw new TailoredCvNotFound();
         _ = cv.Content ?? throw new TailoredCvNotReady();
+        _ = cv.OfferId ?? throw new TailoredCvWithoutOffer();
         var tone = CoverLetterRules.Tone(command.Tone);
 
         var job = await commands.Send(

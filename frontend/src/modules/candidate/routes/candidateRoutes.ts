@@ -5,6 +5,8 @@ export const CANDIDATE_ROUTES = {
   base: "/app",
   welcome: "welcome",
   cvs: "cvs",
+  portfolio: "cvs/portfolio",
+  portfolioProject: "cvs/portfolio/projects/:projectId",
   globalCv: "cv",
   cvGuided: "cv/guided",
   cvReady: "cv/ready",
@@ -17,6 +19,8 @@ export const CANDIDATE_ROUTES = {
   cvEdit: "cv/edit",
   cvLayout: "cv/layout",
   newOffer: "offers/new",
+  findOffers: "offers/search",
+  jobSearch: "offers/searches/:searchId",
   offer: "offers/:offerId",
   offerQuestions: "offers/:offerId/questions",
   apply: "offers/:offerId/apply",
@@ -31,6 +35,10 @@ export const CANDIDATE_ROUTES = {
   credits: "credits",
   payPack: "credits/pay/:packId",
   payment: "credits/payments/:paymentId",
+  referral: "referral",
+  alerts: "alerts",
+  newAlert: "alerts/new",
+  alert: "alerts/:alertId",
   profile: "profile",
 } as const;
 
@@ -39,6 +47,9 @@ export const candidatePaths = {
   home: CANDIDATE_ROUTES.base,
   welcome: `${CANDIDATE_ROUTES.base}/welcome`,
   cvs: `${CANDIDATE_ROUTES.base}/cvs`,
+  portfolio: `${CANDIDATE_ROUTES.base}/cvs/portfolio`,
+  portfolioProject: (projectId: string) =>
+    `${CANDIDATE_ROUTES.base}/cvs/portfolio/projects/${encodeURIComponent(projectId)}`,
   globalCv: `${CANDIDATE_ROUTES.base}/cv`,
   cvGuided: `${CANDIDATE_ROUTES.base}/cv/guided`,
   /** Sans CV, une offre passe par la création gratuite, puis on revient à l'offre. */
@@ -62,6 +73,13 @@ export const candidatePaths = {
   newOffer: `${CANDIDATE_ROUTES.base}/offers/new`,
   newOfferFrom: (source: "link" | "capture" | "text") =>
     `${CANDIDATE_ROUTES.base}/offers/new?source=${source}`,
+  /** UC-096 : chercher des offres, depuis un CV adapté ou le CV global. */
+  findOffers: (tailoredCvId?: string | null) =>
+    `${CANDIDATE_ROUTES.base}/offers/search${
+      tailoredCvId ? `?cv=${encodeURIComponent(tailoredCvId)}` : ""
+    }`,
+  jobSearch: (searchId: string) =>
+    `${CANDIDATE_ROUTES.base}/offers/searches/${encodeURIComponent(searchId)}`,
   offer: (offerId: string) =>
     `${CANDIDATE_ROUTES.base}/offers/${encodeURIComponent(offerId)}`,
   /** UC-068 : répondre, avec la langue et la lettre déjà choisies sur l'offre. */
@@ -100,6 +118,15 @@ export const candidatePaths = {
   tailoredCvLetter: (tailoredCvId: string) =>
     `${CANDIDATE_ROUTES.base}/cvs/tailored/${encodeURIComponent(tailoredCvId)}/letter`,
   credits: `${CANDIDATE_ROUTES.base}/credits`,
+  referral: `${CANDIDATE_ROUTES.base}/referral`,
+  alerts: `${CANDIDATE_ROUTES.base}/alerts`,
+  /** UC-103 : une nouvelle alerte, préremplie par la recherche en cours. */
+  newAlert: (search?: { job: string; town: string }) =>
+    `${CANDIDATE_ROUTES.base}/alerts/new${
+      search ? `?${new URLSearchParams(search).toString()}` : ""
+    }`,
+  alert: (alertId: string) =>
+    `${CANDIDATE_ROUTES.base}/alerts/${encodeURIComponent(alertId)}`,
   profile: `${CANDIDATE_ROUTES.base}/profile`,
   payPack: (packId: string) =>
     `${CANDIDATE_ROUTES.base}/credits/pay/${encodeURIComponent(packId)}`,

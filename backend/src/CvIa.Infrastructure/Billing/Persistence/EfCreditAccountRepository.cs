@@ -1,4 +1,5 @@
 using CvIa.Domain.Billing;
+using CvIa.Infrastructure.Shared.Outbox;
 using CvIa.Infrastructure.Shared.Persistence;
 
 using Microsoft.EntityFrameworkCore;
@@ -10,7 +11,7 @@ namespace CvIa.Infrastructure.Billing.Persistence;
 /// la <c>version</c> lue comme valeur d'origine (verrou optimiste) ; <c>ck_credit_balances_available</c> refuse un solde négatif.
 /// Une réservation et sa fin s'insèrent, une fois chacune (UC-025).
 /// </summary>
-internal sealed class EfCreditAccountRepository(CvIaDbContext db) : ICreditAccountRepository
+internal sealed class EfCreditAccountRepository(CvIaDbContext db, OutboxWriter outbox) : ICreditAccountRepository
 {
     public async Task<CreditAccount?> Find(Guid userId, CancellationToken cancellationToken)
     {
@@ -32,16 +33,50 @@ internal sealed class EfCreditAccountRepository(CvIaDbContext db) : ICreditAccou
         return record is null ? null : await Restore(record, cancellationToken);
     }
 
+    public async Task<CreditAdjustment?> FindAdjustment(Guid adminId, string idempotencyKey, CancellationToken cancellationToken)
+    {
+        var record = await db.CreditAdjustments.AsNoTracking()
+            .SingleOrDefaultAsync(a => a.AdminId == adminId && a.IdempotencyKey == idempotencyKey, cancellationToken);
+        if (record is null)
+        {
+            return null;
+        }
+
+        var amount = await db.CreditEntries.AsNoTracking()
+            .Where(e => e.UserId == record.UserId && e.Id == record.EntryId)
+            .Select(e => e.Amount)
+            .SingleAsync(cancellationToken);
+        return new CreditAdjustment(
+            record.EntryId, record.UserId, record.AdminId, CreditAdjustmentReasons.Parse(record.Reason), amount, record.IdempotencyKey);
+    }
+
+    public async Task<int> CreditsFrom(Guid userId, CreditEntryKind kind, Guid sourceId, CancellationToken cancellationToken)
+    {
+        var code = BillingCodes.Kind(kind);
+        return await db.CreditEntries.AsNoTracking()
+            .Where(e => e.UserId == userId && e.Kind == code && e.SourceId == sourceId)
+            .SumAsync(e => e.Amount, cancellationToken);
+    }
+
+    // Le plafond d'un admin porte sur tous les comptes qu'il a corrigés : filtré par lui, pas par un compte.
+    public async Task<int> AddedBy(Guid adminId, DateTimeOffset since, CancellationToken cancellationToken) =>
+        (await db.Database.SqlQuery<int>($"""
+            SELECT coalesce(sum(e.amount), 0)::int AS "Value"
+            FROM credit_adjustments a
+            JOIN credit_entries e ON e.id = a.entry_id AND e.user_id = a.user_id
+            WHERE a.admin_id = {adminId} AND e.amount > 0 AND e.created_at >= {since}
+            """).ToListAsync(cancellationToken))[0];
+
     public async Task<IReadOnlyList<CreditEntry>> OpenOfferedLots(Guid userId, CancellationToken cancellationToken)
     {
         var lots = await db.CreditEntries.AsNoTracking()
-            .Where(e => e.UserId == userId && e.Kind == BillingCodes.WelcomeBonus)
+            .Where(e => e.UserId == userId && e.ExpiresAt != null && e.Amount > 0)
             .Where(lot => !db.CreditEntries.Any(e => e.UserId == userId && e.Kind == BillingCodes.Expiry && e.SourceId == lot.Id))
             .OrderBy(lot => lot.ExpiresAt)
             .ThenBy(lot => lot.Id)
             .ToListAsync(cancellationToken);
         return lots
-            .Select(lot => new CreditEntry(lot.Id, lot.UserId, CreditEntryKind.WelcomeBonus, lot.Amount, lot.CreatedAt, lot.ExpiresAt, lot.SourceId))
+            .Select(lot => new CreditEntry(lot.Id, lot.UserId, BillingCodes.Kind(lot.Kind), lot.Amount, lot.CreatedAt, lot.ExpiresAt, lot.SourceId))
             .ToList();
     }
 
@@ -95,6 +130,15 @@ internal sealed class EfCreditAccountRepository(CvIaDbContext db) : ICreditAccou
                 Outcome = BillingCodes.Outcome(reservation.Completion!.Outcome),
                 CompletedAt = reservation.Completion.CompletedAt,
             }));
+        db.CreditAdjustments.AddRange(account.NewAdjustments.Select(adjustment => new CreditAdjustmentRecord
+        {
+            EntryId = adjustment.EntryId,
+            UserId = adjustment.UserId,
+            AdminId = adjustment.AdminId,
+            Reason = CreditAdjustmentReasons.Code(adjustment.Reason),
+            IdempotencyKey = adjustment.IdempotencyKey,
+        }));
+        outbox.Add(account.PullEvents());
         return Task.CompletedTask;
     }
 

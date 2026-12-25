@@ -3,7 +3,7 @@ import InternalServerException from "@/shared/exceptions/InternalServerException
 import { InternetErrorException } from "@/shared/exceptions/InternetErrorException";
 
 import { interceptHttpException } from "./interceptHttpException";
-import { isAuthRoute, refreshSession } from "./sessionRefresh";
+import { isAuthRoute, isPublicRoute, refreshSession } from "./sessionRefresh";
 
 export interface HttpProviderUrlOptions {
   url: string;
@@ -170,7 +170,7 @@ export abstract class HttpProvider {
           headers,
           body: options.body,
           signal: options.signal,
-          credentials: "same-origin",
+          credentials: isPublicRoute(url) ? "omit" : "same-origin",
         });
       } catch (error: unknown) {
         if (error instanceof DOMException && error.name === "AbortError") {
@@ -188,6 +188,7 @@ export abstract class HttpProvider {
     if (
       response.status === 401 &&
       !isAuthRoute(url) &&
+      !isPublicRoute(url) &&
       (await refreshSession())
     ) {
       response = await call();

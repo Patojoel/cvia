@@ -11,7 +11,7 @@ internal sealed class EfPaymentCatalog(CvIaDbContext db) : IPaymentCatalog
     public async Task<PaymentPack?> FindPack(Guid packId, string countryCode, CancellationToken cancellationToken)
     {
         var pack = await db.CreditPacks.AsNoTracking()
-            .Where(p => p.Id == packId && p.CountryCode == countryCode)
+            .Where(p => p.Id == packId && p.CountryCode == countryCode && p.IsOnSale)
             .Select(p => new { p.Id, p.Credits, p.PriceMinor })
             .SingleOrDefaultAsync(cancellationToken);
         if (pack is null)
@@ -26,11 +26,14 @@ internal sealed class EfPaymentCatalog(CvIaDbContext db) : IPaymentCatalog
         return new PaymentPack(pack.Id, pack.Credits, pack.PriceMinor, currency);
     }
 
+    public Task<bool> HasPack(Guid packId, string countryCode, CancellationToken cancellationToken) =>
+        db.CreditPacks.AsNoTracking().AnyAsync(p => p.Id == packId && p.CountryCode == countryCode, cancellationToken);
+
     public Task<string?> ProviderFor(string countryCode, PaymentMethod method, CancellationToken cancellationToken)
     {
         var code = PaymentMethodCodes.Of(method);
         return db.PaymentMethods.AsNoTracking()
-            .Where(m => m.CountryCode == countryCode && m.Method == code)
+            .Where(m => m.CountryCode == countryCode && m.Method == code && m.IsOpen)
             .Select(m => m.Provider)
             .SingleOrDefaultAsync(cancellationToken);
     }

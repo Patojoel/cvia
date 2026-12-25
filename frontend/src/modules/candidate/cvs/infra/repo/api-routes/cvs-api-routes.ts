@@ -1,6 +1,7 @@
 /** Routes de l'API du module CV (relatives à `VITE_API_BASE_URL`). */
 export const cvsApiRoutes = {
   myCv: "me/cv",
+  myCvScore: "me/cv/score",
   myCvDraft: "me/cv/draft",
   myCvChoices: (language: string) =>
     `me/cv/choices?language=${encodeURIComponent(language)}`,
@@ -13,12 +14,15 @@ export const cvsApiRoutes = {
   improvements: "me/cv/improvements",
   myImprovement: (improvementId: string) =>
     `me/cv/improvements/${encodeURIComponent(improvementId)}`,
+  cvTranslations: "me/cv-translations",
   tailoredCvs: "me/tailored-cvs",
   myTailoredCv: (id: string) => `me/tailored-cvs/${encodeURIComponent(id)}`,
   myTailoredCvTitle: (id: string) =>
     `me/tailored-cvs/${encodeURIComponent(id)}/title`,
   myTailoredCvCopies: (id: string) =>
     `me/tailored-cvs/${encodeURIComponent(id)}/copies`,
+  myTailoredCvScore: (id: string) =>
+    `me/tailored-cvs/${encodeURIComponent(id)}/score`,
   tailoredCvUpdates: "me/tailored-cvs/updates",
   myTailoredCvDocument: (id: string) =>
     `me/tailored-cvs/${encodeURIComponent(id)}/document`,

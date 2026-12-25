@@ -5,6 +5,9 @@ public interface IPaymentRepository
     /// <summary>Le paiement de ce compte créé avec cette clé d'idempotence, ou <c>null</c> (R7).</summary>
     Task<Payment?> FindByIdempotencyKey(Guid userId, string idempotencyKey, CancellationToken cancellationToken);
 
+    /// <summary>UC-076 R9 : les crédits du pack de ce paiement, ou <c>null</c> s'il n'est pas à ce compte.</summary>
+    Task<int?> CreditsOf(Guid userId, Guid paymentId, CancellationToken cancellationToken);
+
     /// <summary>Vrai si ce compte a un paiement sans fin demandé après <paramref name="since"/> (R6).</summary>
     Task<bool> HasPendingSince(Guid userId, DateTimeOffset since, CancellationToken cancellationToken);
 

@@ -43,9 +43,17 @@ public sealed class RateLimitingOptions
     [Range(1, 1_000)]
     public int JobOffersPerUserPerHour { get; set; } = 30;
 
+    /// <summary>Recherches d'offres par compte et par heure (UC-096 ; la limite de 10 par jour est dans le domaine).</summary>
+    [Range(1, 10_000)]
+    public int JobSearchesPerUserPerHour { get; set; } = 20;
+
     /// <summary>UC-068 : comparaisons gratuites d'une offre au CV, par compte et par heure (chacune est un appel IA).</summary>
     [Range(1, 1_000)]
     public int OfferComparisonsPerUserPerHour { get; set; } = 30;
+
+    /// <summary>UC-094 et UC-095 : scores demandés par compte et par heure (filet ; la règle métier est de 20 calculs par genre sur 24 h).</summary>
+    [Range(1, 1_000)]
+    public int CvScoresPerUserPerHour { get; set; } = 60;
 
     /// <summary>UC-093 : métiers cherchés par compte et par heure, gratuits ; un premier CV en demande rarement plus de cinq.</summary>
     [Range(1, 1_000)]
@@ -67,7 +75,27 @@ public sealed class RateLimitingOptions
     [Range(1, 1_000)]
     public int ApplicationsPerUserPerHour { get; set; } = 30;
 
+    /// <summary>UC-107 : exports de ses données par compte et par heure (chacun lit toutes les tables du compte).</summary>
+    [Range(1, 1_000)]
+    public int DataExportsPerUserPerHour { get; set; } = 5;
+
+    /// <summary>UC-100 : pages publiques lues par IP et par minute. Large : un opérateur mobile met beaucoup de téléphones derrière une IP.</summary>
+    [Range(1, 100_000)]
+    public int PublicPagesPerIpPerMinute { get; set; } = 120;
+
+    /// <summary>UC-101 : images des pages publiques par IP et par minute (un portfolio plein en a 60).</summary>
+    [Range(1, 100_000)]
+    public int PublicImagesPerIpPerMinute { get; set; } = 600;
+
+    /// <summary>UC-100 : PDF téléchargés depuis une page publique, par IP et par heure (chaque rendu coûte du calcul).</summary>
+    [Range(1, 100_000)]
+    public int PublicFilesPerIpPerHour { get; set; } = 60;
+
     /// <summary>UC-072 : requêtes de l'espace d'administration par admin et par minute.</summary>
     [Range(1, 10_000)]
     public int AdminRequestsPerUserPerMinute { get; set; } = 120;
+
+    /// <summary>UC-074 : recherches de compte par admin et par minute, en plus de la limite de l'espace.</summary>
+    [Range(1, 10_000)]
+    public int AdminSearchesPerUserPerMinute { get; set; } = 30;
 }

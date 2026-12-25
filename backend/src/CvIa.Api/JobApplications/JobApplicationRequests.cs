@@ -36,6 +36,26 @@ public sealed record SendApplicationRequest
     public required string Body { get; init; }
 }
 
+/// <summary>
+/// UC-098 : le message à écrire. <see cref="Id"/> : généré par le front (UUID v7) ; sans <see cref="TailoredCvId"/>, à partir du CV global ;
+/// <see cref="Tone"/> : formal, administrative ou modern.
+/// </summary>
+public sealed record RequestWrittenMessageRequest
+{
+    [Required]
+    public required Guid Id { get; init; }
+
+    public Guid? TailoredCvId { get; init; }
+
+    [Required]
+    [RegularExpression("^(email|whatsapp)$")]
+    public required string Channel { get; init; }
+
+    [Required]
+    [RegularExpression("^(formal|administrative|modern)$")]
+    public required string Tone { get; init; }
+}
+
 /// <summary>UC-092 : relancer. Mêmes champs que le premier envoi, sans l'offre ni le CV.</summary>
 public sealed record SendFollowUpRequest
 {

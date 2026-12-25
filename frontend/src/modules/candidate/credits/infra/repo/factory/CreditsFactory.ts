@@ -1,10 +1,6 @@
 import type { components } from "@/shared/api/openapi";
 
-import type {
-  CreditPack,
-  CreditPackCode,
-  CreditPacks,
-} from "../../../models/CreditPack";
+import type { CreditPack, CreditPacks } from "../../../models/CreditPack";
 import type {
   CreditEntry,
   CreditEntryKind,
@@ -34,6 +30,8 @@ const KNOWN_KINDS: readonly CreditEntryKind[] = [
   "expiry",
   "debit",
   "refund",
+  "referral_bonus",
+  "adjustment",
 ];
 
 const KNOWN_METHODS: readonly PaymentMethodCode[] = [
@@ -54,15 +52,6 @@ const toMethod = (method: string): PaymentMethodCode =>
 // Un statut nouveau ne doit pas laisser l'écran attendre pour toujours : il vaut « échoué ».
 const toStatus = (status: string): PaymentStatus =>
   KNOWN_STATUSES.find((known) => known === status) ?? "failed";
-
-const KNOWN_PACK_CODES: readonly CreditPackCode[] = [
-  "discovery",
-  "standard",
-  "pro",
-];
-
-const toPackCode = (code: string): CreditPackCode =>
-  KNOWN_PACK_CODES.find((known) => known === code) ?? "other";
 
 const toKind = (kind: string): CreditEntryKind =>
   KNOWN_KINDS.find((known) => known === kind) ?? "other";
@@ -90,7 +79,7 @@ export class CreditsFactory {
   static fromPackApi(dto: CreditPackApiDto): CreditPack {
     return {
       id: dto.id,
-      code: toPackCode(dto.code),
+      name: dto.name,
       credits: dto.credits,
       priceMinor: dto.priceMinor,
       isFeatured: dto.isFeatured,
@@ -127,6 +116,8 @@ export class CreditsFactory {
   ): StartPaymentApiRequest {
     return {
       packId: command.packId,
+      credits: command.credits,
+      priceMinor: command.priceMinor,
       method: command.method,
       payerNationalNumber: command.payerNationalNumber,
     };

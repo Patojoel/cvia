@@ -1,5 +1,6 @@
 import type { Application, MyApplications } from "../../models/Application";
 import type { ApplicationDraft } from "../../models/ApplicationMessage";
+import type { WrittenMessage } from "../../models/WrittenMessage";
 
 /** Port de lecture des candidatures : `HttpApplicationsReadGateway`, ou un fake en test. */
 export interface ApplicationsReadGateway {
@@ -14,6 +15,11 @@ export interface ApplicationsReadGateway {
     tailoredCvId: string | null,
     signal?: AbortSignal,
   ): Promise<ApplicationDraft>;
+  /** UC-098 : un message écrit, ou en cours d'écriture. */
+  getMyWrittenMessage(
+    messageId: string,
+    signal?: AbortSignal,
+  ): Promise<WrittenMessage>;
   getFollowUpDraft(
     applicationId: string,
     signal?: AbortSignal,

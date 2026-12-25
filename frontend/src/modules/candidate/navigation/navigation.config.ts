@@ -5,9 +5,11 @@ import {
   HouseIcon,
   PlusIcon,
   SendIcon,
+  ShieldIcon,
   UserIcon,
 } from "lucide-react";
 
+import { APP_ROUTES } from "@/app/router/appRoutes";
 import type { AppShellConfig } from "@/components/app-shell";
 
 import { CANDIDATE_ROUTES } from "../routes/candidateRoutes";
@@ -108,3 +110,29 @@ export const withCreditsBadge = (
     ),
   })),
 });
+
+/**
+ * UC-072 R1 : l'entrée « Administration » seulement pour un compte admin, dans
+ * la barre latérale (sur téléphone, elle est aussi dans le profil).
+ */
+export const withAdminLink = (
+  config: AppShellConfig,
+  isAdmin: boolean,
+): AppShellConfig =>
+  isAdmin
+    ? {
+        ...config,
+        navigation: [
+          ...config.navigation,
+          {
+            links: [
+              {
+                titleId: "nav.admin",
+                href: APP_ROUTES.admin,
+                icon: ShieldIcon,
+              },
+            ],
+          },
+        ],
+      }
+    : config;

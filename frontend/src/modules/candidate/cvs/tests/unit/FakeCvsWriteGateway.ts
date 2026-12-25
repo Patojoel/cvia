@@ -4,6 +4,7 @@ import type { EditGlobalCvCommand } from "../../usecases/edit-global-cv/EditGlob
 import type { EditGlobalCvResponse } from "../../usecases/edit-global-cv/EditGlobalCvResponse";
 import type { RequestCvImprovementCommand } from "../../usecases/request-cv-improvement/RequestCvImprovementCommand";
 import type { RequestCvImprovementResponse } from "../../usecases/request-cv-improvement/RequestCvImprovementResponse";
+import type { RequestGlobalCvScoreResponse } from "../../usecases/request-global-cv-score/RequestGlobalCvScoreResponse";
 import type { RewriteTextCommand } from "../../usecases/rewrite-text/RewriteTextCommand";
 import type { SaveCvDraftCommand } from "../../usecases/save-cv-draft/SaveCvDraftCommand";
 import type { AiJobStartedResponse } from "../../usecases/start-cv-import/AiJobStartedResponse";
@@ -17,6 +18,8 @@ export class FakeCvsWriteGateway implements CvsWriteGateway {
   imports: StartCvImportCommand[] = [];
   edits: EditGlobalCvCommand[] = [];
   deletions = 0;
+  scoreRequests = 0;
+  scoreError: Error | null = null;
   rewrites: RewriteTextCommand[] = [];
   transcriptions: TranscribeAudioCommand[] = [];
   improvements: RequestCvImprovementCommand[] = [];
@@ -27,6 +30,12 @@ export class FakeCvsWriteGateway implements CvsWriteGateway {
       updatedAt: "2026-12-21T10:00:00Z",
     });
   rewriteAnswer: string[] = ["Ligne proposée."];
+
+  async requestGlobalCvScore(): Promise<RequestGlobalCvScoreResponse> {
+    this.scoreRequests++;
+    if (this.scoreError) throw this.scoreError;
+    return { globalCvId: "cv-1", jobId: "job-score-1" };
+  }
 
   async saveCvDraft(command: SaveCvDraftCommand): Promise<void> {
     this.savedDrafts.push(command);

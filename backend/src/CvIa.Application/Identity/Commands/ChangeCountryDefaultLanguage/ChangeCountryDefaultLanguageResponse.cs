@@ -1,0 +1,3 @@
+namespace CvIa.Application.Identity.Commands.ChangeCountryDefaultLanguage;
+
+public sealed record ChangeCountryDefaultLanguageResponse(bool IsChanged);

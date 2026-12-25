@@ -25,6 +25,8 @@ import {
 import { changeCountryAsync } from "@/modules/auth/usecases/change-country/ChangeCountryAsync";
 
 import { useGetMyCreditsQuery } from "../../../../credits/infra/api/creditsApi";
+import { releaseFile, saveFile } from "../../../../documents/infra/ui/saveFile";
+import { downloadMyDataAsync } from "../../../../documents/usecases/download-my-data/DownloadMyDataAsync";
 import {
   profileNoticeFrom,
   type ProfileNotice,
@@ -35,7 +37,7 @@ import {
  * numéro, e-mail) et déconnexion de ce téléphone.
  */
 export function useProfilePage() {
-  const { formatNumber } = useI18n();
+  const { formatMessage, formatNumber } = useI18n();
   const { language, chooseLanguage, loggingOut, logOut } = useAccountActions();
   const { theme, setTheme } = useTheme();
   const countryName = useCountryName();
@@ -48,6 +50,7 @@ export function useProfilePage() {
   const [phoneOpen, setPhoneOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [changingCountry, setChangingCountry] = useState(false);
+  const [exporting, setExporting] = useState(false);
   // UC-013, UC-010 : le résultat d'un retour de Google, lu une fois dans l'adresse.
   const [notice, setNotice] = useState<ProfileNotice | null>(() =>
     profileNoticeFrom(params),
@@ -72,6 +75,26 @@ export function useProfilePage() {
         : { tone: "error", error: result.payload ?? { kind: "unknown" } },
     );
   };
+
+  /** UC-107 : l'archive des données du compte, enregistrée sur l'appareil. */
+  const exportData = async () => {
+    setExporting(true);
+    setNotice(null);
+    const result = await dispatch(downloadMyDataAsync());
+    setExporting(false);
+    if (downloadMyDataAsync.fulfilled.match(result)) {
+      saveFile(
+        result.payload.url,
+        formatMessage({ id: "pages.profile.exportFile" }),
+      );
+      releaseFile(result.payload.url);
+      setNotice({ tone: "success", id: "pages.profile.exportDone" });
+    } else
+      setNotice({
+        tone: "error",
+        error: result.payload ?? { kind: "unknown" },
+      });
+  };
   const countryChoices = otherOpenCountries(countries, me);
 
   return {
@@ -92,6 +115,8 @@ export function useProfilePage() {
     me,
     account: {
       isLoaded: !!me,
+      /** UC-072 R1 : sur téléphone, l'administration s'ouvre d'ici. */
+      isAdmin: me?.isAdmin === true,
       country: me ? countryName(me.countryCode) : "",
       countryCode: me?.countryCode ?? "",
       /** Le pays du compte, puis les autres pays ouverts (UC-007b R1). */
@@ -118,6 +143,8 @@ export function useProfilePage() {
     phoneSheet: { open: phoneOpen, setOpen: setPhoneOpen },
     deleteSheet: { open: deleteOpen, setOpen: setDeleteOpen },
     emailSheet: { open: emailOpen, setOpen: setEmailOpen },
+    exporting,
+    exportData: () => void exportData(),
     loggingOut,
     logOut,
   };

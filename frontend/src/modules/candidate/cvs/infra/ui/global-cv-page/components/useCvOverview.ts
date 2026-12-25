@@ -12,14 +12,15 @@ import {
   type ImprovableSection,
 } from "../../../../models/cvImprovement";
 import type { CvSection } from "../../../../models/CvSections";
-import { needsAdvice, scoreAdvice } from "../../../../models/cvScore";
 import { cvOverviewRows } from "../../../../models/cvOverview";
 import type { GlobalCv } from "../../../../models/GlobalCv";
-import { scoreTone } from "../../../../models/TailoredCv";
+import { sortedParts, weakSections } from "../../../../models/scores";
+import { cvLanguageOf } from "../../../../models/translation";
 import { deleteGlobalCvAsync } from "../../../../usecases/delete-global-cv/DeleteGlobalCvAsync";
 import { useGetMyGlobalCvQuery } from "../../../api/cvsApi";
 import { cvsLocalStorage } from "../../../storage/cvsLocalStorage";
 import { cvsErrorMessage } from "../../cvsErrorMessage";
+import { useGlobalCvScore } from "../../score/useGlobalCvScore";
 import { useUpdateTailoredCvs } from "../../update-tailored-cvs/useUpdateTailoredCvs";
 
 /** Le message « CV global enregistré » reste 4 s. */
@@ -27,7 +28,7 @@ const SAVED_NOTICE_MS = 4000;
 
 /**
  * E08 (UC-035, UC-037) : le CV global enregistré, lu simplement, avec son
- * aperçu et son score ; Modifier et Supprimer juste à côté.
+ * aperçu, sa note et ce qui est à reprendre (UC-095) ; Modifier et Supprimer juste à côté.
  */
 export function useCvOverview(initial: GlobalCv) {
   // 1. Paramètres et outils
@@ -40,6 +41,7 @@ export function useCvOverview(initial: GlobalCv) {
   const query = useGetMyGlobalCvQuery();
   const cv = query.data ?? initial;
   const paper = useCvPaperSettings();
+  const score = useGlobalCvScore(true);
 
   // 3. État local
   const [justSaved] = useState(
@@ -83,18 +85,31 @@ export function useCvOverview(initial: GlobalCv) {
   // 5. Navigation vers l'éditeur : une section à ouvrir, ou une amélioration (UC-047).
   const improveIn = (sections: ImprovableSection[]) =>
     void navigate(candidatePaths.cvEdit, { state: { improve: sections } });
-  const editIn = (section: CvSection) =>
-    void navigate(candidatePaths.cvEdit, { state: { open: [section] } });
+  const editIn = (...sections: CvSection[]) =>
+    void navigate(candidatePaths.cvEdit, { state: { open: sections } });
+  const toFix = weakSections(score.weaknesses);
 
   // 7. Contrat rendu à la vue
   return {
     document: cv.document,
     fullName: cv.document.identity.fullName,
     headline: cv.document.identity.headline,
+    language: cvLanguageOf(cv.document),
     savedOn: formatDate(cv.updatedAt, { dateStyle: "short" }),
-    score: cv.score,
-    isRescoring: query.isFetching,
-    scoreTone: scoreTone(cv.score.value),
+    score: { ...score, value: score.value ?? null },
+    parts: sortedParts(score.parts),
+    /** R13 : chaque ligne signalée ouvre le bon endroit de l'éditeur. */
+    weaknesses: score.weaknesses.map((weakness, index) => ({
+      key: `${weakness.code}:${index}`,
+      code: weakness.code,
+      text: weakness.text,
+      open: () =>
+        weakness.section
+          ? editIn(weakness.section)
+          : void navigate(candidatePaths.cvEdit),
+    })),
+    /** « Corriger mon CV » ouvre toutes les sections signalées. */
+    fix: score.weaknesses.length > 0 ? () => editIn(...toFix) : null,
     rows: cvOverviewRows(cv.document).map((row) => ({
       ...row,
       open: () => editIn(row.section),
@@ -107,22 +122,6 @@ export function useCvOverview(initial: GlobalCv) {
     improve: offer
       ? { credits: offer.credits, start: () => improveIn(offer.sections) }
       : null,
-    /** Le bouton « Conseils » à côté du score, tant que le CV n'est pas à 100. */
-    advice: needsAdvice(cv.score)
-      ? scoreAdvice(cv.score, cv.document).map((advice) => {
-          const { editSection, improve } = advice;
-          return {
-            tip: advice.tip,
-            edit: editSection ? () => editIn(editSection) : null,
-            improve: improve
-              ? {
-                  credits: improve.credits,
-                  start: () => improveIn([improve.section]),
-                }
-              : null,
-          };
-        })
-      : [],
     remove: {
       isAsking: confirming,
       ask: () => {

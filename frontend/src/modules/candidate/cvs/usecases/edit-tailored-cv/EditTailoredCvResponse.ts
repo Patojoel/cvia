@@ -1,6 +1,5 @@
-/** La nouvelle version et le score recalculé sur l'offre. */
+/** La nouvelle version ; le score se redemande ensuite (UC-094). */
 export interface EditTailoredCvResponse {
   tailoredCvId: string;
   version: number;
-  scoreAfter: number;
 }

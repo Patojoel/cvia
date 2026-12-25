@@ -114,6 +114,15 @@ public static class AiJobKinds
     public const string OfferRead = "offer.read";
     public const string CvTailor = "cv.tailor";
     public const string OfferCompare = "offer.compare";
+    public const string CvScoreGlobal = "cv.score_global";
+    public const string CvScoreTailored = "cv.score_tailored";
     public const string CvLetter = "cv.letter";
     public const string CvComposeTailor = "cv.compose_tailor";
+    public const string OffersSearch = "offers.search";
+    public const string CvTranslate = "cv.translate";
+    public const string ApplicationMessage = "application.message";
+    public const string PortfolioDescribe = "portfolio.describe";
+
+    /// <summary>Les tâches qui attendent longtemps un autre service : elles ont leur propre file et ne retardent pas les autres.</summary>
+    public static readonly IReadOnlyList<string> Slow = [OffersSearch];
 }

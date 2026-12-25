@@ -71,21 +71,6 @@ export const offersFrLang = {
   "offers.sheet.language.fr": "Français",
   "offers.sheet.language.en": "Anglais",
 
-  "offers.match.title": "Correspondance avec votre CV",
-  "offers.match.score": "{score} / 100",
-  "offers.match.level.high": "Votre CV répond déjà bien à cette offre.",
-  "offers.match.level.medium":
-    "Votre CV répond en partie à cette offre : le CV adapté mettra en avant ce qui compte.",
-  "offers.match.level.low":
-    "Votre CV répond peu à cette offre pour l'instant : vérifiez la fiche et votre CV global.",
-  "offers.match.present": "Dans votre CV",
-  "offers.match.missing": "Absent de votre CV",
-  "offers.match.missingHint":
-    "Si vous avez cette compétence, ajoutez-la à votre CV global : le score se met à jour.",
-  "offers.match.noGlobalCv":
-    "Créez votre CV global pour voir votre score sur cette offre.",
-  "offers.match.createGlobalCv": "Créer mon CV global",
-
   "offers.tailor.cta": "Générer mon CV",
 
   "offers.errors.JOB_OFFER_NOT_FOUND":
@@ -119,4 +104,6 @@ export const offersFrLang = {
   "offers.errors.TOO_MANY_REQUESTS":
     "Trop d'offres envoyées en peu de temps. Attendez un moment, puis réessayez.",
   "offers.tailor.ctaWithLetter": "Générer le CV et la lettre",
+  "offers.errors.AI_TOO_MANY_REJECTIONS":
+    "Trop de demandes refusées aujourd'hui. Aucun crédit n'a été pris. Réessayez demain.",
 } as const;

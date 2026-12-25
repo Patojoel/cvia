@@ -104,7 +104,6 @@ export const cvsEnLang: Record<keyof typeof cvsFrLang, string> = {
   "cvs.rewrite.edit": "Edit",
   "cvs.rewrite.keepMine": "Keep mine",
   "cvs.global.title": "My global CV",
-  "cvs.global.score": "Quality score: {value} out of 100",
   "cvs.global.scoreFree": "Free · recalculated after each change",
   "cvs.global.reload": "Load the latest version",
   "cvs.global.saving": "Saving…",
@@ -139,14 +138,6 @@ export const cvsEnLang: Record<keyof typeof cvsFrLang, string> = {
   "cvs.tailored.failed.back": "Back to the offer",
   "cvs.tailored.createdOn": "Created on {date}",
   "cvs.tailored.previewLabel": "Tailored CV preview",
-  "cvs.tailored.scoreTitle": "Score on the offer",
-  "cvs.tailored.scoreBefore": "Main CV",
-  "cvs.tailored.scoreAfter": "Tailored CV",
-  "cvs.tailored.gain":
-    "{gain, plural, one {# point gained} other {# points gained}}",
-  "cvs.tailored.missingTitle": "Asked by the offer, missing from your CV",
-  "cvs.tailored.missingHint":
-    "Do you have these skills? Add them to your main CV: nothing is added for you.",
   "cvs.tailored.download": "File",
   "cvs.tailored.downloadPdf": "PDF, to send",
   "cvs.tailored.downloadWord": "Word, to edit",
@@ -169,6 +160,8 @@ export const cvsEnLang: Record<keyof typeof cvsFrLang, string> = {
   "cvs.tailored.card.failed": "Credits returned",
   "cvs.errors.TAILORED_CV_NOT_FOUND":
     "This tailored CV no longer exists. Find your CVs in My CVs.",
+  "cvs.errors.TAILORED_CV_COPIES_LIMIT":
+    "You already have 200 tailored CVs. Delete the ones you no longer need, then try again.",
   "cvs.errors.TAILORED_CV_NOT_READY":
     "This CV is still being prepared. Wait for it to finish, then try again.",
   "cvs.errors.TAILORED_CV_TITLE_INVALID":
@@ -196,7 +189,6 @@ export const cvsEnLang: Record<keyof typeof cvsFrLang, string> = {
   "cvs.overview.delete": "Delete the CV",
   "cvs.overview.openLayout": "Layout and download",
   "cvs.overview.previewLabel": "Preview of your CV",
-  "cvs.overview.tips": "Tips to raise the score",
   "cvs.overview.deleteTitle": "Delete your main CV?",
   "cvs.overview.deleteText":
     "The CV, its photo and its layout will be erased. Credits already spent are not refunded.",
@@ -204,25 +196,6 @@ export const cvsEnLang: Record<keyof typeof cvsFrLang, string> = {
     "Your name, your job and your contact details stay, for your next CV. Creating a new one is free.",
   "cvs.overview.deleteConfirm": "Delete my CV",
   "cvs.overview.deleteCancel": "Cancel",
-  "cvs.tips.COMPLETE_IDENTITY":
-    "Complete your identity: name, target job, city and a way to contact you.",
-  "cvs.tips.ADD_SUMMARY": "Add a 3-line summary at the top of the CV.",
-  "cvs.tips.LENGTHEN_SUMMARY":
-    "Expand your summary: what you can do and what you are looking for.",
-  "cvs.tips.ADD_EXPERIENCE":
-    "Add at least one experience, even an internship or a small job.",
-  "cvs.tips.DETAIL_MISSIONS": "Describe at least two tasks per job.",
-  "cvs.tips.QUANTIFY_ACHIEVEMENT":
-    "Quantify an achievement from your last job.",
-  "cvs.tips.ADD_EDUCATION": "Add your degree or most recent training.",
-  "cvs.tips.ADD_SKILLS": "List at least 5 skills.",
-  "cvs.tips.ADD_LANGUAGE_LEVEL": "State your level in each language.",
-  "cvs.tips.ADD_PROJECT": "Add a project or a volunteering commitment.",
-  "cvs.tips.TAILOR_TO_EACH_OFFER":
-    "Tailor your CV to each offer before applying.",
-  "cvs.tips.PROOFREAD": "Proofread the spelling of company and school names.",
-  "cvs.tips.KEEP_IT_SHORT": "Keep sentences short: recruiters read fast.",
-  "cvs.tips.other": "Read your CV again before sending it.",
   "cvs.import.notEnough":
     "Your balance is too low. Top up your credits, or create your CV for free.",
   "cvs.import.title": "Show us your CV",
@@ -334,11 +307,6 @@ export const cvsEnLang: Record<keyof typeof cvsFrLang, string> = {
   "cvs.improve.rows.projects": "Projects",
   "cvs.improve.rows.volunteering": "Volunteering",
   "cvs.improve.rows.interests": "Interests",
-  "cvs.overview.adviceButton":
-    "{count, plural, one {See # tip} other {See # tips}}",
-  "cvs.overview.adviceText":
-    "Follow these tips to reach 100. Fix opens the right section; it is free.",
-  "cvs.overview.adviceEdit": "Fix",
   "cvs.edit.intro":
     "Tap a section to edit it. The preview follows your typing; nothing changes before Save.",
   "cvs.improve.sectionHint":
@@ -454,7 +422,30 @@ export const cvsEnLang: Record<keyof typeof cvsFrLang, string> = {
   "cvs.tailored.globalHint": "The base of all your CVs",
   "cvs.tailored.listTitle": "Tailored to a job offer",
   "cvs.tailored.badge.generating": "In progress",
+  "cvs.tailored.badge.pending": "Score coming soon",
   "cvs.tailored.badge.failed": "Failed",
   "cvs.tailored.enlarge": "Enlarge the CV preview",
   "cvs.letter.seeCv": "See the CV",
+  "cvs.translation.action.en": "Translate into English",
+  "cvs.translation.action.fr": "Translate into French",
+  "cvs.translation.hint":
+    "You keep this CV: the translation is a new one. Credits are returned if it fails.",
+  "cvs.translation.notEnough":
+    "Balance: {balance, plural, one {# credit} other {# credits}}. You need {cost} to translate.",
+  "cvs.translation.badge.en": "English",
+  "cvs.translation.badge.fr": "French",
+  "cvs.translation.card.en": "In English, {date}",
+  "cvs.translation.card.fr": "In French, {date}",
+  "cvs.translation.ready.en": "Your CV in English",
+  "cvs.translation.ready.fr": "Your CV in French",
+  "cvs.translation.waitHint":
+    "You can leave this screen, it will be in My CVs.",
+  "cvs.translation.failed": "The translation did not go through",
+  "cvs.translation.back": "Back to My CVs",
+  "cvs.errors.CV_ALREADY_IN_LANGUAGE":
+    "This CV is already written in that language. Choose the other one.",
+  "cvs.errors.TAILORED_CV_WITHOUT_OFFER":
+    "This translation is not tied to a job offer. Start from an offer to get a score, a letter or to apply.",
+  "cvs.errors.AI_TOO_MANY_REJECTIONS":
+    "Too many requests were rejected today. No credit was taken. Try again tomorrow.",
 };

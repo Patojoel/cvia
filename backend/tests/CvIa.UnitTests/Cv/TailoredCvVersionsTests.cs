@@ -36,13 +36,13 @@ public sealed class TailoredCvVersionsTests
         var cv = Ready();
         Assert.Equal(TailoredCvVersionReasons.Generated, cv.ContentReason);
 
-        cv.Edit(Tailored with { Summary = "Comptable rigoureuse." }, 75);
-        Assert.Equal((TailoredCvVersionReasons.Edited, 75), (cv.ContentReason, cv.Content!.ScoreAfter));
+        cv.Edit(Tailored with { Summary = "Comptable rigoureuse." });
+        Assert.Equal((TailoredCvVersionReasons.Edited, (int?)null), (cv.ContentReason, cv.Content!.ScoreAfter));
 
-        cv.Revert(Tailored, 70);
+        cv.Revert(Tailored);
         Assert.Equal(TailoredCvVersionReasons.Restored, cv.ContentReason);
 
-        cv.Refresh(Tailored, 70);
+        cv.Refresh(Tailored);
         Assert.Equal(TailoredCvVersionReasons.Updated, cv.ContentReason);
     }
 
@@ -51,7 +51,7 @@ public sealed class TailoredCvVersionsTests
     {
         var cv = TailoredCv.Request(Guid.CreateVersion7(), Guid.CreateVersion7(), Guid.CreateVersion7(), Guid.CreateVersion7(), "Comptable", Now);
 
-        Assert.Throws<TailoredCvNotReady>(() => cv.Edit(Tailored, 70));
+        Assert.Throws<TailoredCvNotReady>(() => cv.Edit(Tailored));
     }
 
     [Fact]

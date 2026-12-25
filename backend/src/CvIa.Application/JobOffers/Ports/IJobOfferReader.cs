@@ -18,8 +18,11 @@ public interface IJobOfferReader
 /// </summary>
 public interface IJobOfferPageFetcher
 {
-    Task<string> FetchText(string url, CancellationToken cancellationToken);
+    Task<JobOfferPage> Fetch(string url, CancellationToken cancellationToken);
 }
+
+/// <summary>Une page lue. <see cref="Url"/> : l'adresse où elle se trouvait vraiment, après les redirections.</summary>
+public sealed record JobOfferPage(string Text, string Url);
 
 /// <summary>Ce que le lecteur lit : le texte de l'annonce, ou son image.</summary>
 public sealed record JobOfferContent(string? Text, byte[]? Image, string? ImageContentType);

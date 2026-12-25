@@ -2,7 +2,6 @@ using System.Text.Json;
 
 using CvIa.Application.Ai.Ports;
 using CvIa.Application.Cv.Commands.SaveOfferComparison;
-using CvIa.Application.Cv.Ports;
 using CvIa.Application.Shared;
 using CvIa.Domain.Ai;
 using CvIa.Domain.Ai.Errors;
@@ -17,8 +16,8 @@ public sealed record OfferCompareInput(Guid OfferId, string Language, string Sou
     public static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 }
 
-/// <summary>UC-068 : fait comparer l'offre au CV global du moment, garde ce qui est prouvé (<see cref="OfferComparisonRules"/>), enregistre.</summary>
-public sealed class OfferCompareExecutor(IGlobalCvRepository cvs, ICvAssistant assistant, IQueryDispatcher queries, ICommandDispatcher commands)
+/// <summary>UC-068, UC-094 : note le CV global du moment sur la grille de l'offre, avec une question pour ce qui manque, puis enregistre.</summary>
+public sealed class OfferCompareExecutor(IGlobalCvRepository cvs, OfferScorer scorer, IQueryDispatcher queries, ICommandDispatcher commands)
     : IAiJobExecutor
 {
     public string Kind => AiJobKinds.OfferCompare;
@@ -26,21 +25,10 @@ public sealed class OfferCompareExecutor(IGlobalCvRepository cvs, ICvAssistant a
     public async Task Run(AiJob job, AiJobInput input, CancellationToken cancellationToken)
     {
         var request = JsonSerializer.Deserialize<OfferCompareInput>(input.Content, OfferCompareInput.Json) ?? throw new AiOutputRejected();
-        var sheet = await TailoredCvScores.SheetOf(queries, job.UserId, request.OfferId, cancellationToken);
+        var sheet = await OfferSheets.SheetOf(queries, job.UserId, request.OfferId, cancellationToken);
         var cv = await cvs.FindOfOwner(job.UserId, cancellationToken) ?? throw new GlobalCvNotFound();
-        var proposals = await assistant.Compare(
-            cv.Document,
-            new CvTailorRequest(sheet.Title, sheet.Company, sheet.Missions, sheet.Skills, sheet.Education, sheet.Experience, request.Language)
-            {
-                CvLanguage = CvLanguages.Of(cv.Document, request.Language),
-            },
-            cancellationToken);
-        var demands = OfferComparisonRules.Keep(proposals, cv.Document);
-        if (demands.Count == 0)
-        {
-            throw new AiOutputRejected();
-        }
-
-        await commands.Send(new SaveOfferComparisonCommand(job.UserId, request.OfferId, job.Id, demands), cancellationToken);
+        var grid = await scorer.GridOf(job.UserId, request.OfferId, sheet, CvLanguages.Of(cv.Document, request.Language), cancellationToken);
+        var score = await scorer.Score(grid, sheet, cv.Document, request.Language, before: null, cancellationToken);
+        await commands.Send(new SaveOfferComparisonCommand(job.UserId, request.OfferId, job.Id, score), cancellationToken);
     }
 }

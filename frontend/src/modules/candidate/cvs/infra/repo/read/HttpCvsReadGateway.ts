@@ -6,6 +6,7 @@ import type { CvChoices, JobChoices } from "../../../models/CvChoices";
 import type { CvDocument } from "../../../models/CvDocument";
 import type { CvImprovement } from "../../../models/cvImprovement";
 import type { CvDraft, GlobalCv } from "../../../models/GlobalCv";
+import type { GlobalCvScore } from "../../../models/scores";
 import { cvsApiRoutes } from "../api-routes/cvs-api-routes";
 import {
   CvsFactory,
@@ -15,6 +16,7 @@ import {
   type CvImportApiDto,
   type CvImprovementApiDto,
   type GlobalCvApiDto,
+  type GlobalCvScoreApiDto,
   type JobChoicesApiDto,
   type JobChoicesApiRequest,
 } from "../factory/CvsFactory";
@@ -26,6 +28,14 @@ export class HttpCvsReadGateway extends HttpProvider implements CvsReadGateway {
       signal,
     });
     return CvsFactory.globalCvFromApi(body);
+  }
+
+  async getMyGlobalCvScore(signal?: AbortSignal): Promise<GlobalCvScore> {
+    const body = await this.getWithResult<GlobalCvScoreApiDto>({
+      url: cvsApiRoutes.myCvScore,
+      signal,
+    });
+    return CvsFactory.globalCvScoreFromApi(body);
   }
 
   async getMyCvDraft(signal?: AbortSignal): Promise<CvDraft> {

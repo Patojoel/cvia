@@ -4,74 +4,45 @@ import {
   useMemo,
   useState,
   type PropsWithChildren,
-  type ReactNode,
 } from "react";
-import localForage from "localforage";
 import { IntlProvider } from "react-intl";
 
 import {
+  createLanguageSwitcher,
   DEFAULT_LOCALE,
-  LOCALE_MESSAGES,
-  getBrowserLocale,
   getLanguageFromLocale,
   getLocaleFromLanguage,
-  isSupportedLocale,
+  loadMessages,
 } from "@/lib/i18n/config/i18n-config";
 import { LocaleContext } from "@/lib/i18n/context/LocaleContext";
-import type { LanguageType, LocaleType } from "@/lib/i18n/type/LanguageType";
+import type { LanguageType } from "@/lib/i18n/type/LanguageType";
 
-const LANGUAGE_STORAGE_KEY = "app-language";
-
-const languageStorage = localForage.createInstance({
-  name: "cv-ia",
-  storeName: "preferences",
-});
+import { saveLanguage, type LoadedLanguage } from "./languageStorage";
 
 interface LanguageProviderProps extends PropsWithChildren {
-  loading?: ReactNode;
+  /** Chargée avant le premier rendu : le visuel de `index.html` reste jusque-là. */
+  initial: LoadedLanguage;
 }
 
-export function LanguageProvider({
-  children,
-  loading = null,
-}: LanguageProviderProps) {
-  const [locale, setLocale] = useState<LocaleType>(getBrowserLocale);
-  const [isInitialized, setIsInitialized] = useState(false);
+export function LanguageProvider({ initial, children }: LanguageProviderProps) {
+  const [{ locale, messages }, setLoaded] = useState(initial);
+  const [switchTo] = useState(() =>
+    createLanguageSwitcher(loadMessages, (next, texts) => {
+      setLoaded({ locale: next, messages: texts });
+      saveLanguage(next);
+    }),
+  );
 
-  // Restaure la langue choisie.
-  useEffect(() => {
-    let isMounted = true;
-
-    languageStorage
-      .getItem<LocaleType>(LANGUAGE_STORAGE_KEY)
-      .then((savedLocale) => {
-        if (isMounted && isSupportedLocale(savedLocale)) setLocale(savedLocale);
-      })
-      .catch((error: unknown) => {
+  const setLanguage = useCallback(
+    (language: LanguageType) => {
+      switchTo(getLocaleFromLanguage(language)).catch((error: unknown) => {
+        // Textes non téléchargés : la langue actuelle reste.
         if (import.meta.env.DEV)
-          console.error("Unable to restore language:", error);
-      })
-      .finally(() => {
-        if (isMounted) setIsInitialized(true);
+          console.error("Unable to load language:", error);
       });
-
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-
-  const setLanguage = useCallback((language: LanguageType) => {
-    const nextLocale = getLocaleFromLanguage(language);
-
-    setLocale(nextLocale);
-
-    languageStorage
-      .setItem(LANGUAGE_STORAGE_KEY, nextLocale)
-      .catch((error: unknown) => {
-        if (import.meta.env.DEV)
-          console.error("Unable to save language:", error);
-      });
-  }, []);
+    },
+    [switchTo],
+  );
 
   // Synchronise le document HTML (lecteurs d'écran, césure).
   useEffect(() => {
@@ -83,16 +54,12 @@ export function LanguageProvider({
     [locale, setLanguage],
   );
 
-  if (!isInitialized) {
-    return <>{loading}</>;
-  }
-
   return (
     <LocaleContext.Provider value={contextValue}>
       <IntlProvider
         locale={locale}
         defaultLocale={DEFAULT_LOCALE}
-        messages={LOCALE_MESSAGES[locale]}
+        messages={messages}
         onError={(error) => {
           if (import.meta.env.DEV) console.error("[React Intl]", error);
         }}

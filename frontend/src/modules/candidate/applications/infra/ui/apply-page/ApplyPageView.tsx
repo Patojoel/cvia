@@ -47,6 +47,7 @@ export function ApplyPageView() {
             draft={page.draft}
             dialCode={page.dialCode}
             tailoredCvId={page.tailoredCvId}
+            writtenForOfferId={page.offerId}
             onSend={page.send}
           />
         </>

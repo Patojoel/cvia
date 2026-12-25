@@ -1,5 +1,6 @@
 import {
   CheckIcon,
+  CopyIcon,
   FileTextIcon,
   MailIcon,
   MessageCircleIcon,
@@ -24,6 +25,7 @@ import { cn } from "@/shared/lib/utils";
 
 import { SEND_CHANNELS, type SendChannel } from "../../../models/Application";
 import { BODY_MAX, SUBJECT_MAX } from "../../../models/ApplicationMessage";
+import { WrittenMessageView } from "../written-message/WrittenMessageView";
 import {
   useMessageComposer,
   type MessageComposerBehavior,
@@ -87,6 +89,14 @@ export function MessageComposerView({
           <Sheet composer={composer} />
           <Envelope composer={composer} />
         </section>
+
+        <CopyMessage composer={composer} />
+        {composer.writing.isOffered && (
+          <WrittenMessageView
+            writing={composer.writing}
+            isEdited={composer.isEdited}
+          />
+        )}
       </div>
 
       {/* Ce qui reste à faire se lit au-dessus des boutons, sans faire défiler la lettre. */}
@@ -99,6 +109,34 @@ export function MessageComposerView({
 }
 
 type Props = { composer: MessageComposerBehavior };
+
+/** Le message copié d'un geste, pour le coller ailleurs. */
+function CopyMessage({ composer }: Props) {
+  const { formatMessage } = useI18n();
+  return (
+    <div className="flex flex-col items-center gap-1">
+      <Button
+        type="button"
+        variant="ghost"
+        className="min-h-11 text-primary"
+        disabled={composer.content.body.trim() === ""}
+        onClick={composer.copyMessage}
+      >
+        <CopyIcon aria-hidden="true" />
+        {formatMessage({ id: "applications.compose.copy" })}
+      </Button>
+      <p aria-live="polite" className="text-center text-sm">
+        {composer.copy &&
+          formatMessage({
+            id:
+              composer.copy === "done"
+                ? "applications.compose.copied"
+                : "applications.compose.copyRefused",
+          })}
+      </p>
+    </div>
+  );
+}
 
 /** La feuille : à qui, l'objet et le message, à corriger sur place. */
 function Sheet({ composer }: Props) {

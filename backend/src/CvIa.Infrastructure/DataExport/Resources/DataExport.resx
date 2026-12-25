@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="ArchiveName" xml:space="preserve"><value>mes-donnees-cv-ia.zip</value></data>
+  <data name="ReadmeName" xml:space="preserve"><value>LISEZ-MOI.txt</value></data>
+  <data name="DataName" xml:space="preserve"><value>mes-donnees.json</value></data>
+  <data name="Readme" xml:space="preserve"><value>Vos données CV IA, le {0}
+
+Ce fichier contient ce que CV IA garde sur votre compte. Gardez-le pour vous : il contient votre numéro et vos CV.
+
+- mes-donnees.json : votre compte, vos CV, vos lettres, vos offres, vos candidatures, vos crédits, vos paiements, vos alertes et votre portfolio. Un tableau vide veut dire que nous ne gardons rien.
+- photos : votre photo de CV et sa retouche, si vous en avez une.
+- portfolio : les images de vos projets.
+
+N'y figurent pas : les codes et les jetons qui protègent votre compte, et l'identité d'autres personnes.
+
+Vos CV en PDF ou en Word se téléchargent dans l'application. Pour effacer vos données, ouvrez votre profil, puis « Supprimer mon compte ».
+</value></data>
+</root>

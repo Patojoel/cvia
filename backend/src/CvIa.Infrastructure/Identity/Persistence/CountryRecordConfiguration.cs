@@ -19,6 +19,7 @@ internal sealed class CountryRecordConfiguration : IEntityTypeConfiguration<Coun
         builder.Property(c => c.OtpChannels).HasColumnType("text[]").IsRequired();
         builder.Property(c => c.DefaultLanguage).HasColumnType("text").IsRequired();
         builder.Property(c => c.IsActive).HasColumnType("boolean");
+        builder.Property(c => c.Version).HasColumnType("integer").IsConcurrencyToken();
 
         // Données de référence (PRD §6) : seul le Cameroun est ouvert, avec le SMS seul.
         builder.HasData(

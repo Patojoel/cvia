@@ -162,6 +162,7 @@ export const AuthFactory = {
       email: dto.email,
       emailVerified: dto.emailVerified,
       hasGoogleSignIn: dto.hasGoogleSignIn,
+      isAdmin: dto.isAdmin,
     };
   },
 };

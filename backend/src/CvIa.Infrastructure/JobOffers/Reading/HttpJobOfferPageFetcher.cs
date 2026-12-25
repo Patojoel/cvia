@@ -21,20 +21,20 @@ internal sealed class HttpJobOfferPageFetcher(IHttpClientFactory clients) : IJob
     private const int MaxRedirects = 5;
     private static readonly TimeSpan TotalTimeout = TimeSpan.FromSeconds(15);
 
-    public async Task<string> FetchText(string url, CancellationToken cancellationToken)
+    public async Task<JobOfferPage> Fetch(string url, CancellationToken cancellationToken)
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeout.CancelAfter(TotalTimeout);
         try
         {
-            var (bytes, mediaType, charset) = await Download(url, timeout.Token);
+            var (bytes, mediaType, charset, page) = await Download(url, timeout.Token);
             var text = mediaType == "application/pdf"
                 ? ReadPdf(bytes)
                 : mediaType == "text/plain"
                     ? Decode(bytes, charset)
                     : PageText.FromHtml(Decode(bytes, charset));
             text = text.Length > JobOfferRules.MaxText ? text[..JobOfferRules.MaxText] : text;
-            return text.Length < JobOfferRules.MinText ? throw new JobOfferLinkUnreadable() : text;
+            return text.Length < JobOfferRules.MinText ? throw new JobOfferLinkUnreadable() : new JobOfferPage(text, page);
         }
         catch (HttpRequestException exception) when (exception.InnerException is AddressRefused)
         {
@@ -47,7 +47,7 @@ internal sealed class HttpJobOfferPageFetcher(IHttpClientFactory clients) : IJob
         }
     }
 
-    private async Task<(byte[] Bytes, string MediaType, string? Charset)> Download(string url, CancellationToken cancellationToken)
+    private async Task<(byte[] Bytes, string MediaType, string? Charset, string Page)> Download(string url, CancellationToken cancellationToken)
     {
         var client = clients.CreateClient(ClientName);
         var current = new Uri(JobOfferLinks.Normalize(url));
@@ -78,7 +78,7 @@ internal sealed class HttpJobOfferPageFetcher(IHttpClientFactory clients) : IJob
             }
 
             var bytes = await ReadAtMost(response.Content, cancellationToken);
-            return (bytes, mediaType, response.Content.Headers.ContentType?.CharSet);
+            return (bytes, mediaType, response.Content.Headers.ContentType?.CharSet, current.AbsoluteUri);
         }
     }
 

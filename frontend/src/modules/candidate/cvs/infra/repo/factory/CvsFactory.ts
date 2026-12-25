@@ -2,12 +2,14 @@ import type { components } from "@/shared/api/openapi";
 
 import type { AiJob, AiJobKind, AiJobStatus } from "../../../models/AiJob";
 import { cleanCvDocument, type CvDocument } from "../../../models/CvDocument";
+import type { CvDraft, GlobalCv } from "../../../models/GlobalCv";
 import {
-  SCORE_TIPS,
-  type CvDraft,
-  type GlobalCv,
-  type ScoreTip,
-} from "../../../models/GlobalCv";
+  QUALITY_PARTS,
+  SCORE_STATUSES,
+  sectionOf,
+  WEAKNESS_CODES,
+  type GlobalCvScore,
+} from "../../../models/scores";
 import {
   IMPROVABLE_SECTIONS,
   type CvImprovement,
@@ -22,6 +24,9 @@ import type { SaveCvDraftCommand } from "../../../usecases/save-cv-draft/SaveCvD
 type Schemas = components["schemas"];
 export type CvDocumentApiDto = Schemas["CvDocument"];
 export type GlobalCvApiDto = Schemas["GlobalCvReadModel"];
+export type GlobalCvScoreApiDto = Schemas["GlobalCvScoreReadModel"];
+export type RequestGlobalCvScoreApiDto =
+  Schemas["RequestGlobalCvScoreResponse"];
 export type CvDraftApiDto = Schemas["CvDraftReadModel"];
 export type CvImportApiDto = Schemas["CvImportReadModel"];
 export type AiJobApiDto = Schemas["AiJobReadModel"];
@@ -80,14 +85,23 @@ export const CvsFactory = {
     document: CvsFactory.documentFromApi(dto.document),
     version: dto.version,
     updatedAt: dto.updatedAt,
-    score: {
-      value: dto.score.value,
-      tips: dto.score.tips.map((tip): ScoreTip =>
-        (SCORE_TIPS as readonly string[]).includes(tip)
-          ? (tip as ScoreTip)
-          : "other",
-      ),
-    },
+  }),
+
+  /** Un statut inconnu : « Score à venir », avec « Réessayer ». */
+  globalCvScoreFromApi: (dto: GlobalCvScoreApiDto): GlobalCvScore => ({
+    status: SCORE_STATUSES.find((status) => status === dto.status) ?? "failed",
+    lastValue: dto.lastValue,
+    value: dto.value,
+    parts: dto.parts.map((part) => ({
+      code: QUALITY_PARTS.find((code) => code === part.code) ?? "other",
+      points: part.points,
+      max: part.max,
+    })),
+    weaknesses: dto.weaknesses.map((weakness) => ({
+      code: WEAKNESS_CODES.find((code) => code === weakness.code) ?? "other",
+      section: sectionOf(weakness.section),
+      text: weakness.text,
+    })),
   }),
 
   draftFromApi: (dto: CvDraftApiDto): CvDraft => ({

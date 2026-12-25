@@ -37,21 +37,32 @@ internal static class RateLimitingExtensions
             limiter.AddPolicy(RateLimitPolicies.PaymentsPerUser, context => PerUser(context, settings.Value.PaymentsPerUserPerHour, TimeSpan.FromHours(1)));
             limiter.AddPolicy(RateLimitPolicies.AiJobsPerUser, context => PerUser(context, settings.Value.AiJobsPerUserPerHour, TimeSpan.FromHours(1)));
             limiter.AddPolicy(RateLimitPolicies.JobOffersPerUser, context => PerUser(context, settings.Value.JobOffersPerUserPerHour, TimeSpan.FromHours(1)));
+            limiter.AddPolicy(RateLimitPolicies.JobSearchesPerUser, context => PerUser(context, settings.Value.JobSearchesPerUserPerHour, TimeSpan.FromHours(1)));
             limiter.AddPolicy(RateLimitPolicies.OfferComparisonsPerUser, context => PerUser(context, settings.Value.OfferComparisonsPerUserPerHour, TimeSpan.FromHours(1)));
+            limiter.AddPolicy(RateLimitPolicies.CvScoresPerUser, context => PerUser(context, settings.Value.CvScoresPerUserPerHour, TimeSpan.FromHours(1)));
             limiter.AddPolicy(RateLimitPolicies.AssistantPerUser, context => PerUser(context, settings.Value.AssistantRequestsPerUserPerHour, TimeSpan.FromHours(1)));
             limiter.AddPolicy(RateLimitPolicies.JobChoicesPerUser, context => PerUser(context, settings.Value.JobChoicesPerUserPerHour, TimeSpan.FromHours(1)));
             limiter.AddPolicy(RateLimitPolicies.DocumentsPerUser, context => PerUser(context, settings.Value.DocumentRequestsPerUserPerHour, TimeSpan.FromHours(1)));
             limiter.AddPolicy(RateLimitPolicies.CvEditsPerUser, context => PerUser(context, settings.Value.CvEditsPerUserPerHour, TimeSpan.FromHours(1)));
             limiter.AddPolicy(RateLimitPolicies.ApplicationsPerUser, context => PerUser(context, settings.Value.ApplicationsPerUserPerHour, TimeSpan.FromHours(1)));
+            limiter.AddPolicy(RateLimitPolicies.DataExportsPerUser, context => PerUser(context, settings.Value.DataExportsPerUserPerHour, TimeSpan.FromHours(1)));
             limiter.AddPolicy(RateLimitPolicies.AdminPerUser, context => PerUser(context, settings.Value.AdminRequestsPerUserPerMinute, TimeSpan.FromMinutes(1)));
             limiter.AddPolicy(RateLimitPolicies.WebhooksPerIp, context =>
                 SlidingPerIp(context, settings.Value.PaymentWebhooksPerIpPerMinute, TimeSpan.FromMinutes(1)));
+            limiter.AddPolicy(RateLimitPolicies.PublicPagesPerIp, context =>
+                SlidingPerIp(context, settings.Value.PublicPagesPerIpPerMinute, TimeSpan.FromMinutes(1)));
+            limiter.AddPolicy(RateLimitPolicies.PublicImagesPerIp, context =>
+                SlidingPerIp(context, settings.Value.PublicImagesPerIpPerMinute, TimeSpan.FromMinutes(1)));
+            limiter.AddPolicy(RateLimitPolicies.PublicFilesPerIp, context =>
+                SlidingPerIp(context, settings.Value.PublicFilesPerIpPerHour, TimeSpan.FromHours(1)));
             limiter.AddPolicy(RateLimitPolicies.Session, context => PerRefreshToken(context, settings.Value.SessionRequestsPerTokenPerMinute));
             // Le filet par IP de la politique « session » : un cookie qui change à chaque appel ne contourne pas le compteur par jeton.
             limiter.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
                 IsSessionRoute(context)
                     ? SlidingPerIp(context, settings.Value.SessionRequestsPerIpPerMinute, TimeSpan.FromMinutes(1))
-                    : RateLimitPartition.GetNoLimiter("none"));
+                    : IsAdminSearch(context)
+                        ? PerUser(context, settings.Value.AdminSearchesPerUserPerMinute, TimeSpan.FromMinutes(1))
+                        : RateLimitPartition.GetNoLimiter("none"));
             limiter.OnRejected = WriteRejection;
         });
 
@@ -80,6 +91,9 @@ internal static class RateLimitingExtensions
 
     private static bool IsSessionRoute(HttpContext context) =>
         context.GetEndpoint()?.Metadata.GetMetadata<EnableRateLimitingAttribute>()?.PolicyName == RateLimitPolicies.Session;
+
+    private static bool IsAdminSearch(HttpContext context) =>
+        context.GetEndpoint()?.Metadata.GetMetadata<AdminSearchRoute>() is not null;
 
     private static RateLimitPartition<string> SlidingPerIp(HttpContext context, int permits, TimeSpan window) =>
         RateLimitPartition.GetSlidingWindowLimiter(ClientKey(context.Connection.RemoteIpAddress), _ => Window(permits, window));
@@ -115,7 +129,7 @@ internal static class RateLimitingExtensions
     private static TimeSpan WindowOf(HttpContext context) =>
         context.GetEndpoint()?.Metadata.GetMetadata<EnableRateLimitingAttribute>()?.PolicyName is RateLimitPolicies.OtpPerIp or RateLimitPolicies.EmailPerUser or RateLimitPolicies.PaymentsPerUser
                 or RateLimitPolicies.AiJobsPerUser or RateLimitPolicies.JobOffersPerUser or RateLimitPolicies.AssistantPerUser or RateLimitPolicies.DocumentsPerUser
-                or RateLimitPolicies.CvEditsPerUser or RateLimitPolicies.ApplicationsPerUser or RateLimitPolicies.OfferComparisonsPerUser or RateLimitPolicies.JobChoicesPerUser
+                or RateLimitPolicies.CvEditsPerUser or RateLimitPolicies.ApplicationsPerUser or RateLimitPolicies.OfferComparisonsPerUser or RateLimitPolicies.CvScoresPerUser or RateLimitPolicies.JobChoicesPerUser or RateLimitPolicies.JobSearchesPerUser or RateLimitPolicies.PublicFilesPerIp or RateLimitPolicies.DataExportsPerUser
             ? TimeSpan.FromHours(1)
             : TimeSpan.FromMinutes(1);
 

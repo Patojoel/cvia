@@ -11,7 +11,7 @@ internal sealed class PaymentMethodRecordConfiguration : IEntityTypeConfiguratio
     public void Configure(EntityTypeBuilder<PaymentMethodRecord> builder)
     {
         builder.ToTable("payment_methods", table =>
-            table.HasCheckConstraint("ck_payment_methods_method", $"method IN ('{PaymentMethodCodes.MtnMomo}', '{PaymentMethodCodes.OrangeMoney}')"));
+            table.HasCheckConstraint("ck_payment_methods_method", $"method IN ({string.Join(", ", PaymentMethodCodes.All.Select(code => $"'{code}'"))})"));
         builder.HasKey(m => new { m.CountryCode, m.Method });
         builder.Property(m => m.CountryCode).HasColumnType("char(2)").ValueGeneratedNever();
         builder.Property(m => m.Method).HasColumnType("text").ValueGeneratedNever();
@@ -23,11 +23,27 @@ internal sealed class PaymentMethodRecordConfiguration : IEntityTypeConfiguratio
         builder.HasIndex(m => new { m.CountryCode, m.Position }).IsUnique().HasDatabaseName("ux_payment_methods_country_position");
         builder.HasOne<BillingCountryRecord>().WithMany().HasForeignKey(m => m.CountryCode).OnDelete(DeleteBehavior.Restrict);
 
-        // Cameroun (décision du user 2026-12-21, UC-023 Q4) : le simulateur, en attendant l'agrégateur réel (Q1).
+        // Cameroun (décision du user 2026-12-21, UC-023 Q4) : payé par Notch Pay (Q1, 2026-12-26).
         builder.HasData(
-            new PaymentMethodRecord { CountryCode = "CM", Method = PaymentMethodCodes.MtnMomo, Provider = "simulator", Position = 1, IsOpen = true },
-            new PaymentMethodRecord { CountryCode = "CM", Method = PaymentMethodCodes.OrangeMoney, Provider = "simulator", Position = 2, IsOpen = true });
+            new PaymentMethodRecord { CountryCode = "CM", Method = PaymentMethodCodes.MtnMomo, Provider = "notchpay", Position = 1, IsOpen = true },
+            new PaymentMethodRecord { CountryCode = "CM", Method = PaymentMethodCodes.OrangeMoney, Provider = "notchpay", Position = 2, IsOpen = true });
+
+        // UC-115 R2 : préparés et fermés, l'admin les ouvre quand Notch Pay les active.
+        builder.HasData(
+            Closed("CI", PaymentMethodCodes.OrangeMoney, 1),
+            Closed("CI", PaymentMethodCodes.MtnMomo, 2),
+            Closed("CI", PaymentMethodCodes.Wave, 3),
+            Closed("CI", PaymentMethodCodes.MoovMoney, 4),
+            Closed("SN", PaymentMethodCodes.OrangeMoney, 1),
+            Closed("SN", PaymentMethodCodes.FreeMoney, 2),
+            Closed("BJ", PaymentMethodCodes.MtnMomo, 1),
+            Closed("BJ", PaymentMethodCodes.MoovMoney, 2),
+            Closed("BF", PaymentMethodCodes.OrangeMoney, 1),
+            Closed("BF", PaymentMethodCodes.MoovMoney, 2));
     }
+
+    private static PaymentMethodRecord Closed(string countryCode, string method, short position) =>
+        new() { CountryCode = countryCode, Method = method, Provider = "notchpay", Position = position, IsOpen = false };
 }
 
 internal sealed class PaymentRecordConfiguration : IEntityTypeConfiguration<PaymentRecord>
@@ -85,7 +101,7 @@ internal sealed class PaymentCollectionRecordConfiguration : IEntityTypeConfigur
     {
         builder.ToTable("payment_collections", table =>
         {
-            table.HasCheckConstraint("ck_payment_collections_method", $"method IN ('{PaymentMethodCodes.MtnMomo}', '{PaymentMethodCodes.OrangeMoney}')");
+            table.HasCheckConstraint("ck_payment_collections_method", $"method IN ({string.Join(", ", PaymentMethodCodes.All.Select(code => $"'{code}'"))})");
             table.HasCheckConstraint("ck_payment_collections_idempotency_key", "idempotency_key ~ '^[A-Za-z0-9_-]{1,64}$'");
         });
         builder.HasKey(c => c.StateId);
@@ -98,6 +114,23 @@ internal sealed class PaymentCollectionRecordConfiguration : IEntityTypeConfigur
         // R7 : une clé par compte.
         builder.HasIndex(c => new { c.UserId, c.IdempotencyKey }).IsUnique().HasDatabaseName("ux_payment_collections_user_key");
         builder.HasOne<PaymentStateRecord>().WithOne().HasForeignKey<PaymentCollectionRecord>(c => c.StateId).OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
+internal sealed class PayerRequestRecordConfiguration : IEntityTypeConfiguration<PayerRequestRecord>
+{
+    public void Configure(EntityTypeBuilder<PayerRequestRecord> builder)
+    {
+        builder.ToTable("payer_requests", table =>
+            table.HasCheckConstraint("ck_payer_requests_fingerprint", "octet_length(payer_fingerprint) = 32"));
+        builder.HasKey(r => r.PaymentId);
+        builder.Property(r => r.PaymentId).HasColumnType("uuid").ValueGeneratedNever();
+        builder.Property(r => r.UserId).HasColumnType("uuid");
+        builder.Property(r => r.PayerFingerprint).HasColumnType("bytea").IsRequired();
+        builder.Property(r => r.RequestedAt).HasColumnType("timestamp with time zone");
+
+        builder.HasIndex(r => new { r.PayerFingerprint, r.RequestedAt }).HasDatabaseName("ix_payer_requests_payer");
+        builder.HasOne<PaymentRecord>().WithOne().HasForeignKey<PayerRequestRecord>(r => r.PaymentId).OnDelete(DeleteBehavior.Cascade);
     }
 }
 
@@ -120,6 +153,9 @@ internal sealed class PaymentLaunchRecordConfiguration : IEntityTypeConfiguratio
 
 internal sealed class PaymentCompletedStepRecordConfiguration : IEntityTypeConfiguration<PaymentCompletedStepRecord>
 {
+    /// <summary>Une seule fin par paiement : la seconde de deux fins simultanées est rejouée (UC-023 R10).</summary>
+    public const string OneEndingPerPayment = "pk_payment_completed_steps";
+
     public const string Confirmed = "confirmed";
     public const string Rejected = "rejected";
 
@@ -131,7 +167,7 @@ internal sealed class PaymentCompletedStepRecordConfiguration : IEntityTypeConfi
             table.HasCheckConstraint("ck_payment_completed_steps_outcome", $"outcome IN ('{Confirmed}', '{Rejected}')");
         });
         // R10 : une seule fin par intention.
-        builder.HasKey(s => s.StateId);
+        builder.HasKey(s => s.StateId).HasName(OneEndingPerPayment);
         builder.Property(s => s.StateId).HasColumnType("uuid").ValueGeneratedNever();
         builder.Property(s => s.UserId).HasColumnType("uuid");
         builder.Property(s => s.PaymentId).HasColumnType("uuid");

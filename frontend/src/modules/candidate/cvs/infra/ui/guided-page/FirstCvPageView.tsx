@@ -1,5 +1,5 @@
+import { ActionError } from "@/components/feedback/ActionError";
 import { PageLoader } from "@/components/feedback/Loaders";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { QueryError } from "@/components/ui/query-error";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
@@ -109,11 +109,7 @@ export function FirstCvPageView() {
         }
       >
         <Question key={page.step} page={page} />
-        {page.errorMessage && (
-          <Alert variant="destructive">
-            <AlertDescription>{page.errorMessage}</AlertDescription>
-          </Alert>
-        )}
+        <ActionError message={page.errorMessage} onRetry={page.retryAction} />
       </FirstCvLayout>
     </FirstCvScreen>
   );

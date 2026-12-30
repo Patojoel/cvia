@@ -32,6 +32,9 @@ public sealed record TailoringContext(
     /// Le CV change de langue : un nom traduit (« Cameroun », « Cameroon ») n'est pas un nom inventé, seule la relecture (UC-069 R5) en juge.
     /// </summary>
     public bool IsTranslated { get; init; }
+
+    /// <summary>UC-108 R5 : les sites que l'offre demande (<see cref="CvLinkSites.AskedBy"/>) ; leurs liens sont montrés.</summary>
+    public IReadOnlyList<string> AskedLinks { get; init; } = [];
 }
 
 /// <summary>

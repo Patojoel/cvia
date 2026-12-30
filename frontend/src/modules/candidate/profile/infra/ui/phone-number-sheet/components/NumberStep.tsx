@@ -1,11 +1,11 @@
-import { RotateCwIcon } from "lucide-react";
 import { useId } from "react";
 
+import { ActionError } from "@/components/feedback/ActionError";
 import { PageLoader } from "@/components/feedback/Loaders";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
   Field,
+  FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
@@ -27,6 +27,7 @@ import {
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { authErrorMessage } from "@/modules/auth/infra/ui/authErrorMessage";
+import { OTP_CHANNEL_LABELS } from "@/modules/auth/models/OtpChannel";
 
 import { useNumberStep, type SentCode } from "./useNumberStep";
 
@@ -34,19 +35,20 @@ import { useNumberStep, type SentCode } from "./useNumberStep";
 export function NumberStep({ onSent }: { onSent: (sent: SentCode) => void }) {
   const { formatMessage } = useI18n();
   const step = useNumberStep(onSent);
-  const ids = { country: useId(), phone: useId(), phoneError: useId() };
+  const ids = {
+    country: useId(),
+    phone: useId(),
+    phoneHint: useId(),
+    phoneError: useId(),
+  };
 
   if (step.countriesFailed) {
     return (
-      <Alert variant="destructive">
-        <AlertDescription className="flex flex-col items-start gap-2">
-          {formatMessage({ id: "auth.phone.countriesError" })}
-          <Button variant="outline" onClick={step.retryCountries}>
-            <RotateCwIcon aria-hidden="true" />
-            {formatMessage({ id: "auth.phone.retry" })}
-          </Button>
-        </AlertDescription>
-      </Alert>
+      <ActionError
+        message={formatMessage({ id: "auth.phone.countriesError" })}
+        onRetry={step.retryCountries}
+        isRetrying={step.isRetryingCountries}
+      />
     );
   }
 
@@ -57,13 +59,10 @@ export function NumberStep({ onSent }: { onSent: (sent: SentCode) => void }) {
 
   return (
     <form noValidate onSubmit={step.submit} className="flex flex-col gap-4">
-      {step.error && (
-        <Alert variant="destructive">
-          <AlertDescription>
-            {authErrorMessage(step.error, formatMessage)}
-          </AlertDescription>
-        </Alert>
-      )}
+      <ActionError
+        message={step.error && authErrorMessage(step.error, formatMessage)}
+        onRetry={step.retry}
+      />
 
       <FieldGroup>
         <Field>
@@ -106,10 +105,21 @@ export function NumberStep({ onSent }: { onSent: (sent: SentCode) => void }) {
               value={step.phone}
               onValueChange={step.setPhone}
               aria-invalid={step.phoneInvalid}
-              aria-describedby={step.phoneInvalid ? ids.phoneError : undefined}
+              aria-describedby={
+                step.phoneInvalid
+                  ? ids.phoneError
+                  : step.whatsappOnly
+                    ? ids.phoneHint
+                    : undefined
+              }
               className="tabular-nums"
             />
           </InputGroup>
+          {step.whatsappOnly && (
+            <FieldDescription id={ids.phoneHint}>
+              {formatMessage({ id: "auth.phone.whatsappHint" })}
+            </FieldDescription>
+          )}
           <FieldError id={ids.phoneError}>
             {step.phoneInvalid
               ? formatMessage({ id: "auth.phone.invalid" })
@@ -126,12 +136,7 @@ export function NumberStep({ onSent }: { onSent: (sent: SentCode) => void }) {
               <TabsList>
                 {step.channels.map((c) => (
                   <TabsTrigger key={c} value={c}>
-                    {formatMessage({
-                      id:
-                        c === "whatsapp"
-                          ? "auth.phone.channelWhatsapp"
-                          : "auth.phone.channelSms",
-                    })}
+                    {formatMessage({ id: OTP_CHANNEL_LABELS[c] })}
                   </TabsTrigger>
                 ))}
               </TabsList>

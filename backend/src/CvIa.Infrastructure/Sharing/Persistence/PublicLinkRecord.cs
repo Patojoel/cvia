@@ -24,11 +24,7 @@ internal sealed class PublicLinkRecordConfiguration : IEntityTypeConfiguration<P
 {
     public void Configure(EntityTypeBuilder<PublicLinkRecord> builder)
     {
-        builder.ToTable("public_links", table =>
-        {
-            table.HasCheckConstraint("ck_public_links_kind", DocumentChecks.In("kind", PublicPageKinds.All));
-            table.HasCheckConstraint("ck_public_links_page", "kind = 'cv' OR tailored_cv_id IS NULL");
-        });
+        builder.ToTable("public_links", table => table.HasCheckConstraint("ck_public_links_kind", DocumentChecks.In("kind", PublicPageKinds.All)));
         builder.HasKey(l => l.Id);
         builder.Property(l => l.Id).HasColumnType("uuid").ValueGeneratedNever();
         builder.Property(l => l.UserId).HasColumnType("uuid");

@@ -1,7 +1,9 @@
 using CvIa.Application.Portfolios.Commands.AddPortfolioImage;
+using CvIa.Application.Portfolios.Commands.SavePortfolioImage;
 using CvIa.Application.Portfolios.Ports;
 using CvIa.Domain.Portfolios;
 using CvIa.Domain.Portfolios.Errors;
+using CvIa.UnitTests.Fakes;
 
 using Microsoft.Extensions.Time.Testing;
 
@@ -27,7 +29,8 @@ public sealed class AddPortfolioImageTests
         await Add(_project.Id, imageId);
 
         Assert.Equal(1, _images.Count);
-        Assert.Equal(imageId, Assert.Single(_portfolio.Projects[0].Images).Id);
+        var image = Assert.Single(_portfolio.Projects[0].Images);
+        Assert.Equal((imageId, 400, 300), (image.Id, image.New!.Width, image.New.Height));
     }
 
     [Fact]
@@ -43,7 +46,7 @@ public sealed class AddPortfolioImageTests
     {
         for (var i = 0; i < PortfolioRules.MaxImages; i++)
         {
-            _portfolio.AddImage(_project.Id, Guid.CreateVersion7(), [1], Now);
+            _portfolio.AddImage(_project.Id, Guid.CreateVersion7(), new PortfolioPicture([1], 400, 300), Now);
         }
 
         await Assert.ThrowsAsync<PortfolioImageLimit>(() => Add(_project.Id, Guid.CreateVersion7()));
@@ -51,18 +54,41 @@ public sealed class AddPortfolioImageTests
         Assert.Equal(0, _images.Count);
     }
 
-    private Task<AddPortfolioImageResponse> Add(Guid projectId, Guid imageId) =>
-        new AddPortfolioImageHandler(new OnePortfolio(_portfolio), _images, new FakeTimeProvider(Now))
+    [Fact]
+    public async Task A_project_filled_while_the_image_was_made_again_keeps_its_five_images()
+    {
+        _images.Meanwhile = () =>
+        {
+            for (var i = 0; i < PortfolioRules.MaxImages; i++)
+            {
+                _portfolio.AddImage(_project.Id, Guid.CreateVersion7(), new PortfolioPicture([1], 400, 300), Now);
+            }
+        };
+
+        await Assert.ThrowsAsync<PortfolioImageLimit>(() => Add(_project.Id, Guid.CreateVersion7()));
+
+        Assert.Equal(PortfolioRules.MaxImages, _portfolio.Projects[0].Images.Count);
+    }
+
+    private Task<AddPortfolioImageResponse> Add(Guid projectId, Guid imageId)
+    {
+        var portfolios = new OnePortfolio(_portfolio);
+        var commands = new HandlersCommandDispatcher().Register(new SavePortfolioImageHandler(portfolios, new FakeTimeProvider(Now)));
+        return new AddPortfolioImageHandler(portfolios, _images, commands)
             .Handle(new AddPortfolioImageCommand(_portfolio.UserId, projectId, imageId, [1, 2, 3]), TestContext.Current.CancellationToken);
+    }
 
     private sealed class CountingImages : IPortfolioImages
     {
         public int Count { get; private set; }
 
-        public Task<byte[]> ToWebP(byte[] content, CancellationToken cancellationToken)
+        public Action? Meanwhile { get; set; }
+
+        public Task<PortfolioPicture> ToWebP(byte[] content, CancellationToken cancellationToken)
         {
             Count++;
-            return Task.FromResult(content);
+            Meanwhile?.Invoke();
+            return Task.FromResult(new PortfolioPicture(content, 400, 300));
         }
     }
 

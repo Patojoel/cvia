@@ -17,3 +17,7 @@ export const canRequestDescription = (title: string, notes: string): boolean =>
 export const descriptionPollingInterval = (
   status: ProjectDescription["status"] | undefined,
 ): number => (status === undefined || status === "writing" ? 2000 : 0);
+
+/** La description a échoué parce que l'assistant était en panne : on peut la redemander. */
+export const canRewriteDescription = (errorCode: string | null): boolean =>
+  [null, "AI_UNAVAILABLE", "AI_FAILED"].includes(errorCode);

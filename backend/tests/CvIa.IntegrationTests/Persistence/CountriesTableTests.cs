@@ -1,4 +1,9 @@
+using CvIa.Infrastructure.Shared.Persistence;
 using CvIa.IntegrationTests.Infrastructure;
+
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 using Npgsql;
 
@@ -14,8 +19,35 @@ public sealed class CountriesTableTests(PostgresFixture postgres)
         var seeded = await Query(connection, "SELECT code FROM countries ORDER BY code");
         var active = await Query(connection, "SELECT code FROM countries WHERE is_active");
 
-        Assert.Equal(["CI", "CM", "GH", "NG", "SN"], seeded);
+        Assert.Equal(["BF", "BJ", "CI", "CM", "GH", "NG", "SN"], seeded);
         Assert.Equal(["CM"], active);
+    }
+
+    [Fact]
+    public async Task UC111_R2_Cameroon_receives_its_codes_by_WhatsApp_only()
+    {
+        await using var connection = await Open();
+
+        var channels = await Query(connection, "SELECT array_to_string(otp_channels, ',') FROM countries WHERE code = 'CM'");
+
+        Assert.Equal(["whatsapp"], channels);
+    }
+
+    [Fact]
+    public async Task UC111_the_WhatsApp_migration_can_be_undone()
+    {
+        var connectionString = await postgres.CreateMigratedDatabase();
+        var options = new DbContextOptionsBuilder<CvIaDbContext>().UseNpgsql(connectionString).UseSnakeCaseNamingConvention().Options;
+        await using var db = new CvIaDbContext(options);
+        var cancellationToken = TestContext.Current.CancellationToken;
+
+        await db.GetService<IMigrator>().MigrateAsync("NotchPayForCameroon", cancellationToken);
+        await using var connection = new NpgsqlConnection(connectionString);
+        await connection.OpenAsync(cancellationToken);
+
+        Assert.Equal(["sms"], await Query(connection, "SELECT array_to_string(otp_channels, ',') FROM countries WHERE code = 'CM'"));
+        await db.Database.MigrateAsync(cancellationToken);
+        Assert.Equal(["whatsapp"], await Query(connection, "SELECT array_to_string(otp_channels, ',') FROM countries WHERE code = 'CM'"));
     }
 
     [Theory]

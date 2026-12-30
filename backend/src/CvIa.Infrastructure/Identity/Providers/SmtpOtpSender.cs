@@ -7,6 +7,7 @@ using CvIa.Domain.Identity.Errors;
 using CvIa.Infrastructure.Identity.Options;
 using CvIa.Infrastructure.Shared.Email;
 
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
 using MimeKit;
@@ -17,7 +18,7 @@ namespace CvIa.Infrastructure.Identity.Providers;
 /// Simule l'envoi du SMS ou du message WhatsApp par un e-mail vers <c>&lt;E164&gt;@sms.cvia.local</c> (Mailpit en local).
 /// Toute panne d'envoi devient <see cref="OtpDeliveryFailed"/>.
 /// </summary>
-internal sealed class SmtpOtpSender(IOptions<SmtpOptions> options) : IOtpSender
+internal sealed class SmtpOtpSender(IOptions<SmtpOptions> options, ILogger<SmtpOtpSender> logger) : IOtpSender
 {
     private static readonly ResourceManager Texts = new("CvIa.Infrastructure.Identity.Resources.OtpMessages", typeof(SmtpOtpSender).Assembly);
 
@@ -26,7 +27,7 @@ internal sealed class SmtpOtpSender(IOptions<SmtpOptions> options) : IOtpSender
         var smtp = options.Value;
         try
         {
-            await SmtpMailer.Send(Build(message, smtp), smtp, cancellationToken);
+            await SmtpMailer.Send(Build(message, smtp), smtp, logger, cancellationToken);
         }
         catch (SmtpMailer.DeliveryFailure)
         {

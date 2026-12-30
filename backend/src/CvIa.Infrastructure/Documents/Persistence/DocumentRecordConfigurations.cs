@@ -95,13 +95,15 @@ internal sealed class DocumentCountryRecordConfiguration : IEntityTypeConfigurat
             new DocumentCountryRecord { CountryCode = "CI", DefaultFormat = CvFormats.AfricaFr },
             new DocumentCountryRecord { CountryCode = "SN", DefaultFormat = CvFormats.AfricaFr },
             new DocumentCountryRecord { CountryCode = "NG", DefaultFormat = CvFormats.AfricaEn },
-            new DocumentCountryRecord { CountryCode = "GH", DefaultFormat = CvFormats.AfricaEn });
+            new DocumentCountryRecord { CountryCode = "GH", DefaultFormat = CvFormats.AfricaEn },
+            new DocumentCountryRecord { CountryCode = "BJ", DefaultFormat = CvFormats.AfricaFr },
+            new DocumentCountryRecord { CountryCode = "BF", DefaultFormat = CvFormats.AfricaFr });
     }
 }
 
 internal sealed class DocumentCountryTemplateRecordConfiguration : IEntityTypeConfiguration<DocumentCountryTemplateRecord>
 {
-    private static readonly string[] Countries = ["CM", "CI", "SN", "NG", "GH"];
+    private static readonly string[] Countries = ["CM", "CI", "SN", "NG", "GH", "BJ", "BF"];
 
     public void Configure(EntityTypeBuilder<DocumentCountryTemplateRecord> builder)
     {

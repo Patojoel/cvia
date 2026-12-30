@@ -9,16 +9,19 @@ public sealed class PortfolioTests
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 25, 9, 0, 0, TimeSpan.Zero);
 
+    private static readonly PortfolioPicture Picture = new([1], 400, 300);
+
     private const string Notes = """
         Site de réservation pour un salon de coiffure à Douala. J'ai dessiné les écrans sur Figma et écrit le site en React.
         Les clients réservent sans téléphoner : 40 réservations le premier mois.
         """;
 
     [Fact]
-    public void UC101_a_portfolio_starts_with_the_general_template_and_takes_up_to_12_projects()
+    public void UC101_UC118_R1_a_portfolio_starts_with_the_template_for_every_job_and_takes_up_to_12_projects()
     {
         var portfolio = Portfolio.Create(Guid.CreateVersion7(), Now);
-        Assert.Equal(PortfolioTemplates.General, portfolio.Template);
+        Assert.Equal(PortfolioTemplates.Mosaique, portfolio.Template);
+        Assert.Null(portfolio.Style);
         for (var i = 0; i < PortfolioRules.MaxProjects; i++)
         {
             portfolio.SaveProject(Project($"Projet {i}"), Now);
@@ -38,8 +41,8 @@ public sealed class PortfolioTests
         var (first, second, image) = (Project("Premier"), Project("Second"), Guid.CreateVersion7());
         portfolio.SaveProject(first, Now);
         portfolio.SaveProject(second, Now);
-        portfolio.AddImage(first.Id, image, [1], Now);
-        portfolio.AddImage(first.Id, image, [1], Now);
+        portfolio.AddImage(first.Id, image, Picture, Now);
+        portfolio.AddImage(first.Id, image, Picture, Now);
 
         portfolio.SaveProject(PortfolioProject.Of(first.Id, "Premier, refait", "", "", []), Now);
 
@@ -58,11 +61,11 @@ public sealed class PortfolioTests
         portfolio.SaveProject(project, Now);
         for (var i = 0; i < PortfolioRules.MaxImages; i++)
         {
-            portfolio.AddImage(project.Id, Guid.CreateVersion7(), [1], Now);
+            portfolio.AddImage(project.Id, Guid.CreateVersion7(), Picture, Now);
         }
 
-        Assert.Throws<PortfolioImageLimit>(() => portfolio.AddImage(project.Id, Guid.CreateVersion7(), [1], Now));
-        Assert.Throws<PortfolioProjectNotFound>(() => portfolio.AddImage(Guid.CreateVersion7(), Guid.CreateVersion7(), [1], Now));
+        Assert.Throws<PortfolioImageLimit>(() => portfolio.AddImage(project.Id, Guid.CreateVersion7(), Picture, Now));
+        Assert.Throws<PortfolioProjectNotFound>(() => portfolio.AddImage(Guid.CreateVersion7(), Guid.CreateVersion7(), Picture, Now));
         Assert.Throws<PortfolioProjectNotFound>(() => portfolio.RemoveProject(Guid.CreateVersion7(), Now));
     }
 
@@ -71,8 +74,8 @@ public sealed class PortfolioTests
     {
         var portfolio = Portfolio.Create(Guid.CreateVersion7(), Now);
 
-        Assert.Throws<PortfolioTemplateUnknown>(() => portfolio.Present("fancy", "", Now));
-        Assert.Throws<PortfolioProjectInvalid>(() => portfolio.Present("designer", new string('a', PortfolioRules.MaxIntro + 1), Now));
+        Assert.Throws<PortfolioTemplateUnknown>(() => portfolio.Present(new PortfolioAppearance("fancy", "soleil", [], "", ""), Now));
+        Assert.Throws<PortfolioProjectInvalid>(() => portfolio.Present(new PortfolioAppearance("studio", "soleil", [], "", new string('a', PortfolioRules.MaxIntro + 1)), Now));
         Assert.Throws<PortfolioProjectInvalid>(() => Project("   "));
     }
 

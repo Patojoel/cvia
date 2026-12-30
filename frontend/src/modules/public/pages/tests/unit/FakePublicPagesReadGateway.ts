@@ -1,3 +1,6 @@
+import { emptyCvDocument } from "@/modules/candidate/cvs/models/CvDocument";
+import { DEFAULT_CV_STYLE } from "@/modules/candidate/documents/models/CvStyle";
+
 import type { PublicPagesReadGateway } from "../../gateway/read/PublicPagesReadGateway";
 import type { PublicPage } from "../../models/PublicPage";
 
@@ -9,20 +12,13 @@ export class FakePublicPagesReadGateway implements PublicPagesReadGateway {
     this.tokens.push(token);
     if (this.failure) throw this.failure;
     return {
-      kind: "portfolio",
       language: "en",
       photoUrl: null,
-      template: "developer",
-      identity: {
-        fullName: "Awa",
-        headline: "Developer",
-        city: "Douala",
-        email: "awa@example.com",
-        phone: "",
-      },
-      intro: "",
-      skills: [],
-      projects: [],
+      document: emptyCvDocument(),
+      template: "classic",
+      format: "africa_fr",
+      style: DEFAULT_CV_STYLE,
+      pdfUrl: "/document.pdf",
     };
   }
 }

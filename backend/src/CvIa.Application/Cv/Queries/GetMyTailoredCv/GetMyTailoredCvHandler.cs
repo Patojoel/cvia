@@ -1,4 +1,5 @@
 using CvIa.Application.Shared;
+using CvIa.Domain.Cv;
 using CvIa.Domain.Cv.Errors;
 
 namespace CvIa.Application.Cv.Queries.GetMyTailoredCv;
@@ -14,6 +15,9 @@ public sealed class GetMyTailoredCvHandler(IMyTailoredCvReader reader) : IQueryH
         return new TailoredCvReadModel(
             row.Id, row.OfferId, row.Title, status, status == "failed" ? row.ErrorCode : null, row.Content?.Document, row.Content?.Language,
             row.Content?.ScoreBefore, row.Content?.ScoreAfter, row.Version, row.CreatedAt,
-            status == "generating" ? row.Progress : null, row.Content?.Source?.Original, row.Content?.Source?.Changes, row.IsTranslation);
+            status == "generating" ? row.Progress : null, row.Content?.Source?.Original, row.Content?.Source?.Changes, row.IsTranslation)
+        {
+            AskedLinks = row is { Content: { } content, Offer: { } offer } ? CvLinkSites.Missing(offer.AskedSites, content.Document.Links) : [],
+        };
     }
 }

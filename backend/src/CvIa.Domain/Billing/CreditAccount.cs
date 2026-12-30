@@ -207,6 +207,32 @@ public sealed class CreditAccount : AggregateRoot
         Complete(reservation, CreditReservationOutcome.Debited, now);
 
     /// <summary>
+    /// UC-112 R2 : la tâche a réussi pour moins que prévu. <paramref name="price"/> crédits sont débités, offerts d'abord comme à la
+    /// réservation ; le reste revient, avec les règles d'un remboursement. Déjà débitée : rien, et <c>false</c>.
+    /// </summary>
+    public bool Debit(
+        CreditReservation reservation, int price, Guid refundEntryId, Guid expiryEntryId, int offeredCapacity, DateTimeOffset now)
+    {
+        ArgumentNullException.ThrowIfNull(reservation);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(price);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(price, reservation.Credits);
+        ArgumentOutOfRangeException.ThrowIfNegative(offeredCapacity);
+        if (!Complete(reservation, CreditReservationOutcome.Debited, now))
+        {
+            return false;
+        }
+
+        if (price < reservation.Credits)
+        {
+            GiveBack(
+                reservation.Id, reservation.Credits - price, Math.Max(0, reservation.OfferedCredits - price),
+                refundEntryId, expiryEntryId, offeredCapacity, now);
+        }
+
+        return true;
+    }
+
+    /// <summary>
     /// UC-025 R4, R5 : la tâche a échoué, les crédits reviennent. La part offerte redevient offerte dans la limite de
     /// <paramref name="offeredCapacity"/> (les crédits des lots offerts encore valides) ; au-delà, son lot a expiré entre-temps : elle expire.
     /// Déjà rendue : rien, et <c>false</c> (R6).
@@ -219,19 +245,24 @@ public sealed class CreditAccount : AggregateRoot
             return false;
         }
 
-        _newEntries.Add(new CreditEntry(refundEntryId, Id, CreditEntryKind.Refund, reservation.Credits, now, ExpiresAt: null, SourceId: reservation.Id));
-        Available += reservation.Credits;
+        GiveBack(reservation.Id, reservation.Credits, reservation.OfferedCredits, refundEntryId, expiryEntryId, offeredCapacity, now);
+        return true;
+    }
 
-        var stillOffered = Math.Min(reservation.OfferedCredits, Math.Max(0, offeredCapacity - Offered));
+    private void GiveBack(
+        Guid reservationId, int credits, int offered, Guid refundEntryId, Guid expiryEntryId, int offeredCapacity, DateTimeOffset now)
+    {
+        _newEntries.Add(new CreditEntry(refundEntryId, Id, CreditEntryKind.Refund, credits, now, ExpiresAt: null, SourceId: reservationId));
+        Available += credits;
+
+        var stillOffered = Math.Min(offered, Math.Max(0, offeredCapacity - Offered));
         Offered += stillOffered;
-        var lapsed = reservation.OfferedCredits - stillOffered;
+        var lapsed = offered - stillOffered;
         if (lapsed > 0)
         {
-            _newEntries.Add(new CreditEntry(expiryEntryId, Id, CreditEntryKind.Expiry, -lapsed, now, ExpiresAt: null, SourceId: reservation.Id));
+            _newEntries.Add(new CreditEntry(expiryEntryId, Id, CreditEntryKind.Expiry, -lapsed, now, ExpiresAt: null, SourceId: reservationId));
             Available -= lapsed;
         }
-
-        return true;
     }
 
     private bool Complete(CreditReservation reservation, CreditReservationOutcome outcome, DateTimeOffset now)

@@ -9,6 +9,7 @@ using CvIa.Infrastructure.Identity.Providers;
 using CvIa.Infrastructure.Shared.Email;
 using CvIa.IntegrationTests.Infrastructure;
 
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 
 namespace CvIa.IntegrationTests.Persistence;
@@ -63,7 +64,7 @@ public sealed class SmtpOtpSenderTests(MailpitFixture mailpit) : IClassFixture<M
     }
 
     [Fact]
-    public async Task A_server_that_never_answers_gives_OtpDeliveryFailed_after_about_five_seconds()
+    public async Task A_server_that_never_answers_gives_OtpDeliveryFailed_after_about_ten_seconds()
     {
         using var silent = new TcpListener(IPAddress.Loopback, 0);
         silent.Start();
@@ -73,7 +74,7 @@ public sealed class SmtpOtpSenderTests(MailpitFixture mailpit) : IClassFixture<M
         await Assert.ThrowsAsync<OtpDeliveryFailed>(() =>
             Sender(port).Send(new OtpMessage(RandomPhone(), OtpChannel.Sms, "123456", UiLanguage.Fr), TestContext.Current.CancellationToken));
 
-        Assert.InRange(DateTime.UtcNow - started, TimeSpan.FromSeconds(4), TimeSpan.FromSeconds(9));
+        Assert.InRange(DateTime.UtcNow - started, TimeSpan.FromSeconds(9), TimeSpan.FromSeconds(14));
     }
 
     [Fact]
@@ -100,7 +101,7 @@ public sealed class SmtpOtpSenderTests(MailpitFixture mailpit) : IClassFixture<M
         Host = mailpit.SmtpHost,
         Port = port,
         From = "CV IA <no-reply@cvia.local>",
-    }));
+    }), NullLogger<SmtpOtpSender>.Instance);
 
     private static PhoneNumber RandomPhone() => PhoneNumber.FromE164($"+237{Random.Shared.NextInt64(600_000_000, 699_999_999)}");
 

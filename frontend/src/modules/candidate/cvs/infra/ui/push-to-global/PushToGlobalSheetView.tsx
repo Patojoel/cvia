@@ -1,6 +1,6 @@
 import { ArrowUpFromLineIcon, XIcon } from "lucide-react";
 
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { ActionError } from "@/components/feedback/ActionError";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -54,11 +54,7 @@ export function PushToGlobalSheetView({
               </li>
             ))}
           </ul>
-          {push.errorMessage && (
-            <Alert variant="destructive">
-              <AlertDescription>{push.errorMessage}</AlertDescription>
-            </Alert>
-          )}
+          <ActionError message={push.errorMessage} onRetry={push.retryAction} />
           <Button
             pendingLabel={push.saving && formatMessage({ id: "loading.save" })}
             size="lg"

@@ -24,8 +24,7 @@ export const tailoringEnLang = {
     "Written with the CV, for {cost, plural, one {# more credit} other {# more credits}}.",
   "tailoring.cta.answer":
     "{count, plural, one {Answer # question} other {Answer # questions}}",
-  "tailoring.cta.without":
-    "Tailor without answering, {cost, plural, one {# credit} other {# credits}}",
+  "tailoring.cta.without": "Tailor without answering",
   "tailoring.cta.tailor": "Tailor my CV",
   "tailoring.cta.tailorWithLetter": "Tailor, with the letter",
   "tailoring.cta.again": "Tailor again",

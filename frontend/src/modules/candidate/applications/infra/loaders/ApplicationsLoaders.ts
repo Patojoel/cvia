@@ -4,12 +4,12 @@ import type { AppStore } from "@/app/store/create-store";
 
 import { applicationsApi } from "../api/applicationsApi";
 
-/** Le suivi, relu à chaque arrivée : une relance peut être due depuis hier. */
-export const createApplicationsLoader =
+/** Le tableau, relu à chaque arrivée : une tâche a pu finir entre-temps. */
+export const createMyOffersLoader =
   (store: AppStore): LoaderFunction =>
   () => {
     store.dispatch(
-      applicationsApi.util.prefetch("listMyApplications", undefined, {
+      applicationsApi.util.prefetch("listMyOffers", undefined, {
         force: true,
       }),
     );

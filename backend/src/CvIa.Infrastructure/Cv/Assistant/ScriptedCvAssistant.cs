@@ -164,12 +164,12 @@ internal sealed partial class ScriptedCvAssistant : ICvAssistant
                 $"Madame, Monsieur,\n\nJe postule à ce poste : {request.Title}. Mon expérience : {job}. J'assure déjà chaque jour des tâches proches des vôtres.\n\nMon CV est joint. Je suis disponible pour un entretien."));
     }
 
-    /// <summary>UC-094 : une demande essentielle par compétence de l'offre (sinon par mission), les années et le diplôme lus dans la fiche.</summary>
+    /// <summary>UC-094 : une demande essentielle par compétence de l'offre (sinon par mission, sinon son titre), les années et le diplôme lus dans la fiche.</summary>
     public Task<OfferGrid> ReadGrid(CvTailorRequest request, CancellationToken cancellationToken)
     {
-        var asked = request.Skills.Count > 0 ? request.Skills : request.Missions;
+        var asked = request.Skills.Count > 0 ? request.Skills : request.Missions.Count > 0 ? request.Missions : [request.Title];
         var demands = asked.Select(text => text.Trim()).Where(text => text.Length > 0)
-            .Select(text => new GridDemand(Capitalize(text), text, OfferDemandKinds.Skill, IsEssential: true)).ToList();
+            .Select(text => new GridDemand(Capitalize(FewWords(text)), text, OfferDemandKinds.Skill, IsEssential: true)).ToList();
         var years = Digits().Match(request.Experience) is { Success: true } digits ? int.Parse(digits.Value, CultureInfo.InvariantCulture) : 0;
         return Task.FromResult(new OfferGrid(demands, years, LevelOf(request.Education), ""));
     }
@@ -220,7 +220,7 @@ internal sealed partial class ScriptedCvAssistant : ICvAssistant
 
     /// <summary>UC-096, déterministe : le même métier est très proche, une compétence du CV nommée par l'offre est proche, le reste est éloigné.</summary>
     public Task<IReadOnlyList<OfferFitVerdict>> RankOffers(
-        CvDocument cv, IReadOnlyList<OfferBrief> offers, string language, CancellationToken cancellationToken)
+        CvDocument cv, IReadOnlyList<OfferBrief> offers, string language, string countryCode, CancellationToken cancellationToken)
     {
         IReadOnlyList<OfferFitVerdict> verdicts = offers.Select((offer, index) =>
         {
@@ -267,6 +267,9 @@ internal sealed partial class ScriptedCvAssistant : ICvAssistant
                 .ToList();
         return Task.FromResult(lines);
     }
+
+    // Un libellé tient en six mots (OfferGridRules).
+    private static string FewWords(string text) => string.Join(' ', text.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(6));
 
     // Une forme différente sans toucher au sens : le point final est ajouté, ou retiré s'il y est déjà.
     private static string Reshaped(string text)

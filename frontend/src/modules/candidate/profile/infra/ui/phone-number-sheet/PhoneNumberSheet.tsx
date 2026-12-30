@@ -16,6 +16,8 @@ import type { SentCode } from "./components/useNumberStep";
 interface PhoneNumberSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** Une phrase de plus sous le titre (ex. la condition des crédits offerts). */
+  note?: string;
 }
 
 /**
@@ -26,6 +28,7 @@ interface PhoneNumberSheetProps {
 export function PhoneNumberSheet({
   open,
   onOpenChange,
+  note,
 }: PhoneNumberSheetProps) {
   const { formatMessage } = useI18n();
   const [sent, setSent] = useState<SentCode | null>(null);
@@ -42,6 +45,7 @@ export function PhoneNumberSheet({
           {!sent && (
             <SheetDescription>
               {formatMessage({ id: "pages.profile.phoneSheet.description" })}
+              {note && ` ${note}`}
             </SheetDescription>
           )}
         </SheetHeader>

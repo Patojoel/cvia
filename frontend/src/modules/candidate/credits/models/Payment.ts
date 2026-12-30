@@ -1,9 +1,11 @@
+import { nationalDigits } from "@/modules/auth/models/phoneNumber";
 import type { ErrorState } from "@/shared/errors/getErrorState";
 
-import type { CreditPack } from "./CreditPack";
+import { isTopUpOpen, type CreditPack, type CreditPacks } from "./CreditPack";
 
 /** Moyen de paiement Mobile Money ; `other` pour un code que ce front ne connaît pas encore. */
-export type PaymentMethodCode = "mtn_momo" | "orange_money" | "other";
+export type PaymentMethodCode =
+  "mtn_momo" | "orange_money" | "moov_money" | "wave" | "free_money" | "other";
 
 /**
  * Statut déduit par l'API (UC-023 R11) : `pending` pendant 10 minutes, puis
@@ -42,6 +44,13 @@ export const usableMethods = (
   methods: readonly PaymentMethodCode[],
 ): PaymentMethodCode[] => methods.filter((method) => method !== "other");
 
+/** Les opérateurs avec lesquels recharger : aucun tant que la recharge est fermée dans le pays (UC-022 R6). */
+export const topUpMethods = (
+  packs: CreditPacks | undefined,
+  methods: readonly PaymentMethodCode[] | undefined,
+): PaymentMethodCode[] =>
+  packs && methods && isTopUpOpen(packs) ? usableMethods(methods) : [];
+
 /**
  * R5 : le numéro payeur prérempli avec celui du compte, sans l'indicatif.
  * Un compte sans numéro, ou d'un autre indicatif, commence vide.
@@ -59,3 +68,10 @@ export const payerNumberFrom = (
  */
 export const isPaymentAttemptSpent = (error: ErrorState): boolean =>
   error.code === "PAYMENT_UNAVAILABLE";
+
+/**
+ * UC-023 R7 : une même clé rend le premier paiement, parti vers le premier
+ * numéro. Corriger le numéro après une coupure est donc une autre demande.
+ */
+export const isAnotherPayer = (before: string, after: string): boolean =>
+  nationalDigits(before) !== nationalDigits(after);

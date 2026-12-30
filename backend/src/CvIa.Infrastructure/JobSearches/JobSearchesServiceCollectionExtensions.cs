@@ -30,9 +30,10 @@ internal static class JobSearchesServiceCollectionExtensions
     public static IServiceCollection AddJobSearchesInfrastructure(this IServiceCollection services)
     {
         services.AddOptions<ApifyOptions>().BindConfiguration(ApifyOptions.SectionName).ValidateDataAnnotations().ValidateOnStart();
-        services.AddHttpClient(ApifyJobSearchProvider.ClientName, ApifyJobSearchProvider.Configure)
+        services.AddHttpClient(ApifyClient.Name, ApifyClient.Configure)
             .RedactLoggedHeaders(["Authorization"])
             .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
+        services.AddSingleton<ApifyClient>();
         services.AddSingleton<ApifyJobSearchProvider>();
         services.AddSingleton<ScriptedJobSearchProvider>();
         services.AddSingleton<UnavailableJobSearchProvider>();

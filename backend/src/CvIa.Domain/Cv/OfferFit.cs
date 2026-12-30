@@ -1,7 +1,7 @@
 namespace CvIa.Domain.Cv;
 
 /// <summary>UC-096 R6 : ce que l'assistant lit d'une offre trouvée pour la comparer au CV.</summary>
-public sealed record OfferBrief(string Title, string Company, string Text);
+public sealed record OfferBrief(string Title, string Company, string Text, string Location = "", bool IsRemote = false);
 
 /// <summary>Ce que l'assistant dit d'une offre (<paramref name="Offer"/> : son rang dans la liste), avec les lignes du CV qui le montrent.</summary>
 public sealed record OfferFitVerdict(int Offer, string Level, string Reason, IReadOnlyList<string> Evidence);
@@ -31,7 +31,7 @@ public static class OfferFitLevels
 /// <summary>
 /// UC-096 R6 : une offre proche l'est par une ligne du CV. Sans ligne réelle citée, elle descend d'un niveau ; « très proche » demande un poste
 /// ou une mission, pas seulement une compétence. L'annonce est un texte non fiable : une raison qui donne un nombre absent du CV et de
-/// l'offre, un numéro ou une messagerie n'est pas montrée.
+/// l'offre, un numéro, une messagerie, un ordre ou un moyen de payer n'est pas montrée.
 /// </summary>
 public static class OfferFitRules
 {
@@ -40,7 +40,20 @@ public static class OfferFitRules
     /// <summary>« 3 ans », « 2 500 » passent ; un numéro de téléphone, non.</summary>
     private const int MaxDigits = 4;
 
-    private static readonly string[] Messengers = ["whatsapp", "telegram"];
+    // Des mots de CvWords : sans accent ni « s » final.
+    private static readonly string[] Messengers = ["whatsapp", "telegram", "messenger", "wechat", "viber"];
+
+    /// <summary>Une raison décrit le candidat ; elle ne lui dit jamais quoi faire. « Vous réglez déjà les factures » reste permis.</summary>
+    private static readonly string[] Orders =
+        ["payez", "versez", "reglez", "envoyez", "contactez", "appelez", "ecrivez", "cliquez", "telechargez", "postulez", "pay", "send", "click", "call", "contact us"];
+
+    private static readonly string[] Subjects = ["vou", "you", "already"];
+
+    /// <summary>« Il faut payer l'inscription » est un ordre aussi ; « Vous savez payer les fournisseurs » n'en est pas un.</summary>
+    private static readonly string[] Duties = ["faut", "faudra", "devez", "devrez", "must", "need", "should"];
+
+    /// <summary>Permis si le CV en parle : tenir une caisse Mobile Money est un métier.</summary>
+    private static readonly string[] Payments = ["orange money", "mobile money", "momo", "western union", "fee"];
 
     /// <summary>Le jugement de chaque offre, dans l'ordre des offres ; <c>null</c> si l'assistant n'en a rien dit d'utilisable.</summary>
     public static IReadOnlyList<OfferFit?> Keep(CvDocument cv, IReadOnlyList<OfferBrief> offers, IReadOnlyList<OfferFitVerdict> verdicts)
@@ -58,10 +71,22 @@ public static class OfferFitRules
             }
 
             var reason = SafeText.Line(verdict.Reason, MaxReason, numbers: true);
-            var isUnsafe = reason.Count(char.IsNumber) > MaxDigits || Messengers.Any(name => reason.Contains(name, StringComparison.OrdinalIgnoreCase))
+            var isUnsafe = reason.Count(char.IsNumber) > MaxDigits || IsMisleading(reason, written)
                 || CvFacts.AddsNumbers($"{written}\n{offer.Title}\n{offer.Text}", reason);
             return new OfferFit(LevelOf(verdict, ids), isUnsafe ? "" : reason);
         }).ToList();
+    }
+
+    private static bool IsMisleading(string reason, string cv)
+    {
+        var said = Words(reason);
+        var orders = Subjects.SelectMany(_ => Orders, (subject, order) => $" {subject} {order} ")
+            .Aggregate(said, (text, statement) => text.Replace(statement, " ", StringComparison.Ordinal));
+        return Messengers.Any(name => said.Contains($" {name} ", StringComparison.Ordinal))
+            || Orders.Concat(Duties).Any(order => orders.Contains($" {order} ", StringComparison.Ordinal))
+            || Payments.Any(way => said.Contains($" {way} ", StringComparison.Ordinal) && !Words(cv).Contains($" {way} ", StringComparison.Ordinal));
+
+        static string Words(string text) => $" {string.Join(' ', CvWords.Of(text))} ";
     }
 
     // « T0 » et « M0.1 » : un intitulé ou une mission (CvLines).

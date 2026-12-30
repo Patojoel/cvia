@@ -3,8 +3,7 @@ export const jobSearchesFrLang = {
   "crumb.findOffers": "Trouver des offres",
 
   "jobSearches.card.title": "Trouver des offres pour moi",
-  "jobSearches.card.body":
-    "Selon votre CV, pour {cost, plural, one {# crédit} other {# crédits}}",
+  "jobSearches.card.body": "{count} offres pour {price}, d'après votre CV",
   "jobSearches.newOffer.haveOne": "Vous avez déjà une offre",
 
   "jobSearches.recent.heading": "Vos recherches",
@@ -12,7 +11,7 @@ export const jobSearchesFrLang = {
   "jobSearches.recent.searching": "On cherche encore",
   "jobSearches.recent.ready":
     "{count, plural, one {# offre} other {# offres}}, {when}",
-  "jobSearches.recent.none": "Aucune offre, crédits rendus",
+  "jobSearches.recent.none": "Rien de nouveau, crédits rendus",
   "jobSearches.recent.failed": "Recherche interrompue, crédits rendus",
   "jobSearches.recent.more":
     "Voir {count, plural, one {la # autre} other {les # autres}}",
@@ -23,19 +22,17 @@ export const jobSearchesFrLang = {
   "jobSearches.form.whichCv": "Quel CV adapté ?",
   "jobSearches.form.noTailoredCv":
     "Vous n'avez pas encore de CV adapté prêt. Cherchez avec votre CV global.",
-  "jobSearches.form.job": "Quel métier ?",
+  "jobSearches.form.job": "Métier",
   "jobSearches.form.otherJob": "Un autre métier ? Écrivez-le ici",
   "jobSearches.form.jobExample": "Par exemple : gestionnaire de stock",
   "jobSearches.form.where": "Où ?",
-  "jobSearches.form.otherTown": "Une autre ville ? Écrivez-la ici",
+  "jobSearches.form.otherTown": "Votre ville n'est pas là ? Écrivez-la ici",
   "jobSearches.form.townExample": "Par exemple : Bafoussam",
   "jobSearches.form.wholeCountry":
     "{code, select, CI {Toute la {country}} other {Tout le {country}}}",
   "jobSearches.form.privacy":
-    "Le métier et la ville sont envoyés à un service de recherche externe, jamais votre nom ni votre CV.",
-  "jobSearches.form.submit":
-    "Chercher, {cost, plural, one {# crédit} other {# crédits}}",
-  "jobSearches.form.refund": "Aucune offre trouvée : crédits rendus",
+    "Seuls le métier, le lieu et vos critères sont envoyés à un service de recherche externe, jamais votre nom ni votre CV.",
+  "jobSearches.form.submit": "Chercher",
   "jobSearches.form.missing":
     "Il vous manque {count, plural, one {# crédit} other {# crédits}} pour chercher.",
   "jobSearches.form.noCv":
@@ -46,7 +43,7 @@ export const jobSearchesFrLang = {
   "jobSearches.form.pasteOffer": "Ajouter une offre",
 
   "jobSearches.place.town": "à {town}",
-  "jobSearches.place.country": "dans tout le pays",
+  "jobSearches.place.country": "dans tout le pays ({country})",
   "jobSearches.searching.title": "On cherche des offres {ofJob} {place}",
   "jobSearches.searching.body":
     "Une minute au plus. Vous pouvez quitter cet écran, les offres vous attendront.",
@@ -74,17 +71,15 @@ export const jobSearchesFrLang = {
   "jobSearches.shortOffer.continue": "Continuer quand même",
   "jobSearches.seeAd": "Voir l'annonce",
 
-  "jobSearches.none.title": "Aucune offre {ofJob} {place} en ce moment",
+  "jobSearches.none.title": "Aucune nouvelle offre {ofJob} {place}",
   "jobSearches.failed.title": "La recherche n'a pas abouti",
   "jobSearches.refunded":
     "{cost, plural, one {Votre # crédit est rendu.} other {Vos # crédits sont rendus.}}",
   "jobSearches.remaining": "Il vous en reste {balance}.",
-  "jobSearches.relaunch":
-    "{label}, {cost, plural, one {# crédit} other {# crédits}}",
   "jobSearches.changeJob": "Changer de métier",
 
   "jobSearches.errors.JOB_SEARCH_INVALID":
-    "Écrivez un métier et une ville avec des mots simples, sans numéro ni adresse.",
+    "Écrivez un métier et une ville avec des mots simples, sans numéro ni adresse. Les dates remontent à 2 mois au plus.",
   "jobSearches.errors.JOB_SEARCH_DAILY_LIMIT":
     "Vous avez fait 10 recherches aujourd'hui. Revenez demain.",
   "jobSearches.errors.JOB_SEARCH_UNAVAILABLE":
@@ -102,11 +97,64 @@ export const jobSearchesFrLang = {
   "jobSearches.errors.TOO_MANY_REQUESTS":
     "Trop de demandes en peu de temps. Attendez un moment, puis réessayez.",
   "jobSearches.errors.JOB_SEARCH_MONTHLY_LIMIT":
-    "Vous avez fait 30 recherches en 30 jours. Réessayez dans quelques jours, ou collez une offre trouvée ailleurs.",
+    "Vous avez demandé 300 offres en 30 jours. Réessayez dans quelques jours, ou collez une offre trouvée ailleurs.",
   "jobSearches.errors.JOB_SEARCH_EMPTY_LIMIT":
     "Trois recherches sans résultat aujourd'hui. Essayez un autre métier ou une autre ville demain.",
   "jobSearches.reusedEmpty":
     "C'est la même recherche que tout à l'heure : aucun crédit n'a été pris cette fois.",
   "jobSearches.errors.AI_TOO_MANY_REJECTIONS":
     "Trop de demandes refusées aujourd'hui. Aucun crédit n'a été pris. Réessayez demain.",
+  "jobSearches.recent.titleWide": "{job}, {place}",
+  "jobSearches.recent.remote": "À distance, {detail}",
+  "jobSearches.form.cvJobs": "Les métiers de votre CV",
+  "jobSearches.form.country": "Pays",
+  "jobSearches.form.searchCountry": "Chercher un pays",
+  "jobSearches.form.noCountryFound": "Aucun pays de ce nom.",
+  "jobSearches.form.town": "Ville",
+  "jobSearches.form.allTowns": "Toutes les villes",
+  "jobSearches.form.searchTown": "Chercher une ville",
+  "jobSearches.form.noTownFound":
+    "Aucune ville de ce nom. Écrivez-la ci-dessous.",
+  "jobSearches.form.noCityList":
+    "La liste des villes ne s'est pas chargée. Écrivez votre ville ci-dessous.",
+  "jobSearches.form.citiesSource": "Villes : GeoNames",
+  "jobSearches.form.useTown": "Choisir cette ville",
+  "jobSearches.form.remote": "À distance",
+  "jobSearches.form.remoteHint": "Seulement des offres en télétravail",
+  "jobSearches.form.howMany": "Combien d'offres ?",
+  "jobSearches.form.offers": "{count} offres",
+  "jobSearches.form.payFound": "Vous ne payez que les offres trouvées.",
+  "jobSearches.countries.mine": "Votre pays",
+  "jobSearches.countries.centralAfrica": "Afrique centrale",
+  "jobSearches.countries.westAfrica": "Afrique de l'Ouest",
+  "jobSearches.countries.restOfAfrica": "Reste de l'Afrique",
+  "jobSearches.countries.restOfWorld": "Reste du monde",
+  "jobSearches.period.title": "Annonces publiées",
+  "jobSearches.period.today": "Aujourd'hui",
+  "jobSearches.period.week": "7 derniers jours",
+  "jobSearches.period.month": "30 derniers jours",
+  "jobSearches.period.custom": "Dates précises",
+  "jobSearches.period.customHint": "Jour, période ou mois",
+  "jobSearches.period.start": "Du",
+  "jobSearches.period.end": "Au",
+  "jobSearches.period.range": "{from} au {to}",
+  "jobSearches.period.on": "Le {dates}",
+  "jobSearches.period.from": "Du {dates}",
+  "jobSearches.period.pickDay": "Choisissez un jour",
+  "jobSearches.period.limit": "Les 2 derniers mois au plus.",
+  "calendar.previous": "Mois précédent",
+  "calendar.next": "Mois suivant",
+  "calendar.wholeMonth": "Tout {month}",
+  "jobSearches.place.worldwide": "Partout dans le monde",
+  "jobSearches.place.worldwideIn": "partout dans le monde",
+  "jobSearches.results.lastMonth": "des 30 derniers jours",
+  "jobSearches.results.publishedOn": "publiées le {dates}",
+  "jobSearches.results.publishedFrom": "publiées du {dates}",
+  "jobSearches.results.remoteOnly": "à distance",
+  "jobSearches.results.remote": "À distance",
+  "jobSearches.results.undated": "Date non précisée",
+  "jobSearches.results.partial":
+    "{found, plural, one {# offre trouvée} other {# offres trouvées}} sur {requested} : {taken, plural, one {# crédit pris} other {# crédits pris}}, {refunded, plural, one {# rendu} other {# rendus}}.",
+  "jobSearches.none.body":
+    "Aucune annonce sur cette période, ou seulement des annonces que vous avez déjà.",
 } as const;

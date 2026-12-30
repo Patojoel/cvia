@@ -49,10 +49,10 @@ public sealed class AlertOfferFinder(
             return;
         }
 
-        var briefs = candidates.Select(c => new OfferBrief(c.Posting.Title, c.Posting.Company, c.Posting.Text)).ToList();
+        var briefs = candidates.Select(c => c.Posting.ToBrief()).ToList();
         // UC-082 : hors requête et hors tâche IA, le coût de cet appel est quand même imputé au compte.
         using var caller = callers.For(userId);
-        var fits = await Compare(cv, briefs, me.UiLanguage, cancellationToken);
+        var fits = await Compare(cv, briefs, me, cancellationToken);
         var now = clock.GetUtcNow();
         var compared = candidates
             .Select((candidate, index) => (candidate.AlertId, candidate.Posting, Level: index < fits.Count ? fits[index]?.Level : null))
@@ -95,7 +95,7 @@ public sealed class AlertOfferFinder(
 
     /// <summary>
     /// R3 : la recherche de moins de 3 jours d'un autre compte sert aussi ; au-delà du budget du jour, la dernière connue. Une recherche en
-    /// échec compte comme les autres : le fournisseur a pu la facturer.
+    /// échec compte comme les autres, car le fournisseur a pu la facturer : elle se note donc avant de partir.
     /// </summary>
     private async Task<(IReadOnlyList<JobPosting> Postings, bool IsPaid)> Search(
         JobAlertCriteria criteria, MeReadModel me, bool canPay, CancellationToken cancellationToken)
@@ -111,7 +111,13 @@ public sealed class AlertOfferFinder(
             return (known?.Postings ?? [], false);
         }
 
-        var postings = await Find(query, now, cancellationToken) ?? known?.Postings ?? [];
+        var before = known?.Postings ?? [];
+        await commands.Send(new KeepAlertSearchCommand(new AlertSearch(query.Hash(), before, now)), cancellationToken);
+        if (await Find(query, now, cancellationToken) is not { } postings)
+        {
+            return (before, true);
+        }
+
         await commands.Send(new KeepAlertSearchCommand(new AlertSearch(query.Hash(), postings, now)), cancellationToken);
         return (postings, true);
     }
@@ -120,7 +126,7 @@ public sealed class AlertOfferFinder(
     {
         try
         {
-            return JobPostings.Keep(await provider.Find(query, cancellationToken), DateOnly.FromDateTime(now.UtcDateTime));
+            return JobPostings.Keep(await provider.Find(query, cancellationToken), query, DateOnly.FromDateTime(now.UtcDateTime));
         }
         catch (JobSearchUnavailable)
         {
@@ -129,11 +135,11 @@ public sealed class AlertOfferFinder(
     }
 
     private async Task<IReadOnlyList<OfferFit?>> Compare(
-        CvDocument cv, IReadOnlyList<OfferBrief> briefs, string language, CancellationToken cancellationToken)
+        CvDocument cv, IReadOnlyList<OfferBrief> briefs, MeReadModel me, CancellationToken cancellationToken)
     {
         try
         {
-            return OfferFitRules.Keep(cv, briefs, await assistant.RankOffers(cv, briefs, language, cancellationToken));
+            return OfferFitRules.Keep(cv, briefs, await assistant.RankOffers(cv, briefs, me.UiLanguage, me.CountryCode, cancellationToken));
         }
         catch (DomainError error) when (error is AiUnavailable or AiOutputRejected)
         {

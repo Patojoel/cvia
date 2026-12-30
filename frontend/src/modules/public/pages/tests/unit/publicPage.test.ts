@@ -6,70 +6,19 @@ import UnauthorizedException from "@/shared/exceptions/UnauthorizedException";
 import { createTestStore } from "@/shared/test-utils/createTestStore";
 
 import { publicPagesApi } from "../../infra/api/publicPagesApi";
-import { PublicPagesFactory } from "../../infra/repo/factory/PublicPagesFactory";
+import {
+  PublicPagesFactory,
+  type PublicPageApiDto,
+} from "../../infra/repo/factory/PublicPagesFactory";
 import { isPageGone } from "../../models/PublicPage";
 import { addPrivateMeta } from "../../models/privateMeta";
 import { FakePublicPagesReadGateway } from "./FakePublicPagesReadGateway";
 
-const identity = {
-  fullName: "Awa",
-  headline: "Designer",
-  phone: "",
-  email: "awa@example.com",
-  city: "Douala",
-  birthDate: "",
-  nationality: "",
-  maritalStatus: "",
-};
-
 describe("page publique : conversion", () => {
-  it("compose les adresses des images et de la photo avec le jeton", () => {
-    const page = PublicPagesFactory.fromApi(
-      {
-        kind: "portfolio",
-        language: "fr",
-        hasPhoto: true,
-        cv: null,
-        portfolio: {
-          template: "inconnu",
-          identity,
-          intro: "Bonjour",
-          skills: ["Figma"],
-          projects: [
-            {
-              id: "p1",
-              title: "Logo",
-              role: "",
-              description: "",
-              links: ["https://exemple.com"],
-              imageIds: ["i1"],
-            },
-          ],
-        },
-      },
-      "tok",
-    );
-
-    expect(page?.photoUrl).toMatch(/\/public\/tok\/photo$/);
-    if (page?.kind !== "portfolio") throw new Error("portfolio attendu");
-    expect(page.template).toBe("general");
-    expect(page.projects[0]!.images[0]!.url).toMatch(
-      /\/public\/tok\/images\/i1$/,
-    );
-  });
-
   it("un type de page inconnu n'est pas montré", () => {
+    const page = { kind: "autre", language: "fr", hasPhoto: false };
     expect(
-      PublicPagesFactory.fromApi(
-        {
-          kind: "autre",
-          language: "fr",
-          hasPhoto: false,
-          cv: null,
-          portfolio: null,
-        },
-        "tok",
-      ),
+      PublicPagesFactory.fromApi(page as PublicPageApiDto, "tok"),
     ).toBeNull();
   });
 });
@@ -87,7 +36,7 @@ describe("page publique : lecture sans session", () => {
       publicPagesApi.endpoints.getPublicPage.initiate("tok"),
     );
 
-    expect(result.data?.kind).toBe("portfolio");
+    expect(result.data?.language).toBe("en");
     expect(pages.tokens).toEqual(["tok"]);
     expect(auth.meCalls).toBe(0);
   });

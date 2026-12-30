@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 import { useAppDispatch } from "@/app/store/hooks";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
+import { canRetry } from "@/shared/errors/canRetry";
 import type { ErrorState } from "@/shared/errors/getErrorState";
 import { generateUuid } from "@/shared/utils/generateUuid";
 
@@ -39,10 +40,19 @@ export function useApplicationPage() {
   const [now] = useState(() => new Date());
   const [sheet, setSheet] = useState<"interview" | "delete" | null>(null);
   const [editedNote, setEditedNote] = useState<string | null>(null);
-  const [isNoteSaved, setNoteSaved] = useState(false);
   const [interview, setInterview] = useState({ day: "", time: "" });
   const [pending, setPending] = useState<Pending>(null);
-  const [error, setError] = useState<ErrorState | null>(null);
+  // L'échec d'une action, et laquelle : « Réessayer » la refait.
+  const [failed, setFailed] = useState<{
+    kind: NonNullable<Pending>;
+    error: ErrorState;
+  } | null>(null);
+  const [failedStep, setFailedStep] = useState<{
+    step: ApplicationStepKind;
+    occursAt: string | null;
+  } | null>(null);
+  // La même étape garde son id tant qu'elle n'a pas abouti.
+  const stepIds = useRef(new Map<string, string>());
 
   // 4. Valeurs dérivées
   const instant = interviewInstant(interview.day, interview.time);
@@ -52,34 +62,44 @@ export function useApplicationPage() {
   // 5. Actions
   const start = (kind: NonNullable<Pending>) => {
     setPending(kind);
-    setError(null);
+    setFailed(null);
   };
-  const finish = (refusal: ErrorState | null | undefined) => {
+  const finish = (
+    kind: NonNullable<Pending>,
+    refusal: ErrorState | null | undefined,
+  ) => {
     setPending(null);
-    setError(refusal ?? null);
+    setFailed(refusal ? { kind, error: refusal } : null);
     return !refusal;
   };
 
   const record = async (step: ApplicationStepKind, occursAt: string | null) => {
+    const key = `${step}:${occursAt ?? ""}`;
+    const stepId = stepIds.current.get(key) ?? generateUuid();
+    stepIds.current.set(key, stepId);
+    setFailedStep({ step, occursAt });
     start("step");
     const result = await dispatch(
       recordApplicationStepAsync({
         applicationId,
-        stepId: generateUuid(),
+        stepId,
         step,
         occursAt,
       }),
     );
     const done = finish(
+      "step",
       recordApplicationStepAsync.fulfilled.match(result)
         ? null
         : (result.payload ?? { kind: "unknown" }),
     );
-    if (done) setSheet(null);
+    if (!done) return;
+    stepIds.current.delete(key);
+    setSheet(null);
   };
 
   const openInterview = () => {
-    setError(null);
+    setFailed(null);
     setInterview(interviewFields(application?.interviewAt ?? null));
     setSheet("interview");
   };
@@ -101,23 +121,41 @@ export function useApplicationPage() {
         note,
       }),
     );
-    const done = finish(
+    finish(
+      "note",
       writeApplicationNoteAsync.fulfilled.match(result)
         ? null
         : (result.payload ?? { kind: "unknown" }),
     );
-    if (done) setNoteSaved(true);
   };
 
   const remove = async () => {
     start("delete");
     const result = await dispatch(deleteApplicationAsync({ applicationId }));
     const done = finish(
+      "delete",
       deleteApplicationAsync.fulfilled.match(result)
         ? null
         : (result.payload ?? { kind: "unknown" }),
     );
     if (done) void navigate(candidatePaths.applications, { replace: true });
+  };
+
+  /** Fermer une feuille abandonne son action : son échec ne reste pas. */
+  const closeSheet = () => {
+    setFailed(null);
+    setSheet(null);
+  };
+
+  /** La même action, avec la date et la note à l'écran maintenant. */
+  const actions: Record<NonNullable<Pending>, () => void> = {
+    step: () => {
+      if (!failedStep) return;
+      const { step, occursAt } = failedStep;
+      void record(step, step === "interview" ? instant : occursAt);
+    },
+    note: () => void saveNote(),
+    delete: () => void remove(),
   };
 
   // 7. Contrat rendu à la vue
@@ -177,17 +215,13 @@ export function useApplicationPage() {
     note: {
       value: note,
       max: NOTE_MAX,
-      write: (value: string) => {
-        setEditedNote(value);
-        setNoteSaved(false);
-      },
+      write: (value: string) => setEditedNote(value),
       isChanged: !!application && note.trim() !== application.note,
-      isSaved: isNoteSaved,
       save: () => void saveNote(),
     },
     interviewSheet: {
       isOpen: sheet === "interview",
-      setOpen: (open: boolean) => setSheet(open ? "interview" : null),
+      setOpen: (open: boolean) => (open ? setSheet("interview") : closeSheet()),
       open: openInterview,
       ...interview,
       setDay: (day: string) => setInterview((value) => ({ ...value, day })),
@@ -198,14 +232,18 @@ export function useApplicationPage() {
     deleteSheet: {
       isOpen: sheet === "delete",
       open: () => {
-        setError(null);
+        setFailed(null);
         setSheet("delete");
       },
-      setOpen: (open: boolean) => setSheet(open ? "delete" : null),
+      setOpen: (open: boolean) => (open ? setSheet("delete") : closeSheet()),
       confirm: () => void remove(),
     },
     pending,
-    errorMessage: error ? applicationsErrorMessage(error, formatMessage) : null,
+    errorMessage: failed
+      ? applicationsErrorMessage(failed.error, formatMessage)
+      : null,
+    retryAction:
+      failed && canRetry(failed.error) ? actions[failed.kind] : undefined,
   };
 }
 

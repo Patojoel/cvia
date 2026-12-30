@@ -1,7 +1,7 @@
 import { CheckIcon, MinusIcon } from "lucide-react";
 
+import { ActionError } from "@/components/feedback/ActionError";
 import { PageLoader } from "@/components/feedback/Loaders";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { QueryError } from "@/components/ui/query-error";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
@@ -102,11 +102,7 @@ export function ImportReviewPageView() {
           ))}
         </ul>
       </div>
-      {page.errorMessage && (
-        <Alert variant="destructive">
-          <AlertDescription>{page.errorMessage}</AlertDescription>
-        </Alert>
-      )}
+      <ActionError message={page.errorMessage} onRetry={page.retryAction} />
     </FirstCvScreen>
   );
 }

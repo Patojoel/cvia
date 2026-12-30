@@ -1,18 +1,24 @@
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { ActionError } from "@/components/feedback/ActionError";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
+import { canRetry } from "@/shared/errors/canRetry";
 import type { ErrorState } from "@/shared/errors/getErrorState";
 
 import { adminErrorMessage } from "./adminErrorMessage";
 
 /** Le refus d'une écriture, à côté du bouton qui l'a demandée. */
-export function WriteError({ error }: { error: ErrorState | null }) {
+export function WriteError({
+  error,
+  onRetry,
+}: {
+  error: ErrorState | null;
+  /** La même écriture ; proposée seulement après une panne. */
+  onRetry?: () => void;
+}) {
   const { formatMessage } = useI18n();
-  if (!error) return null;
   return (
-    <Alert variant="destructive" role="alert">
-      <AlertDescription>
-        {adminErrorMessage(error, formatMessage)}
-      </AlertDescription>
-    </Alert>
+    <ActionError
+      message={error && adminErrorMessage(error, formatMessage)}
+      onRetry={canRetry(error) ? onRetry : undefined}
+    />
   );
 }

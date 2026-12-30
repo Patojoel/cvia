@@ -39,12 +39,19 @@ export const JobSearchesFactory = {
   optionsFromApi(dto: JobSearchOptionsApiDto): JobSearchOptions {
     return {
       isOpen: dto.isOpen,
-      credits: dto.credits,
+      prices: dto.prices.map(({ offers, credits }) => ({ offers, credits })),
       hasCv: dto.hasCv,
       countryCode: dto.countryCode,
       jobs: [...dto.jobs],
       towns: [...dto.towns],
     };
+  },
+
+  /** Le fichier des villes d'un pays : un tableau de noms, rien d'autre n'est gardé. */
+  citiesFromApi(body: unknown): string[] {
+    return Array.isArray(body)
+      ? body.filter((name): name is string => typeof name === "string")
+      : [];
   },
 
   offerFromApi(dto: FoundOfferApiDto): FoundOffer {
@@ -53,10 +60,10 @@ export const JobSearchesFactory = {
       title: dto.title,
       company: dto.company,
       location: dto.location,
+      isRemote: dto.isRemote,
       excerpt: dto.excerpt,
       isShort: dto.isShort,
       url: httpsUrl(dto.url),
-      source: dto.source,
       postedOn: dto.postedOn,
       level: OFFER_LEVELS.find((level) => level === dto.level) ?? null,
       reason: dto.reason,
@@ -70,6 +77,12 @@ export const JobSearchesFactory = {
       job: dto.job,
       town: dto.town,
       countryCode: dto.countryCode,
+      isRemote: dto.isRemote,
+      from: dto.from,
+      to: dto.to,
+      requestedOffers: dto.requestedOffers,
+      price: dto.price,
+      refundedCredits: dto.refundedCredits,
       tailoredCvId: dto.tailoredCvId,
       status: statusFromApi(dto.status),
       errorCode: dto.errorCode,
@@ -83,6 +96,8 @@ export const JobSearchesFactory = {
       id: dto.id,
       job: dto.job,
       town: dto.town,
+      countryCode: dto.countryCode,
+      isRemote: dto.isRemote,
       status: statusFromApi(dto.status),
       errorCode: dto.errorCode,
       offerCount: dto.offerCount,
@@ -94,7 +109,13 @@ export const JobSearchesFactory = {
     return {
       id: command.searchId,
       job: command.job.trim(),
+      countryCode: command.countryCode,
       town: command.town.trim(),
+      offers: command.offers,
+      isRemote: command.isRemote,
+      // L'API veut les deux dates ou aucune.
+      from: command.from && command.to ? command.from : null,
+      to: command.from && command.to ? command.to : null,
       language: command.language,
       tailoredCvId: command.tailoredCvId,
     };

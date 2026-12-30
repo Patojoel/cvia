@@ -1,7 +1,6 @@
 import type { FormEvent, ReactNode } from "react";
 
 import { BlockLoader } from "@/components/feedback/Loaders";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
   Field,
@@ -141,7 +140,7 @@ function SettingCard({
 }: {
   form: Pick<
     SettingFormBehavior,
-    "submit" | "canSave" | "saved" | "isSubmitting" | "error"
+    "submit" | "retry" | "canSave" | "isSubmitting" | "error"
   >;
   children: ReactNode;
 }) {
@@ -158,14 +157,7 @@ function SettingCard({
       className="surface flex flex-col gap-3 p-3"
     >
       {children}
-      {form.saved && (
-        <Alert role="status">
-          <AlertDescription>
-            {formatMessage({ id: "admin.saved" })}
-          </AlertDescription>
-        </Alert>
-      )}
-      <WriteError error={form.error} />
+      <WriteError error={form.error} onRetry={form.retry} />
       <Button
         type="submit"
         variant="outline"

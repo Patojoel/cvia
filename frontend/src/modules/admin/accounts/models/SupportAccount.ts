@@ -126,5 +126,10 @@ export const isAiJobKind = (
 
 /** Noms de marque des opérateurs : les mêmes dans les deux langues. */
 export const paymentMethodName = (method: string): string =>
-  ({ mtn_momo: "MTN Mobile Money", orange_money: "Orange Money" })[method] ??
-  method;
+  ({
+    mtn_momo: "MTN Mobile Money",
+    orange_money: "Orange Money",
+    moov_money: "Moov Money",
+    wave: "Wave",
+    free_money: "Free Money",
+  })[method] ?? method;

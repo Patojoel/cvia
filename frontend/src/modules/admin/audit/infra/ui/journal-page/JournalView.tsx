@@ -5,10 +5,7 @@ import { BlockLoader } from "@/components/feedback/Loaders";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { ListGroup } from "@/components/ui/list-group";
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@/components/ui/native-select";
+import { SelectOptions } from "@/components/ui/select";
 import { QueryError } from "@/components/ui/query-error";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
@@ -27,20 +24,18 @@ export function JournalView() {
         <FieldLabel htmlFor="journal-action">
           {formatMessage({ id: "admin.journal.filter" })}
         </FieldLabel>
-        <NativeSelect
+        <SelectOptions<string>
           id="journal-action"
           value={page.action ?? ""}
-          onChange={(event) => page.filter(event.target.value)}
-        >
-          <NativeSelectOption value="">
-            {formatMessage({ id: "admin.journal.all" })}
-          </NativeSelectOption>
-          {AUDIT_ACTIONS.map((action) => (
-            <NativeSelectOption key={action} value={action}>
-              {formatMessage({ id: `admin.action.${action}` })}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
+          onChange={page.filter}
+          options={[
+            { value: "", label: formatMessage({ id: "admin.journal.all" }) },
+            ...AUDIT_ACTIONS.map((action) => ({
+              value: action,
+              label: formatMessage({ id: `admin.action.${action}` }),
+            })),
+          ]}
+        />
       </Field>
 
       {page.isInitialLoading ? (

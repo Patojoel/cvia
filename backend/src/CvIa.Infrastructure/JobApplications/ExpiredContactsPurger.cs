@@ -10,7 +10,7 @@ namespace CvIa.Infrastructure.JobApplications;
 
 /// <summary>
 /// Efface ce qui ne sert plus et peut toucher un tiers : les lectures d'annonces périmées (elles portent le contact d'un recruteur),
-/// les recherches et les offres d'alerte de plus de 30 jours (UC-096, UC-103) et les envois restés sans candidature (ils portent le contact
+/// les recherches de plus de 60 jours (UC-112 R10), les offres d'alerte de plus de 30 jours (UC-103) et les envois restés sans candidature (ils portent le contact
 /// d'un employeur).
 /// </summary>
 internal sealed class ExpiredContactsPurger(IServiceScopeFactory scopes, TimeProvider clock)
@@ -27,6 +27,10 @@ internal sealed class ExpiredContactsPurger(IServiceScopeFactory scopes, TimePro
         await db.JobAlertOffers.Where(o => o.FoundAt < alerts).ExecuteDeleteAsync(cancellationToken);
         await db.AlertSearches.Where(s => s.SearchedAt < alerts).ExecuteDeleteAsync(cancellationToken);
         await db.DailyNotices.Where(n => n.RecordedAt < alerts).ExecuteDeleteAsync(cancellationToken);
+        // Une offre retirée dont il ne reste rien : sa recherche ou son alerte vient d'être effacée.
+        await db.HiddenOffers
+            .Where(h => h.HiddenAt < searches && !db.JobOffers.Any(o => o.Id == h.OfferId))
+            .ExecuteDeleteAsync(cancellationToken);
         await db.JobApplicationSends.Where(s => s.ApplicationId == null).ExecuteDeleteAsync(cancellationToken);
     }
 }

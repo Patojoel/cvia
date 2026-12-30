@@ -4,6 +4,7 @@ import type { ErrorState } from "@/shared/errors/getErrorState";
 import { useCountdown } from "@/shared/hooks/useCountdown";
 
 import { OTP_LENGTH } from "../../../../models/OtpChannel";
+import { canRetryNow } from "../../../../models/retrySend";
 import { displayPhoneNumber } from "../../../../models/phoneNumber";
 import type { AuthFlowBehavior } from "../useAuthFlow";
 
@@ -19,7 +20,10 @@ export function useOtpForm(
   const [code, setCode] = useState("");
   const [pending, setPending] = useState(false);
   const [isResending, setIsResending] = useState(false);
-  const [error, setError] = useState<ErrorState | null>(null);
+  const [failed, setFailed] = useState<{
+    action: "verify" | "resend";
+    error: ErrorState;
+  } | null>(null);
   const [resent, setResent] = useState(false);
   const { remaining, restart } = useCountdown(flow.resendAfterSeconds);
 
@@ -31,12 +35,14 @@ export function useOtpForm(
   const verify = async (value: string) => {
     if (pending || value.length !== OTP_LENGTH) return;
     setPending(true);
-    setError(null);
+    setFailed(null);
     setResent(false);
     const refusal = await flow.verify(value);
     setPending(false);
     if (refusal) {
-      setError(refusal);
+      setFailed({ action: "verify", error: refusal });
+      // Après une panne le code reste, pour le revérifier sans le retaper.
+      if (canRetryNow(refusal)) return;
       setCode("");
       focusFirstSlot();
     }
@@ -45,7 +51,7 @@ export function useOtpForm(
   const resend = async () => {
     if (isResending) return;
     setIsResending(true);
-    setError(null);
+    setFailed(null);
     setResent(false);
     const result = await flow.resend();
     setIsResending(false);
@@ -55,11 +61,13 @@ export function useOtpForm(
       focusFirstSlot();
       restart(result.response.resendAfterSeconds);
     } else {
-      setError(result.error);
+      setFailed({ action: "resend", error: result.error });
       if (result.error.retryAfterSeconds)
         restart(result.error.retryAfterSeconds);
     }
   };
+
+  const error = failed?.error ?? null;
 
   return {
     length: OTP_LENGTH,
@@ -74,6 +82,13 @@ export function useOtpForm(
     pending,
     isResending,
     error,
+    // Un renvoi raté se refait par « Renvoyer le code », après son délai.
+    retry:
+      failed?.action === "verify" &&
+      canRetryNow(failed.error) &&
+      code.length === OTP_LENGTH
+        ? () => void verify(code)
+        : undefined,
     /** « Code renvoyé » ne s'affiche qu'en l'absence d'erreur. */
     resent: resent && !error,
     resendIn: remaining,

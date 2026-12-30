@@ -1,6 +1,7 @@
 import { SearchIcon } from "lucide-react";
 import { useId } from "react";
 
+import { ActionError } from "@/components/feedback/ActionError";
 import { MascotFace } from "@/components/mascot";
 import { InputGroup, InputGroupInput } from "@/components/ui/input-group";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
@@ -33,8 +34,8 @@ export function HomeOfferLink() {
           placeholder={formatMessage({ id: "pages.home.link.placeholder" })}
           value={link.url}
           onValueChange={link.setUrl}
-          aria-invalid={Boolean(link.errorMessage) || undefined}
-          aria-describedby={link.errorMessage ? errorId : undefined}
+          aria-invalid={Boolean(link.problemMessage) || undefined}
+          aria-describedby={link.problemMessage ? errorId : undefined}
         />
         <button
           type="submit"
@@ -49,13 +50,18 @@ export function HomeOfferLink() {
           )}
         </button>
       </InputGroup>
-      {link.errorMessage && (
+      <ActionError
+        message={link.errorMessage}
+        onRetry={link.retry}
+        className="text-left"
+      />
+      {link.problemMessage && (
         <p
           id={errorId}
           role="alert"
           className="rounded-xl bg-card px-3 py-2 text-sm text-destructive md:bg-transparent md:p-0"
         >
-          {link.errorMessage}
+          {link.problemMessage}
         </p>
       )}
     </form>

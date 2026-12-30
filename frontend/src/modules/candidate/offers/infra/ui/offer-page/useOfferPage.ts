@@ -14,6 +14,7 @@ import {
 import { canPasteBlockedOffer } from "../../../models/offerInput";
 import { offersApi, useGetMyJobOfferQuery } from "../../api/offersApi";
 import { offersErrorMessage } from "../offersErrorMessage";
+import { useRetryOfferReading } from "./useRetryOfferReading";
 
 /**
  * E10 : l'offre se relit toutes les 2 s tant qu'elle est lue (le candidat peut
@@ -44,6 +45,9 @@ export function useOfferPage() {
           ? null
           : "text";
 
+  // 6. Actions
+  const reading = useRetryOfferReading(offer);
+
   // 7. Contrat rendu à la vue
   return {
     isLoading: query.isLoading,
@@ -59,6 +63,10 @@ export function useOfferPage() {
             formatMessage,
           )
         : null,
+    // Le renvoi refusé remplace le message de la lecture : un seul à la fois.
+    resendMessage: reading.errorMessage,
+    isResending: reading.pending,
+    retryReading: reading.retry,
     canPaste:
       offer?.status === "failed" &&
       canPasteBlockedOffer(offer.source, offer.errorCode),

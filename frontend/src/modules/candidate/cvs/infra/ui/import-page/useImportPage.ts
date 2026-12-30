@@ -4,6 +4,9 @@ import { useNavigate } from "react-router-dom";
 import { useAppDispatch } from "@/app/store/hooks";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { useGetMyCreditsQuery } from "@/modules/candidate/credits/infra/api/creditsApi";
+import { useCreditPrice } from "@/modules/candidate/credits/infra/ui/credit-price/useCreditPrice";
+import { useWaitingCredits } from "@/modules/candidate/credits/infra/ui/waiting-credits/useWaitingCredits";
+import { canRetry } from "@/shared/errors/canRetry";
 import type { ErrorState } from "@/shared/errors/getErrorState";
 import { generateUuid } from "@/shared/utils/generateUuid";
 
@@ -33,6 +36,8 @@ export function useImportPage() {
 
   // 2. Lectures
   const creditsQuery = useGetMyCreditsQuery();
+  const waiting = useWaitingCredits();
+  const price = useCreditPrice()(CV_IMPORT_COST);
 
   // 3. État local
   const [file, setFile] = useState<File | null>(null);
@@ -76,13 +81,19 @@ export function useImportPage() {
     },
     cost: CV_IMPORT_COST,
     balance,
-    balanceAfter: balanceAfter(balance, CV_IMPORT_COST),
+    /** « 3 crédits offerts », ou « 3 crédits ». */
+    price: price.label,
+    isGift: price.kind === "offered",
+    offeredAfter: balanceAfter(creditsQuery.data?.offered, CV_IMPORT_COST),
+    waiting,
+    isWaitingForNumber: waiting.count > 0 || waiting.arrival === "arriving",
     canAfford: canAfford(balance, CV_IMPORT_COST),
     pending,
     canStart:
       !!file && !problem && !pending && canAfford(balance, CV_IMPORT_COST),
     errorMessage: error ? cvsErrorMessage(error, formatMessage) : null,
     start: () => void start(),
+    retryAction: error && canRetry(error) ? () => void start() : undefined,
   };
 }
 

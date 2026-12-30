@@ -8,7 +8,7 @@ export const authFrLang = {
     "Collez le lien, une capture ou le texte d'une offre : votre CV met en avant ce que le recruteur cherche.",
   "auth.slide3.title": "Payez à l'usage, en Mobile Money",
   "auth.slide3.body":
-    "Pas d'abonnement. 10 crédits offerts à l'inscription, puis rechargez par Mobile Money ou par carte.",
+    "Pas d'abonnement. 5 crédits offerts dès que votre numéro est vérifié, puis rechargez par Mobile Money ou par carte.",
   "auth.carousel.label": "Ce que fait CV IA",
   "auth.carousel.goTo": "Afficher la diapositive {index}",
   "auth.carousel.previous": "Diapositive précédente",
@@ -20,14 +20,14 @@ export const authFrLang = {
   "auth.welcome.start": "Commencer",
   "auth.welcome.skip": "Passer",
   "auth.welcome.next": "Suivant",
-  "auth.welcome.gift": "10 crédits offerts à l'inscription",
+  "auth.welcome.gift": "5 crédits offerts dès que votre numéro est vérifié",
 
   // Étapes
   "auth.steps.label": "Étapes de connexion",
   "auth.steps.phone": "Votre numéro",
   "auth.steps.phoneHint": "Pour vous connecter ou créer votre compte",
   "auth.steps.code": "Le code reçu",
-  "auth.steps.codeHint": "6 chiffres, par SMS ou WhatsApp",
+  "auth.steps.codeHint": "6 chiffres, sur votre téléphone",
   "auth.steps.space": "Votre espace",
   "auth.steps.spaceHint": "Créez votre CV et adaptez-le aux offres",
   "auth.steps.progress": "Étape {current} sur {total}",
@@ -42,6 +42,8 @@ export const authFrLang = {
   "auth.phone.channel": "Recevoir le code par",
   "auth.phone.channelSms": "SMS",
   "auth.phone.channelWhatsapp": "WhatsApp",
+  "auth.phone.whatsappHint":
+    "Le code arrive sur WhatsApp : ce numéro doit y être inscrit.",
   "auth.phone.submit": "Recevoir le code",
   "auth.phone.invalid":
     "Ce numéro ne correspond pas au format du pays choisi. Vérifiez le numéro ou le pays.",
@@ -71,7 +73,6 @@ export const authFrLang = {
   "auth.phone.sending": "Envoi du code…",
   "auth.phone.countriesError":
     "La liste des pays n'a pas pu être chargée. Vérifiez votre connexion, puis réessayez.",
-  "auth.phone.retry": "Réessayer",
   "auth.otp.verifying": "Vérification…",
   "auth.otp.resent": "Un nouveau code vient d'être envoyé.",
 
@@ -81,17 +82,21 @@ export const authFrLang = {
   "auth.errors.PHONE_NUMBER_INVALID":
     "Ce numéro ne correspond pas au format du pays choisi. Vérifiez le numéro ou le pays.",
   "auth.errors.OTP_CHANNEL_UNAVAILABLE":
-    "Ce moyen d'envoi n'est pas disponible dans ce pays. Choisissez le SMS.",
+    "Ce moyen d'envoi n'est plus disponible dans ce pays. Rechargez la page, puis réessayez.",
   "auth.errors.TERMS_NOT_ACCEPTED":
     "Les conditions ont changé. Cochez la case pour accepter la nouvelle version.",
   "auth.errors.OTP_RESEND_TOO_EARLY":
     "Un code vient d'être envoyé. Attendez {seconds} s avant d'en demander un autre.",
+  "auth.wait":
+    "{hours, plural, =0 {{minutes, plural, =0 {quelques minutes} other {# min}}} one {# heure} other {# heures}}",
   "auth.errors.OTP_TOO_MANY_REQUESTS":
-    "Trop de codes demandés pour ce numéro. Réessayez dans {minutes} min.",
+    "Trop de codes demandés pour ce numéro. Réessayez dans {wait}.",
+  "auth.errors.OTP_DAILY_BUDGET_REACHED":
+    "Nous ne pouvons plus envoyer de code pour le moment. Réessayez dans {wait}, ou connectez-vous avec Google.",
   "auth.errors.PHONE_NUMBER_LOCKED":
-    "Trop de codes faux. Ce numéro est bloqué pendant {minutes} min, puis vous pourrez demander un nouveau code.",
+    "Trop de codes faux. Ce numéro est bloqué pendant {wait}, puis vous pourrez demander un nouveau code.",
   "auth.errors.OTP_DELIVERY_FAILED":
-    "Le code n'a pas pu être envoyé. Vérifiez le numéro, puis réessayez dans un instant.",
+    "Le code n'a pas pu être envoyé. Vérifiez que ce numéro est sur WhatsApp, puis réessayez dans un instant.",
   "auth.errors.OTP_INVALID":
     "{remaining, plural, one {Code incorrect. Il vous reste # essai.} other {Code incorrect. Il vous reste # essais.}}",
   "auth.errors.OTP_EXPIRED": "Ce code a expiré. Demandez un nouveau code.",
@@ -108,7 +113,7 @@ export const authFrLang = {
   "auth.errors.GOOGLE_CANCELLED":
     "Connexion Google annulée. Vous pouvez recommencer ou utiliser votre numéro.",
   "auth.errors.TOO_MANY_REQUESTS":
-    "Trop de tentatives depuis ce réseau. Réessayez dans quelques minutes.",
+    "Trop de tentatives depuis ce réseau. Réessayez dans {wait}.",
   "auth.errors.SIGN_IN_CONFLICT":
     "Deux connexions sont arrivées en même temps. Recommencez.",
   "auth.errors.INVALID_REQUEST":
@@ -156,7 +161,6 @@ export const authFrLang = {
   "auth.emailConfirm.failedTitle": "E-mail non confirmé",
   "auth.emailConfirm.missingToken":
     "Ce lien est incomplet. Ouvrez de nouveau le lien reçu par e-mail.",
-  "auth.emailConfirm.retry": "Réessayer",
   "auth.emailConfirm.open": "Ouvrir CV IA",
 
   // Barre du haut

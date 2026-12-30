@@ -9,12 +9,15 @@ import { cn } from "@/shared/lib/utils";
 
 import { candidatePaths } from "../../../../../routes/candidateRoutes";
 import type { CreditPack } from "../../../../models/CreditPack";
+import { PaymentMethodLogos } from "../../payment-method-logo/PaymentMethodLogos";
+import { useTopUpMethods } from "../../top-up/useTopUpMethods";
 import { useCreditPacks } from "./useCreditPacks";
 
 /** UC-022 (E17) : les packs du pays du compte, le prix affiché avant tout achat. */
 export function CreditPacksSection() {
   const { formatMessage } = useI18n();
   const section = useCreditPacks();
+  const topUp = useTopUpMethods();
 
   return (
     <section
@@ -72,6 +75,12 @@ export function CreditPacksSection() {
                 id: "pages.credits.packs.featuredHint",
                 values: { name: section.featuredName },
               })}
+            </p>
+          )}
+          {topUp.isOpen && (
+            <p className="flex flex-wrap items-center justify-center gap-2 pt-2 pb-1 text-[0.8125rem] text-muted-foreground">
+              {formatMessage({ id: "credits.payWith" })}
+              <PaymentMethodLogos methods={topUp.methods} />
             </p>
           )}
         </Busy>

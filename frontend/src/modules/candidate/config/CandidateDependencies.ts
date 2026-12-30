@@ -11,6 +11,7 @@ import type { TailoredCvsReadGateway } from "../cvs/gateway/read/TailoredCvsRead
 import type { TailoredCvsWriteGateway } from "../cvs/gateway/write/TailoredCvsWriteGateway";
 import type { DocumentsReadGateway } from "../documents/gateway/read/DocumentsReadGateway";
 import type { DocumentsWriteGateway } from "../documents/gateway/write/DocumentsWriteGateway";
+import type { CitiesReadGateway } from "../job-searches/gateway/read/CitiesReadGateway";
 import type { JobSearchesReadGateway } from "../job-searches/gateway/read/JobSearchesReadGateway";
 import type { JobSearchesWriteGateway } from "../job-searches/gateway/write/JobSearchesWriteGateway";
 import type { OffersReadGateway } from "../offers/gateway/read/OffersReadGateway";
@@ -47,6 +48,7 @@ export interface CandidateDependencies {
     documentsWriteGateway: DocumentsWriteGateway;
   };
   jobSearches: {
+    citiesReadGateway: CitiesReadGateway;
     jobSearchesReadGateway: JobSearchesReadGateway;
     jobSearchesWriteGateway: JobSearchesWriteGateway;
   };

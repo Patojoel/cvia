@@ -1,10 +1,12 @@
 import { configureStore, createListenerMiddleware } from "@reduxjs/toolkit";
 
 import type { AppDependencies } from "@/app/config/dependencies";
+import type { Announce } from "@/app/store/announce-when";
 import { api } from "@/app/store/api";
 import { registerCacheInvalidations } from "@/app/store/cache-invalidations";
 import type { AppDispatch } from "@/app/store/create-store";
 import type { AppStartListening } from "@/app/store/listener";
+import { registerSuccessAnnouncements } from "@/app/store/success-announcements";
 import { rootReducer } from "@/app/store/root-reducer";
 import {
   FakeAccountsReadGateway,
@@ -20,6 +22,7 @@ import {
   FakeBillingWriteGateway,
 } from "@/modules/admin/billing/tests/unit/FakeBillingGateways";
 import { registerAdminInvalidations } from "@/modules/admin/config/adminCacheInvalidations";
+import { registerAdminSuccesses } from "@/modules/admin/config/adminSuccesses";
 import type { AdminDependencies } from "@/modules/admin/config/AdminDependencies";
 import { FakeMetricsReadGateway } from "@/modules/admin/metrics/tests/unit/FakeMetricsReadGateway";
 import {
@@ -47,6 +50,7 @@ import {
 import { FakeDocumentsReadGateway } from "@/modules/candidate/documents/tests/unit/FakeDocumentsReadGateway";
 import { FakeDocumentsWriteGateway } from "@/modules/candidate/documents/tests/unit/FakeDocumentsWriteGateway";
 import {
+  FakeCitiesReadGateway,
   FakeJobSearchesReadGateway,
   FakeJobSearchesWriteGateway,
 } from "@/modules/candidate/job-searches/tests/unit/FakeJobSearchesGateways";
@@ -63,6 +67,7 @@ import {
 } from "@/modules/candidate/sharing/tests/unit/FakeSharingGateways";
 import type { PublicDependencies } from "@/modules/public/config/PublicDependencies";
 import { FakePublicPagesReadGateway } from "@/modules/public/pages/tests/unit/FakePublicPagesReadGateway";
+import { FakePortfolioSiteReadGateway } from "@/modules/public/portfolio-site/tests/unit/FakePortfolioSiteReadGateway";
 import type { SystemDependencies } from "@/modules/system/config/SystemDependencies";
 import { FakeStatusReadGateway } from "@/modules/system/status/tests/unit/FakeStatusReadGateway";
 
@@ -70,6 +75,8 @@ type ModulesOverrides<T> = { [M in keyof T]?: Partial<T[M]> };
 
 /** Les gateways à remplacer ; les autres sont des fakes neutres. */
 export interface TestDependencies {
+  /** L'affichage des annonces de succès ; muet par défaut. */
+  announce?: Announce;
   admin?: ModulesOverrides<AdminDependencies>;
   auth?: Partial<AppDependencies["auth"]>;
   candidate?: ModulesOverrides<CandidateDependencies>;
@@ -144,6 +151,7 @@ export function createTestStore(overrides: TestDependencies = {}) {
         ...overrides.candidate?.documents,
       },
       jobSearches: {
+        citiesReadGateway: new FakeCitiesReadGateway(),
         jobSearchesReadGateway: new FakeJobSearchesReadGateway(),
         jobSearchesWriteGateway: new FakeJobSearchesWriteGateway(),
         ...overrides.candidate?.jobSearches,
@@ -173,6 +181,10 @@ export function createTestStore(overrides: TestDependencies = {}) {
         publicPagesReadGateway: new FakePublicPagesReadGateway(),
         ...overrides.public?.pages,
       },
+      portfolioSite: {
+        portfolioSiteReadGateway: new FakePortfolioSiteReadGateway(),
+        ...overrides.public?.portfolioSite,
+      },
     },
     system: {
       status: {
@@ -185,6 +197,15 @@ export function createTestStore(overrides: TestDependencies = {}) {
   const listener = createListenerMiddleware();
   registerCacheInvalidations(listener.startListening as AppStartListening);
   registerAdminInvalidations(listener.startListening as AppStartListening);
+  const announce = overrides.announce ?? (() => {});
+  registerSuccessAnnouncements(
+    listener.startListening as AppStartListening,
+    announce,
+  );
+  registerAdminSuccesses(
+    listener.startListening as AppStartListening,
+    announce,
+  );
 
   const store = configureStore({
     reducer: rootReducer,

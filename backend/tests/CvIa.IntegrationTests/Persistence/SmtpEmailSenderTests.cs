@@ -9,6 +9,7 @@ using CvIa.Infrastructure.Identity.Providers;
 using CvIa.Infrastructure.Shared.Email;
 using CvIa.IntegrationTests.Infrastructure;
 
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 
 namespace CvIa.IntegrationTests.Persistence;
@@ -70,7 +71,7 @@ public sealed class SmtpEmailSenderTests(MailpitFixture mailpit) : IClassFixture
         Host = mailpit.SmtpHost,
         Port = port,
         From = "CV IA <no-reply@cvia.local>",
-    }));
+    }), NullLogger<SmtpEmailSender>.Instance);
 
     private static string RandomAddress() => $"awa{Guid.NewGuid():N}@mail.cm";
 

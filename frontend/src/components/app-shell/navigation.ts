@@ -69,23 +69,33 @@ export const splitFeatured = (
     .filter(({ links }) => links.length > 0),
 });
 
+export interface HeaderBack {
+  href: string;
+  /** Faux sur un onglet : sur téléphone, les onglets du bas suffisent. */
+  onMobile: boolean;
+}
+
 /**
  * Où mène « Retour » : au parent du fil d'Ariane ; sans fil, à l'accueil de
- * l'espace. L'accueil, les onglets ordinaires et les pages d'entrée n'en ont pas.
+ * l'espace. Seuls l'accueil et les pages d'entrée n'en ont pas. La destination
+ * ne dépend pas de l'historique du navigateur.
  */
-export const headerBackHref = (
+export const headerBack = (
   config: AppShellConfig,
   pathname: string,
   trail: readonly AppCrumb[],
-): string | undefined => {
+): HeaderBack | undefined => {
   if (config.entryHrefs?.includes(pathname)) return undefined;
   const parent = trail.slice(0, -1).findLast(({ href }) => href);
-  if (parent) return parent.href;
+  if (parent?.href) return { href: parent.href, onMobile: true };
   if (isPathActive(config.homeHref, pathname, config.homeHref))
     return undefined;
 
   const link = config.navigation
     .flatMap(({ links }) => links)
     .find(({ href }) => href === pathname);
-  return link?.tab && !link.featured ? undefined : config.homeHref;
+  return {
+    href: config.homeHref,
+    onMobile: !link?.tab || link.featured === true,
+  };
 };

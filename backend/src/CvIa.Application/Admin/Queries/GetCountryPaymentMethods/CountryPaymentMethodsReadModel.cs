@@ -6,7 +6,7 @@ namespace CvIa.Application.Admin.Queries.GetCountryPaymentMethods;
 public sealed record CountryPaymentMethodsReadModel(int Version, IReadOnlyList<AdminPaymentMethodReadModel> Methods);
 
 /// <summary>Un moyen de paiement vu par l'admin.</summary>
-/// <param name="Method">Code (<c>mtn_momo</c>, <c>orange_money</c>).</param>
+/// <param name="Method">Code : mtn_momo, orange_money, moov_money, wave ou free_money.</param>
 /// <param name="Provider">Fournisseur qui l'encaisse.</param>
 /// <param name="Position">Ordre d'affichage.</param>
 /// <param name="IsOpen">Proposé aux candidats.</param>

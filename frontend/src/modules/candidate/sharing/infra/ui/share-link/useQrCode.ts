@@ -9,6 +9,8 @@ export function useQrCode(url: string) {
     matrix: QrMatrix | null;
   } | null>(null);
 
+  const [attempt, setAttempt] = useState(0);
+
   useEffect(() => {
     let isCurrent = true;
     import("uqr")
@@ -22,12 +24,16 @@ export function useQrCode(url: string) {
     return () => {
       isCurrent = false;
     };
-  }, [url]);
+  }, [url, attempt]);
 
   const current = result?.url === url ? result : null;
   return {
     matrix: current?.matrix ?? null,
     hasFailed: current !== null && current.matrix === null,
+    retry: () => {
+      setResult(null);
+      setAttempt((count) => count + 1);
+    },
   };
 }
 

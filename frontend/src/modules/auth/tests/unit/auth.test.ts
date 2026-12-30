@@ -65,7 +65,11 @@ describe("Numéro de téléphone (E02)", () => {
 
   it("envoie le numéro sans espaces, la langue de l'interface et la version des conditions", () => {
     const command = AuthFactory.toRequestOtpCommand(
-      { countryCode: "CM", nationalNumber: "6 12 34 56 78", channel: "sms" },
+      {
+        countryCode: "CM",
+        nationalNumber: "6 12 34 56 78",
+        channel: "whatsapp",
+      },
       "en",
       "2026-12-20",
     );
@@ -73,7 +77,7 @@ describe("Numéro de téléphone (E02)", () => {
     expect(command).toEqual({
       countryCode: "CM",
       nationalNumber: "612345678",
-      channel: "sms",
+      channel: "whatsapp",
       uiLanguage: "en",
       termsVersion: "2026-12-20",
     });
@@ -84,11 +88,11 @@ describe("Numéro de téléphone (E02)", () => {
       code: "CM",
       dialCode: "+237",
       nationalNumberLength: 9,
-      otpChannels: ["sms", "pigeon"],
+      otpChannels: ["whatsapp", "pigeon"],
       defaultLanguage: "fr",
     });
 
-    expect(country.otpChannels).toEqual(["sms"]);
+    expect(country.otpChannels).toEqual(["whatsapp"]);
   });
 });
 
@@ -99,7 +103,11 @@ describe("Demande et vérification du code (UC-002, UC-003)", () => {
     const result = await dispatch(
       requestOtpAsync(
         AuthFactory.toRequestOtpCommand(
-          { countryCode: "CM", nationalNumber: "612345678", channel: "sms" },
+          {
+            countryCode: "CM",
+            nationalNumber: "612345678",
+            channel: "whatsapp",
+          },
           "fr",
           "2026-12-20",
         ),
@@ -126,7 +134,7 @@ describe("Demande et vérification du code (UC-002, UC-003)", () => {
       requestOtpAsync({
         countryCode: "CM",
         nationalNumber: "612345678",
-        channel: "sms",
+        channel: "whatsapp",
         uiLanguage: "fr",
         termsVersion: "2026-12-20",
       }),
@@ -429,12 +437,12 @@ describe("Numéro d'un compte Google (UC-012)", () => {
       requestPhoneNumberCodeAsync({
         countryCode: "CM",
         nationalNumber: "6 12 34 56 78",
-        channel: "sms",
+        channel: "whatsapp",
       }),
     );
 
     expect(write.phoneCodeRequests).toEqual([
-      { countryCode: "CM", nationalNumber: "612345678", channel: "sms" },
+      { countryCode: "CM", nationalNumber: "612345678", channel: "whatsapp" },
     ]);
     expect(result.payload).toMatchObject({ resendAfterSeconds: 60 });
   });

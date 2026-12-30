@@ -11,14 +11,21 @@ internal sealed class RecordingOtpSender : IOtpSender
 
     public Exception? FailWith { get; set; }
 
-    public Task Send(OtpMessage message, CancellationToken cancellationToken)
+    /// <summary>Ce qui se passe pendant que le fournisseur n'a pas encore répondu.</summary>
+    public Func<OtpMessage, Task>? BeforeAnswer { get; set; }
+
+    public async Task Send(OtpMessage message, CancellationToken cancellationToken)
     {
+        if (BeforeAnswer is not null)
+        {
+            await BeforeAnswer(message);
+        }
+
         if (FailWith is not null)
         {
             throw FailWith;
         }
 
         _sent.Add(message);
-        return Task.CompletedTask;
     }
 }

@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 
 using CvIa.Application.Ai.Ports;
 using CvIa.Application.Cv;
@@ -25,7 +26,7 @@ internal sealed partial class ChatClientCvAssistant(
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
     private static readonly ChatResponseFormatJson LinesFormat = SchemaOf<LinesOutput>("lines");
-    private static readonly ChatResponseFormatJson DocumentFormat = SchemaOf<CvDocument>("cv_document");
+    private static readonly ChatResponseFormatJson DocumentFormat = DocumentSchema();
     private static readonly ChatResponseFormatJson ComposeFormat = SchemaOf<ComposeOutput>("composed_cv");
     private static readonly ChatResponseFormatJson ImproveFormat = SchemaOf<ImproveOutput>("improved_sections");
     private static readonly ChatResponseFormatJson GridFormat = SchemaOf<GridOutput>("offer_grid");
@@ -70,7 +71,7 @@ internal sealed partial class ChatClientCvAssistant(
             ? new DataContent(image, source.ImageContentType ?? "image/jpeg")
             : Data(source.Text ?? "");
         return await Ask(
-            AiActions.Read, CvAssistantPrompts.Read, [content], DocumentFormat, answer => Valid(Parse<CvDocument>(answer)), cancellationToken,
+            AiActions.Read, CvAssistantPrompts.Read, [content], DocumentFormat, answer => Valid(Parse<CvDocument>(answer) with { Links = [] }), cancellationToken,
             invents: document => source.Text is { } text && CvFacts.InventsFacts(text, document));
     }
 
@@ -157,7 +158,7 @@ internal sealed partial class ChatClientCvAssistant(
     }
 
     public async Task<IReadOnlyList<OfferFitVerdict>> RankOffers(
-        CvDocument cv, IReadOnlyList<OfferBrief> offers, string language, CancellationToken cancellationToken)
+        CvDocument cv, IReadOnlyList<OfferBrief> offers, string language, string countryCode, CancellationToken cancellationToken)
     {
         // Le début d'une annonce dit le métier, les missions et le niveau demandé ; la suite coûterait sans rien changer au rang.
         var list = AssistantJson.Data(offers.Select((offer, i) => new
@@ -165,10 +166,12 @@ internal sealed partial class ChatClientCvAssistant(
             Offer = i,
             offer.Title,
             offer.Company,
+            offer.Location,
+            offer.IsRemote,
             Text = offer.Text.Length <= RankedText ? offer.Text : offer.Text[..RankedText],
         }));
         var output = await Ask(
-            AiActions.RankOffers, CvAssistantPrompts.RankOffers(language), [Data(NumberedCv.Of(cv)), Offer(list)], RankFormat,
+            AiActions.RankOffers, CvAssistantPrompts.RankOffers(language, countryCode), [Data(NumberedCv.Of(cv)), Offer(list)], RankFormat,
             Parse<RankOutput>, cancellationToken);
         return (output.Offers ?? []).Select(o => new OfferFitVerdict(o.Offer, o.Level ?? "", o.Reason ?? "", o.Evidence ?? [])).ToList();
     }
@@ -413,11 +416,12 @@ internal sealed partial class ChatClientCvAssistant(
 
     private static TextContent Offer(string json) => PromptData.Tagged("offre", json);
 
-    /// <summary>Le CV sans ce qui ne sert pas à écrire : contacts, état civil et référents ne partent pas chez le fournisseur d'IA.</summary>
+    /// <summary>Le CV sans ce qui ne sert pas à écrire : contacts, état civil, liens (UC-108) et référents ne partent pas chez le fournisseur d'IA.</summary>
     private static TextContent Cv(CvDocument cv) => Data(CvDocumentJson.Serialize(cv with
     {
         Identity = new CvIdentity(cv.Identity.FullName, cv.Identity.Headline, cv.Identity.City, "", ""),
         Referees = [],
+        Links = [],
     }));
 
     private static TextContent Data(string text) => PromptData.Tagged("donnees", text);
@@ -454,6 +458,18 @@ internal sealed partial class ChatClientCvAssistant(
 
     private static ChatResponseFormatJson SchemaOf<T>(string name) =>
         ChatResponseFormat.ForJsonSchema(AIJsonUtilities.CreateJsonSchema(typeof(T), serializerOptions: Json), name);
+
+    /// <summary>UC-108 : les liens ne se demandent pas à l'assistant ; ils se lisent dans le texte du fichier.</summary>
+    private static ChatResponseFormatJson DocumentSchema() => ChatResponseFormat.ForJsonSchema(
+        AIJsonUtilities.CreateJsonSchema(typeof(CvDocument), serializerOptions: Json, inferenceOptions: new AIJsonSchemaCreateOptions
+        {
+            TransformSchemaNode = (_, node) =>
+            {
+                (node as JsonObject)?["properties"]?.AsObject().Remove("links");
+                return node;
+            },
+        }),
+        "cv_document");
 
     private sealed record LinesOutput(IReadOnlyList<string> Lines);
 

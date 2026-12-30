@@ -237,6 +237,19 @@ public sealed class CreditAdjustmentTests
     }
 
     [Fact]
+    public async Task UC112_R2_a_task_paid_in_part_gives_back_only_what_was_paid()
+    {
+        var jobId = Guid.CreateVersion7();
+        var reservation = new CreditReservation(
+            Guid.CreateVersion7(), UserId, jobId, Credits: 5, OfferedCredits: 0, Now, new CreditReservationCompletion(CreditReservationOutcome.Debited, Now));
+        _accounts.SeedReservation(reservation);
+        _accounts.SeedEntry(new CreditEntry(Guid.CreateVersion7(), UserId, CreditEntryKind.Refund, 4, Now, ExpiresAt: null, reservation.Id));
+
+        await Assert.ThrowsAsync<CreditAdjustmentSourceInvalid>(() => Adjust(2, CreditAdjustmentReason.TaskRefund, source: jobId));
+        await Adjust(1, CreditAdjustmentReason.TaskRefund, source: jobId);
+    }
+
+    [Fact]
     public async Task R9_a_running_or_refunded_task_and_a_credited_payment_settle_alone()
     {
         var running = TaskOfFive(completion: null);

@@ -1,11 +1,11 @@
-import { CoinsIcon, LanguagesIcon } from "lucide-react";
+import { LanguagesIcon } from "lucide-react";
 import { useId } from "react";
-import { Link } from "react-router-dom";
 
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Pill } from "@/components/ui/pill";
+import { ActionError } from "@/components/feedback/ActionError";
+import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
+import { CreditPrice } from "@/modules/candidate/credits/infra/ui/credit-price/CreditPrice";
+import { TopUpAction } from "@/modules/candidate/credits/infra/ui/top-up/TopUpAction";
 
 import { useTranslateCv, type TranslateCvOptions } from "./useTranslateCv";
 
@@ -18,11 +18,10 @@ export function TranslateCvView(options: TranslateCvOptions) {
 
   return (
     <section className="surface flex flex-col gap-2 p-3">
-      {translation.errorMessage && (
-        <Alert variant="destructive">
-          <AlertDescription>{translation.errorMessage}</AlertDescription>
-        </Alert>
-      )}
+      <ActionError
+        message={translation.errorMessage}
+        onRetry={translation.retry}
+      />
       {!isShort &&
         translation.targets.map((target) => (
           <Button
@@ -41,12 +40,7 @@ export function TranslateCvView(options: TranslateCvOptions) {
           >
             <LanguagesIcon aria-hidden="true" />
             {formatMessage({ id: `cvs.translation.action.${target}` })}
-            <Pill tone="highlight">
-              {formatMessage({
-                id: "cvs.cost",
-                values: { count: translation.cost },
-              })}
-            </Pill>
+            <CreditPrice cost={translation.cost} />
           </Button>
         ))}
       <p id={hintId} className="text-center text-xs text-muted-foreground">
@@ -59,18 +53,11 @@ export function TranslateCvView(options: TranslateCvOptions) {
         })}
       </p>
       {isShort && (
-        <Link
-          to={translation.creditsHref}
+        <TopUpAction
+          variant="outline"
+          className="w-full"
           aria-describedby={hintId}
-          className={buttonVariants({
-            size: "lg",
-            variant: "outline",
-            className: "w-full",
-          })}
-        >
-          <CoinsIcon aria-hidden="true" />
-          {formatMessage({ id: "cvs.tailor.topUp" })}
-        </Link>
+        />
       )}
     </section>
   );

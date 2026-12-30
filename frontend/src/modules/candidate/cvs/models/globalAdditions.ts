@@ -1,4 +1,5 @@
 import type { CvDocument } from "./CvDocument";
+import { linkKey, MAX_CV_LINKS, shownLink } from "./cvLinks";
 
 /** UC-066 : une section du CV global où un élément du CV adapté peut remonter. */
 export type AdditionSection =
@@ -8,7 +9,8 @@ export type AdditionSection =
   | "languages"
   | "projects"
   | "volunteering"
-  | "interests";
+  | "interests"
+  | "links";
 
 /** UC-066 R1 : un élément du CV adapté absent du CV global, proposé avec une case à cocher. */
 export interface GlobalAddition {
@@ -43,19 +45,22 @@ const rule = <T>(
   identity: (item: T) => string,
   label: (item: T) => string,
   append: (cv: CvDocument, items: T[]) => CvDocument,
+  /** Le nombre d'éléments que la section accepte : au-delà, rien n'est proposé. */
+  max = Infinity,
 ): SectionRule => {
   const missingItems = (global: CvDocument, tailored: CvDocument) => {
     const known = new Set(
       items(global).map((item) => normalize(identity(item))),
     );
     const seen = new Set<string>();
-    return items(tailored).flatMap((item) => {
+    const missing = items(tailored).flatMap((item) => {
       const id = normalize(identity(item));
       if (id.replace(/\|/g, "").length === 0 || known.has(id) || seen.has(id))
         return [];
       seen.add(id);
       return [{ item, key: `${section}:${id}` }];
     });
+    return missing.slice(0, Math.max(0, max - items(global).length));
   };
   return {
     section,
@@ -123,6 +128,14 @@ const RULES: readonly SectionRule[] = [
     (i) => i,
     (i) => i,
     (cv, items) => ({ ...cv, interests: [...cv.interests, ...items] }),
+  ),
+  rule(
+    "links",
+    (cv) => cv.links,
+    (l) => linkKey(l.url),
+    (l) => shownLink(l.url),
+    (cv, items) => ({ ...cv, links: [...cv.links, ...items] }),
+    MAX_CV_LINKS,
   ),
 ];
 

@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { useGetMyCreditsQuery } from "@/modules/candidate/credits/infra/api/creditsApi";
+import { canRetry } from "@/shared/errors/canRetry";
 
 import { candidatePaths } from "../../../../routes/candidateRoutes";
 import {
@@ -22,11 +23,15 @@ import { useRequestTailoredCv } from "./useRequestTailoredCv";
  * CV pour la même offre est permis, mais annoncé (R10). UC-062 R2 : avec la
  * lettre, 4 crédits en tout. Sans CV global, la création gratuite (UC-038).
  */
-export function useTailorOffer(offerId: string, offerLanguage: TailorLanguage) {
+export function useTailorOffer(
+  offerId: string,
+  offerLanguage: TailorLanguage,
+  options?: { fromApply?: boolean },
+) {
   // 1. Paramètres et outils
   const { formatMessage } = useI18n();
   const comparison = useOfferComparison(offerId);
-  const { request, sending, error } = useRequestTailoredCv(offerId);
+  const { request, sending, error } = useRequestTailoredCv(offerId, options);
 
   // 2. Lectures
   const creditsQuery = useGetMyCreditsQuery();
@@ -73,8 +78,12 @@ export function useTailorOffer(offerId: string, offerLanguage: TailorLanguage) {
     alreadyTailored: hasCvForOffer(listQuery.data, offerId),
     sending,
     errorMessage: error ? cvsErrorMessage(error, formatMessage) : null,
-    creditsHref: candidatePaths.credits,
     generate: () => void request(language, chosenTone),
+    /** Avec la langue et la lettre choisies à l'écran maintenant. */
+    retryAction:
+      error && canRetry(error)
+        ? () => void request(language, chosenTone)
+        : undefined,
   };
 }
 

@@ -4,9 +4,11 @@ import type { ApplicationsReadGateway } from "../../gateway/read/ApplicationsRea
 import type { ApplicationsWriteGateway } from "../../gateway/write/ApplicationsWriteGateway";
 import type { Application, MyApplications } from "../../models/Application";
 import type { ApplicationDraft } from "../../models/ApplicationMessage";
+import type { MyOffer } from "../../models/MyOffer";
 import type { WrittenMessage } from "../../models/WrittenMessage";
 import type { RequestWrittenMessageCommand } from "../../usecases/request-written-message/RequestWrittenMessageCommand";
 import type { RequestWrittenMessageResponse } from "../../usecases/request-written-message/RequestWrittenMessageResponse";
+import type { RemoveOfferCommand } from "../../usecases/remove-offer/RemoveOfferCommand";
 import type { DeleteApplicationCommand } from "../../usecases/delete-application/DeleteApplicationCommand";
 import type { RecordApplicationStepCommand } from "../../usecases/record-application-step/RecordApplicationStepCommand";
 import type { SendApplicationCommand } from "../../usecases/send-application/SendApplicationCommand";
@@ -45,7 +47,13 @@ export class FakeApplicationsReadGateway implements ApplicationsReadGateway {
   }
 
   draftsRead: { offerId: string; tailoredCvId: string | null }[] = [];
-  calls = { list: 0, one: 0 };
+  offers: MyOffer[] = [];
+  calls = { list: 0, one: 0, offers: 0 };
+
+  async listMyOffers(): Promise<MyOffer[]> {
+    this.calls.offers++;
+    return this.offers;
+  }
 
   async listMyApplications(): Promise<MyApplications> {
     this.calls.list++;
@@ -81,6 +89,12 @@ export class FakeApplicationsWriteGateway implements ApplicationsWriteGateway {
   deleted: DeleteApplicationCommand[] = [];
   refuse: Error | null = null;
   writtenRequests: RequestWrittenMessageCommand[] = [];
+  removed: string[] = [];
+
+  async removeOffer(command: RemoveOfferCommand): Promise<void> {
+    this.check();
+    this.removed.push(command.offerId);
+  }
 
   async requestWrittenMessage(
     command: RequestWrittenMessageCommand,

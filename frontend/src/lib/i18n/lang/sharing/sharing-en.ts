@@ -26,10 +26,7 @@ export const sharingEnLang: Record<keyof typeof sharingFrLang, string> = {
   "sharing.close.confirm": "Yes, close the link",
   "sharing.close.keep": "Keep the link",
   "sharing.message.cv": "Here is my CV:",
-  "sharing.message.portfolio": "Here is my portfolio:",
   "sharing.errors.PUBLIC_LINK_NOT_FOUND": "This link is already closed.",
-  "sharing.errors.PORTFOLIO_NOT_FOUND":
-    "Add a project to your portfolio first.",
   "sharing.errors.GLOBAL_CV_NOT_FOUND": "Create your main CV first.",
   "sharing.errors.TAILORED_CV_NOT_FOUND": "This CV no longer exists.",
   "sharing.errors.TAILORED_CV_NOT_READY":

@@ -22,7 +22,11 @@ public sealed class CvTailoring(
         var sheet = await OfferSheets.SheetOf(queries, userId, offerId, cancellationToken);
         var comparison = await comparisons.FindOfOwner(userId, offerId, cancellationToken);
         var grid = await scorer.GridOf(userId, offerId, sheet, CvLanguages.Of(global, language), cancellationToken);
-        var context = ContextOf(sheet, grid, comparison) with { IsTranslated = CvLanguages.Of(global, language) != language };
+        var context = ContextOf(sheet, grid, comparison) with
+        {
+            IsTranslated = CvLanguages.Of(global, language) != language,
+            AskedLinks = sheet.AskedSites,
+        };
         var request = new CvTailorRequest(sheet.Title, sheet.Company, sheet.Missions, sheet.Skills, sheet.Education, sheet.Experience, language)
         {
             Demands = context.Demands,

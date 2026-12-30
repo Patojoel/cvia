@@ -1,12 +1,13 @@
 import { BrushIcon, CheckIcon, Trash2Icon, XIcon } from "lucide-react";
+import { ActionError } from "@/components/feedback/ActionError";
 import { PageLoader } from "@/components/feedback/Loaders";
 import { AppShellActionBar } from "@/components/app-shell";
 import { PortraitPhotoIllustration } from "@/components/illustrations";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { ListGroup, ListRow } from "@/components/ui/list-group";
 import { QueryError } from "@/components/ui/query-error";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
+import { useCreditPrice } from "@/modules/candidate/credits/infra/ui/credit-price/useCreditPrice";
 
 import { CvPhotoImage } from "../components/CvPhotoImage";
 import { PhotoCropper } from "./components/PhotoCropper";
@@ -16,6 +17,7 @@ import { usePhotoPage } from "./usePhotoPage";
 /** UC-040 : la photo du CV, recadrée sur le téléphone ; la retouche (UC-046) part d'ici. */
 export function PhotoPageView() {
   const { formatMessage } = useI18n();
+  const creditPrice = useCreditPrice();
   const page = usePhotoPage();
 
   if (page.isError) {
@@ -30,10 +32,8 @@ export function PhotoPageView() {
 
   const pickers = <PhotoPickers onPick={page.pick} />;
 
-  const error = page.errorMessage && (
-    <Alert variant="destructive">
-      <AlertDescription>{page.errorMessage}</AlertDescription>
-    </Alert>
+  const error = (
+    <ActionError message={page.errorMessage} onRetry={page.retryAction} />
   );
 
   if (page.cropper) {
@@ -105,7 +105,7 @@ export function PhotoPageView() {
               title={formatMessage({ id: "documents.photo.retouch" })}
               description={formatMessage({
                 id: "documents.photo.retouchHint",
-                values: { cost: page.retouchCost },
+                values: { price: creditPrice(page.retouchCost).label },
               })}
               onClick={page.retouch}
             />

@@ -5,4 +5,7 @@ public enum PaymentMethod
 {
     MtnMomo,
     OrangeMoney,
+    MoovMoney,
+    Wave,
+    FreeMoney,
 }

@@ -1,5 +1,6 @@
 import { CopyIcon } from "lucide-react";
 
+import { ActionError } from "@/components/feedback/ActionError";
 import { BlockLoader } from "@/components/feedback/Loaders";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
@@ -37,8 +38,15 @@ export function ReferralCode({
         {formatMessage({ id: "referral.code.copy" })}
       </Button>
       <p aria-live="polite" className="text-sm empty:hidden">
-        {copy && formatMessage({ id: `referral.code.copy.${copy}` })}
+        {copy === "done" && formatMessage({ id: "referral.code.copy.done" })}
       </p>
+      <ActionError
+        message={
+          copy === "failed" &&
+          formatMessage({ id: "referral.code.copy.failed" })
+        }
+        onRetry={onCopy}
+      />
     </div>
   );
 }

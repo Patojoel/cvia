@@ -4,7 +4,7 @@ namespace CvIa.Domain.Cv;
 public static class CvPrivacy
 {
     /// <summary>
-    /// Une copie sans date de naissance, nationalité ni situation familiale, sans les référents (les coordonnées d'autres personnes), et sans
+    /// Une copie sans date de naissance, nationalité ni situation familiale, sans les référents (les coordonnées d'autres personnes), sans les liens éteints (UC-108), et sans
     /// le téléphone si le candidat ne le montre pas. L'e-mail reste : c'est par lui qu'on répond.
     /// </summary>
     public static CvDocument ForPublic(CvDocument document, bool showsPhone)
@@ -15,6 +15,7 @@ public static class CvPrivacy
         {
             Identity = new CvIdentity(identity.FullName, identity.Headline, identity.City, showsPhone ? identity.Phone : "", identity.Email),
             Referees = [],
+            Links = document.Links.Where(link => link.OnCv).ToList(),
         };
     }
 }

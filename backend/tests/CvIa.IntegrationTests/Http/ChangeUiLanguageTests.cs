@@ -232,7 +232,7 @@ public sealed class ChangeUiLanguageTests(PostgresFixture postgres) : IAsyncLife
 
     private async Task<(string Device, Answer Answer)> RequestCode(string number, string uiLanguage)
     {
-        var body = $$"""{"countryCode":"CM","nationalNumber":"{{number}}","channel":"sms","uiLanguage":"{{uiLanguage}}","termsVersion":"{{CvIaApiFactory.TermsVersion}}"}""";
+        var body = $$"""{"countryCode":"CM","nationalNumber":"{{number}}","channel":"whatsapp","uiLanguage":"{{uiLanguage}}","termsVersion":"{{CvIaApiFactory.TermsVersion}}"}""";
         var answer = await Send(HttpMethod.Post, "/api/v1/auth/otp/request", cookie: null, csrf: true, body);
         Assert.Equal(HttpStatusCode.OK, answer.Status);
         return ("cvia_device=" + CookieValue(answer, "cvia_device="), answer);

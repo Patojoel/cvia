@@ -6,6 +6,7 @@ import { useListCountriesQuery } from "@/modules/auth/infra/api/authApi";
 import type { Country } from "@/modules/auth/models/Country";
 import {
   pickOtpChannel,
+  toOtpChannel,
   type OtpChannel,
 } from "@/modules/auth/models/OtpChannel";
 import {
@@ -13,6 +14,7 @@ import {
   nationalDigits,
 } from "@/modules/auth/models/phoneNumber";
 import { requestPhoneNumberCodeAsync } from "@/modules/auth/usecases/request-phone-number-code/RequestPhoneNumberCodeAsync";
+import { canRetryNow } from "@/modules/auth/models/retrySend";
 import type { ErrorState } from "@/shared/errors/getErrorState";
 
 /** Le code parti : la suite de la feuille le saisit. */
@@ -31,7 +33,7 @@ export function useNumberStep(onSent: (sent: SentCode) => void) {
   const countries = countriesQuery.data ?? [];
   const [countryCode, setCountryCode] = useState("");
   const [phone, setPhone] = useState("");
-  const [channel, setChannel] = useState<OtpChannel>("sms");
+  const [channel, setChannel] = useState<OtpChannel>("whatsapp");
   const [triedOnce, setTriedOnce] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<ErrorState | null>(null);
@@ -41,8 +43,7 @@ export function useNumberStep(onSent: (sent: SentCode) => void) {
   const activeChannel = pickOtpChannel(channels, channel);
   const phoneValid = !!country && isValidNationalNumber(country, phone);
 
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
+  const send = async () => {
     setTriedOnce(true);
     setError(null);
     if (!country || !phoneValid) return;
@@ -71,6 +72,7 @@ export function useNumberStep(onSent: (sent: SentCode) => void) {
   return {
     countriesFailed: countriesQuery.isError,
     retryCountries: () => void countriesQuery.refetch(),
+    isRetryingCountries: countriesQuery.isFetching,
     countries,
     country,
     countryName,
@@ -82,11 +84,15 @@ export function useNumberStep(onSent: (sent: SentCode) => void) {
     phoneInvalid: triedOnce && !phoneValid,
     channels,
     activeChannel,
-    selectChannel: (value: unknown) =>
-      setChannel(value === "whatsapp" ? "whatsapp" : "sms"),
+    whatsappOnly: channels.length === 1 && activeChannel === "whatsapp",
+    selectChannel: (value: unknown) => setChannel(toOtpChannel(value)),
     pending,
     error,
-    submit: (event: FormEvent) => void submit(event),
+    retry: canRetryNow(error) && phoneValid ? () => void send() : undefined,
+    submit: (event: FormEvent) => {
+      event.preventDefault();
+      void send();
+    },
   };
 }
 

@@ -1,12 +1,16 @@
+import { Field as FieldPrimitive } from "@base-ui/react/field";
+import { Fieldset as FieldsetPrimitive } from "@base-ui/react/fieldset";
 import type { ComponentProps, ReactNode } from "react";
 
 import { cn } from "@/shared/lib/utils";
 
-import { Label } from "./label";
+import { labelClassName } from "./label";
 
 /**
- * Mise en page d'un formulaire : un `Field` = libellé, contrôle, aide, erreur.
- * Pas de logique de validation ici : React Hook Form + Zod la portent.
+ * Mise en page d'un formulaire sur `Field` de Base UI : un `Field` = libellé,
+ * contrôle, aide, erreur, reliés entre eux pour les lecteurs d'écran. Pas de
+ * logique de validation ici : les règles vivent dans `models/`. Le libellé,
+ * l'aide et l'erreur ne se rendent qu'à l'intérieur d'un `Field`.
  */
 function FieldGroup({ className, ...props }: ComponentProps<"div">) {
   return (
@@ -18,9 +22,9 @@ function FieldGroup({ className, ...props }: ComponentProps<"div">) {
   );
 }
 
-function FieldSet({ className, ...props }: ComponentProps<"fieldset">) {
+function FieldSet({ className, ...props }: FieldsetPrimitive.Root.Props) {
   return (
-    <fieldset
+    <FieldsetPrimitive.Root
       data-slot="field-set"
       className={cn("flex flex-col gap-3", className)}
       {...props}
@@ -28,9 +32,9 @@ function FieldSet({ className, ...props }: ComponentProps<"fieldset">) {
   );
 }
 
-function FieldLegend({ className, ...props }: ComponentProps<"legend">) {
+function FieldLegend({ className, ...props }: FieldsetPrimitive.Legend.Props) {
   return (
-    <legend
+    <FieldsetPrimitive.Legend
       data-slot="field-legend"
       className={cn("mb-1 text-sm font-medium", className)}
       {...props}
@@ -38,24 +42,16 @@ function FieldLegend({ className, ...props }: ComponentProps<"legend">) {
   );
 }
 
-interface FieldProps extends ComponentProps<"div"> {
+interface FieldProps extends FieldPrimitive.Root.Props {
   /** Horizontal : case à cocher ou interrupteur à gauche, texte à droite. */
   orientation?: "vertical" | "horizontal";
-  invalid?: boolean;
 }
 
-function Field({
-  className,
-  orientation = "vertical",
-  invalid,
-  ...props
-}: FieldProps) {
+function Field({ className, orientation = "vertical", ...props }: FieldProps) {
   return (
-    <div
-      role="group"
+    <FieldPrimitive.Root
       data-slot="field"
       data-orientation={orientation}
-      data-invalid={invalid || undefined}
       className={cn(
         "group/field flex w-full gap-2",
         orientation === "vertical" ? "flex-col" : "flex-row items-start gap-3",
@@ -76,19 +72,22 @@ function FieldContent({ className, ...props }: ComponentProps<"div">) {
   );
 }
 
-function FieldLabel({ className, ...props }: ComponentProps<typeof Label>) {
+function FieldLabel({ className, ...props }: FieldPrimitive.Label.Props) {
   return (
-    <Label
+    <FieldPrimitive.Label
       data-slot="field-label"
-      className={cn("leading-snug", className)}
+      className={cn(labelClassName, "leading-snug", className)}
       {...props}
     />
   );
 }
 
-function FieldDescription({ className, ...props }: ComponentProps<"p">) {
+function FieldDescription({
+  className,
+  ...props
+}: FieldPrimitive.Description.Props) {
   return (
-    <p
+    <FieldPrimitive.Description
       data-slot="field-description"
       className={cn(
         "text-sm leading-relaxed text-muted-foreground [&>a]:text-primary [&>a]:underline",
@@ -99,19 +98,36 @@ function FieldDescription({ className, ...props }: ComponentProps<"p">) {
   );
 }
 
+/** Aide qui n'appartient pas à un seul champ : un groupe de champs, un bouton. Se rend partout. */
+function FieldHint({ className, ...props }: ComponentProps<"p">) {
+  return (
+    <p
+      data-slot="field-hint"
+      className={cn("text-sm leading-relaxed text-muted-foreground", className)}
+      {...props}
+    />
+  );
+}
+
 /** Message d'erreur du champ : dit ce qui ne va pas et quoi faire. Rien n'est rendu sans message. */
-function FieldError({ className, children, ...props }: ComponentProps<"p">) {
+function FieldError({
+  className,
+  children,
+  ...props
+}: Omit<FieldPrimitive.Error.Props, "match" | "render">) {
   if (!children) return null;
 
   return (
-    <p
+    <FieldPrimitive.Error
+      match
+      render={<p />}
       role="alert"
       data-slot="field-error"
       className={cn("text-sm text-destructive", className)}
       {...props}
     >
       {children}
-    </p>
+    </FieldPrimitive.Error>
   );
 }
 
@@ -144,6 +160,7 @@ export {
   FieldDescription,
   FieldError,
   FieldGroup,
+  FieldHint,
   FieldLabel,
   FieldLegend,
   FieldSeparator,

@@ -30,6 +30,8 @@ export interface MyCredits {
   /** La part offerte du solde, dépensée en premier et qui peut expirer (UC-024). */
   offered: number;
   entries: CreditEntry[];
+  /** Ce que recevra un compte sans numéro en vérifiant le sien ; 0 sinon (UC-021 R12). */
+  pendingWelcomeBonus: number;
 }
 
 /** UC-020 : les crédits de bienvenue reçus, s'il y en a. */
@@ -51,6 +53,20 @@ export const shouldRecheckSoon = (
   credits: MyCredits,
   phoneNumber: string | null,
 ): boolean => phoneNumber !== null && credits.entries.length === 0;
+
+/**
+ * UC-021 R12 : le numéro vient d'être vérifié. Les crédits de bienvenue sont en
+ * route ; si rien n'est là après l'attente (`hasWaited`), ce numéro les a sans
+ * doute déjà reçus (UC-020 R1).
+ */
+export const welcomeArrival = (
+  credits: MyCredits,
+  phoneNumber: string | null,
+  hasWaited: boolean,
+): "none" | "arriving" | "missing" => {
+  if (!shouldRecheckSoon(credits, phoneNumber)) return "none";
+  return hasWaited ? "missing" : "arriving";
+};
 
 /**
  * UC-024 : les crédits offerts encore dans le solde et l'échéance la plus

@@ -79,8 +79,7 @@ export const documentsEnLang: Record<keyof typeof documentsFrLang, string> = {
   "documents.photo.remove": "Remove my photo",
   "documents.photo.formats": "JPEG, PNG or WebP · free",
   "documents.photo.retouch": "Professional retouch",
-  "documents.photo.retouchHint":
-    "Plain background, light, outfit · {cost} credits",
+  "documents.photo.retouchHint": "Plain background, light, outfit · {price}",
   "documents.photo.unreadable":
     "This image does not open. Choose a JPEG, PNG or WebP photo.",
   "documents.retouch.heading": "A studio photo, from your phone",
@@ -92,11 +91,10 @@ export const documentsEnLang: Record<keyof typeof documentsFrLang, string> = {
   "documents.retouch.attire": "Professional outfit (jacket)",
   "documents.retouch.privacy":
     "Your photo is sent to our AI service for the retouch.",
-  "documents.retouch.button": "Retouch my photo · {cost} credits",
+  "documents.retouch.button": "Retouch my photo",
   "documents.retouch.keep": "Keep my photo as it is",
   "documents.retouch.notEnough":
-    "The retouch needs {cost} credits and you have {balance} left. Top up to continue.",
-  "documents.retouch.topUp": "Top up my credits",
+    "The retouch needs {cost} credits and you have {balance} left.",
   "documents.retouchResult.title": "Your retouched photo",
   "documents.retouchResult.after": "After",
   "documents.retouchResult.original": "Original",

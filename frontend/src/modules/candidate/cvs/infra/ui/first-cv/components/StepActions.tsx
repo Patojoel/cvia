@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { FocusActions } from "@/components/focus-shell";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
+import { CreditPrice } from "@/modules/candidate/credits/infra/ui/credit-price/CreditPrice";
 
 /** Le bas de l'écran : revenir, continuer ; un bouton éteint dit ce qui manque. */
 export function StepActions({
@@ -13,6 +14,7 @@ export function StepActions({
   isBlocked = false,
   pending = false,
   pendingLabel,
+  cost,
   onBack,
   backLabel,
   children,
@@ -26,6 +28,8 @@ export function StepActions({
   pending?: boolean;
   /** Ce qui se passe pendant l'attente (« On crée votre CV »). */
   pendingLabel?: string;
+  /** Ce que coûte « Continuer », en crédits. */
+  cost?: number;
   onBack?: () => void;
   backLabel?: string;
   /** À la place de « Continuer » (ex. « Plus tard »). */
@@ -68,6 +72,7 @@ export function StepActions({
               onClick={onContinue}
             >
               {label}
+              {cost !== undefined && <CreditPrice cost={cost} />}
             </Button>
           )}
         </div>

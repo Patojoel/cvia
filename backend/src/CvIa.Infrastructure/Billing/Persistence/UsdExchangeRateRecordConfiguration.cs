@@ -19,12 +19,14 @@ internal sealed class UsdExchangeRateRecordConfiguration : IEntityTypeConfigurat
         builder.Property(r => r.Version).HasColumnType("integer").IsConcurrencyToken();
 
         // Valeur de départ à régler par l'admin (T7), pour que le ratio coût sur revenu s'affiche dès la démo.
-        builder.HasData(new UsdExchangeRateRecord
-        {
-            Currency = "XAF",
-            MinorPerUsd = 600,
-            SetAt = new DateTimeOffset(2026, 12, 25, 0, 0, 0, TimeSpan.Zero),
-            Version = 0,
-        });
+        builder.HasData(Rate("XAF", day: 25), Rate("XOF", day: 28));
     }
+
+    private static UsdExchangeRateRecord Rate(string currency, int day) => new()
+    {
+        Currency = currency,
+        MinorPerUsd = 600,
+        SetAt = new DateTimeOffset(2026, 12, day, 0, 0, 0, TimeSpan.Zero),
+        Version = 0,
+    };
 }

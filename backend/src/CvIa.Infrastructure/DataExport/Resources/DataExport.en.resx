@@ -11,7 +11,7 @@
 
 This file holds what CV IA keeps about your account. Keep it to yourself: it contains your number and your CVs.
 
-- my-data.json: your account, your CVs, your letters, your offers, your applications, your credits, your payments, your alerts and your portfolio. An empty list means that we keep nothing.
+- my-data.json: your account, your CVs, your letters, your offers, your applications, your credits, your payments, your alerts, your portfolio and your site. An empty list means that we keep nothing.
 - photos: your CV photo and its retouched version, if you have one.
 - portfolio: the pictures of your projects.
 

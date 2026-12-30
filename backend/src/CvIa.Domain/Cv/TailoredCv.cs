@@ -80,16 +80,17 @@ public sealed class TailoredCv : AggregateRoot
     public void Fill(TailoredCvContent content) => SetContent(content, TailoredCvVersionReasons.Generated);
 
     /// <summary>UC-064 : le candidat a modifié le document (à la main, ou en gardant une consigne à l'IA). Le score « après » est à recalculer.</summary>
-    public void Edit(CvDocument document) => Change(document, TailoredCvVersionReasons.Edited);
+    public void Edit(CvDocument document) =>
+        Change(Content is { } content ? document.KeepingLinksOf(content.Document) : document, TailoredCvVersionReasons.Edited);
 
     /// <summary>UC-065 R3 : revenir à une version en crée une nouvelle, copie de celle-ci.</summary>
     public void Revert(CvDocument document) => Change(document, TailoredCvVersionReasons.Restored);
 
     /// <summary>UC-067 : les ajouts et changements du CV global recopiés (<see cref="TailoredCvRules.Refresh"/>).</summary>
-    public void Refresh(CvDocument global)
+    public void Refresh(CvDocument global, IReadOnlyList<string>? askedSites = null)
     {
         var content = Content ?? throw new Errors.TailoredCvNotReady();
-        Change(TailoredCvRules.Refresh(global, content.Document, content.Source?.Original), TailoredCvVersionReasons.Updated);
+        Change(TailoredCvRules.Refresh(global, content.Document, content.Source?.Original, askedSites), TailoredCvVersionReasons.Updated);
         Content = Content! with { Source = content.Source is { } source ? source with { Original = global } : null };
     }
 

@@ -1,115 +1,55 @@
-using System.Globalization;
-using System.Net.Http.Headers;
-using System.Net.Http.Json;
-using System.Text.Json;
-
 using CvIa.Application.JobSearches.Ports;
 using CvIa.Domain.JobSearches;
 using CvIa.Domain.JobSearches.Errors;
 
-using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
 namespace CvIa.Infrastructure.JobSearches.Providers;
 
 /// <summary>
-/// UC-096 : les offres rassemblées par Google, lues par un outil d'Apify, en un seul appel. Il ne reçoit que le métier, la ville, le pays et
-/// la langue (R12). Durée, coût et taille de la réponse sont bornés ; toute panne devient <see cref="JobSearchUnavailable"/>.
+/// UC-112 : les offres de Google, de LinkedIn et de JobsPipe, cherchées ensemble par des outils d'Apify. Une source en panne n'arrête pas les
+/// autres (R8). À distance, seul JobsPipe est interrogé : le filtre des deux autres ne marche pas (mesuré le 2026-12-28).
 /// </summary>
-internal sealed partial class ApifyJobSearchProvider(IHttpClientFactory clients, IOptions<ApifyOptions> options, ILogger<ApifyJobSearchProvider> logger)
-    : IJobSearchProvider
+internal sealed class ApifyJobSearchProvider(ApifyClient apify, IOptions<ApifyOptions> options, TimeProvider clock) : IJobSearchProvider
 {
-    public const string ClientName = "apify";
-    private const int MaxResponseBytes = 5 * 1024 * 1024;
-    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
-
     public int MonthlySearches => options.Value.MonthlySearches;
-
-    public static void Configure(HttpClient client)
-    {
-        client.BaseAddress = new Uri("https://api.apify.com/v2/");
-        client.MaxResponseContentBufferSize = MaxResponseBytes;
-        // Le délai de chaque recherche est posé par Find.
-        client.Timeout = Timeout.InfiniteTimeSpan;
-    }
 
     public async Task<IReadOnlyList<FoundPosting>> Find(JobSearchQuery query, CancellationToken cancellationToken)
     {
-        var settings = options.Value;
-        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-        // Apify s'arrête de lui-même au délai ; la marge laisse arriver sa réponse.
-        timeout.CancelAfter(TimeSpan.FromSeconds(settings.TimeoutSeconds + 15));
-        try
+        var today = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
+        List<Task<IReadOnlyList<FoundPosting>>> sources = [Ask<JobsPipe.Item>(options.Value.JobsPipeActor, JobsPipe.InputOf(query, today), JobsPipe.ToPosting)];
+        if (!query.IsRemote)
         {
-            using var request = new HttpRequestMessage(HttpMethod.Post, string.Create(
-                CultureInfo.InvariantCulture,
-                $"acts/{settings.Actor}/run-sync-get-dataset-items?timeout={settings.TimeoutSeconds}&maxItems={JobSearchRules.MaxOffers}&maxTotalChargeUsd={settings.MaxChargeUsd}"))
+            // Les sites locaux d'abord : ils passent devant quand il y a trop d'offres.
+            sources.InsertRange(
+                0,
+                [
+                    Ask<GoogleJobs.Item>(options.Value.GoogleActor, GoogleJobs.InputOf(query, today), GoogleJobs.ToPosting),
+                    Ask<LinkedInJobs.Item>(options.Value.LinkedInActor, LinkedInJobs.InputOf(query, today), LinkedInJobs.ToPosting),
+                ]);
+        }
+
+        var found = new List<IReadOnlyList<FoundPosting>>();
+        foreach (var source in sources)
+        {
+            try
             {
-                Content = JsonContent.Create(InputOf(query), options: Json),
-            };
-            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", settings.Token);
-            using var response = await clients.CreateClient(ClientName).SendAsync(request, timeout.Token);
-            if (!response.IsSuccessStatusCode)
-            {
-                LogFailure(logger, ((int)response.StatusCode).ToString(CultureInfo.InvariantCulture));
-                throw new JobSearchUnavailable();
+                found.Add(await source);
             }
+            catch (JobSearchUnavailable)
+            {
+                // Déjà journalisé ; les autres sources suffisent.
+            }
+        }
 
-            var items = await response.Content.ReadFromJsonAsync<List<Item?>>(Json, timeout.Token) ?? [];
-            return items.OfType<Item>().Select(ToPosting).ToList();
-        }
-        catch (Exception error) when (
-            error is HttpRequestException or JsonException || (error is OperationCanceledException && !cancellationToken.IsCancellationRequested))
-        {
-            LogFailure(logger, error.GetType().Name);
-            throw new JobSearchUnavailable();
-        }
+        return found.Count == 0 ? throw new JobSearchUnavailable() : InTurn(found);
+
+        async Task<IReadOnlyList<FoundPosting>> Ask<TItem>(string actor, object input, Func<TItem, FoundPosting> read)
+            where TItem : class =>
+            (await apify.Run<TItem>(actor, input, query.Offers, cancellationToken)).Select(read).ToList();
     }
 
-    private static object InputOf(JobSearchQuery query)
-    {
-        var country = new RegionInfo(query.CountryCode).EnglishName;
-        return new
-        {
-            Keyword = query.Job,
-            Location = query.Town.Length > 0 ? $"{query.Town}, {country}" : country,
-            MaxItems = JobSearchRules.MaxOffers,
-            FetchDetails = true,
-            Locale = new { query.CountryCode, LanguageCode = query.Language },
-        };
-    }
-
-    private static FoundPosting ToPosting(Item item) => new(
-        item.Title ?? "",
-        item.Company ?? "",
-        item.Location ?? "",
-        item.Description?.Text ?? "",
-        new[] { item.ApplyUrl, item.Source?.Url }.Concat((item.ApplyOptions ?? []).Select(option => option?.Url)).OfType<string>().ToList(),
-        DateOf(item.Dates?.PostedAt),
-        DateOf(item.Dates?.ValidThrough));
-
-    private static DateOnly? DateOf(string? text) =>
-        DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var date) ? DateOnly.FromDateTime(date.UtcDateTime) : null;
-
-    private sealed record Item(
-        string? Title,
-        string? Company,
-        string? Location,
-        ItemText? Description,
-        ItemDates? Dates,
-        ItemSource? Source,
-        string? ApplyUrl,
-        IReadOnlyList<ItemLink?>? ApplyOptions);
-
-    private sealed record ItemText(string? Text);
-
-    private sealed record ItemDates(string? PostedAt, string? ValidThrough);
-
-    private sealed record ItemSource(string? Url);
-
-    private sealed record ItemLink(string? Url);
-
-    // Ni le métier cherché, ni la réponse : seulement la nature de l'échec.
-    [LoggerMessage(Level = LogLevel.Warning, Message = "Recherche d'offres en échec ({Reason})")]
-    private static partial void LogFailure(ILogger logger, string reason);
+    /// <summary>Une offre de chaque source à tour de rôle : aucune ne remplit la liste à elle seule.</summary>
+    private static List<FoundPosting> InTurn(List<IReadOnlyList<FoundPosting>> sources) =>
+        sources.SelectMany(source => source.Select((posting, rank) => (posting, rank))).OrderBy(found => found.rank).Select(found => found.posting).ToList();
 }

@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useAppDispatch } from "@/app/store/hooks";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { useGetMyCreditsQuery } from "@/modules/candidate/credits/infra/api/creditsApi";
+import { canRetry } from "@/shared/errors/canRetry";
 import type { ErrorState } from "@/shared/errors/getErrorState";
 import { generateUuid } from "@/shared/utils/generateUuid";
 
@@ -15,6 +16,7 @@ import {
   translationTargets,
 } from "../../../models/translation";
 import { requestCvTranslationAsync } from "../../../usecases/request-cv-translation/RequestCvTranslationAsync";
+import { aiRequestStorage } from "../../storage/aiRequestStorage";
 import { cvsErrorMessage } from "../cvsErrorMessage";
 
 export interface TranslateCvOptions {
@@ -40,7 +42,10 @@ export function useTranslateCv({ sourceCvId, language }: TranslateCvOptions) {
     new Map<string, { translationId: string; idempotencyKey: string }>(),
   );
   const [sending, setSending] = useState<TailorLanguage | null>(null);
-  const [error, setError] = useState<ErrorState | null>(null);
+  const [failed, setFailed] = useState<{
+    target: TailorLanguage;
+    error: ErrorState;
+  } | null>(null);
 
   // 4. Lectures
   const balance = useGetMyCreditsQuery().data?.balance;
@@ -53,8 +58,13 @@ export function useTranslateCv({ sourceCvId, language }: TranslateCvOptions) {
       idempotencyKey: generateUuid(),
     };
     attempts.current.set(key, ids);
+    aiRequestStorage.remember(ids.translationId, {
+      kind: "translation",
+      sourceCvId,
+      language: target,
+    });
     setSending(target);
-    setError(null);
+    setFailed(null);
     const result = await dispatch(
       requestCvTranslationAsync({ ...ids, sourceCvId, language: target }),
     );
@@ -62,7 +72,7 @@ export function useTranslateCv({ sourceCvId, language }: TranslateCvOptions) {
     if (requestCvTranslationAsync.fulfilled.match(result)) {
       attempts.current.delete(key);
       void navigate(candidatePaths.tailoredCv(result.payload.tailoredCvId));
-    } else setError(result.payload ?? { kind: "unknown" });
+    } else setFailed({ target, error: result.payload ?? { kind: "unknown" } });
   };
 
   // 7. Contrat rendu à la vue
@@ -71,10 +81,14 @@ export function useTranslateCv({ sourceCvId, language }: TranslateCvOptions) {
     cost: TRANSLATION_COST,
     balance: balance ?? null,
     canAfford: canAffordTranslation(balance),
-    creditsHref: candidatePaths.credits,
     sending,
     translate: (target: TailorLanguage) => void translate(target),
-    errorMessage: error ? cvsErrorMessage(error, formatMessage) : null,
+    errorMessage: failed ? cvsErrorMessage(failed.error, formatMessage) : null,
+    /** La même langue, avec la même clé : rien n'est débité deux fois. */
+    retry:
+      failed && canRetry(failed.error)
+        ? () => void translate(failed.target)
+        : undefined,
   };
 }
 

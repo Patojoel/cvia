@@ -155,11 +155,18 @@ internal sealed class BillingCountryRecordConfiguration : IEntityTypeConfigurati
 
         // Données de référence (décisions du user 2026-12-21) : 5 crédits de bienvenue au Cameroun, seul pays ouvert, prix en francs CFA (XAF).
         builder.HasData(new BillingCountryRecord { CountryCode = "CM", WelcomeBonusCredits = 5, Currency = "XAF" });
+
+        // UC-115 : les pays préparés, en francs CFA d'Afrique de l'Ouest (même valeur que le XAF).
+        builder.HasData(CreditPackRecordConfiguration.PreparedCountries.Select(code =>
+            new BillingCountryRecord { CountryCode = code, WelcomeBonusCredits = 5, Currency = "XOF" }));
     }
 }
 
 internal sealed class CreditPackRecordConfiguration : IEntityTypeConfiguration<CreditPackRecord>
 {
+    /// <summary>UC-115 : leur rang fait l'id de leurs packs ; un nouveau pays s'ajoute à la fin.</summary>
+    public static readonly string[] PreparedCountries = ["CI", "SN", "BJ", "BF"];
+
     public void Configure(EntityTypeBuilder<CreditPackRecord> builder)
     {
         builder.ToTable("credit_packs", table =>
@@ -187,7 +194,25 @@ internal sealed class CreditPackRecordConfiguration : IEntityTypeConfiguration<C
             new CreditPackRecord { Id = Guid.Parse("0193f2c0-0000-7000-8000-000000000001"), CountryCode = "CM", Credits = 10, PriceMinor = 1_000, Position = 1, IsOnSale = true },
             new CreditPackRecord { Id = Guid.Parse("0193f2c0-0000-7000-8000-000000000002"), CountryCode = "CM", Credits = 30, PriceMinor = 2_500, Position = 2, IsOnSale = true },
             new CreditPackRecord { Id = Guid.Parse("0193f2c0-0000-7000-8000-000000000003"), CountryCode = "CM", Credits = 70, PriceMinor = 5_000, Position = 3, IsOnSale = true });
+
+        // UC-115 : les mêmes packs aux mêmes prix ; noms et pack mis en avant posés par la migration PreparedCfaCountries.
+        builder.HasData(PreparedCountries.SelectMany((code, i) => new[]
+        {
+            Prepared(code, i, position: 1, credits: 10, priceMinor: 1_000),
+            Prepared(code, i, position: 2, credits: 30, priceMinor: 2_500),
+            Prepared(code, i, position: 3, credits: 70, priceMinor: 5_000),
+        }));
     }
+
+    private static CreditPackRecord Prepared(string countryCode, int rank, short position, int credits, long priceMinor) => new()
+    {
+        Id = Guid.Parse($"0193f2c0-0000-7000-8000-00000000{rank + 1:00}{position:00}"),
+        CountryCode = countryCode,
+        Credits = credits,
+        PriceMinor = priceMinor,
+        Position = position,
+        IsOnSale = true,
+    };
 }
 
 internal sealed class CreditPackNameRecordConfiguration : IEntityTypeConfiguration<CreditPackNameRecord>

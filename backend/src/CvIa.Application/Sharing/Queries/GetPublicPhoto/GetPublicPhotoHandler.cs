@@ -6,7 +6,7 @@ using CvIa.Domain.Cv.Errors;
 
 namespace CvIa.Application.Sharing.Queries.GetPublicPhoto;
 
-/// <summary>La photo suit exactement la page : pas de page (portfolio vide, CV supprimé), ou une page sans photo, pas de photo.</summary>
+/// <summary>La photo suit exactement la page : pas de page (CV supprimé), ou une page sans photo, pas de photo.</summary>
 public sealed class GetPublicPhotoHandler(IPublicPageReader pages, IQueryDispatcher queries) : IQueryHandler<GetPublicPhotoQuery, CvPhotoImage>
 {
     public async Task<CvPhotoImage> Handle(GetPublicPhotoQuery query, CancellationToken cancellationToken)

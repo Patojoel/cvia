@@ -2,7 +2,6 @@ import { useRef, useState } from "react";
 
 import { useAppDispatch } from "@/app/store/hooks";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
-import type { ErrorState } from "@/shared/errors/getErrorState";
 import { generateUuid } from "@/shared/utils/generateUuid";
 
 import {
@@ -12,6 +11,7 @@ import {
   whatsappHref,
   type PageRef,
 } from "../../../models/PublicLink";
+import { shareRetry, type FailedShareAction } from "../../../models/shareRetry";
 import { closePublicLinkAsync } from "../../../usecases/close-public-link/ClosePublicLinkAsync";
 import { savePublicLinkAsync } from "../../../usecases/save-public-link/SavePublicLinkAsync";
 import { useListMyPublicLinksQuery } from "../../api/sharingApi";
@@ -31,7 +31,7 @@ export function useShareLink(page: PageRef) {
   const [isConfirming, setIsConfirming] = useState(false);
   const [isClosing, setIsClosing] = useState(false);
   const [closedId, setClosedId] = useState<string | null>(null);
-  const [error, setError] = useState<ErrorState | null>(null);
+  const [failed, setFailed] = useState<FailedShareAction | null>(null);
   const [copy, setCopy] = useState<"done" | "failed" | null>(null);
 
   // 4. Lectures : seulement quand le panneau est ouvert.
@@ -48,7 +48,7 @@ export function useShareLink(page: PageRef) {
     newLinkId.current ??= generateUuid();
     setPhoneChoice(showsPhone);
     setIsSaving(true);
-    setError(null);
+    setFailed(null);
     const result = await dispatch(
       savePublicLinkAsync({
         linkId: link?.id ?? newLinkId.current,
@@ -60,24 +60,33 @@ export function useShareLink(page: PageRef) {
     setIsSaving(false);
     if (savePublicLinkAsync.rejected.match(result)) {
       setPhoneChoice(null);
-      setError(result.payload ?? { kind: "unknown" });
+      setFailed({
+        action: "save",
+        showsPhone,
+        error: result.payload ?? { kind: "unknown" },
+      });
     } else newLinkId.current = null;
   };
 
   const close = async () => {
     if (!link) return;
     setIsClosing(true);
-    setError(null);
+    setFailed(null);
     const result = await dispatch(closePublicLinkAsync({ linkId: link.id }));
     setIsClosing(false);
     if (closePublicLinkAsync.fulfilled.match(result)) {
       setClosedId(link.id);
       setIsConfirming(false);
       setPhoneChoice(null);
-    } else setError(result.payload ?? { kind: "unknown" });
+    } else
+      setFailed({
+        action: "close",
+        error: result.payload ?? { kind: "unknown" },
+      });
   };
 
   const copyUrl = async () => {
+    setCopy(null);
     try {
       await navigator.clipboard.writeText(url ?? "");
       setCopy("done");
@@ -86,13 +95,24 @@ export function useShareLink(page: PageRef) {
     }
   };
 
+  const toRetry = shareRetry(failed, {
+    hasLink: !!link,
+    isConfirming,
+    phoneChoice,
+  });
+  const retry = !toRetry
+    ? undefined
+    : toRetry.action === "close"
+      ? () => void close()
+      : () => void save(toRetry.showsPhone);
+
   // 7. Contrat rendu à la vue
   return {
     isOpen,
     setOpen: (open: boolean) => {
       setIsOpen(open);
       setIsConfirming(false);
-      setError(null);
+      setFailed(null);
       setCopy(null);
     },
     isLoading: query.isLoading,
@@ -120,10 +140,16 @@ export function useShareLink(page: PageRef) {
     copyUrl: () => void copyUrl(),
     isConfirming,
     askClose: () => setIsConfirming(true),
-    keepLink: () => setIsConfirming(false),
+    keepLink: () => {
+      setIsConfirming(false);
+      setFailed(null);
+    },
     close: () => void close(),
     isClosing,
-    errorMessage: error ? sharingErrorMessage(error, formatMessage) : null,
+    errorMessage: failed
+      ? sharingErrorMessage(failed.error, formatMessage)
+      : null,
+    retryAction: retry,
   };
 }
 

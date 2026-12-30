@@ -137,6 +137,7 @@ describe("Aperçu en direct (copie des règles du PDF)", () => {
         contact: "699",
       },
     ],
+    links: [],
   };
   const keys = (format: "africa_fr" | "africa_en" | "usa" | "canada") =>
     paperContent(cv, {

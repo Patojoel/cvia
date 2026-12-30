@@ -5,6 +5,7 @@ import { useAppDispatch } from "@/app/store/hooks";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { useGetMyCreditsQuery } from "@/modules/candidate/credits/infra/api/creditsApi";
 import { useGetMyJobOfferQuery } from "@/modules/candidate/offers/infra/api/offersApi";
+import { canRetry } from "@/shared/errors/canRetry";
 import type { ErrorState } from "@/shared/errors/getErrorState";
 
 import { candidatePaths } from "../../../../routes/candidateRoutes";
@@ -173,6 +174,9 @@ export function useOfferQuestionsPage() {
     choosePlace: (place: string) => answer && change({ ...answer, place }),
     previous: step > 0 ? () => setStep(step - 1) : null,
     next: () => void next(),
+    /** Seule la dernière question envoie : la refaire avec les réponses à l'écran. */
+    retryAction:
+      isLast && failure && canRetry(failure) ? () => void next() : undefined,
   };
 }
 

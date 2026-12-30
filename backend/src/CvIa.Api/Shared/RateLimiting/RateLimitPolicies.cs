@@ -17,8 +17,11 @@ internal static class RateLimitPolicies
     public const string JobChoicesPerUser = "job-choices-user";
     public const string DocumentsPerUser = "document-user";
     public const string CvEditsPerUser = "cv-edit-user";
+    public const string MyImagesPerUser = "my-image-user";
+    public const string MyOffersPerUser = "my-offers-user";
     public const string ApplicationsPerUser = "application-user";
     public const string DataExportsPerUser = "data-export-user";
+    public const string SiteAddressesPerUser = "site-address-user";
     public const string PublicPagesPerIp = "public-page-ip";
     public const string PublicImagesPerIp = "public-image-ip";
     public const string PublicFilesPerIp = "public-file-ip";

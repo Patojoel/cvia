@@ -12,6 +12,7 @@ import { QueryError } from "@/components/ui/query-error";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { ReferralRow } from "@/modules/candidate/referral/infra/ui/referral-entry/ReferralRow";
 
+import { WaitingCreditsView } from "../waiting-credits/WaitingCreditsView";
 import { CreditPacksSection } from "./components/CreditPacksSection";
 import { EntryRow } from "./components/EntryRow";
 import { useCreditsPage } from "./useCreditsPage";
@@ -75,6 +76,8 @@ export function CreditsPageView() {
               </p>
             )}
           </AppShellHero>
+
+          <WaitingCreditsView />
 
           <CreditPacksSection />
 

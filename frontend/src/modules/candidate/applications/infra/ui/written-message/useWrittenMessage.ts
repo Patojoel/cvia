@@ -4,10 +4,10 @@ import { useRef, useState } from "react";
 import { useAppDispatch } from "@/app/store/hooks";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { useGetMyCreditsQuery } from "@/modules/candidate/credits/infra/api/creditsApi";
+import { canRetry } from "@/shared/errors/canRetry";
 import type { ErrorState } from "@/shared/errors/getErrorState";
 import { generateUuid } from "@/shared/utils/generateUuid";
 
-import { candidatePaths } from "../../../../routes/candidateRoutes";
 import type { LetterTone } from "../../../../cvs/models/CoverLetter";
 import type { SendChannel } from "../../../models/Application";
 import {
@@ -105,13 +105,14 @@ export function useWrittenMessage({
     cost: WRITTEN_MESSAGE_COST,
     balance: balance ?? null,
     canAfford: (balance ?? 0) >= WRITTEN_MESSAGE_COST,
-    creditsHref: candidatePaths.credits,
     isSending: sending,
     isWriting,
     written: message?.status === "ready" ? message : null,
     hasFailed: message?.status === "failed",
     isUnreadable,
     retryRead: () => void query.refetch(),
+    isRereading: query.isFetching,
+    retryAction: error && canRetry(error) ? () => void write() : undefined,
     errorMessage: error ? applicationsErrorMessage(error, formatMessage) : null,
     write: () => void write(),
   };

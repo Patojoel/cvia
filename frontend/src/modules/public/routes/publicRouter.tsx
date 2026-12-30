@@ -4,7 +4,20 @@ import type { AppStore } from "@/app/store/create-store";
 import { AppLoader } from "@/components/feedback/Loaders";
 
 import { createPublicPageLoader } from "../pages/infra/loaders/PublicPageLoaders";
-import { PUBLIC_ROUTES } from "./publicRoutes";
+import { createPortfolioSiteLoader } from "../portfolio-site/infra/loaders/PortfolioSiteLoaders";
+import { PORTFOLIO_ROUTES, PUBLIC_ROUTES } from "./publicRoutes";
+
+/** Le site d'un candidat : un paquet à part, téléchargé par ses seuls visiteurs. */
+const siteRoute = (store: AppStore, path: string): RouteObject => ({
+  path,
+  HydrateFallback: AppLoader,
+  loader: createPortfolioSiteLoader(store),
+  lazy: {
+    Component: async () =>
+      (await import("../portfolio-site/infra/ui/public-site/PublicSiteView"))
+        .PublicSiteView,
+  },
+});
 
 export const publicRoutes = (store: AppStore): RouteObject[] => [
   {
@@ -17,4 +30,6 @@ export const publicRoutes = (store: AppStore): RouteObject[] => [
           .PublicPageView,
     },
   },
+  siteRoute(store, PORTFOLIO_ROUTES.site),
+  siteRoute(store, PORTFOLIO_ROUTES.project),
 ];

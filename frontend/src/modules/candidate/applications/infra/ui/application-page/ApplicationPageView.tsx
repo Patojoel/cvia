@@ -1,7 +1,6 @@
 import {
   BriefcaseBusinessIcon,
   CalendarClockIcon,
-  CheckIcon,
   ChevronRightIcon,
   FileTextIcon,
   SaveIcon,
@@ -11,6 +10,7 @@ import {
 import { useId } from "react";
 import { Link } from "react-router-dom";
 
+import { ActionError } from "@/components/feedback/ActionError";
 import { MascotFace } from "@/components/mascot";
 import { PageLoader } from "@/components/feedback/Loaders";
 import {
@@ -18,7 +18,6 @@ import {
   AppShellHeaderTitle,
   AppShellHero,
 } from "@/components/app-shell";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   Accordion,
   AccordionContent,
@@ -26,7 +25,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { FieldDescription } from "@/components/ui/field";
+import { FieldHint } from "@/components/ui/field";
 import {
   ListGroup,
   ListRow,
@@ -76,11 +75,7 @@ export function ApplicationPageView() {
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:items-start md:gap-4">
         <div className="flex min-w-0 flex-col gap-3">
           <Progress page={page} />
-          {page.errorMessage && (
-            <Alert variant="destructive">
-              <AlertDescription>{page.errorMessage}</AlertDescription>
-            </Alert>
-          )}
+          <ActionError message={page.errorMessage} onRetry={page.retryAction} />
           {page.isFollowUpDue && (
             <section className="flex flex-col gap-1 rounded-3xl bg-highlight p-4 text-highlight-foreground">
               <h2 className="text-lg leading-tight font-bold">
@@ -139,11 +134,13 @@ export function ApplicationPageView() {
         sheet={page.interviewSheet}
         isSaving={page.pending === "step"}
         errorMessage={page.errorMessage}
+        onRetry={page.retryAction}
       />
       <DeleteApplicationSheet
         sheet={page.deleteSheet}
         isDeleting={page.pending === "delete"}
         errorMessage={page.errorMessage}
+        onRetry={page.retryAction}
       />
     </section>
   );
@@ -242,16 +239,9 @@ function Note({ page }: Props) {
         aria-describedby={`${id}-hint`}
       />
       <div className="flex min-h-11 items-center justify-between gap-3">
-        <FieldDescription id={`${id}-hint`} aria-live="polite">
-          {note.isSaved && !note.isChanged ? (
-            <span className="inline-flex items-center gap-1.5 text-success">
-              <CheckIcon aria-hidden="true" className="size-4" />
-              {formatMessage({ id: "applications.detail.noteSaved" })}
-            </span>
-          ) : (
-            formatMessage({ id: "applications.detail.noteHint" })
-          )}
-        </FieldDescription>
+        <FieldHint id={`${id}-hint`}>
+          {formatMessage({ id: "applications.detail.noteHint" })}
+        </FieldHint>
         {note.isChanged && (
           <Button
             pendingLabel={

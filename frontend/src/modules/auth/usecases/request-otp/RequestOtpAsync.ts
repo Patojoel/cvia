@@ -6,7 +6,7 @@ import {
 import type { RequestOtpCommand } from "./RequestOtpCommand";
 import type { RequestOtpResponse } from "./RequestOtpResponse";
 
-/** UC-002 : envoie un code OTP au numéro (par SMS, ou WhatsApp si le pays l'ouvre). */
+/** UC-002 : envoie un code OTP au numéro sur le canal ouvert dans le pays. */
 export const requestOtpAsync = createAppAsyncThunk<
   RequestOtpResponse,
   RequestOtpCommand

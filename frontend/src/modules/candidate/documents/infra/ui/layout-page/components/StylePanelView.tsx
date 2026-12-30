@@ -1,7 +1,9 @@
 import { CheckIcon, RotateCcwIcon } from "lucide-react";
 
+import { ActionError } from "@/components/feedback/ActionError";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Choice, ChoiceGroup } from "@/components/ui/choice-group";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
@@ -97,11 +99,7 @@ export function StylePanelView() {
         onChange={panel.chooseShape}
       />
 
-      {panel.errorMessage && (
-        <Alert variant="destructive">
-          <AlertDescription>{panel.errorMessage}</AlertDescription>
-        </Alert>
-      )}
+      <ActionError message={panel.errorMessage} onRetry={panel.retryAction} />
 
       <Button
         type="button"
@@ -132,25 +130,21 @@ function ColorRow({
   return (
     <section className="flex flex-col gap-2">
       <h2 className="text-sm font-medium">{label}</h2>
-      <div className="flex flex-wrap gap-1.5" role="group" aria-label={label}>
-        <button
-          type="button"
-          aria-pressed={value === null}
-          className={cn(
-            "h-11 rounded-full border bg-card px-3 text-xs",
-            value === null && "border-primary ring-2 ring-primary/30",
-          )}
-          onClick={() => panel.chooseColor(role, null)}
+      <ChoiceGroup
+        aria-label={label}
+        // Vide : la couleur du modèle.
+        value={value ?? ""}
+        onChange={(color) => panel.chooseColor(role, color || null)}
+        className="flex flex-wrap gap-1.5"
+      >
+        <Choice
+          value=""
+          className="h-11 rounded-full border bg-card px-3 text-xs outline-none focus-visible:ring-3 focus-visible:ring-ring/40 data-pressed:border-primary data-pressed:ring-2 data-pressed:ring-primary/30"
         >
           {formatMessage({ id: "documents.style.templateColor" })}
-        </button>
+        </Choice>
         {palette.map((color) => (
-          <Swatch
-            key={color}
-            color={color}
-            selected={value === color}
-            onClick={() => panel.chooseColor(role, color)}
-          />
+          <Swatch key={color} color={color} selected={value === color} />
         ))}
         <label
           className={cn(
@@ -173,31 +167,18 @@ function ColorRow({
             onChange={(event) => panel.typeColor(role, event.target.value)}
           />
         </label>
-      </div>
+      </ChoiceGroup>
     </section>
   );
 }
 
-function Swatch({
-  color,
-  selected,
-  onClick,
-}: {
-  color: string;
-  selected: boolean;
-  onClick: () => void;
-}) {
+function Swatch({ color, selected }: { color: string; selected: boolean }) {
   return (
-    <button
-      type="button"
-      aria-pressed={selected}
+    <Choice
+      value={color}
       aria-label={color}
-      className={cn(
-        "flex size-11 items-center justify-center rounded-full border",
-        selected && "ring-2 ring-primary ring-offset-2",
-      )}
+      className="flex size-11 items-center justify-center rounded-full border outline-none focus-visible:ring-3 focus-visible:ring-ring/40 data-pressed:ring-2 data-pressed:ring-primary data-pressed:ring-offset-2"
       style={{ background: color }}
-      onClick={onClick}
     >
       {selected && (
         <CheckIcon
@@ -206,7 +187,7 @@ function Swatch({
           aria-hidden="true"
         />
       )}
-    </button>
+    </Choice>
   );
 }
 

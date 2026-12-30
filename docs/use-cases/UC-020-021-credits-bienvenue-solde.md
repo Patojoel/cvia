@@ -35,6 +35,8 @@ Deux actions, offrir et voir, dans une seule fiche : sans le solde, les crédits
 | R9 | (UC-021) L'historique liste les mouvements, du plus récent au plus ancien : date, nature (« crédits de bienvenue »…), montant, et l'échéance des crédits offerts. | « 21/12/2026 · Crédits de bienvenue · +5 · expirent le 21/03/2027 ». | `PAY-01` ; `[HYPOTHÈSE]` (présentation) |
 | R10 | (UC-021) Le solde s'affiche sur l'accueil (E04) et dans l'onglet Crédits (E17), avec l'historique dans l'onglet Crédits. | Accueil : « 5 crédits ». | PRD §11 E04, E17 |
 | R11 | (UC-021) À la première arrivée des crédits de bienvenue, l'accueil le dit une fois : « 5 crédits offerts pour commencer ». Le message ne revient plus sur ce téléphone. | Première visite après l'inscription : message ; visite suivante : solde seul. | décision du user 2026-12-21 (Q3) ; « une fois par téléphone » `[HYPOTHÈSE]` |
+| R12 | (UC-021) Tant qu'un compte n'a pas de numéro, l'application lui dit combien de crédits l'attendent et comment les recevoir : au premier écran de la bienvenue, à l'import d'un ancien CV, sur l'accueil, dans l'onglet Crédits, et à la place de « Recharger mes crédits » partout où son solde est trop court. R2 ne change pas. | Compte Google : « 5 crédits offerts vous attendent. Vérifiez votre numéro pour les recevoir. » Pays qui n'offre rien : aucun message. | décision du user 2026-12-28 (choix B) |
+| R13 | (UC-021) Tout prix dit ce qui en est offert, avant le clic. Les crédits offerts partent en premier (UC-024). Un solde trop court ne promet rien. | 5 offerts, action à 3 : « 3 crédits offerts ». 12 crédits dont 1 offert : « 3 crédits dont 1 offert ». Aucun offert : « 3 crédits ». Action sans coût : « Gratuit ». | demande du user 2026-12-28 |
 
 ## Déroulement
 
@@ -95,7 +97,20 @@ Varie : le nombre de crédits de bienvenue, réglé par pays en base (R3 ; 5 au 
 - Quand il ouvre l'accueil, puis y revient
 - Alors le message « 5 crédits offerts pour commencer » s'affiche la première fois seulement
 
+**S9 (R12) : compte Google, avant et après son numéro**
+- Étant donné un compte camerounais créé avec Google, sans numéro
+- Quand il ouvre la bienvenue
+- Alors il lit « 5 crédits offerts vous attendent » et un bouton « Vérifier mon numéro »
+- Et une fois le code juste, il voit « On ajoute vos crédits offerts », puis « 5 crédits offerts pour commencer », sans recharger la page
+
+**S10 (R13) : savoir qu'on utilise ses crédits offerts**
+- Étant donné un compte avec 5 crédits offerts
+- Quand il va importer son ancien CV
+- Alors le bouton dit « Lire mon CV, 3 crédits offerts » et l'écran « Payé avec vos crédits offerts : 3 utilisés, il vous en restera 2 »
+
 ## Hors périmètre
+
+- Dire à l'avance qu'un numéro a déjà reçu les crédits (R1) : l'écran prévient seulement « offre valable une seule fois par numéro ». Si rien n'arrive après la vérification, il dit que ce numéro a sans doute déjà reçu ses crédits.
 
 - Écrire l'expiration des crédits offerts (tâche du système, cas d'usage à part).
 - Les packs, la recharge Mobile Money, la réservation et le débit des crédits (cas d'usage suivants de `Billing`).
@@ -163,8 +178,10 @@ Migration `BillingCredits` : 4 tables nouvelles, un seed. Elle ne détruit rien.
   ```json
   { "balance": 5,
     "entries": [ { "id": "…", "kind": "welcome_bonus", "amount": 5,
-                   "createdAt": "2026-12-21T10:00:00Z", "expiresAt": "2027-03-21T10:00:00Z" } ] }
+                   "createdAt": "2026-12-21T10:00:00Z", "expiresAt": "2027-03-21T10:00:00Z" } ],
+    "pendingWelcomeBonus": 0 }
   ```
+- `pendingWelcomeBonus` (R12) : le réglage du pays du compte s'il n'a pas de numéro, sinon 0. Un nombre à afficher, pas un droit : seul `GrantWelcomeBonus` offre des crédits (R1, R2).
 - `entries` : les 50 plus récents, du plus récent au plus ancien (R9). Pas de pagination : un compte neuf en a un. Elle viendra avec les débits (UC-025).
 - Compte sans mouvement : `{ "balance": 0, "entries": [] }`, jamais 404.
 - Erreurs : 401.
@@ -192,7 +209,7 @@ Aucun.
 
 ## Lectures
 
-`GetMyCredits` (`Queries/GetMyCredits`), port `IMyCreditsReader`, deux requêtes LINQ `AsNoTracking` sur **une table chacune** (skill `ef-query`) : `credit_balances` par clé, puis `credit_entries` par `user_id` avec `ORDER BY created_at DESC LIMIT 50` sur l'index `ix_credit_entries_user_created`. Toutes deux filtrées par le `UserId` du JWT (R8).
+`GetMyCredits` (`Queries/GetMyCredits`), port `IMyCreditsReader`, deux requêtes LINQ `AsNoTracking` sur **une table chacune** (skill `ef-query`) : `credit_balances` par clé, puis `credit_entries` par `user_id` avec `ORDER BY created_at DESC LIMIT 50` sur l'index `ix_credit_entries_user_created`. Toutes deux filtrées par le `UserId` du JWT (R8). R12 : le handler lit aussi le compte (`GetMeQuery` d'`Identity`) et, sans numéro, `IWelcomeBonusSettings.CreditsFor(pays)` par clé primaire.
 
 ## Événements
 
@@ -209,6 +226,9 @@ Aucun.
 - R7 : le solde arrive quelques secondes après la vérification. L'accueil relit `GET /me/credits` à l'ouverture et quand l'onglet reprend le focus (`refetchOnFocus`) ; si le numéro est vérifié et le solde à 0 sans mouvement, une relecture après 3 s, une fois.
 - R11 : le message « 5 crédits offerts pour commencer » s'affiche si l'historique a un `welcome_bonus` et que la clé locale `cvia.welcomeBonusSeen.<userId>` est absente ; il la pose en s'affichant. « Une fois par téléphone » = une fois par navigateur.
 - Mention traduite : `kind` → `pages.credits.kinds.welcome_bonus` (FR, EN).
+- R12 : `WaitingCreditsView` (carte) et `TopUpAction` (bouton d'un solde trop court) ouvrent la feuille du numéro. `addPhoneNumberAsync` et `changeCountryAsync` relisent les crédits ; `useCreditsRecheck` attend leur arrivée (3 s, une fois).
+- R13 : `priceOf` (règle pure, `credits/models/Price.ts`), `CreditPrice` (étiquette, sur tout bouton payant) et `useCreditPrice` (le même texte dans une phrase). Aucun écran n'écrit un prix en crédits lui-même.
+- Les crédits offerts vus dans la bienvenue ne s'annoncent plus sur l'accueil (R11).
 
 ## Pas d'écriture (TDD)
 

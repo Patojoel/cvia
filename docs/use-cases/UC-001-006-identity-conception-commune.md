@@ -150,7 +150,7 @@ Remarques :
 |---|---|---|---|---|---|---|---|
 | `cvia_at` | JWT d'accès (`sub`, `iat`, `exp`, `iss`, `aud`, `typ=at+jwt`) | `/api` | Strict | oui / option | 15 min (= `exp`) | vérification OTP, Google, renouvellement | déconnexion, renouvellement refusé |
 | `cvia_rt` | refresh token opaque (32 octets aléatoires, base64url) | `/api/v1/auth/session` | Strict | oui / option | 30 jours, reposé à chaque renouvellement | vérification OTP, Google, renouvellement | déconnexion, renouvellement refusé |
-| `cvia_device` | id d'appareil (UUID v7) | `/api/v1/auth` | Strict | oui / option | 400 jours | demande de code réussie, s'il manquait | jamais |
+| `cvia_device` | id d'appareil (UUID v7) | `/api/v1` (UC-111 : les codes se demandent aussi sous `/me`) | Strict | oui / option | 400 jours | demande de code réussie, s'il manquait | jamais |
 | `cvia_google` | `state`, `code_verifier` PKCE, pays, langue, version des conditions, code parrain, échéance ; **chiffré et signé** par Data Protection | `/api/v1/auth/google` | **Lax** (le retour de Google est une navigation venue d'un autre site) | oui / option | 10 min | `GET /auth/google/start` | `GET /auth/google/callback` |
 
 Aucun préfixe `__Host-` : il impose `Path=/`, incompatible avec le `Path` restreint du refresh token.
@@ -191,7 +191,7 @@ Ni numéro, ni e-mail dans les événements. Sans abonné, le relais marque le m
 
 | Port (`Application/Identity/Ports`) | Adapter | Développement | Test | En panne |
 |---|---|---|---|---|
-| `IOtpSender.Send(OtpMessage, ct)` (`PhoneNumber`, `OtpChannel`, `Code`, `UiLanguage`) | `SmtpOtpSender` (MailKit) : e-mail à `<E164>@sms.cvia.local`, sujet `[SMS] CV IA` ou `[WhatsApp] CV IA`, texte tiré de `Infrastructure/Identity/Resources/OtpMessages.resx` (+ `.en.resx`) | Mailpit (`localhost:1026`, interface `http://localhost:8026`) | `RecordingOtpSender` (garde les messages, peut échouer à la demande) | délai de 5 s, puis `OtpDeliveryFailed` (503) et annulation de la transaction. **En Production, le démarrage échoue** tant qu'aucun fournisseur réel n'existe (`Identity:Otp:Sender = Smtp` refusé) |
+| `IOtpSender.Send(OtpMessage, ct)` (`PhoneNumber`, `OtpChannel`, `Code`, `UiLanguage`) | `SmtpOtpSender` (MailKit) : e-mail à `<E164>@sms.cvia.local`, sujet `[SMS] CV IA` ou `[WhatsApp] CV IA`, texte tiré de `Infrastructure/Identity/Resources/OtpMessages.resx` (+ `.en.resx`) | Mailpit (`localhost:1026`, interface `http://localhost:8026`) | `RecordingOtpSender` (garde les messages, peut échouer à la demande) | délai de 10 s, puis `OtpDeliveryFailed` (503) et annulation de la transaction. **En Production, le démarrage échoue** tant qu'aucun fournisseur réel n'existe (`Identity:Otp:Sender = Smtp` refusé) |
 | `IOneTimeCodeGenerator.Generate()` | `RandomOneTimeCodeGenerator` (`RandomNumberGenerator.GetInt32(0, 1_000_000)`, sur 6 chiffres) | idem | `FixedOneTimeCodeGenerator` | sans objet |
 | `IIdentityHasher` : `Fingerprint(PhoneNumber)`, `HashCode(PhoneNumberFingerprint, string code)` | `HmacIdentityHasher` (HMAC-SHA256, clé `Identity:Secrets:HashingKey`, entrées préfixées `phone|` et `otp|`) | idem | l'adapter réel, clé de test | sans objet |
 | `IRefreshTokenGenerator` : `New()` → (valeur, empreinte), `Hash(valeur)` | `RandomRefreshTokenGenerator` (32 octets, SHA-256) | idem | l'adapter réel | sans objet |

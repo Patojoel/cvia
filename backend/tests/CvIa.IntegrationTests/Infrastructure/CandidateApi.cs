@@ -69,8 +69,8 @@ public sealed class CandidateApi : IAsyncDisposable
 
     public static async Task<CandidateApi> Start(
         PostgresFixture postgres, DateTimeOffset start, Action<IServiceCollection>? configureServices = null,
-        Dictionary<string, string>? settings = null) =>
-        new(await postgres.CreateMigratedDatabase(), start, configureServices, settings);
+        Dictionary<string, string>? settings = null, bool simulatedPayments = true, string connectionOptions = "") =>
+        new(await postgres.CreateMigratedDatabase(simulatedPayments) + connectionOptions, start, configureServices, settings);
 
     public ValueTask DisposeAsync() => Factory.DisposeAsync();
 
@@ -81,7 +81,7 @@ public sealed class CandidateApi : IAsyncDisposable
         {
             countryCode = "CM",
             nationalNumber,
-            channel = "sms",
+            channel = "whatsapp",
             uiLanguage = "fr",
             termsVersion = CvIaApiFactory.TermsVersion,
         }));
@@ -170,10 +170,16 @@ public sealed class CandidateApi : IAsyncDisposable
         return await client.SendAsync(request, TestContext.Current.CancellationToken);
     }
 
-    public async Task<HttpResponseMessage> Upload(string access, string url, string field, byte[] content)
+    public async Task<HttpResponseMessage> Upload(
+        string access, string url, string field, byte[] content, HttpMethod? method = null, string? key = null)
     {
         using var client = Client();
-        using var request = Request(access, HttpMethod.Put, url, null);
+        using var request = Request(access, method ?? HttpMethod.Put, url, null);
+        if (key is not null)
+        {
+            request.Headers.Add("Idempotency-Key", key);
+        }
+
         var file = new ByteArrayContent(content);
         file.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
         request.Content = new MultipartFormDataContent { { file, field, "fichier.bin" } };

@@ -24,6 +24,7 @@ internal sealed class SqlMyDataArchive(CvIaDbContext db, DataExportLimit limit, 
     {
         ["session_refresh_tokens"] = "secret : l'empreinte d'un jeton de session",
         ["user_email_confirmations"] = "secret : l'empreinte d'un lien de confirmation",
+        ["payer_requests"] = "empreinte du numéro payeur, qui peut être celui de quelqu'un d'autre, effacée au bout d'une heure environ",
         ["ai_job_inputs"] = "copie temporaire d'un fichier envoyé, effacée après la tâche",
         ["cv_photos"] = "fichier à part, dans photos/",
         ["cv_photo_retouches"] = "fichier à part, dans photos/",
@@ -174,6 +175,7 @@ internal sealed class SqlMyDataArchive(CvIaDbContext db, DataExportLimit limit, 
             UNION ALL SELECT 'deadline_reminder_optouts', (SELECT jsonb_agg(to_jsonb(t) - {Hidden}) FROM deadline_reminder_optouts t WHERE t.user_id = {userId})::text
             UNION ALL SELECT 'global_cv_scores', (SELECT jsonb_agg(to_jsonb(t) - {Hidden}) FROM global_cv_scores t WHERE t.user_id = {userId})::text
             UNION ALL SELECT 'global_cvs', (SELECT jsonb_agg(to_jsonb(t) - {Hidden}) FROM global_cvs t WHERE t.user_id = {userId})::text
+            UNION ALL SELECT 'hidden_offers', (SELECT jsonb_agg(to_jsonb(t) - {Hidden}) FROM hidden_offers t WHERE t.user_id = {userId})::text
             UNION ALL SELECT 'job_alert_offers', (SELECT jsonb_agg(to_jsonb(t) - {Hidden}) FROM job_alert_offers t WHERE t.user_id = {userId})::text
             UNION ALL SELECT 'job_alerts', (SELECT jsonb_agg(to_jsonb(t) - {Hidden}) FROM job_alerts t WHERE t.user_id = {userId})::text
             UNION ALL SELECT 'job_application_messages', (SELECT jsonb_agg(to_jsonb(t) - {Hidden}) FROM job_application_messages t WHERE t.user_id = {userId})::text
@@ -192,7 +194,10 @@ internal sealed class SqlMyDataArchive(CvIaDbContext db, DataExportLimit limit, 
             UNION ALL SELECT 'payment_launches', (SELECT jsonb_agg(to_jsonb(t) - {Hidden}) FROM payment_launches t WHERE t.user_id = {userId})::text
             UNION ALL SELECT 'payment_states', (SELECT jsonb_agg(to_jsonb(t) - {Hidden}) FROM payment_states t WHERE t.user_id = {userId})::text
             UNION ALL SELECT 'payments', (SELECT jsonb_agg(to_jsonb(t) - {Hidden}) FROM payments t WHERE t.user_id = {userId})::text
+            UNION ALL SELECT 'portfolio_project_facts', (SELECT jsonb_agg(to_jsonb(t) - {Hidden}) FROM portfolio_project_facts t WHERE t.user_id = {userId})::text
             UNION ALL SELECT 'portfolio_projects', (SELECT jsonb_agg(to_jsonb(t) - {Hidden}) FROM portfolio_projects t WHERE t.user_id = {userId})::text
+            UNION ALL SELECT 'portfolio_sites', (SELECT jsonb_agg(to_jsonb(t) - {Hidden}) FROM portfolio_sites t WHERE t.user_id = {userId})::text
+            UNION ALL SELECT 'portfolio_styles', (SELECT jsonb_agg(to_jsonb(t) - {Hidden}) FROM portfolio_styles t WHERE t.user_id = {userId})::text
             UNION ALL SELECT 'portfolios', (SELECT jsonb_agg(to_jsonb(t) - {Hidden}) FROM portfolios t WHERE t.user_id = {userId})::text
             UNION ALL SELECT 'project_descriptions', (SELECT jsonb_agg(to_jsonb(t) - {Hidden}) FROM project_descriptions t WHERE t.user_id = {userId})::text
             UNION ALL SELECT 'public_links', (SELECT jsonb_agg(to_jsonb(t) - {Hidden}) FROM public_links t WHERE t.user_id = {userId})::text

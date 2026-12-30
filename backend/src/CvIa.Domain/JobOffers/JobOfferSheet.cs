@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace CvIa.Domain.JobOffers;
 
 /// <summary>
@@ -16,4 +18,12 @@ public sealed record JobOfferSheet(
     string Experience,
     string Language,
     DateOnly? Deadline,
-    JobOfferContact? Contact = null);
+    JobOfferContact? Contact = null)
+{
+    /// <summary>
+    /// UC-108 R5 : les sites que le texte brut de l'annonce ou la fiche demandent, cherchés sans IA à l'écriture (<see cref="JobOffer.Fill"/>). Gardés dans le jsonb de la fiche par
+    /// <c>JobOfferSheetJson</c> ; ignorés ailleurs : ni réponse HTTP, ni prompt, ni empreinte d'un score.
+    /// </summary>
+    [JsonIgnore]
+    public IReadOnlyList<string> AskedSites { get; init; } = [];
+}

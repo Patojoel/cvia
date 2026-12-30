@@ -118,8 +118,9 @@ public sealed class PublicPagesTests(PostgresFixture postgres) : IAsyncLifetime
             new { kind = "cv", tailoredCvId = Guid.CreateVersion7(), showsPhone = false });
         await _api.Expect(HttpStatusCode.BadRequest, access, HttpMethod.Put, Link(), new { kind = "compte", showsPhone = false });
 
+        // UC-110 : le portfolio n'a plus de lien secret, il a son site.
         var withCv = await _api.SignUpWithGlobalCv("698765432");
-        await _api.Refused(HttpStatusCode.NotFound, "PORTFOLIO_NOT_FOUND", withCv, HttpMethod.Put, Link(), new { kind = "portfolio", showsPhone = false });
+        await _api.Expect(HttpStatusCode.BadRequest, withCv, HttpMethod.Put, Link(), new { kind = "portfolio", showsPhone = false });
     }
 
     private static string Link() => $"/api/v1/me/public-links/{Guid.CreateVersion7()}";

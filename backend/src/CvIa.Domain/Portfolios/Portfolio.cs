@@ -9,6 +9,18 @@ namespace CvIa.Domain.Portfolios;
 public sealed record PortfolioProject(
     Guid Id, string Title, string Role, string Description, IReadOnlyList<string> Links, IReadOnlyList<PortfolioImage> Images)
 {
+    public string Year { get; init; } = "";
+
+    /// <summary>Le lieu ou le client.</summary>
+    public string Place { get; init; } = "";
+
+    /// <summary>UC-109 R6 : l'année et le lieu, facultatifs.</summary>
+    public PortfolioProject WithFacts(string year, string place) => this with
+    {
+        Year = PortfolioRules.Line(year, PortfolioRules.MaxYear),
+        Place = PortfolioRules.Line(place, PortfolioRules.MaxPlace),
+    };
+
     /// <summary>R3, R4 : textes dans leurs bornes, un titre, trois liens au plus.</summary>
     public static PortfolioProject Of(Guid id, string title, string role, string description, IReadOnlyList<string> links)
     {
@@ -25,12 +37,15 @@ public sealed record PortfolioProject(
     }
 }
 
-/// <summary>Une image d'un projet ; <see cref="NewContent"/> (WebP) seulement quand elle vient d'être ajoutée.</summary>
-public sealed record PortfolioImage(Guid Id, byte[]? NewContent = null);
+/// <summary>Une image refaite en WebP et sa taille en pixels, que la page réserve avant de l'afficher (UC-118 R4).</summary>
+public sealed record PortfolioPicture(byte[] Content, int Width, int Height);
+
+/// <summary>Une image d'un projet ; <see cref="New"/> seulement quand elle vient d'être ajoutée.</summary>
+public sealed record PortfolioImage(Guid Id, PortfolioPicture? New = null);
 
 /// <summary>
-/// UC-101 : le portfolio du compte (un seul, son id est celui du compte) : un modèle, une présentation et des projets dans l'ordre. Le nom,
-/// le métier, les compétences et le contact viennent du CV global au moment de la lecture : ils ne sont pas recopiés ici.
+/// UC-101, UC-109 : le portfolio du compte (un seul, son id est celui du compte) : un modèle et son style, une présentation et des projets
+/// dans l'ordre. Le nom, le métier, les compétences et le contact viennent du CV global au moment de la lecture : ils ne sont pas recopiés ici.
 /// </summary>
 public sealed class Portfolio : AggregateRoot
 {
@@ -40,18 +55,21 @@ public sealed class Portfolio : AggregateRoot
         : base(userId)
     {
         _projects = [];
-        Template = PortfolioTemplates.General;
+        Template = PortfolioTemplates.Mosaique;
+        Headline = "";
         Intro = "";
         UpdatedAt = now;
     }
 
-    private Portfolio(Guid userId, string template, string intro, IEnumerable<PortfolioProject> projects, DateTimeOffset updatedAt, int version)
+    private Portfolio(Guid userId, PortfolioState state, int version)
         : base(userId, version)
     {
-        _projects = [.. projects];
-        Template = template;
-        Intro = intro;
-        UpdatedAt = updatedAt;
+        _projects = [.. state.Projects];
+        Template = state.Template;
+        Headline = state.Headline;
+        Intro = state.Intro;
+        Style = state.Style;
+        UpdatedAt = state.UpdatedAt;
     }
 
     public Guid UserId => Id;
@@ -59,8 +77,14 @@ public sealed class Portfolio : AggregateRoot
     /// <summary>Une valeur de <see cref="PortfolioTemplates"/>.</summary>
     public string Template { get; private set; }
 
+    /// <summary>La phrase d'accueil ; vide : la page montre le métier du CV.</summary>
+    public string Headline { get; private set; }
+
     /// <summary>Vide : la page montre le résumé du CV.</summary>
     public string Intro { get; private set; }
+
+    /// <summary><c>null</c> tant que le candidat n'a pas enregistré l'apparence.</summary>
+    public PortfolioStyle? Style { get; private set; }
 
     public IReadOnlyList<PortfolioProject> Projects => _projects;
 
@@ -68,19 +92,22 @@ public sealed class Portfolio : AggregateRoot
 
     public static Portfolio Create(Guid userId, DateTimeOffset now) => new(userId, now);
 
-    public static Portfolio Restore(
-        Guid userId, string template, string intro, IEnumerable<PortfolioProject> projects, DateTimeOffset updatedAt, int version) =>
-        new(userId, template, intro, projects, updatedAt, version);
+    public static Portfolio Restore(Guid userId, PortfolioState state, int version) => new(userId, state, version);
 
-    public void Present(string template, string intro, DateTimeOffset now)
+    public void Present(PortfolioAppearance appearance, DateTimeOffset now)
     {
-        if (!PortfolioTemplates.All.Contains(template))
+        ArgumentNullException.ThrowIfNull(appearance);
+        if (!PortfolioTemplates.All.Contains(appearance.Template))
         {
             throw new PortfolioTemplateUnknown();
         }
 
-        Template = template;
-        Intro = PortfolioRules.Text(intro, PortfolioRules.MaxIntro);
+        var style = PortfolioStyle.Of(appearance.Palette, appearance.HiddenSections);
+        var headline = PortfolioRules.Line(appearance.Headline, PortfolioRules.MaxHeadline);
+        Intro = PortfolioRules.Text(appearance.Intro, PortfolioRules.MaxIntro);
+        Headline = headline;
+        Template = appearance.Template;
+        Style = style;
         UpdatedAt = now;
     }
 
@@ -128,7 +155,7 @@ public sealed class Portfolio : AggregateRoot
     }
 
     /// <summary>Le même id une seconde fois ne change rien.</summary>
-    public void AddImage(Guid projectId, Guid imageId, byte[] webp, DateTimeOffset now)
+    public void AddImage(Guid projectId, Guid imageId, PortfolioPicture picture, DateTimeOffset now)
     {
         ArgumentOutOfRangeException.ThrowIfEqual(imageId, Guid.Empty);
         if (!Expects(projectId, imageId))
@@ -138,7 +165,7 @@ public sealed class Portfolio : AggregateRoot
 
         var index = IndexOf(projectId);
         var project = _projects[index];
-        _projects[index] = project with { Images = [.. project.Images, new PortfolioImage(imageId, webp)] };
+        _projects[index] = project with { Images = [.. project.Images, new PortfolioImage(imageId, picture)] };
         UpdatedAt = now;
     }
 
@@ -155,15 +182,16 @@ public sealed class Portfolio : AggregateRoot
         UpdatedAt = now;
     }
 
-    /// <summary>Le portfolio part avec ses projets et ses images ; sa page publique se ferme.</summary>
-    public void Delete(DateTimeOffset now) => Record(new PortfolioDeleted(UserId, now));
-
     private int IndexOf(Guid projectId)
     {
         var index = _projects.FindIndex(p => p.Id == projectId);
         return index < 0 ? throw new PortfolioProjectNotFound() : index;
     }
 }
+
+/// <summary>Le portfolio tel qu'il est enregistré, relu sans rejouer de règle.</summary>
+public sealed record PortfolioState(
+    string Template, string Headline, string Intro, PortfolioStyle? Style, IEnumerable<PortfolioProject> Projects, DateTimeOffset UpdatedAt);
 
 public interface IPortfolioRepository
 {

@@ -12,7 +12,6 @@ import {
   normalizeColor,
   oneOf,
 } from "@/modules/candidate/documents/models/CvStyle";
-import { asTemplate } from "@/modules/candidate/portfolio/models/Portfolio";
 import type { components } from "@/shared/api/openapi";
 
 import type { PublicPage } from "../../../models/PublicPage";
@@ -27,7 +26,7 @@ const color = (value: string | null | undefined) =>
 
 /** Toutes les conversions du module. */
 export const PublicPagesFactory = {
-  /** `null` : un type de page que ce front ne sait pas montrer. */
+  /** `null` : un type de page que cette version ne connaît pas. */
   fromApi: (dto: PublicPageApiDto, token: string): PublicPage | null => {
     const common = {
       language: dto.language === "en" ? ("en" as const) : ("fr" as const),
@@ -35,12 +34,18 @@ export const PublicPagesFactory = {
         ? absolute(publicPagesApiRoutes.photo(token))
         : null,
     };
-    if (dto.kind === "cv" && dto.cv) {
+    if (dto.kind === "cv") {
       const { document, template, format, style } = dto.cv;
       return {
         ...common,
-        kind: "cv",
-        document: { ...document, referees: document.referees ?? [] },
+        document: {
+          ...document,
+          referees: document.referees ?? [],
+          links: (document.links ?? []).map(({ url, onCv }) => ({
+            url,
+            onCv: onCv ?? true,
+          })),
+        },
         template: CV_TEMPLATES.find((t) => t === template) ?? "classic",
         format: CV_FORMATS.find((f) => f === format) ?? "africa_fr",
         style: {
@@ -57,28 +62,6 @@ export const PublicPagesFactory = {
           background: color(style.background),
         },
         pdfUrl: absolute(publicPagesApiRoutes.document(token)),
-      };
-    }
-    if (dto.kind === "portfolio" && dto.portfolio) {
-      const { portfolio } = dto;
-      return {
-        ...common,
-        kind: "portfolio",
-        template: asTemplate(portfolio.template),
-        identity: portfolio.identity,
-        intro: portfolio.intro,
-        skills: [...portfolio.skills],
-        projects: portfolio.projects.map((project) => ({
-          id: project.id,
-          title: project.title,
-          role: project.role,
-          description: project.description,
-          links: [...project.links],
-          images: project.imageIds.map((id) => ({
-            id,
-            url: absolute(publicPagesApiRoutes.image(token, id)),
-          })),
-        })),
       };
     }
     return null;

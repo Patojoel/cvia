@@ -16,11 +16,9 @@ public sealed class SettlePaymentTests
 
     private readonly InMemoryPaymentRepository _payments = new();
     private readonly FakeTimeProvider _time = new(Now.AddMinutes(1));
+    private readonly RecordingPaymentAlerts _alerts = new();
 
-    public SettlePaymentTests() =>
-        _payments.Seed(new PaymentSnapshot(
-            PaymentId, Guid.CreateVersion7(), UserId, new PaymentPack(Guid.CreateVersion7(), 30, 2_500, "XAF"), PaymentMethod.MtnMomo,
-            "simulator", "key-1", "sim-1", Now, Settlement: null, Version: 1));
+    public SettlePaymentTests() => Seed("sim-1");
 
     [Fact]
     public async Task S1_a_confirmation_from_the_payment_provider_confirms_it()
@@ -45,6 +43,78 @@ public sealed class SettlePaymentTests
     }
 
     [Fact]
+    public async Task I5_a_confirmation_after_a_refusal_credits_nothing_and_is_reported()
+    {
+        await Settle(PaymentOutcome.Refused);
+
+        var late = await Settle(PaymentOutcome.Confirmed(2_500, "XAF"));
+
+        Assert.False(late.IsSettled);
+        Assert.Equal(PaymentStepOutcome.Rejected, Assert.Single(_payments.Saved).Settlement!.Outcome);
+        Assert.Equal([$"paid-without-credit:{PaymentId}"], _alerts.Raised);
+    }
+
+    [Theory]
+    [InlineData(250, "XAF")]
+    [InlineData(2_500, "XOF")]
+    public async Task I5_R9_a_confirmation_of_another_amount_or_currency_is_reported(long amount, string currency)
+    {
+        await Settle(PaymentOutcome.Confirmed(amount, currency));
+
+        Assert.Equal([$"paid-without-credit:{PaymentId}"], _alerts.Raised);
+    }
+
+    [Fact]
+    public async Task I5_a_normal_ending_and_its_replay_report_nothing()
+    {
+        await Settle(PaymentOutcome.Confirmed(2_500, "XAF"));
+        await Settle(PaymentOutcome.Confirmed(2_500, "XAF"));
+
+        Assert.Empty(_alerts.Raised);
+    }
+
+    [Fact]
+    public async Task R8_an_answer_about_another_provider_reference_changes_nothing_and_is_reported()
+    {
+        var response = await Settle(PaymentOutcome.Refused, providerRef: "sim-other");
+
+        Assert.False(response.IsSettled);
+        Assert.Equal(0, _payments.Saves);
+        Assert.Equal([$"another-reference:{PaymentId}"], _alerts.Raised);
+    }
+
+    [Fact]
+    public async Task N4_money_taken_under_another_reference_is_reported_as_money_without_credit()
+    {
+        var response = await Settle(PaymentOutcome.Confirmed(2_500, "XAF"), providerRef: "sim-other");
+
+        Assert.False(response.IsSettled);
+        Assert.Equal(0, _payments.Saves);
+        Assert.Equal([$"paid-without-credit:{PaymentId}"], _alerts.Raised);
+    }
+
+    [Fact]
+    public async Task N2_an_answer_received_before_the_reference_is_recorded_ends_nothing()
+    {
+        Seed(providerRef: null);
+
+        var response = await Settle(PaymentOutcome.Refused);
+
+        Assert.False(response.IsSettled);
+        Assert.Equal(0, _payments.Saves);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("sim-1")]
+    public async Task R14_our_own_ending_needs_no_reference(string? recorded)
+    {
+        Seed(recorded);
+
+        Assert.True((await Settle(PaymentOutcome.Refused, providerRef: null)).IsSettled);
+    }
+
+    [Fact]
     public async Task R8_another_provider_cannot_settle_the_payment()
     {
         await Assert.ThrowsAsync<PaymentNotFound>(() => Settle(PaymentOutcome.Confirmed(2_500, "XAF"), provider: "campay"));
@@ -55,12 +125,17 @@ public sealed class SettlePaymentTests
     public async Task An_unknown_payment_is_not_found()
     {
         await Assert.ThrowsAsync<PaymentNotFound>(() =>
-            new SettlePaymentHandler(_payments, _time).Handle(
-                new SettlePaymentCommand(Guid.CreateVersion7(), "simulator", PaymentOutcome.Refused, "provider:simulator"),
+            new SettlePaymentHandler(_payments, _alerts, _time).Handle(
+                new SettlePaymentCommand(Guid.CreateVersion7(), "simulator", "sim-1", PaymentOutcome.Refused, "provider:simulator"),
                 TestContext.Current.CancellationToken));
     }
 
-    private Task<SettlePaymentResponse> Settle(PaymentOutcome outcome, string provider = "simulator") =>
-        new SettlePaymentHandler(_payments, _time).Handle(
-            new SettlePaymentCommand(PaymentId, provider, outcome, $"provider:{provider}"), TestContext.Current.CancellationToken);
+    private void Seed(string? providerRef) =>
+        _payments.Seed(new PaymentSnapshot(
+            PaymentId, Guid.CreateVersion7(), UserId, new PaymentPack(Guid.CreateVersion7(), 30, 2_500, "XAF"), PaymentMethod.MtnMomo,
+            "simulator", "key-1", providerRef, Now, Settlement: null, Version: 1));
+
+    private Task<SettlePaymentResponse> Settle(PaymentOutcome outcome, string provider = "simulator", string? providerRef = "sim-1") =>
+        new SettlePaymentHandler(_payments, _alerts, _time).Handle(
+            new SettlePaymentCommand(PaymentId, provider, providerRef, outcome, $"provider:{provider}"), TestContext.Current.CancellationToken);
 }

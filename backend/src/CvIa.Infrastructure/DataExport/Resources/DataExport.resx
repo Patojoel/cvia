@@ -11,7 +11,7 @@
 
 Ce fichier contient ce que CV IA garde sur votre compte. Gardez-le pour vous : il contient votre numéro et vos CV.
 
-- mes-donnees.json : votre compte, vos CV, vos lettres, vos offres, vos candidatures, vos crédits, vos paiements, vos alertes et votre portfolio. Un tableau vide veut dire que nous ne gardons rien.
+- mes-donnees.json : votre compte, vos CV, vos lettres, vos offres, vos candidatures, vos crédits, vos paiements, vos alertes, votre portfolio et votre site. Un tableau vide veut dire que nous ne gardons rien.
 - photos : votre photo de CV et sa retouche, si vous en avez une.
 - portfolio : les images de vos projets.
 

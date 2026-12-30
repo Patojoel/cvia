@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Recherche sur notre base</title>
+<meta name="claude:search" content="Maquette cliquable d'une recherche d'offres d'emploi, en français. On essaie six situations du candidat (assez d'offres, peu, aucune, pays fermé, tri en panne, alerte du matin) et quatre écrans d'administration (pays, sources, contrôle d'un site, rapport de la nuit), sur téléphone ou ordinateur. Prototype d'application, bleu et blanc, données d'exemple.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Parkinsans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="app.css"></head>
+<body>
+<header><div><h1>Chercher dans notre base</h1><p>Le candidat voit combien d’offres sont prêtes avant de payer.</p></div>
+<div class="seg" id="taille"><button type="button" data-d="tel">Téléphone</button><button type="button" data-d="ordi">Ordinateur</button></div></header>
+<div id="choix">
+<nav aria-label="Écrans"><div><b>Candidat</b><span id="nc"></span></div><div><b>Administration</b><span id="na"></span></div></nav>
+</div>
+<main><div id="cadre" class="tel"><div id="app"></div></div>
+<aside><h2 id="nt"></h2><p id="nx"></p><ul id="nl"></ul><button type="button" id="refaire" class="b clair">Recommencer cet écran</button></aside></main>
+<footer><p>Personnes, employeurs, annonces et chiffres inventés pour l’exemple. Les noms de sites d’emploi viennent de votre liste du Cameroun ; leur état ici n’est pas réel.</p></footer>
+<script src="icones.js"></script><script src="donnees.js"></script><script src="app.js"></script>
+</body></html>

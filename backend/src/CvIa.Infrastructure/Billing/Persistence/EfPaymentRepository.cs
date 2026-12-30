@@ -12,6 +12,12 @@ namespace CvIa.Infrastructure.Billing.Persistence;
 /// </summary>
 internal sealed class EfPaymentRepository(CvIaDbContext db, OutboxWriter outbox) : IPaymentRepository
 {
+    public Task WaitForTurn(Guid userId, CancellationToken cancellationToken)
+    {
+        var turn = $"payments:{userId}";
+        return db.Database.ExecuteSqlAsync($"SELECT pg_advisory_xact_lock(hashtextextended({turn}, 0))", cancellationToken);
+    }
+
     public async Task<Payment?> FindByIdempotencyKey(Guid userId, string idempotencyKey, CancellationToken cancellationToken)
     {
         var paymentId = await db.PaymentCollections.AsNoTracking()

@@ -1,0 +1,140 @@
+/* Défilé : les photos passent de côté, chacune dans son format */
+.psite--defile {
+  --ps-h: "Syne Variable", system-ui, sans-serif;
+}
+.psite--defile :is(h1, h2, h3) {
+  font-weight: 700;
+}
+.pd-hero {
+  display: grid;
+  gap: 1.75rem;
+  padding: 1.25rem var(--ps-g) clamp(2.5rem, 6cqw, 5.25rem);
+}
+.pd-hero h1 {
+  margin: 1rem 0 1.75rem;
+  font-size: clamp(2.375rem, 6.2cqw, 6rem);
+}
+.pd-arch {
+  height: clamp(18.75rem, 42cqw, 35rem);
+}
+.pd-arch .ps-face {
+  height: 100%;
+  border-radius: 999px 999px 24px 24px;
+}
+.pd-arch .ps-face--none {
+  font-size: clamp(5rem, 14cqw, 11rem);
+}
+/* L'arche se dévoile de bas en haut : seul l'intérieur est masqué. */
+.psite[data-live] .pd-arch[data-reveal] {
+  opacity: 1;
+  translate: none;
+}
+.psite[data-live] .pd-arch .ps-face {
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path 0.9s cubic-bezier(0.7, 0, 0.2, 1) 0.15s;
+}
+.psite[data-live] .pd-arch[data-seen] .ps-face {
+  clip-path: inset(0);
+}
+
+.pd-work {
+  padding: clamp(2.25rem, 5cqw, 4.5rem) 0;
+  background: var(--ps-tint);
+}
+.pd-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0 var(--ps-g) 1.375rem;
+}
+.pd-head h2 {
+  font-size: clamp(1.75rem, 4cqw, 3.5rem);
+}
+.pd-head span {
+  display: flex;
+  flex: none;
+  gap: 0.5rem;
+}
+.psite .pd-head button {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.pd-rail {
+  --h: clamp(20rem, 44cqw, 33.75rem);
+  display: flex;
+  gap: 1.125rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding: 0 var(--ps-g);
+  scrollbar-width: none;
+}
+.psite .pd-rail {
+  padding: 0 var(--ps-g);
+}
+.pd-rail::-webkit-scrollbar {
+  display: none;
+}
+.pd-rail li {
+  position: relative;
+  flex: none;
+  /* La hauteur est la même pour toutes, la largeur suit la photo. */
+  width: min(82cqw, calc(var(--h) * var(--rail-wide, 1)));
+  scroll-snap-align: start;
+}
+.pd-rail .ps-pic {
+  border-radius: 18px;
+  background: var(--ps-bg);
+}
+.pd-rail .ps-pic--none {
+  background: var(--ps-field);
+}
+.pd-rail h3 {
+  margin: 1rem 0 0.25rem;
+  font-size: 1.5rem;
+  line-height: 1.15;
+}
+.pd-bar {
+  height: 3px;
+  margin: 1.625rem var(--ps-g) 0;
+  background: color-mix(in srgb, var(--ps-ink) 18%, transparent);
+}
+.pd-bar span {
+  display: block;
+  height: 100%;
+  background: var(--ps-acc);
+  transform: scaleX(var(--p, 0.2));
+  transform-origin: left;
+}
+
+.pd-about {
+  padding: clamp(3rem, 8cqw, 6.875rem) var(--ps-g) clamp(1rem, 2cqw, 2rem);
+}
+.pd-intro {
+  margin-bottom: 2rem;
+  font: 600 clamp(1.4375rem, 3.3cqw, 3rem) / 1.25 var(--ps-h);
+  letter-spacing: -0.01em;
+}
+.pd-about .ps-skills li {
+  padding: 0.5rem 1.125rem;
+  border: 2px solid var(--ps-at);
+  border-radius: 99px;
+  color: var(--ps-at);
+  font-weight: 600;
+}
+
+@container psite (min-width: 760px) {
+  .pd-hero {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.8fr);
+    align-items: center;
+    gap: 6cqw;
+  }
+}

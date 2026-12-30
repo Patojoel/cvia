@@ -1,4 +1,5 @@
 import type { CvDocument } from "./CvDocument";
+import type { AskedLink } from "./cvLinks";
 import type { TailoringChange, TailoringStep } from "./Tailoring";
 
 export type TailoredCvStatus = "generating" | "ready" | "failed";
@@ -19,6 +20,8 @@ export interface TailoredCv {
   /** UC-069 R10 : le CV global d'origine et les changements ; vides pour un ancien CV adapté. */
   original: CvDocument | null;
   changes: TailoringChange[];
+  /** UC-108 R6 : les liens que l'offre demande et que ce CV n'a pas. */
+  askedLinks: AskedLink[];
   version: number;
   createdAt: string;
 }

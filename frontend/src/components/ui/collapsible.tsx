@@ -15,7 +15,7 @@ export function CollapsibleTrigger({
   return (
     <CollapsiblePrimitive.Trigger
       className={cn(
-        "box-border rounded-lg font-medium [&:not([data-size])]:min-h-9 [&:not([data-size])]:text-start [&:not([data-size])]:text-sm/5 [&:not([data-size])]:transition-[color,background-color] [&:not([data-size])]:duration-100 motion-reduce:transition-none disabled:cursor-not-allowed disabled:text-muted-foreground data-[disabled]:cursor-not-allowed data-[disabled]:text-muted-foreground focus-visible:shadow-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring forced-colors:focus-visible:outline-[Highlight] pointer-coarse:min-h-11 pointer-coarse:min-w-11 cursor-pointer disabled:pointer-events-none data-disabled:pointer-events-none",
+        "box-border rounded-lg font-medium min-h-11 [&:not([data-size])]:text-start [&:not([data-size])]:text-sm/5 [&:not([data-size])]:transition-[color,background-color] [&:not([data-size])]:duration-100 motion-reduce:transition-none disabled:cursor-not-allowed disabled:text-muted-foreground data-[disabled]:cursor-not-allowed data-[disabled]:text-muted-foreground focus-visible:shadow-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ring forced-colors:focus-visible:outline-[Highlight] cursor-pointer disabled:pointer-events-none data-disabled:pointer-events-none",
         className,
       )}
       data-slot="collapsible-trigger"

@@ -1,7 +1,7 @@
 import { PencilIcon, Trash2Icon } from "lucide-react";
 import { Link } from "react-router-dom";
 
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { ActionError } from "@/components/feedback/ActionError";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Sheet,
@@ -85,11 +85,10 @@ export function MyAlerts({ page }: { page: AlertsPageBehavior }) {
             </SheetDescription>
           </SheetHeader>
           <SheetFooter className="p-3">
-            {removal.errorMessage && (
-              <Alert variant="destructive">
-                <AlertDescription>{removal.errorMessage}</AlertDescription>
-              </Alert>
-            )}
+            <ActionError
+              message={removal.errorMessage}
+              onRetry={removal.retry}
+            />
             <Button
               size="lg"
               variant="destructive"

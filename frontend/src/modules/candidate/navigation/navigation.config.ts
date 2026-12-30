@@ -4,7 +4,7 @@ import {
   FileTextIcon,
   HouseIcon,
   PlusIcon,
-  SendIcon,
+  Table2Icon,
   ShieldIcon,
   UserIcon,
 } from "lucide-react";
@@ -18,7 +18,7 @@ const at = (path: string) => `${CANDIDATE_ROUTES.base}/${path}`;
 
 /**
  * Navigation de l'espace candidat (PRD §11) : Accueil, Mes CV (les CV adaptés),
- * + Nouvelle offre, Candidatures, Profil en onglets. « CV global » et
+ * + Nouvelle offre, Mes offres, Profil en onglets. « CV global » et
  * « Crédits » sont dans la barre latérale sur ordinateur ; sur mobile, le CV
  * global s'ouvre depuis l'accueil et « Mes CV », les crédits depuis le solde de
  * l'accueil et le profil.
@@ -64,13 +64,12 @@ export const candidateNavigation: AppShellConfig = {
             import("../offers/infra/ui/new-offer-page/NewOfferPageView"),
         },
         {
-          titleId: "nav.applications",
-          tabTitleId: "nav.applicationsTab",
+          titleId: "nav.myOffers",
           href: at(CANDIDATE_ROUTES.applications),
-          icon: SendIcon,
+          icon: Table2Icon,
           tab: true,
           preload: () =>
-            import("../applications/infra/ui/applications-page/ApplicationsPageView"),
+            import("../applications/infra/ui/my-offers-page/MyOffersPageView"),
         },
         {
           titleId: "nav.credits",

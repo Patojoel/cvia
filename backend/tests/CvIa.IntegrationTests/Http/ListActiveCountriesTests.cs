@@ -19,7 +19,7 @@ public sealed class ListActiveCountriesTests(PostgresFixture postgres)
         Assert.Equal("CM", cameroon.GetProperty("code").GetString());
         Assert.Equal("+237", cameroon.GetProperty("dialCode").GetString());
         Assert.Equal(9, cameroon.GetProperty("nationalNumberLength").GetInt32());
-        Assert.Equal(["sms"], cameroon.GetProperty("otpChannels").EnumerateArray().Select(c => c.GetString()));
+        Assert.Equal(["whatsapp"], cameroon.GetProperty("otpChannels").EnumerateArray().Select(c => c.GetString()));
         Assert.Equal("fr", cameroon.GetProperty("defaultLanguage").GetString());
     }
 

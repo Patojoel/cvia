@@ -96,6 +96,8 @@ public sealed class CvIaDbContext(DbContextOptions<CvIaDbContext> options) : DbC
 
     internal DbSet<PaymentCollectionRecord> PaymentCollections => Set<PaymentCollectionRecord>();
 
+    internal DbSet<PayerRequestRecord> PayerRequests => Set<PayerRequestRecord>();
+
     internal DbSet<PaymentLaunchRecord> PaymentLaunches => Set<PaymentLaunchRecord>();
 
     internal DbSet<PaymentCompletedStepRecord> PaymentCompletedSteps => Set<PaymentCompletedStepRecord>();
@@ -170,6 +172,8 @@ public sealed class CvIaDbContext(DbContextOptions<CvIaDbContext> options) : DbC
 
     internal DbSet<JobApplicationRecord> JobApplications => Set<JobApplicationRecord>();
 
+    internal DbSet<HiddenOfferRecord> HiddenOffers => Set<HiddenOfferRecord>();
+
     internal DbSet<JobApplicationSendRecord> JobApplicationSends => Set<JobApplicationSendRecord>();
 
     internal DbSet<JobApplicationMessageRecord> JobApplicationMessages => Set<JobApplicationMessageRecord>();
@@ -185,6 +189,12 @@ public sealed class CvIaDbContext(DbContextOptions<CvIaDbContext> options) : DbC
     internal DbSet<PortfolioImageRecord> PortfolioImages => Set<PortfolioImageRecord>();
 
     internal DbSet<ProjectDescriptionRecord> ProjectDescriptions => Set<ProjectDescriptionRecord>();
+
+    internal DbSet<PortfolioStyleRecord> PortfolioStyles => Set<PortfolioStyleRecord>();
+
+    internal DbSet<PortfolioProjectFactsRecord> PortfolioProjectFacts => Set<PortfolioProjectFactsRecord>();
+
+    internal DbSet<PortfolioSiteRecord> PortfolioSites => Set<PortfolioSiteRecord>();
 
     internal DbSet<ReferralCodeRecord> ReferralCodes => Set<ReferralCodeRecord>();
 

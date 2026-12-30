@@ -1,5 +1,6 @@
 import { CheckIcon } from "lucide-react";
 
+import { ActionError } from "@/components/feedback/ActionError";
 import { AppShellActionBar } from "@/components/app-shell";
 import { PageLoader } from "@/components/feedback/Loaders";
 import { Button } from "@/components/ui/button";
@@ -10,10 +11,7 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@/components/ui/native-select";
+import { SelectOptions } from "@/components/ui/select";
 import { QueryError } from "@/components/ui/query-error";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
@@ -110,25 +108,24 @@ export function CorrectionView() {
           <FieldLabel htmlFor="correction-reason">
             {formatMessage({ id: "admin.correction.reasonLabel" })}
           </FieldLabel>
-          <NativeSelect
+          <SelectOptions<CorrectionReason | "">
             id="correction-reason"
             value={draft.reason}
-            onChange={(event) =>
-              page.edit({
-                reason: event.target.value as CorrectionReason | "",
-              })
-            }
+            onChange={(reason) => page.edit({ reason })}
             aria-invalid={!!issues.reason || undefined}
-          >
-            <NativeSelectOption value="">
-              {formatMessage({ id: "admin.correction.choose" })}
-            </NativeSelectOption>
-            {CORRECTION_REASONS.map((reason) => (
-              <NativeSelectOption key={reason} value={reason}>
-                {formatMessage({ id: `admin.correction.reason.${reason}` })}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
+            options={[
+              {
+                value: "",
+                label: formatMessage({ id: "admin.correction.choose" }),
+              },
+              ...CORRECTION_REASONS.map((reason) => ({
+                value: reason,
+                label: formatMessage({
+                  id: `admin.correction.reason.${reason}`,
+                }),
+              })),
+            ]}
+          />
           <FieldError>
             {issues.reason &&
               formatMessage({ id: "admin.correction.issue.required" })}
@@ -181,11 +178,11 @@ export function CorrectionView() {
       </p>
 
       {page.refusal ? (
-        <p role="alert" className="surface p-3 text-sm text-destructive">
-          {formatMessage({ id: `admin.correction.${page.refusal}` })}
-        </p>
+        <ActionError
+          message={formatMessage({ id: `admin.correction.${page.refusal}` })}
+        />
       ) : (
-        <WriteError error={page.submitError} />
+        <WriteError error={page.submitError} onRetry={page.retryWrite} />
       )}
 
       <AppShellActionBar>

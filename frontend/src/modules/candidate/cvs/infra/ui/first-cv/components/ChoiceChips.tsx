@@ -1,6 +1,7 @@
 import { CheckIcon, ChevronDownIcon } from "lucide-react";
 import { useState } from "react";
 
+import { Choice, MultiChoiceGroup } from "@/components/ui/choice-group";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { cn } from "@/shared/lib/utils";
 
@@ -34,15 +35,18 @@ export function ChoiceChips({
   if (choices.length === 0) return null;
 
   return (
-    <div role="group" aria-label={label} className="flex flex-wrap gap-2">
+    <MultiChoiceGroup
+      aria-label={label}
+      value={chosen}
+      onToggle={onToggle}
+      className="flex flex-wrap gap-2"
+    >
       {shown.map((choice) => {
         const isChosen = chosen.includes(choice);
         return (
-          <button
+          <Choice
             key={choice}
-            type="button"
-            aria-pressed={isChosen}
-            onClick={() => onToggle(choice)}
+            value={choice}
             className={cn(
               chipClassName,
               isList && "w-full rounded-2xl py-2",
@@ -59,7 +63,7 @@ export function ChoiceChips({
               />
             )}
             {choice}
-          </button>
+          </Choice>
         );
       })}
       {shown.length < choices.length && (
@@ -72,6 +76,6 @@ export function ChoiceChips({
           <ChevronDownIcon className="size-4.5" aria-hidden="true" />
         </button>
       )}
-    </div>
+    </MultiChoiceGroup>
   );
 }

@@ -1,12 +1,13 @@
 import { RefreshCwIcon } from "lucide-react";
 import { useRef } from "react";
 
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { ActionError } from "@/components/feedback/ActionError";
 import { Button } from "@/components/ui/button";
 import { InputOTP, InputOTPSlot } from "@/components/ui/input-otp";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { cn } from "@/shared/lib/utils";
 
+import { OTP_CHANNEL_LABELS } from "../../../../models/OtpChannel";
 import { authErrorMessage } from "../../authErrorMessage";
 import type { AuthFlowBehavior } from "../useAuthFlow";
 import { useOtpForm } from "./useOtpForm";
@@ -28,12 +29,7 @@ export function OtpForm({
 
   if (!form.phone) return null;
 
-  const channel = formatMessage({
-    id:
-      form.channel === "whatsapp"
-        ? "auth.phone.channelWhatsapp"
-        : "auth.phone.channelSms",
-  });
+  const channel = formatMessage({ id: OTP_CHANNEL_LABELS[form.channel] });
 
   return (
     <form
@@ -60,13 +56,10 @@ export function OtpForm({
         </button>
       </div>
 
-      {form.error && (
-        <Alert variant="destructive">
-          <AlertDescription>
-            {authErrorMessage(form.error, formatMessage)}
-          </AlertDescription>
-        </Alert>
-      )}
+      <ActionError
+        message={form.error && authErrorMessage(form.error, formatMessage)}
+        onRetry={form.retry}
+      />
       {form.resent && (
         <p role="status" className="text-sm text-muted-foreground">
           {formatMessage({ id: "auth.otp.resent" })}

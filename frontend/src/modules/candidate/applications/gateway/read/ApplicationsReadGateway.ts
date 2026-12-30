@@ -1,9 +1,12 @@
 import type { Application, MyApplications } from "../../models/Application";
 import type { ApplicationDraft } from "../../models/ApplicationMessage";
+import type { MyOffer } from "../../models/MyOffer";
 import type { WrittenMessage } from "../../models/WrittenMessage";
 
 /** Port de lecture des candidatures : `HttpApplicationsReadGateway`, ou un fake en test. */
 export interface ApplicationsReadGateway {
+  /** UC-113 : tout le tableau d'un coup (500 offres au plus). */
+  listMyOffers(signal?: AbortSignal): Promise<MyOffer[]>;
   listMyApplications(signal?: AbortSignal): Promise<MyApplications>;
   getMyApplication(
     applicationId: string,

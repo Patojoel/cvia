@@ -10,6 +10,8 @@ import {
   chosenJob,
   chosenTown,
 } from "@/modules/candidate/job-searches/models/JobSearch";
+import { canRetry } from "@/shared/errors/canRetry";
+import type { ErrorState } from "@/shared/errors/getErrorState";
 import { generateUuid } from "@/shared/utils/generateUuid";
 
 import { candidatePaths } from "../../../../routes/candidateRoutes";
@@ -48,7 +50,7 @@ export function useAlertFormPage() {
   const [pickedContract, setContract] = useState<AlertContract | null>(null);
   const [pickedLevel, setLevel] = useState<AlertLevel | null>(null);
   const [sending, setSending] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [error, setError] = useState<ErrorState | null>(null);
 
   // 4. Lectures
   const alertsQuery = useGetMyJobAlertsQuery();
@@ -86,7 +88,7 @@ export function useAlertFormPage() {
   // 6. Actions
   const submit = async () => {
     setSending(true);
-    setErrorMessage(null);
+    setError(null);
     const result = await dispatch(
       saveJobAlertAsync({
         id: initial.id,
@@ -102,13 +104,7 @@ export function useAlertFormPage() {
         replace: true,
         state: alertId ? null : { created: true },
       });
-    else
-      setErrorMessage(
-        alertsErrorMessage(
-          result.payload ?? { kind: "unknown" },
-          formatMessage,
-        ),
-      );
+    else setError(result.payload ?? { kind: "unknown" });
   };
 
   // 7. Contrat rendu à la vue
@@ -162,7 +158,9 @@ export function useAlertFormPage() {
       setLevel(value === "very_close" ? "very_close" : "close"),
     sending,
     canSubmit: job !== "" && !sending,
-    errorMessage,
+    errorMessage: error ? alertsErrorMessage(error, formatMessage) : null,
+    retrySubmit:
+      canRetry(error) && job !== "" ? () => void submit() : undefined,
     submit: () => void submit(),
   };
 }

@@ -20,9 +20,9 @@ public sealed record StartPaymentRequest
     [Range(1, long.MaxValue)]
     public required long PriceMinor { get; init; }
 
-    /// <summary>Moyen de paiement : mtn_momo ou orange_money.</summary>
+    /// <summary>Moyen de paiement : mtn_momo, orange_money, moov_money, wave ou free_money.</summary>
     [Required]
-    [RegularExpression("^(mtn_momo|orange_money)$")]
+    [RegularExpression("^(mtn_momo|orange_money|moov_money|wave|free_money)$")]
     public required string Method { get; init; }
 
     /// <summary>Le numéro qui paie, sans indicatif (ex. 699887766). Prérempli avec celui du compte, modifiable.</summary>

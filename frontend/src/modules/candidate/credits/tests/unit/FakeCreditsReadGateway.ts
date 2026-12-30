@@ -19,6 +19,7 @@ export class FakeCreditsReadGateway implements CreditsReadGateway {
       balance: 0,
       offered: 0,
       entries: [],
+      pendingWelcomeBonus: 0,
     }),
   ) {}
 

@@ -11,6 +11,10 @@ public sealed class RateLimitingOptions
     [Range(1, 10_000)]
     public int OtpRequestsPerIpPerHour { get; set; } = 30;
 
+    /// <summary>UC-111 : demandes de code par IP sur 24 heures, en plus de la limite par heure.</summary>
+    [Range(1, 100_000)]
+    public int OtpRequestsPerIpPerDay { get; set; } = 300;
+
     /// <summary>Vérification du code et connexion Google, par IP et par minute.</summary>
     [Range(1, 10_000)]
     public int AuthRequestsPerIpPerMinute { get; set; } = 30;
@@ -71,6 +75,18 @@ public sealed class RateLimitingOptions
     [Range(1, 10_000)]
     public int CvEditsPerUserPerHour { get; set; } = 300;
 
+    /// <summary>UC-040, UC-101 : images envoyées en même temps par un compte ; le téléphone les envoie une par une.</summary>
+    [Range(1, 100)]
+    public int ImageUploadsAtOncePerUser { get; set; } = 2;
+
+    /// <summary>UC-101 : lectures de ses images de portfolio par compte et par minute (un portfolio plein en a 60).</summary>
+    [Range(1, 100_000)]
+    public int MyImagesPerUserPerMinute { get; set; } = 600;
+
+    /// <summary>UC-113 : lectures et retraits du tableau « Mes offres » par compte et par minute (chaque lecture réunit six tables).</summary>
+    [Range(1, 10_000)]
+    public int MyOffersPerUserPerMinute { get; set; } = 60;
+
     /// <summary>UC-090, UC-092 : candidatures et relances notées par compte et par heure.</summary>
     [Range(1, 1_000)]
     public int ApplicationsPerUserPerHour { get; set; } = 30;
@@ -78,6 +94,10 @@ public sealed class RateLimitingOptions
     /// <summary>UC-107 : exports de ses données par compte et par heure (chacun lit toutes les tables du compte).</summary>
     [Range(1, 1_000)]
     public int DataExportsPerUserPerHour { get; set; } = 5;
+
+    /// <summary>UC-110 : adresses de site vérifiées par compte et par heure (une par frappe posée ; borne l'énumération des adresses prises).</summary>
+    [Range(1, 10_000)]
+    public int SiteAddressChecksPerUserPerHour { get; set; } = 300;
 
     /// <summary>UC-100 : pages publiques lues par IP et par minute. Large : un opérateur mobile met beaucoup de téléphones derrière une IP.</summary>
     [Range(1, 100_000)]

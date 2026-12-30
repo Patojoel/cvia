@@ -6,6 +6,7 @@ using CvIa.Application.JobOffers.Ports;
 using CvIa.Application.Shared;
 using CvIa.Domain.Ai;
 using CvIa.Domain.Ai.Errors;
+using CvIa.Domain.Cv;
 using CvIa.Domain.JobOffers;
 using CvIa.Domain.JobOffers.Errors;
 
@@ -27,7 +28,12 @@ public sealed class JobOfferReadExecutor(IJobOfferReader reader, IJobOfferPageFe
         var sheet = await reader.Read(new JobOfferContent(text, request.Image, request.ImageContentType), cancellationToken);
         try
         {
-            sheet = JobOfferSheetRules.Validate(sheet) with { Contact = JobOfferContacts.Keep(sheet.Contact, text, request.Url ?? request.PageUrl) };
+            sheet = JobOfferSheetRules.Validate(sheet) with
+            {
+                Contact = JobOfferContacts.Keep(sheet.Contact, text, request.Url ?? request.PageUrl),
+                // UC-108 R5 : sans IA, sur le texte brut ; l'offre y ajoute ce que sa fiche demande.
+                AskedSites = CvLinkSites.AskedByAnnouncement(text),
+            };
         }
         catch (JobOfferSheetInvalid)
         {

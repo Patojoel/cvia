@@ -8,6 +8,7 @@ import { CreditsFactory } from "../../infra/repo/factory/CreditsFactory";
 import type { CreditPack } from "../../models/CreditPack";
 import {
   findPack,
+  isAnotherPayer,
   isPaymentAttemptSpent,
   PAYMENT_POLL_MS,
   payerNumberFrom,
@@ -72,6 +73,13 @@ describe("Recharger par Mobile Money (UC-023)", () => {
   });
 
   it("R4 : un moyen inconnu de ce front n'est pas proposé", () => {
+    // UC-115 : les opérateurs d'Afrique de l'Ouest passent aussi.
+    const westAfrica = ["wave", "moov_money", "free_money"] as const;
+    expect(
+      CreditsFactory.paymentMethodsFromApi({
+        methods: [...westAfrica, "future_pay"],
+      }),
+    ).toEqual([...westAfrica, "other"]);
     expect(usableMethods(["mtn_momo", "other", "orange_money"])).toEqual([
       "mtn_momo",
       "orange_money",
@@ -167,6 +175,11 @@ describe("Recharger par Mobile Money (UC-023)", () => {
         code: "PAYER_NUMBER_INVALID",
       }),
     ).toBe(false);
+  });
+
+  it("un autre numéro payeur est une autre demande, pas une autre écriture du même", () => {
+    expect(isAnotherPayer("670 00 00 00", "670000000")).toBe(false);
+    expect(isAnotherPayer("670000000", "690000000")).toBe(true);
   });
 
   it.each([

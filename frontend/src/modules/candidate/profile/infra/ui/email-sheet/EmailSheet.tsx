@@ -1,5 +1,6 @@
 import { useId } from "react";
 
+import { ActionError } from "@/components/feedback/ActionError";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
@@ -59,11 +60,10 @@ export function EmailSheet({
           onSubmit={sheet.submit}
           className="flex flex-col gap-4 px-4 pb-6"
         >
-          {sheet.error && (
-            <Alert variant="destructive">
-              <AlertDescription>{errorMessage(sheet.error)}</AlertDescription>
-            </Alert>
-          )}
+          <ActionError
+            message={sheet.error && errorMessage(sheet.error)}
+            onRetry={sheet.retry}
+          />
           {sheet.sentTo && (
             <Alert role="status">
               <AlertDescription>

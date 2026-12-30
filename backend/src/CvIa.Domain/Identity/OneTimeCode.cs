@@ -6,7 +6,7 @@ using CvIa.Domain.Shared;
 namespace CvIa.Domain.Identity;
 
 /// <summary>
-/// Un code envoyé. Il naît « envoyé » : la ligne n'existe que si l'envoi a réussi dans la même transaction.
+/// Un code à envoyer. La ligne est retirée si le message n'est certainement pas parti (UC-111) : un code gardé compte comme envoyé.
 /// Seul le dernier code d'un numéro est vérifié (« remplacé » se déduit).
 /// </summary>
 public sealed class OneTimeCode : AggregateRoot

@@ -1,6 +1,7 @@
 import { HttpProvider } from "@/infrastructure/http/HttpProvider";
 
 import type { ApplicationsWriteGateway } from "../../../gateway/write/ApplicationsWriteGateway";
+import type { RemoveOfferCommand } from "../../../usecases/remove-offer/RemoveOfferCommand";
 import type { DeleteApplicationCommand } from "../../../usecases/delete-application/DeleteApplicationCommand";
 import type { RecordApplicationStepCommand } from "../../../usecases/record-application-step/RecordApplicationStepCommand";
 import type { RequestWrittenMessageCommand } from "../../../usecases/request-written-message/RequestWrittenMessageCommand";
@@ -25,6 +26,12 @@ export class HttpApplicationsWriteGateway
   extends HttpProvider
   implements ApplicationsWriteGateway
 {
+  removeOffer(command: RemoveOfferCommand): Promise<void> {
+    return this.deleteWithResult({
+      url: applicationsApiRoutes.offer(command.offerId),
+    });
+  }
+
   requestWrittenMessage(
     command: RequestWrittenMessageCommand,
   ): Promise<RequestWrittenMessageResponse> {

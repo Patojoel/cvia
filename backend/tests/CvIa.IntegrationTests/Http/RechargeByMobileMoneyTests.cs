@@ -81,7 +81,7 @@ public sealed class RechargeByMobileMoneyTests(PostgresFixture postgres) : IAsyn
         Assert.Equal("pending", (await Payment(access, paymentId)).GetProperty("status").GetString());
 
         _time.Advance(TimeSpan.FromSeconds(30));
-        Assert.Equal(HttpStatusCode.NoContent, await Webhook(paymentId, "confirmed", 2_500, "XAF"));
+        Assert.Equal(HttpStatusCode.OK, await Webhook(paymentId, "confirmed", 2_500, "XAF"));
         Assert.Equal("confirmed", (await Payment(access, paymentId)).GetProperty("status").GetString());
 
         await Relay(expected: 1);
@@ -100,8 +100,8 @@ public sealed class RechargeByMobileMoneyTests(PostgresFixture postgres) : IAsyn
         await Relay(expected: 2);
         var paymentId = (await StartPayment(access, "key-1", StandardPackId)).Body.GetProperty("paymentId").GetGuid();
 
-        Assert.Equal(HttpStatusCode.NoContent, await Webhook(paymentId, "confirmed", 2_500, "XAF"));
-        Assert.Equal(HttpStatusCode.NoContent, await Webhook(paymentId, "confirmed", 2_500, "XAF"));
+        Assert.Equal(HttpStatusCode.OK, await Webhook(paymentId, "confirmed", 2_500, "XAF"));
+        Assert.Equal(HttpStatusCode.OK, await Webhook(paymentId, "confirmed", 2_500, "XAF"));
         await Relay(expected: 1);
 
         Assert.Equal(35, (await GetJson(access, "/api/v1/me/credits")).GetProperty("balance").GetInt32());
@@ -114,7 +114,7 @@ public sealed class RechargeByMobileMoneyTests(PostgresFixture postgres) : IAsyn
         await Relay(expected: 2);
         var paymentId = (await StartPayment(access, "key-1", StandardPackId)).Body.GetProperty("paymentId").GetGuid();
 
-        Assert.Equal(HttpStatusCode.NoContent, await Webhook(paymentId, "confirmed", 250, "XAF"));
+        Assert.Equal(HttpStatusCode.OK, await Webhook(paymentId, "confirmed", 250, "XAF"));
 
         Assert.Equal("failed", (await Payment(access, paymentId)).GetProperty("status").GetString());
         await Relay(expected: 0);
@@ -143,7 +143,7 @@ public sealed class RechargeByMobileMoneyTests(PostgresFixture postgres) : IAsyn
         Assert.Equal("expired", (await Payment(access, paymentId)).GetProperty("status").GetString());
 
         _time.Advance(TimeSpan.FromMinutes(2));
-        Assert.Equal(HttpStatusCode.NoContent, await Webhook(paymentId, "confirmed", 2_500, "XAF"));
+        Assert.Equal(HttpStatusCode.OK, await Webhook(paymentId, "confirmed", 2_500, "XAF"));
         await Relay(expected: 1);
 
         Assert.Equal("confirmed", (await Payment(access, paymentId)).GetProperty("status").GetString());
@@ -277,7 +277,7 @@ public sealed class RechargeByMobileMoneyTests(PostgresFixture postgres) : IAsyn
     {
         using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = false });
         using var request = Json(HttpMethod.Post, "/api/v1/auth/otp/request",
-            $$"""{"countryCode":"CM","nationalNumber":"{{nationalNumber}}","channel":"sms","uiLanguage":"fr","termsVersion":"{{CvIaApiFactory.TermsVersion}}"}""");
+            $$"""{"countryCode":"CM","nationalNumber":"{{nationalNumber}}","channel":"whatsapp","uiLanguage":"fr","termsVersion":"{{CvIaApiFactory.TermsVersion}}"}""");
         using var requested = await client.SendAsync(request, TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.OK, requested.StatusCode);
         var device = requested.Headers.GetValues("Set-Cookie").Single(c => c.StartsWith("cvia_device=", StringComparison.Ordinal)).Split(';')[0];

@@ -26,6 +26,6 @@ internal sealed class EfPublicPageReader(CvIaDbContext db) : IPublicPageReader
     public Task<PublicPageRow?> Find(string token, CancellationToken cancellationToken) =>
         db.PublicLinks.AsNoTracking()
             .Where(l => l.Token == token)
-            .Select(l => new PublicPageRow(l.UserId, l.Kind, l.TailoredCvId, l.ShowsPhone))
+            .Select(l => new PublicPageRow(l.UserId, l.TailoredCvId, l.ShowsPhone))
             .SingleOrDefaultAsync(cancellationToken);
 }

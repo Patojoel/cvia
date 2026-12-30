@@ -17,7 +17,7 @@ internal sealed class JobAlertsOptions
 
     /// <summary>R3 : recherches payées au fournisseur pour les alertes, par jour, tous comptes réunis. 0 : seulement les annonces déjà lues.</summary>
     [Range(0, 10_000)]
-    public int SearchesPerDay { get; set; } = 10;
+    public int SearchesPerDay { get; set; } = 5;
 }
 
 /// <summary>Tables sans compte : des annonces publiques, retrouvées par le résumé de la recherche (métier, ville, pays, langue).</summary>

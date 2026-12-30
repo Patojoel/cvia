@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   findActiveEntry,
   getMobileTabs,
-  headerBackHref,
+  headerBack,
   isPathActive,
   splitFeatured,
 } from "./navigation";
@@ -108,33 +108,43 @@ describe("Navigation de l'AppShell", () => {
       { ...link("/app/offers/new"), featured: true },
     ]);
 
-    it("mène au parent du fil d'Ariane", () => {
+    it("mène au parent du fil d'Ariane, sur tous les écrans", () => {
       const trail = [
         { titleId: "nav.home", href: "/app/cv" },
         { titleId: "nav.home", href: "/app/cv/layout" },
         { titleId: "nav.home" },
       ] as const;
 
-      expect(headerBackHref(shell, "/app/cv/photo", trail)).toBe(
-        "/app/cv/layout",
-      );
+      expect(headerBack(shell, "/app/cv/photo", trail)).toEqual({
+        href: "/app/cv/layout",
+        onMobile: true,
+      });
     });
 
     it("mène à l'accueil depuis un écran qui n'est pas un onglet ordinaire", () => {
-      expect(headerBackHref(shell, "/app/cv", [])).toBe("/app");
-      expect(headerBackHref(shell, "/app/offers/new", [])).toBe("/app");
-      expect(headerBackHref(shell, "/app/inconnue", [])).toBe("/app");
+      for (const path of ["/app/cv", "/app/offers/new", "/app/inconnue"])
+        expect(headerBack(shell, path, [])).toEqual({
+          href: "/app",
+          onMobile: true,
+        });
     });
 
-    it("n'existe ni sur l'accueil ni sur un onglet", () => {
-      expect(headerBackHref(shell, "/app", [])).toBeUndefined();
-      expect(headerBackHref(shell, "/app/cvs", [])).toBeUndefined();
+    it("sur un onglet, ne mène à l'accueil que sur ordinateur", () => {
+      expect(headerBack(shell, "/app/cvs", [])).toEqual({
+        href: "/app",
+        onMobile: false,
+      });
+    });
+
+    it("n'existe pas sur l'accueil", () => {
+      expect(headerBack(shell, "/app", [])).toBeUndefined();
+      expect(headerBack(shell, "/app/", [])).toBeUndefined();
     });
 
     it("n'existe pas sur une page d'entrée, comme la bienvenue", () => {
       const withEntry = { ...shell, entryHrefs: ["/app/welcome"] };
-      expect(headerBackHref(withEntry, "/app/welcome", [])).toBeUndefined();
-      expect(headerBackHref(withEntry, "/app/cv", [])).toBe("/app");
+      expect(headerBack(withEntry, "/app/welcome", [])).toBeUndefined();
+      expect(headerBack(withEntry, "/app/cv", [])?.href).toBe("/app");
     });
   });
 });

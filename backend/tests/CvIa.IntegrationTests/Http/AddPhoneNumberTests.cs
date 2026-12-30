@@ -3,6 +3,7 @@ using System.Text.Json;
 
 using CvIa.Application.Identity.Ports;
 using CvIa.Domain.Identity;
+using CvIa.Infrastructure.Shared.Outbox;
 using CvIa.IntegrationTests.Infrastructure;
 
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -51,7 +52,7 @@ public sealed class AddPhoneNumberTests(PostgresFixture postgres) : IAsyncLifeti
         Assert.Equal(HttpStatusCode.OK, requested.Status);
         using (var body = JsonDocument.Parse(requested.Body))
         {
-            Assert.Equal("sms", body.RootElement.GetProperty("channel").GetString());
+            Assert.Equal("whatsapp", body.RootElement.GetProperty("channel").GetString());
             Assert.Equal(60, body.RootElement.GetProperty("resendAfterSeconds").GetInt32());
         }
 
@@ -66,6 +67,42 @@ public sealed class AddPhoneNumberTests(PostgresFixture postgres) : IAsyncLifeti
         Assert.Equal(E164, (await Profile(access)).GetProperty("phoneNumber").GetString());
         Assert.Equal(1, await Scalar<int>("SELECT count(*)::int FROM outbox_messages WHERE type = 'identity.phone_number_verified'"));
         Assert.Equal(account, await SignInWithNumber());
+    }
+
+    /// <summary>UC-021 R12 : l'écran sait combien de crédits attendent, sans nombre écrit en dur.</summary>
+    [Fact]
+    public async Task UC_021_R12_the_welcome_credits_wait_for_the_number_then_no_longer_wait()
+    {
+        await Execute("UPDATE billing_countries SET welcome_bonus_credits = 7 WHERE country_code = 'CM'");
+        var (_, access) = await AGoogleAccount();
+
+        Assert.Equal((0, 7), await Credits(access));
+
+        var requested = await RequestCode(access, device: null);
+        await Add(access, CookieValue(requested, "cvia_device="), _otp.Sent[^1].Code);
+
+        Assert.Equal(0, (await Credits(access)).Pending);
+    }
+
+    /// <summary>UC-020 R1 : la promesse affichée n'est pas un droit. Un numéro déjà crédité n'apporte rien au nouveau compte.</summary>
+    [Fact]
+    public async Task UC_020_R1_a_number_already_credited_brings_nothing_to_a_new_google_account()
+    {
+        var first = await SignInWithNumber();
+        await Relay();
+        Assert.Equal(5, await Scalar<int>($"SELECT available FROM credit_balances WHERE user_id = '{first}'"));
+        await Execute($"DELETE FROM users WHERE id = '{first}'");
+        _time.Advance(TimeSpan.FromMinutes(2));
+        var (_, access) = await AGoogleAccount();
+        Assert.Equal((0, 5), await Credits(access));
+
+        var requested = await RequestCode(access, device: null);
+        var added = await Add(access, CookieValue(requested, "cvia_device="), _otp.Sent[^1].Code);
+        await Relay();
+
+        Assert.Equal(HttpStatusCode.NoContent, added.Status);
+        Assert.Equal((0, 0), await Credits(access));
+        Assert.Equal(1, await Scalar<int>("SELECT count(*)::int FROM welcome_bonus_grants"));
     }
 
     [Fact]
@@ -165,10 +202,10 @@ public sealed class AddPhoneNumberTests(PostgresFixture postgres) : IAsyncLifeti
 
     private string Token(Guid account) => CvIaApiFactory.CreateToken(account, TimeSpan.FromHours(5), now: _time.GetUtcNow());
 
-    private static string AddRequestBody() => $$"""{"countryCode":"CM","nationalNumber":"{{Number}}","channel":"sms"}""";
+    private static string AddRequestBody() => $$"""{"countryCode":"CM","nationalNumber":"{{Number}}","channel":"whatsapp"}""";
 
     private static string SignInRequestBody() =>
-        $$"""{"countryCode":"CM","nationalNumber":"{{Number}}","channel":"sms","uiLanguage":"fr","termsVersion":"{{CvIaApiFactory.TermsVersion}}"}""";
+        $$"""{"countryCode":"CM","nationalNumber":"{{Number}}","channel":"whatsapp","uiLanguage":"fr","termsVersion":"{{CvIaApiFactory.TermsVersion}}"}""";
 
     private Task<Answer> RequestCode(string? access, string? device) =>
         Send(HttpMethod.Post, CodeUrl, Cookies(access, device), csrf: true, AddRequestBody());
@@ -200,6 +237,27 @@ public sealed class AddPhoneNumberTests(PostgresFixture postgres) : IAsyncLifeti
         var answer = await Send(HttpMethod.Get, "/api/v1/me", $"cvia_at={access}", csrf: false, json: null);
         Assert.Equal(HttpStatusCode.OK, answer.Status);
         return JsonDocument.Parse(answer.Body).RootElement.Clone();
+    }
+
+    /// <summary>Livre toutes les annonces en attente ; le relais de fond peut en prendre une au même moment.</summary>
+    private async Task Relay()
+    {
+        const string Pending = "SELECT count(*)::int FROM outbox_messages WHERE processed_at IS NULL";
+        for (var attempt = 0; attempt < 50 && await Scalar<int>(Pending) > 0; attempt++)
+        {
+            await _factory.Services.GetRequiredService<OutboxProcessor>().ProcessBatch(TestContext.Current.CancellationToken);
+            await Task.Delay(TimeSpan.FromMilliseconds(100), TestContext.Current.CancellationToken);
+        }
+
+        Assert.Equal(0, await Scalar<int>(Pending));
+    }
+
+    private async Task<(int Balance, int Pending)> Credits(string access)
+    {
+        var answer = await Send(HttpMethod.Get, "/api/v1/me/credits", $"cvia_at={access}", csrf: false, json: null);
+        Assert.Equal(HttpStatusCode.OK, answer.Status);
+        using var body = JsonDocument.Parse(answer.Body);
+        return (body.RootElement.GetProperty("balance").GetInt32(), body.RootElement.GetProperty("pendingWelcomeBonus").GetInt32());
     }
 
     private static string CookieValue(Answer answer, string name)

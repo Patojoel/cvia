@@ -20,6 +20,7 @@ import { portfolioFrLang } from "./portfolio/portfolio-fr";
 import { publicPageFrLang } from "./public-page/public-page-fr";
 import { referralFrLang } from "./referral/referral-fr";
 import { sharingFrLang } from "./sharing/sharing-fr";
+import { successFrLang } from "./success/success-fr";
 
 /** Langue de référence : ses clés typent toutes les autres langues. */
 export const FR_LOCALE_MESSAGE = {
@@ -44,6 +45,7 @@ export const FR_LOCALE_MESSAGE = {
   ...loadingFrLang,
   ...tailoringFrLang,
   ...scoreFrLang,
+  ...successFrLang,
 } as const;
 
 /** Les clés chargées pour tout le monde. */

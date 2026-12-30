@@ -1,5 +1,4 @@
 import {
-  CheckIcon,
   ChevronRightIcon,
   DownloadIcon,
   LayoutTemplateIcon,
@@ -8,6 +7,7 @@ import {
   Trash2Icon,
   XIcon,
 } from "lucide-react";
+import { ActionError } from "@/components/feedback/ActionError";
 import { PaperLoader } from "@/components/feedback/Loaders";
 import {
   AppShellActionBar,
@@ -15,7 +15,6 @@ import {
   AppShellHero,
   headerButtonClassName,
 } from "@/components/app-shell";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { ListGroup, listRowClassName } from "@/components/ui/list-group";
 import {
@@ -26,9 +25,12 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { Tile, TileGrid } from "@/components/ui/tile-grid";
+import { ResumeApplyLink } from "@/modules/candidate/applications/infra/ui/components/ResumeApplyLink";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
+import { useCreditPrice } from "@/modules/candidate/credits/infra/ui/credit-price/useCreditPrice";
 import { ShareLinkView } from "@/modules/candidate/sharing/infra/ui/share-link/ShareLinkView";
 import { CvPaper } from "@/modules/candidate/documents/infra/ui/components/CvPaper";
+import { StickyPaper } from "@/modules/candidate/documents/infra/ui/components/StickyPaper";
 import { cn } from "@/shared/lib/utils";
 
 import type { GlobalCv } from "../../../../models/GlobalCv";
@@ -45,6 +47,7 @@ import { UpdateTailoredCvsSheetView } from "../../update-tailored-cvs/UpdateTail
  */
 export function CvOverviewView({ globalCv }: { globalCv: GlobalCv }) {
   const { formatMessage } = useI18n();
+  const creditPrice = useCreditPrice();
   const cv = useCvOverview(globalCv);
 
   return (
@@ -70,20 +73,15 @@ export function CvOverviewView({ globalCv }: { globalCv: GlobalCv }) {
         />
       </AppShellHero>
 
-      {cv.savedNotice && (
-        <p
-          role="status"
-          className="flex items-center gap-2 rounded-xl bg-foreground px-3 py-2.5 text-sm text-background"
-        >
-          <CheckIcon className="size-5" aria-hidden="true" />
-          {formatMessage({ id: "cvs.overview.saved" })}
-        </p>
-      )}
+      <ResumeApplyLink />
 
       <div className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1fr)_22rem] md:items-start md:gap-4">
-        <div className="max-md:hidden">
-          <Paper cv={cv} />
-        </div>
+        <StickyPaper
+          label={formatMessage({ id: "cvs.overview.previewLabel" })}
+          className="max-md:hidden"
+        >
+          <Paper cv={cv} fullLength />
+        </StickyPaper>
 
         <div className="flex min-w-0 flex-col gap-3">
           <ScoreNotice
@@ -142,11 +140,11 @@ export function CvOverviewView({ globalCv }: { globalCv: GlobalCv }) {
               icon={PencilLineIcon}
               tone="purple"
               label={formatMessage({ id: "cvs.overview.tile.improve" })}
-              detail={formatMessage(
+              detail={
                 cv.improve
-                  ? { id: "cvs.cost", values: { count: cv.improve.credits } }
-                  : { id: "cvs.overview.tile.improveEmpty" },
-              )}
+                  ? creditPrice(cv.improve.credits).label
+                  : formatMessage({ id: "cvs.overview.tile.improveEmpty" })
+              }
               disabled={!cv.improve}
               onClick={cv.improve?.start}
             />
@@ -286,7 +284,14 @@ function Detail({ cv }: { cv: CvOverviewBehavior }) {
   );
 }
 
-function Paper({ cv }: { cv: CvOverviewBehavior }) {
+/** `fullLength` : tout le CV ; sinon sa première page, en petite image. */
+function Paper({
+  cv,
+  fullLength = false,
+}: {
+  cv: CvOverviewBehavior;
+  fullLength?: boolean;
+}) {
   const { formatMessage } = useI18n();
   if (!cv.paper.options) return <PaperLoader />;
   return (
@@ -295,6 +300,7 @@ function Paper({ cv }: { cv: CvOverviewBehavior }) {
       options={cv.paper.options}
       style={cv.paper.style}
       photoVersion={cv.paper.photoVersion}
+      fullLength={fullLength}
       label={formatMessage({ id: "cvs.overview.previewLabel" })}
     />
   );
@@ -317,11 +323,10 @@ function DeleteSheet({ remove }: { remove: CvOverviewBehavior["remove"] }) {
           <p className="rounded-xl bg-muted px-3 py-2.5 text-sm">
             {formatMessage({ id: "cvs.overview.deleteHint" })}
           </p>
-          {remove.errorMessage && (
-            <Alert variant="destructive">
-              <AlertDescription>{remove.errorMessage}</AlertDescription>
-            </Alert>
-          )}
+          <ActionError
+            message={remove.errorMessage}
+            onRetry={remove.retryAction}
+          />
           <Button
             type="button"
             size="lg"

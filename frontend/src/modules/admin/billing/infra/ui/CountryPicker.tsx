@@ -1,8 +1,5 @@
 import { Field, FieldLabel } from "@/components/ui/field";
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@/components/ui/native-select";
+import { SelectOptions } from "@/components/ui/select";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
 import type { AdminCountryBehavior } from "./useAdminCountry";
@@ -31,17 +28,15 @@ export function CountryPicker({
       <FieldLabel htmlFor="admin-country">
         {formatMessage({ id: "admin.country.label" })}
       </FieldLabel>
-      <NativeSelect
+      <SelectOptions
         id="admin-country"
         value={country.code}
-        onChange={(event) => select(event.target.value)}
-      >
-        {options.map((option) => (
-          <NativeSelectOption key={option.code} value={option.code}>
-            {option.label}
-          </NativeSelectOption>
-        ))}
-      </NativeSelect>
+        onChange={select}
+        options={options.map((option) => ({
+          value: option.code,
+          label: option.label,
+        }))}
+      />
     </Field>
   );
 }

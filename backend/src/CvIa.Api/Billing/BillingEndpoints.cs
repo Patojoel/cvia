@@ -18,7 +18,7 @@ public static class BillingEndpoints
 {
     public static IEndpointRouteBuilder MapBilling(this IEndpointRouteBuilder api)
     {
-        // UC-021 : le compte est celui du jeton (R8) ; un compte sans mouvement lit 0 et une liste vide, jamais 404.
+        // UC-021 : le compte est celui du jeton (R8) ; un compte sans mouvement lit 0 et une liste vide.
         api.MapGet("/me/credits", (ICurrentUser user, IQueryDispatcher queries, CancellationToken ct) =>
                 queries.Send(new GetMyCreditsQuery(user.UserId), ct))
             .RequireAuthorization()
@@ -97,10 +97,11 @@ public static class BillingEndpoints
 
         // UC-023 R8 : la réponse du fournisseur. Anonyme (le fournisseur n'a pas de compte) : seule la signature fait foi. Pas d'en-tête CSRF.
         api.MapPost("/webhooks/payments/{provider}", async (
-                string provider, HttpRequest request, IPaymentProviders providers, ICommandDispatcher commands, CancellationToken ct) =>
+                string provider, HttpRequest request, IPaymentProviders providers, ICommandDispatcher commands, IPaymentAlerts alerts,
+                CancellationToken ct) =>
                 {
-                    await commands.Send(await PaymentWebhooks.ToCommand(provider, request, providers, ct), ct);
-                    return TypedResults.NoContent();
+                    await PaymentWebhooks.Receive(provider, request, providers, commands, alerts, ct);
+                    return TypedResults.Ok();
                 })
             .AllowAnonymous()
             .RequireRateLimiting(RateLimitPolicies.WebhooksPerIp)

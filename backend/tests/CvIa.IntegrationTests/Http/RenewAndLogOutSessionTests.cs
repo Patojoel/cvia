@@ -403,7 +403,7 @@ public sealed class RenewAndLogOutSessionTests(PostgresFixture postgres) : IAsyn
     private async Task<string> RequestCode()
     {
         var number = $"6{++_numbers:D8}";
-        var body = $$"""{"countryCode":"CM","nationalNumber":"{{number}}","channel":"sms","uiLanguage":"fr","termsVersion":"{{CvIaApiFactory.TermsVersion}}"}""";
+        var body = $$"""{"countryCode":"CM","nationalNumber":"{{number}}","channel":"whatsapp","uiLanguage":"fr","termsVersion":"{{CvIaApiFactory.TermsVersion}}"}""";
         var answer = await Post("/api/v1/auth/otp/request", body, cookie: null);
         Assert.Equal(HttpStatusCode.OK, answer.Status);
         _lastNumber = number;

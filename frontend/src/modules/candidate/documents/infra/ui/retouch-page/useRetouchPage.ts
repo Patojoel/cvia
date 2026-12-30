@@ -4,6 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useAppDispatch } from "@/app/store/hooks";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { useGetMyCreditsQuery } from "@/modules/candidate/credits/infra/api/creditsApi";
+import { canRetry } from "@/shared/errors/canRetry";
 import type { ErrorState } from "@/shared/errors/getErrorState";
 import { generateUuid } from "@/shared/utils/generateUuid";
 
@@ -73,10 +74,10 @@ export function useRetouchPage() {
     cost: RETOUCH_COST,
     balance: balance === undefined ? null : formatNumber(balance),
     canAfford: canAffordRetouch(balance),
-    topUp: candidatePaths.credits,
     pending,
     errorMessage: error ? documentsErrorMessage(error, formatMessage) : null,
     start: () => void start(),
+    retryAction: error && canRetry(error) ? () => void start() : undefined,
     keep: () => void navigate(candidatePaths.cvPhotoEdit),
   };
 }

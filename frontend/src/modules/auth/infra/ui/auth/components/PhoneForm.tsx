@@ -1,8 +1,8 @@
-import { ChevronDownIcon, RotateCwIcon } from "lucide-react";
+import { ChevronDownIcon } from "lucide-react";
 import { useId } from "react";
 
+import { ActionError } from "@/components/feedback/ActionError";
 import { PageLoader } from "@/components/feedback/Loaders";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/collapsible";
 import {
   Field,
+  FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
@@ -36,6 +37,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { cn } from "@/shared/lib/utils";
 
+import { OTP_CHANNEL_LABELS } from "../../../../models/OtpChannel";
 import { authErrorMessage } from "../../authErrorMessage";
 import { GoogleButton } from "./GoogleButton";
 import type { AuthFlowBehavior } from "../useAuthFlow";
@@ -56,6 +58,7 @@ export function PhoneForm({ flow, className }: PhoneFormProps) {
   const ids = {
     country: useId(),
     phone: useId(),
+    phoneHint: useId(),
     phoneError: useId(),
     consent: useId(),
     consentError: useId(),
@@ -65,15 +68,12 @@ export function PhoneForm({ flow, className }: PhoneFormProps) {
 
   if (form.countriesFailed) {
     return (
-      <Alert variant="destructive" className={className}>
-        <AlertDescription className="flex flex-col items-start gap-2">
-          {formatMessage({ id: "auth.phone.countriesError" })}
-          <Button variant="outline" onClick={form.retryCountries}>
-            <RotateCwIcon aria-hidden="true" />
-            {formatMessage({ id: "auth.phone.retry" })}
-          </Button>
-        </AlertDescription>
-      </Alert>
+      <ActionError
+        message={formatMessage({ id: "auth.phone.countriesError" })}
+        onRetry={form.retryCountries}
+        isRetrying={form.isRetryingCountries}
+        className={className}
+      />
     );
   }
 
@@ -88,13 +88,12 @@ export function PhoneForm({ flow, className }: PhoneFormProps) {
       onSubmit={(event) => void form.submit(event)}
       className={cn("flex flex-col gap-5", className)}
     >
-      {form.serverError && (
-        <Alert variant="destructive">
-          <AlertDescription>
-            {authErrorMessage(form.serverError, formatMessage)}
-          </AlertDescription>
-        </Alert>
-      )}
+      <ActionError
+        message={
+          form.serverError && authErrorMessage(form.serverError, formatMessage)
+        }
+        onRetry={form.retry}
+      />
 
       <FieldGroup>
         <Field>
@@ -137,10 +136,21 @@ export function PhoneForm({ flow, className }: PhoneFormProps) {
               value={form.phone}
               onValueChange={form.setPhone}
               aria-invalid={form.shown.phone}
-              aria-describedby={form.shown.phone ? ids.phoneError : undefined}
+              aria-describedby={
+                form.shown.phone
+                  ? ids.phoneError
+                  : form.whatsappOnly
+                    ? ids.phoneHint
+                    : undefined
+              }
               className="tabular-nums"
             />
           </InputGroup>
+          {form.whatsappOnly && (
+            <FieldDescription id={ids.phoneHint}>
+              {formatMessage({ id: "auth.phone.whatsappHint" })}
+            </FieldDescription>
+          )}
           <FieldError id={ids.phoneError}>
             {form.shown.phone
               ? formatMessage({ id: "auth.phone.invalid" })
@@ -157,12 +167,7 @@ export function PhoneForm({ flow, className }: PhoneFormProps) {
               <TabsList>
                 {form.channels.map((c) => (
                   <TabsTrigger key={c} value={c}>
-                    {formatMessage({
-                      id:
-                        c === "whatsapp"
-                          ? "auth.phone.channelWhatsapp"
-                          : "auth.phone.channelSms",
-                    })}
+                    {formatMessage({ id: OTP_CHANNEL_LABELS[c] })}
                   </TabsTrigger>
                 ))}
               </TabsList>

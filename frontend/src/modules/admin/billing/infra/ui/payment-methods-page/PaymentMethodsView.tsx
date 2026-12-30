@@ -7,22 +7,16 @@ import { QueryError } from "@/components/ui/query-error";
 import { Switch } from "@/components/ui/switch";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
+import { paymentMethodName } from "../../../../accounts/models/SupportAccount";
 import { ConfirmSheet } from "../../../../components/ConfirmSheet";
 import { WriteError } from "../../../../components/WriteError";
 import { CountryPicker } from "../CountryPicker";
 import { usePaymentMethodsPage } from "./usePaymentMethodsPage";
 
-/** Noms de marque : ils ne se traduisent pas. */
-const METHOD_NAMES: Record<string, string> = {
-  mtn_momo: "MTN Mobile Money",
-  orange_money: "Orange Money",
-};
-
 /** A05 : les moyens de paiement d'un pays. */
 export function PaymentMethodsView() {
   const { formatMessage } = useI18n();
   const page = usePaymentMethodsPage();
-  const nameOf = (method: string) => METHOD_NAMES[method] ?? method;
 
   return (
     <section className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-3">
@@ -31,7 +25,7 @@ export function PaymentMethodsView() {
       {page.isLoading ? (
         <BlockLoader label={formatMessage({ id: "admin.loading.methods" })} />
       ) : page.isError ? (
-        <QueryError error={page.error} onRetry={page.retry} />
+        <QueryError error={page.error} onRetry={page.retryWrite} />
       ) : page.isEmpty ? (
         <div className="flex flex-col items-center gap-2 p-4 text-center">
           <PhoneApprovalIllustration />
@@ -49,7 +43,7 @@ export function PaymentMethodsView() {
                   />
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="text-sm font-medium">
-                      {nameOf(method.method)}
+                      {paymentMethodName(method.method)}
                     </span>
                     <span
                       aria-live="polite"
@@ -74,7 +68,9 @@ export function PaymentMethodsView() {
               </li>
             ))}
           </ListGroup>
-          <WriteError error={page.writeError} />
+          {page.closing === null && (
+            <WriteError error={page.writeError} onRetry={page.retryWrite} />
+          )}
           <p className="px-1 text-[0.8125rem] text-muted-foreground">
             {formatMessage({ id: "admin.methods.rule" })}
           </p>
@@ -91,7 +87,7 @@ export function PaymentMethodsView() {
         confirmLabel={formatMessage({ id: "admin.closeTopUp" })}
         cancelLabel={formatMessage({
           id: "admin.methods.keep",
-          values: { method: nameOf(page.closing ?? "") },
+          values: { method: paymentMethodName(page.closing ?? "") },
         })}
         pendingLabel={
           page.pendingMethod !== null &&
@@ -99,7 +95,9 @@ export function PaymentMethodsView() {
         }
         onConfirm={page.confirmClose}
         onCancel={page.cancelClose}
-      />
+      >
+        <WriteError error={page.writeError} onRetry={page.retryWrite} />
+      </ConfirmSheet>
     </section>
   );
 }

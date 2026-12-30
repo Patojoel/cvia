@@ -11,13 +11,13 @@ public sealed class ConfirmCvImportHandler(
 {
     public async Task<ConfirmCvImportResponse> Handle(ConfirmCvImportCommand command, CancellationToken cancellationToken)
     {
-        _ = await imports.Find(command.UserId, command.ImportId, cancellationToken) ?? throw new CvImportNotFound();
+        var import = await imports.Find(command.UserId, command.ImportId, cancellationToken) ?? throw new CvImportNotFound();
         if (await globalCvs.Exists(command.UserId, cancellationToken))
         {
             throw new GlobalCvExists();
         }
 
-        var cv = GlobalCv.Create(ids.NewId(), command.UserId, command.Document, clock.GetUtcNow());
+        var cv = GlobalCv.Create(ids.NewId(), command.UserId, command.Document.KeepingLinksOf(import.Document), clock.GetUtcNow());
         await globalCvs.Save(cv, cancellationToken);
         await drafts.Delete(command.UserId, cancellationToken);
         return new ConfirmCvImportResponse(cv.Id, cv.Version);

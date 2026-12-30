@@ -8,6 +8,15 @@ export const commonsEnLang: Record<keyof typeof commonsFrLang, string> = {
   "common.close": "Close",
   "common.loading": "Loading…",
 
+  "pagination.label": "Pages",
+  "pagination.previous": "Previous page",
+  "pagination.next": "Next page",
+  "pagination.page": "Page {page}",
+  "pagination.pageOf": "Page {page} of {count}",
+  "pagination.range": "{from} to {to} of {total}",
+  "pagination.size": "Rows per page",
+  "pagination.sizeOption": "{size} per page",
+
   "language.change": "Change language",
 
   "theme.change": "Change theme",

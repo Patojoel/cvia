@@ -1,6 +1,6 @@
 import { Trash2Icon, XIcon } from "lucide-react";
 
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { ActionError } from "@/components/feedback/ActionError";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -18,10 +18,12 @@ export function DeleteApplicationSheet({
   sheet,
   isDeleting,
   errorMessage,
+  onRetry,
 }: {
   sheet: ApplicationPageBehavior["deleteSheet"];
   isDeleting: boolean;
   errorMessage: string | null;
+  onRetry?: () => void;
 }) {
   const { formatMessage } = useI18n();
   return (
@@ -36,11 +38,7 @@ export function DeleteApplicationSheet({
           </SheetDescription>
         </SheetHeader>
         <div className="flex flex-col gap-3 px-4 pb-6">
-          {errorMessage && (
-            <Alert variant="destructive">
-              <AlertDescription>{errorMessage}</AlertDescription>
-            </Alert>
-          )}
+          <ActionError message={errorMessage} onRetry={onRetry} />
           <Button
             pendingLabel={isDeleting && formatMessage({ id: "loading.delete" })}
             size="lg"

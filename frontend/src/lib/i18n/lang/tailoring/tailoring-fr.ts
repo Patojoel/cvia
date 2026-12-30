@@ -25,8 +25,7 @@ export const tailoringFrLang = {
     "Écrite avec le CV, pour {cost, plural, one {# crédit} other {# crédits}} de plus.",
   "tailoring.cta.answer":
     "{count, plural, one {Répondre à # question} other {Répondre à # questions}}",
-  "tailoring.cta.without":
-    "Adapter sans répondre, {cost, plural, one {# crédit} other {# crédits}}",
+  "tailoring.cta.without": "Adapter sans répondre",
   "tailoring.cta.tailor": "Adapter mon CV",
   "tailoring.cta.tailorWithLetter": "Adapter, avec la lettre",
   "tailoring.cta.again": "Adapter de nouveau",

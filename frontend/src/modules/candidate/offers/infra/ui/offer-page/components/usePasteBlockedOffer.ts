@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import { useAppDispatch } from "@/app/store/hooks";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
+import { canRetry } from "@/shared/errors/canRetry";
+import type { ErrorState } from "@/shared/errors/getErrorState";
 import { generateUuid } from "@/shared/utils/generateUuid";
 
 import { candidatePaths } from "../../../../../routes/candidateRoutes";
@@ -27,7 +29,10 @@ export function usePasteBlockedOffer() {
 
   // 3. État local
   const [pending, setPending] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [problemMessage, setProblemMessage] = useState<string | null>(null);
+  const [error, setError] = useState<ErrorState | null>(null);
+  // Le même id pour le même texte : un renvoi ne crée pas deux offres.
+  const attempt = useRef<{ text: string; offerId: string } | null>(null);
 
   // 6. Actions
   const readAndSubmit = async () => {
@@ -43,29 +48,27 @@ export function usePasteBlockedOffer() {
     const text = pastedOfferText(copied);
     const problem = offerTextProblem(text);
     if (problem) {
-      setErrorMessage(formatMessage({ id: `offers.blocked.${problem}` }));
+      setProblemMessage(formatMessage({ id: `offers.blocked.${problem}` }));
       return;
     }
 
+    if (attempt.current?.text !== text)
+      attempt.current = { text, offerId: generateUuid() };
+    const { offerId } = attempt.current;
     const result = await dispatch(
-      submitJobOfferAsync({ offerId: generateUuid(), source: "text", text }),
+      submitJobOfferAsync({ offerId, source: "text", text }),
     );
     if (submitJobOfferAsync.fulfilled.match(result))
       void navigate(candidatePaths.offer(result.payload.offerId), {
         replace: true,
       });
-    else
-      setErrorMessage(
-        offersErrorMessage(
-          result.payload ?? { kind: "unknown" },
-          formatMessage,
-        ),
-      );
+    else setError(result.payload ?? { kind: "unknown" });
   };
 
   const paste = async () => {
     if (pending) return;
-    setErrorMessage(null);
+    setProblemMessage(null);
+    setError(null);
     setPending(true);
     await readAndSubmit();
     setPending(false);
@@ -76,7 +79,11 @@ export function usePasteBlockedOffer() {
     link: submittedLinkOf(location.state),
     captureHref: candidatePaths.newOfferFrom("capture"),
     pending,
-    errorMessage,
+    errorMessage: error
+      ? offersErrorMessage(error, formatMessage)
+      : problemMessage,
+    /** Une annonce mal copiée demande d'abord une autre copie : pas de relance. */
+    retry: canRetry(error) ? () => void paste() : undefined,
     paste: () => void paste(),
   };
 }

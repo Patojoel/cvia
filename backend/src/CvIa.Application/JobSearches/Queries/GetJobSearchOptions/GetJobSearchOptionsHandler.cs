@@ -23,7 +23,7 @@ public sealed class GetJobSearchOptionsHandler(IJobSearchCvReader cvs, JobSearch
 
         return new JobSearchOptionsReadModel(
             await availability.IsOpen(cancellationToken),
-            JobSearchRules.Credits,
+            JobSearchRules.Prices,
             cv is not null,
             me.CountryCode,
             cv is null ? [] : JobSearchSuggestions.Jobs(cv),

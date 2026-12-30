@@ -5,10 +5,7 @@ import { Busy } from "@/components/feedback/Busy";
 import { BlockLoader } from "@/components/feedback/Loaders";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Field, FieldLabel } from "@/components/ui/field";
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@/components/ui/native-select";
+import { SelectOptions } from "@/components/ui/select";
 import { QueryError } from "@/components/ui/query-error";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
@@ -47,17 +44,15 @@ export function AiCostsView() {
         <FieldLabel htmlFor="costs-group">
           {formatMessage({ id: "admin.costs.groupBy" })}
         </FieldLabel>
-        <NativeSelect
+        <SelectOptions
           id="costs-group"
           value={page.groupBy}
-          onChange={(event) => page.chooseGroup(event.target.value)}
-        >
-          {COST_GROUPS.map((group) => (
-            <NativeSelectOption key={group} value={group}>
-              {formatMessage({ id: `admin.costs.group.${group}` })}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
+          onChange={page.chooseGroup}
+          options={COST_GROUPS.map((group) => ({
+            value: group,
+            label: formatMessage({ id: `admin.costs.group.${group}` }),
+          }))}
+        />
       </Field>
 
       {page.isLoading ? (

@@ -12,6 +12,7 @@ import {
 } from "@/modules/candidate/documents/infra/ui/saveFile";
 import { cvFileName } from "@/modules/candidate/documents/models/CvLayout";
 import { downloadCvDocumentAsync } from "@/modules/candidate/documents/usecases/download-cv-document/DownloadCvDocumentAsync";
+import { canRetry } from "@/shared/errors/canRetry";
 import type { ErrorState } from "@/shared/errors/getErrorState";
 
 import { candidatePaths } from "../../../../routes/candidateRoutes";
@@ -94,6 +95,7 @@ export function useCvReadyPage() {
     isDownloading,
     errorMessage: error ? documentsErrorMessage(error, formatMessage) : null,
     download: () => void download(),
+    retryAction: error && canRetry(error) ? () => void download() : undefined,
   };
 }
 

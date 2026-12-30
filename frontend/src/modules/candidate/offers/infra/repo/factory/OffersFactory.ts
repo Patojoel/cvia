@@ -9,7 +9,6 @@ import {
   type JobOfferStatus,
 } from "../../../models/JobOffer";
 import { linesOf } from "../../../models/offerInput";
-import { httpsUrl } from "../../../../job-searches/models/JobSearch";
 import type { CorrectJobOfferSheetCommand } from "../../../usecases/correct-job-offer-sheet/CorrectJobOfferSheetCommand";
 import type { CorrectJobOfferSheetResponse } from "../../../usecases/correct-job-offer-sheet/CorrectJobOfferSheetResponse";
 
@@ -52,8 +51,6 @@ export const OffersFactory = {
       sheet: dto.sheet ? OffersFactory.sheetFromApi(dto.sheet) : null,
       version: dto.version,
       createdAt: dto.createdAt,
-      // L'adresse vient d'Internet : un lien seulement en https.
-      adUrl: httpsUrl(dto.sheet?.contact?.url),
     };
   },
 

@@ -2,6 +2,7 @@ using CvIa.Application.Ai.Ports;
 using CvIa.Application.JobApplications;
 using CvIa.Application.JobApplications.Commands.DeleteApplication;
 using CvIa.Application.JobApplications.Commands.ForgetWrittenMessages;
+using CvIa.Application.JobApplications.Commands.HideOffer;
 using CvIa.Application.JobApplications.Commands.RecordApplicationStep;
 using CvIa.Application.JobApplications.Commands.RequestWrittenMessage;
 using CvIa.Application.JobApplications.Commands.SaveWrittenMessage;
@@ -14,6 +15,7 @@ using CvIa.Application.JobApplications.Queries.GetFollowUpDraft;
 using CvIa.Application.JobApplications.Queries.GetMyApplication;
 using CvIa.Application.JobApplications.Queries.GetMyWrittenMessage;
 using CvIa.Application.JobApplications.Queries.ListMyApplications;
+using CvIa.Application.JobApplications.Queries.ListMyOffers;
 using CvIa.Application.JobApplications.Subscribers;
 using CvIa.Application.Shared;
 using CvIa.Domain.Cv;
@@ -39,6 +41,11 @@ internal static class JobApplicationsServiceCollectionExtensions
         services.AddScoped<ICommandHandler<RecordApplicationStepCommand, ApplicationChangedResponse>, RecordApplicationStepHandler>();
         services.AddScoped<ICommandHandler<WriteApplicationNoteCommand, ApplicationChangedResponse>, WriteApplicationNoteHandler>();
         services.AddScoped<ICommandHandler<DeleteApplicationCommand, DeleteApplicationResponse>, DeleteApplicationHandler>();
+
+        services.AddScoped<IHiddenOfferRepository, EfHiddenOfferRepository>();
+        services.AddScoped<ICommandHandler<HideOfferCommand, HideOfferResponse>, HideOfferHandler>();
+        services.AddScoped<IMyOffersReader, SqlMyOffersReader>();
+        services.AddScoped<IQueryHandler<ListMyOffersQuery, IReadOnlyList<MyOfferReadModel>>, ListMyOffersHandler>();
 
         services.AddScoped<IWrittenMessageRepository, EfWrittenMessageRepository>();
         services.AddScoped<ICommandHandler<RequestWrittenMessageCommand, RequestWrittenMessageResponse>, RequestWrittenMessageHandler>();

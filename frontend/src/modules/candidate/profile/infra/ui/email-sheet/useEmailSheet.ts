@@ -7,6 +7,7 @@ import {
   normalizeEmail,
 } from "@/modules/auth/models/email";
 import { requestEmailConfirmationAsync } from "@/modules/auth/usecases/request-email-confirmation/RequestEmailConfirmationAsync";
+import { canRetryNow } from "@/modules/auth/models/retrySend";
 import type { ErrorState } from "@/shared/errors/getErrorState";
 
 /**
@@ -21,8 +22,7 @@ export function useEmailSheet(pendingEmail: string | null) {
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [error, setError] = useState<ErrorState | null>(null);
 
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
+  const send = async () => {
     setTriedOnce(true);
     setError(null);
     setSentTo(null);
@@ -46,7 +46,12 @@ export function useEmailSheet(pendingEmail: string | null) {
     pending,
     sentTo,
     error,
-    submit: (event: FormEvent) => void submit(event),
+    retry:
+      canRetryNow(error) && isValidEmail(email) ? () => void send() : undefined,
+    submit: (event: FormEvent) => {
+      event.preventDefault();
+      void send();
+    },
   };
 }
 

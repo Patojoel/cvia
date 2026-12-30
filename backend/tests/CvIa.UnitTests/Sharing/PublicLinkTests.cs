@@ -36,7 +36,6 @@ public sealed class PublicLinkTests
     }
 
     [Fact]
-    public void UC100_a_portfolio_link_has_no_tailored_cv() =>
-        Assert.Throws<ArgumentException>(() =>
-            PublicLink.Open(Guid.CreateVersion7(), Guid.CreateVersion7(), "jeton", PublicPageKinds.Portfolio, Guid.CreateVersion7(), Now));
+    public void UC100_only_a_cv_has_a_public_link() =>
+        Assert.Throws<ArgumentException>(() => PublicLink.Open(Guid.CreateVersion7(), Guid.CreateVersion7(), "jeton", "portfolio", null, Now));
 }

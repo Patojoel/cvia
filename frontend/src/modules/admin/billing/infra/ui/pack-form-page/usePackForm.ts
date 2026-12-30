@@ -41,7 +41,6 @@ export function usePackForm() {
   const [showIssues, setShowIssues] = useState(false);
   const [newId] = useState(generateUuid);
   const [confirmingWithdrawal, setConfirmingWithdrawal] = useState(false);
-  const [saved, setSaved] = useState(false);
   const save = useAdminWrite();
   const sale = useAdminWrite();
   const feature = useAdminWrite();
@@ -58,8 +57,7 @@ export function usePackForm() {
       throw failure;
     });
 
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
+  const send = async () => {
     if (!data || !countryCode || isBusy) return;
     if ("issues" in read) {
       setShowIssues(true);
@@ -76,12 +74,8 @@ export function usePackForm() {
           : dispatch(addPackAsync({ ...common, id: newId })).unwrap(),
       ),
     );
-    if (!ok) return;
-    if (pack) {
-      setEdits({});
-      setSaved(true);
-    } else
-      void navigate(adminPaths.pack(newId, countryCode), { replace: true });
+    // La liste montre le pack créé ou modifié.
+    if (ok) void navigate(adminPaths.packList(countryCode), { replace: true });
   };
 
   const setSale = async (onSale: boolean, confirmCloseTopUp: boolean) => {
@@ -108,6 +102,21 @@ export function usePackForm() {
   };
 
   const isFeatured = !!pack && data?.featuredPackId === pack.id;
+  const toggleFeatured = () => {
+    if (!data || !countryCode || !pack || isBusy) return;
+    const command = {
+      countryCode,
+      packId: isFeatured ? null : pack.id,
+      version: data.version,
+    };
+    void feature.run(() => dispatch(featurePackAsync(command)).unwrap());
+  };
+  // Le geste raté est celui que l'écran propose encore : la confirmation
+  // ouverte, sinon le bouton de mise en vente.
+  const retrySale = () =>
+    void (confirmingWithdrawal
+      ? setSale(false, true)
+      : setSale(!pack?.isOnSale, false));
 
   return {
     isNew: !packId,
@@ -117,34 +126,32 @@ export function usePackForm() {
     draft,
     edit: (change: Partial<PackDraft>) => {
       setEdits((current) => ({ ...current, ...change }));
-      setSaved(false);
       save.clearError();
     },
     issues: showIssues && "issues" in read ? read.issues : NO_ISSUES,
     preview: packPreview(draft, currency),
-    submit,
-    saved,
+    submit: (event: FormEvent) => {
+      event.preventDefault();
+      void send();
+    },
+    retrySave: () => void send(),
+    retrySale,
     isSubmitting: save.isSubmitting,
     saveError: save.error,
     isFeatured,
     isFeaturing: feature.isSubmitting,
     featureError: feature.error,
-    toggleFeatured: () => {
-      if (!data || !countryCode || !pack || isBusy) return;
-      const command = {
-        countryCode,
-        packId: isFeatured ? null : pack.id,
-        version: data.version,
-      };
-      void feature.run(() => dispatch(featurePackAsync(command)).unwrap());
-    },
+    toggleFeatured,
     isChangingSale: sale.isSubmitting,
     saleError: sale.error,
     putOnSale: () => void setSale(true, false),
     withdraw: () => void setSale(false, false),
     confirmingWithdrawal,
     confirmWithdrawal: () => void setSale(false, true),
-    cancelWithdrawal: () => setConfirmingWithdrawal(false),
+    cancelWithdrawal: () => {
+      setConfirmingWithdrawal(false);
+      sale.clearError();
+    },
     isLoading: admin.isInitialLoading || query.isLoading,
     isStale: query.isFetching,
     isError: admin.isError || query.isError,

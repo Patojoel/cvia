@@ -4,7 +4,7 @@ namespace CvIa.Domain.Identity;
 
 /// <summary>
 /// Service de domaine : les règles qui demandent d'autres instances, dans l'ordre R4 (numéro bloqué),
-/// R5 (délai de renvoi), R6 (plafond par couple numéro et appareil, puis plafond global du numéro), R7 (plafond par appareil), puis la création du code (R8).
+/// R5 (délai de renvoi), R6 (plafond par couple numéro et appareil, puis plafond global du numéro, puis son plafond du jour : UC-111), R7 (plafond par appareil), puis la création du code (R8).
 /// </summary>
 public static class OneTimeCodeIssuance
 {
@@ -23,6 +23,21 @@ public static class OneTimeCodeIssuance
             history.OfNumber.Where(code => code.Device == request.Device).Select(code => code.SentAt),
             policy.MaxCodesPerNumberAndDevice, windowStart, policy.Window, now);
         EnsureBelowLimit(history.OfNumber.Select(code => code.SentAt), policy.MaxCodesPerNumber, windowStart, policy.Window, now);
+        // UC-111 : le plafond du jour borne le harcèlement d'un numéro. Le téléphone qui l'a confirmé n'y est ni soumis ni compté,
+        // sinon un tiers s'en servirait pour bloquer son titulaire. Il a son propre plafond, pour borner lui aussi ses envois.
+        if (history.IsConfirmed(request.Device, now))
+        {
+            EnsureBelowLimit(
+                history.OfNumber.Where(code => code.Device == request.Device).Select(code => code.SentAt),
+                OtpPolicy.MaxCodesPerConfirmedPhonePerDay, now - OtpPolicy.Day, OtpPolicy.Day, now);
+        }
+        else
+        {
+            EnsureBelowLimit(
+                history.OfNumber.Where(code => code.Device is not { } device || !history.IsConfirmed(device, now)).Select(code => code.SentAt),
+                policy.MaxCodesPerNumberPerDay, now - OtpPolicy.Day, OtpPolicy.Day, now);
+        }
+
         EnsureBelowLimit(history.SentToDevice, policy.MaxCodesPerDevice, windowStart, policy.Window, now);
 
         return OneTimeCode.Sent(request, now, policy.CodeLifetime);

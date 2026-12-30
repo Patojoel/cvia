@@ -21,7 +21,7 @@ public sealed class OtpOptionsValidatorTests
     [InlineData("Production")]
     [InlineData("Staging")]
     [InlineData("Preview")]
-    public void The_SMTP_sender_is_refused_outside_Development_and_Test_because_no_real_SMS_provider_exists(string environment)
+    public void The_SMTP_sender_is_refused_outside_Development_and_Test_because_it_reaches_no_phone(string environment)
     {
         var result = Validate(new OtpOptions { Sender = "Smtp" }, environment);
 
@@ -54,6 +54,57 @@ public sealed class OtpOptionsValidatorTests
         Assert.True(result.Failed);
         Assert.Contains("MaxCodesPerNumberAndDevice", result.FailureMessage, StringComparison.Ordinal);
     }
+
+    [Theory]
+    [InlineData("Development")]
+    [InlineData("Test")]
+    [InlineData("Staging")]
+    [InlineData("Production")]
+    public void UC111_R6_WhatsApp_with_its_settings_is_accepted_everywhere(string environment)
+    {
+        var result = Validate(new OtpOptions { Sender = "WhatsApp", WhatsApp = Settings(), DailyBudgetPerCountry = 200 }, environment);
+
+        Assert.True(result.Succeeded);
+    }
+
+    [Theory]
+    [InlineData(nameof(WhatsAppOtpOptions.PhoneNumberId), "")]
+    [InlineData(nameof(WhatsAppOtpOptions.PhoneNumberId), "+237612345678")]
+    [InlineData(nameof(WhatsAppOtpOptions.PhoneNumberId), "12/../34")]
+    [InlineData(nameof(WhatsAppOtpOptions.AccessToken), "")]
+    [InlineData(nameof(WhatsAppOtpOptions.AccessToken), "EAAG secret")]
+    [InlineData(nameof(WhatsAppOtpOptions.AccessToken), "EAAGsecret\n")]
+    [InlineData(nameof(WhatsAppOtpOptions.AccessToken), "EAAGsecret\u00e9")]
+    [InlineData(nameof(WhatsAppOtpOptions.ApiVersion), "")]
+    [InlineData(nameof(WhatsAppOtpOptions.ApiVersion), "23.0")]
+    [InlineData(nameof(WhatsAppOtpOptions.ApiVersion), "v23")]
+    [InlineData(nameof(WhatsAppOtpOptions.ApiVersion), "v23.0/../..")]
+    [InlineData(nameof(WhatsAppOtpOptions.TemplateName), " ")]
+    [InlineData(nameof(WhatsAppOtpOptions.LanguageFr), "")]
+    [InlineData(nameof(WhatsAppOtpOptions.LanguageEn), "")]
+    public void UC111_R6_a_missing_or_malformed_WhatsApp_setting_stops_the_start_without_quoting_the_token(string setting, string value)
+    {
+        var settings = Settings();
+        typeof(WhatsAppOtpOptions).GetProperty(setting)!.SetValue(settings, value);
+
+        var result = Validate(new OtpOptions { Sender = "WhatsApp", WhatsApp = settings, DailyBudgetPerCountry = 200 }, "Production");
+
+        Assert.True(result.Failed);
+        Assert.Contains($"Identity:Otp:WhatsApp:{setting}", result.FailureMessage, StringComparison.Ordinal);
+        Assert.DoesNotContain("EAAG", result.FailureMessage, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void UC111_R4_the_daily_budget_must_be_chosen_when_WhatsApp_sends_because_no_default_fits_a_new_account()
+    {
+        var result = Validate(new OtpOptions { Sender = "WhatsApp", WhatsApp = Settings() }, "Production");
+
+        Assert.True(result.Failed);
+        Assert.Contains("Identity:Otp:DailyBudgetPerCountry", result.FailureMessage, StringComparison.Ordinal);
+    }
+
+    private static WhatsAppOtpOptions Settings() =>
+        new() { PhoneNumberId = "104567890123456", AccessToken = "EAAGsecret", ApiVersion = "v23.0", TemplateName = "code_cvia" };
 
     [Theory]
     [InlineData("")]

@@ -11,7 +11,7 @@ internal sealed class FixedPrompts : IActivePrompts
     public Task<PromptVersion> For(string family, CancellationToken cancellationToken) => Task.FromResult(Use ?? PromptVersion.AsWritten(
         family switch
         {
-            PromptFamily.CvAssistant => "cv-assistant/v8",
+            PromptFamily.CvAssistant => "cv-assistant/v9",
             PromptFamily.JobOfferReader => "job-offer-reader/v2",
             _ => "photo-retouch/v1",
         }));

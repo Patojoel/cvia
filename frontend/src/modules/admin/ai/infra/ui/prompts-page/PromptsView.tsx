@@ -114,7 +114,7 @@ function Family({
           {formatMessage({ id: "admin.prompts.single" })}
         </p>
       )}
-      <WriteError error={page.errorOf(family)} />
+      <WriteError error={page.errorOf(family)} onRetry={page.retryOf(family)} />
     </section>
   );
 }

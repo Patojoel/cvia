@@ -130,6 +130,10 @@ public static partial class TailoringRules
                 Summary = summary,
                 Experiences = global.Experiences.Select(Job).ToList(),
                 Skills = Skills(),
+                // UC-108 R5 : les liens viennent du CV global, jamais de l'assistant ; ceux que l'offre demande sont allumés.
+                Links = global.Links
+                    .Select(link => context.AskedLinks.Any(asked => CvLinkSites.Answers(link.Url, asked)) ? link with { OnCv = true } : link)
+                    .ToList(),
                 Educations = Entries(global.Educations, CvLineKinds.Degree, CvLines.Degree, (e, text) => e with { Degree = text }, e => e.Degree, CvDocumentRules.ShortText, TailoringSections.Educations),
                 Projects = Entries(global.Projects, CvLineKinds.Project, CvLines.Project, (p, text) => p with { Description = text }, p => p.Description, CvDocumentRules.LongText, TailoringSections.Projects),
                 Volunteering = Volunteering(),

@@ -7,51 +7,21 @@ import {
 } from "lucide-react";
 import { useId } from "react";
 
+import { ActionError } from "@/components/feedback/ActionError";
 import { AppShellActionBar } from "@/components/app-shell";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import {
-  Field,
-  FieldDescription,
-  FieldError,
-  FieldLabel,
-} from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { cn } from "@/shared/lib/utils";
 
 import { SEND_CHANNELS, type SendChannel } from "../../../models/Application";
-import { BODY_MAX, SUBJECT_MAX } from "../../../models/ApplicationMessage";
-import { WrittenMessageView } from "../written-message/WrittenMessageView";
+import { MessageFields } from "./components/MessageFields";
 import {
   useMessageComposer,
   type MessageComposerBehavior,
   type MessageComposerOptions,
 } from "./useMessageComposer";
-
-/** Un champ écrit sur la feuille : une ligne sous le texte, pas de cadre. */
-const lineClassName =
-  "rounded-none border-0 border-b bg-transparent px-0 focus-visible:ring-0 focus-visible:border-primary focus-visible:border-b-2 aria-invalid:ring-0";
-
-const RECIPIENT = {
-  email: {
-    type: "email",
-    label: "applications.compose.to",
-    hint: null,
-    missing: "applications.compose.emailMissing",
-    invalid: "applications.compose.invalidEmail",
-  },
-  whatsapp: {
-    type: "tel",
-    label: "applications.compose.toPhone",
-    hint: "applications.compose.toPhoneHint",
-    missing: null,
-    invalid: "applications.compose.invalidPhone",
-  },
-} as const;
 
 /** La lettre dans son enveloppe : le message à relire, ce qui part avec, puis l'application qui l'envoie. */
 export function MessageComposerView({
@@ -86,17 +56,13 @@ export function MessageComposerView({
         </Tabs>
 
         <section aria-labelledby={titleId}>
-          <Sheet composer={composer} />
+          <div className="surface mx-3 rounded-b-none px-4 pt-3 pb-14">
+            <MessageFields message={composer} />
+          </div>
           <Envelope composer={composer} />
         </section>
 
         <CopyMessage composer={composer} />
-        {composer.writing.isOffered && (
-          <WrittenMessageView
-            writing={composer.writing}
-            isEdited={composer.isEdited}
-          />
-        )}
       </div>
 
       {/* Ce qui reste à faire se lit au-dessus des boutons, sans faire défiler la lettre. */}
@@ -134,107 +100,6 @@ function CopyMessage({ composer }: Props) {
                 : "applications.compose.copyRefused",
           })}
       </p>
-    </div>
-  );
-}
-
-/** La feuille : à qui, l'objet et le message, à corriger sur place. */
-function Sheet({ composer }: Props) {
-  const { formatMessage } = useI18n();
-  const id = useId();
-  const recipient = RECIPIENT[composer.channel];
-  const problem =
-    composer.recipientState === "invalid"
-      ? recipient.invalid
-      : composer.recipientState === "missing"
-        ? recipient.missing
-        : null;
-  return (
-    <div className="surface mx-3 flex flex-col gap-3 rounded-b-none px-4 pt-3 pb-14">
-      <Field className="gap-0">
-        <FieldLabel
-          htmlFor={`${id}-to`}
-          className="text-[0.8125rem] font-normal text-muted-foreground"
-        >
-          {formatMessage({ id: recipient.label })}
-        </FieldLabel>
-        <Input
-          key={composer.channel}
-          id={`${id}-to`}
-          type={recipient.type}
-          autoComplete="off"
-          autoCapitalize="none"
-          className={cn(lineClassName, "font-semibold")}
-          value={composer.content.recipient}
-          onChange={(event) => composer.setRecipient(event.target.value)}
-          onBlur={composer.leaveRecipient}
-          aria-invalid={composer.recipientState === "invalid"}
-          aria-describedby={`${id}-hint`}
-        />
-        <div id={`${id}-hint`} className="pt-1">
-          {problem && composer.recipientState === "invalid" ? (
-            <FieldError className="text-[0.8125rem]">
-              {formatMessage({ id: problem })}
-            </FieldError>
-          ) : problem || recipient.hint ? (
-            <FieldDescription className="text-[0.8125rem] leading-snug">
-              {formatMessage({ id: problem ?? recipient.hint! })}
-            </FieldDescription>
-          ) : null}
-          {composer.recipientState === "missing" && composer.offerHref && (
-            <a
-              href={composer.offerHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-11 items-center text-[0.9375rem] font-semibold text-primary underline-offset-4 hover:underline"
-            >
-              {formatMessage({ id: "applications.compose.openOffer" })}
-            </a>
-          )}
-        </div>
-      </Field>
-
-      {composer.channel === "email" && (
-        <Field className="gap-0">
-          <FieldLabel
-            htmlFor={`${id}-subject`}
-            className="text-[0.8125rem] font-normal text-muted-foreground"
-          >
-            {formatMessage({ id: "applications.compose.subject" })}
-          </FieldLabel>
-          <Textarea
-            id={`${id}-subject`}
-            rows={1}
-            maxLength={SUBJECT_MAX}
-            className={cn(
-              lineClassName,
-              "min-h-12 py-2 text-[1.0625rem] leading-snug font-bold",
-            )}
-            value={composer.content.subject}
-            onChange={(event) =>
-              composer.setSubject(event.target.value.replace(/\n/g, " "))
-            }
-          />
-        </Field>
-      )}
-
-      <Field className="gap-1">
-        <FieldLabel htmlFor={`${id}-body`} className="sr-only">
-          {formatMessage({ id: "applications.compose.message" })}
-        </FieldLabel>
-        <Textarea
-          key={composer.channel}
-          id={`${id}-body`}
-          maxLength={BODY_MAX}
-          className={
-            composer.channel === "whatsapp"
-              ? "rounded-2xl rounded-bl-sm border-transparent bg-success/12 p-3"
-              : cn(lineClassName, "border-b-0 py-1 focus-visible:border-b-0")
-          }
-          value={composer.content.body}
-          onChange={(event) => composer.setBody(event.target.value)}
-        />
-      </Field>
     </div>
   );
 }
@@ -310,9 +175,13 @@ function Status({ composer }: Props) {
       : null);
   if (problem)
     return (
-      <Alert variant="destructive" className="mb-2 max-w-md">
-        <AlertDescription>{problem}</AlertDescription>
-      </Alert>
+      <ActionError
+        message={problem}
+        onRetry={
+          composer.errorMessage ? composer.retryAction : composer.retryFiles
+        }
+        className="mb-2 max-w-md"
+      />
     );
   if (!composer.opened) return null;
   return (

@@ -1,3 +1,4 @@
+using System.Data.Common;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -5,11 +6,15 @@ using System.Text.Json;
 using CvIa.Application.Identity.Ports;
 using CvIa.Domain.Identity;
 using CvIa.Domain.Identity.Errors;
+using CvIa.Infrastructure.Shared.Persistence;
 using CvIa.IntegrationTests.Infrastructure;
 
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Time.Testing;
 
 using Npgsql;
@@ -19,6 +24,8 @@ namespace CvIa.IntegrationTests.Http;
 public sealed class RequestOtpCodeTests(PostgresFixture postgres) : IAsyncLifetime
 {
     private static readonly DateTimeOffset Start = new(2026, 12, 21, 10, 0, 0, TimeSpan.Zero);
+
+    private static readonly string[] ThreeNumbers = ["612345601", "612345602", "612345603"];
 
     private readonly RecordingOtpSender _sender = new();
     private readonly FakeTimeProvider _time = new(Start);
@@ -39,7 +46,7 @@ public sealed class RequestOtpCodeTests(PostgresFixture postgres) : IAsyncLifeti
         var answer = await Post(Valid());
 
         Assert.Equal(HttpStatusCode.OK, answer.Status);
-        Assert.Equal("""{"channel":"sms","expiresInSeconds":300,"resendAfterSeconds":60}""", answer.Body);
+        Assert.Equal("""{"channel":"whatsapp","expiresInSeconds":300,"resendAfterSeconds":60}""", answer.Body);
         var message = Assert.Single(_sender.Sent);
         Assert.Equal("+237612345678", message.Phone.Value);
         Assert.Matches("^[0-9]{6}$", message.Code);
@@ -55,7 +62,7 @@ public sealed class RequestOtpCodeTests(PostgresFixture postgres) : IAsyncLifeti
         Assert.Contains("httponly", cookie, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("samesite=strict", cookie, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("secure", cookie, StringComparison.OrdinalIgnoreCase);
-        Assert.Contains("path=/api/v1/auth", cookie, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("path=/api/v1;", cookie, StringComparison.OrdinalIgnoreCase);
         Assert.Contains($"max-age={400 * 24 * 3600}", cookie, StringComparison.OrdinalIgnoreCase);
         var parts = CookieValue(cookie).Split('.');
         Assert.True(Guid.TryParse(parts[0], out _));
@@ -179,14 +186,14 @@ public sealed class RequestOtpCodeTests(PostgresFixture postgres) : IAsyncLifeti
     }
 
     [Theory]
-    [InlineData("""{"countryCode":"cm","nationalNumber":"612345678","channel":"sms","uiLanguage":"fr","termsVersion":"2026-12-20"}""")]
-    [InlineData("""{"countryCode":"CM","nationalNumber":"61234a678","channel":"sms","uiLanguage":"fr","termsVersion":"2026-12-20"}""")]
-    [InlineData("""{"countryCode":"CM","nationalNumber":"123","channel":"sms","uiLanguage":"fr","termsVersion":"2026-12-20"}""")]
+    [InlineData("""{"countryCode":"cm","nationalNumber":"612345678","channel":"whatsapp","uiLanguage":"fr","termsVersion":"2026-12-20"}""")]
+    [InlineData("""{"countryCode":"CM","nationalNumber":"61234a678","channel":"whatsapp","uiLanguage":"fr","termsVersion":"2026-12-20"}""")]
+    [InlineData("""{"countryCode":"CM","nationalNumber":"123","channel":"whatsapp","uiLanguage":"fr","termsVersion":"2026-12-20"}""")]
     [InlineData("""{"countryCode":"CM","nationalNumber":"612345678","channel":"telegram","uiLanguage":"fr","termsVersion":"2026-12-20"}""")]
-    [InlineData("""{"countryCode":"CM","nationalNumber":"612345678","channel":"sms","uiLanguage":"es","termsVersion":"2026-12-20"}""")]
-    [InlineData("""{"countryCode":"CM","nationalNumber":"612345678","channel":"sms","uiLanguage":"fr","termsVersion":"0123456789012345678901234567890123"}""")]
-    [InlineData("""{"nationalNumber":"612345678","channel":"sms","uiLanguage":"fr"}""")]
-    [InlineData("""{"countryCode":"CM","nationalNumber":"612345678","channel":"sms","uiLanguage":"fr","userId":"x"}""")]
+    [InlineData("""{"countryCode":"CM","nationalNumber":"612345678","channel":"whatsapp","uiLanguage":"es","termsVersion":"2026-12-20"}""")]
+    [InlineData("""{"countryCode":"CM","nationalNumber":"612345678","channel":"whatsapp","uiLanguage":"fr","termsVersion":"0123456789012345678901234567890123"}""")]
+    [InlineData("""{"nationalNumber":"612345678","channel":"whatsapp","uiLanguage":"fr"}""")]
+    [InlineData("""{"countryCode":"CM","nationalNumber":"612345678","channel":"whatsapp","uiLanguage":"fr","userId":"x"}""")]
     [InlineData("""not json""")]
     public async Task An_invalid_body_is_refused_with_400_and_sends_nothing(string json)
     {
@@ -233,9 +240,9 @@ public sealed class RequestOtpCodeTests(PostgresFixture postgres) : IAsyncLifeti
     }
 
     [Fact]
-    public async Task R9_WhatsApp_is_refused_in_Cameroon_where_only_SMS_is_active()
+    public async Task R9_SMS_is_refused_in_Cameroon_where_only_WhatsApp_is_active()
     {
-        var answer = await Post(Valid(channel: "whatsapp"));
+        var answer = await Post(Valid(channel: "sms"));
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, answer.Status);
         Assert.Equal("OTP_CHANNEL_UNAVAILABLE", answer.Code);
@@ -338,6 +345,170 @@ public sealed class RequestOtpCodeTests(PostgresFixture postgres) : IAsyncLifeti
     }
 
     [Fact]
+    public async Task UC111_R1_a_Cameroonian_code_goes_to_Meta_when_WhatsApp_is_the_sender()
+    {
+        using var meta = new FakeMeta();
+        await using var whatsApp = WithMeta(meta);
+
+        var answer = await Send(whatsApp, Valid(), cookie: null, csrf: true);
+
+        Assert.Equal(HttpStatusCode.OK, answer.Status);
+        var sent = Assert.Single(meta.Requests);
+        Assert.Equal("https://graph.facebook.com/v23.0/104567890123456/messages", sent.Url.AbsoluteUri);
+        Assert.Contains("\"to\":\"237612345678\"", sent.Body, StringComparison.Ordinal);
+        Assert.Equal(1, await CountCodes());
+    }
+
+    [Fact]
+    public async Task UC111_R3_when_Meta_refuses_the_token_the_answer_is_503_and_nothing_is_counted()
+    {
+        using var meta = new FakeMeta { Answer = _ => FakeMeta.Reply(HttpStatusCode.Unauthorized, """{"error":{"code":190}}""") };
+        await using var whatsApp = WithMeta(meta);
+
+        var answer = await Send(whatsApp, Valid(), cookie: null, csrf: true);
+
+        Assert.Equal((HttpStatusCode.ServiceUnavailable, "OTP_DELIVERY_FAILED"), (answer.Status, answer.Code));
+        Assert.Single(meta.Requests);
+        Assert.Equal(0, await CountCodes());
+
+        // Refus net : on peut redemander aussitôt.
+        meta.Answer = _ => FakeMeta.Reply(HttpStatusCode.OK, FakeMeta.Accepted);
+        Assert.Equal(HttpStatusCode.OK, (await Send(whatsApp, Valid(), cookie: null, csrf: true)).Status);
+        Assert.Equal(1, await CountCodes());
+    }
+
+    [Fact]
+    public async Task UC111_R4_once_the_budget_of_the_country_is_used_the_answer_is_429_with_Retry_After()
+    {
+        await using var capped = Factory(new Dictionary<string, string> { ["Identity:Otp:DailyBudgetPerCountry"] = "1" });
+        await Post(Valid(), capped);
+        _time.Advance(TimeSpan.FromHours(1));
+
+        using var client = capped.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = false });
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/v1/auth/otp/request")
+        {
+            Content = new StringContent(Valid(number: "699999999"), System.Text.Encoding.UTF8, "application/json"),
+        };
+        request.Headers.Add("X-CvIa-Request", "1");
+        using var response = await client.SendAsync(request, TestContext.Current.CancellationToken);
+        using var problem = JsonDocument.Parse(await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken));
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, response.StatusCode);
+        Assert.Equal("OTP_DAILY_BUDGET_REACHED", problem.RootElement.GetProperty("code").GetString());
+        Assert.Equal(82800, problem.RootElement.GetProperty("retryAfterSeconds").GetInt32());
+        Assert.Equal(TimeSpan.FromSeconds(82800), response.Headers.RetryAfter?.Delta);
+        Assert.Single(_sender.Sent);
+        Assert.Equal(1, await CountCodes());
+    }
+
+    [Fact]
+    public async Task UC111_R3_when_Meta_is_too_slow_the_code_is_kept_and_counted_and_nothing_is_sent_again()
+    {
+        using var meta = new FakeMeta
+        {
+            Answer = async cancellationToken =>
+            {
+                await Task.Delay(TimeSpan.FromSeconds(30), cancellationToken);
+                return await FakeMeta.Reply(HttpStatusCode.OK, FakeMeta.Accepted);
+            },
+        };
+        await using var whatsApp = WithMeta(meta);
+
+        var first = await Send(whatsApp, Valid(), cookie: null, csrf: true);
+        var again = await Send(whatsApp, Valid(), cookie: null, csrf: true);
+
+        Assert.Equal(HttpStatusCode.OK, first.Status);
+        Assert.Equal("OTP_RESEND_TOO_EARLY", again.Code);
+        Assert.Equal(1, await CountCodes());
+        Assert.Single(meta.Requests);
+    }
+
+    [Fact]
+    public async Task UC111_a_passing_database_failure_at_the_first_commit_never_sends_a_second_message()
+    {
+        var failure = new FailingFirstCommit();
+        await using var shaky = new CvIaApiFactory(_connectionString, configureServices: services =>
+        {
+            services.RemoveAll<IHostedService>();
+            services.RemoveAll<IOtpSender>();
+            services.AddSingleton<IOtpSender>(_sender);
+            services.ConfigureDbContext<CvIaDbContext>(options => options.AddInterceptors(failure));
+        });
+
+        var answer = await Post(Valid(), shaky);
+
+        Assert.True(failure.HasFailed);
+        Assert.Equal(HttpStatusCode.OK, answer.Status);
+        Assert.Single(_sender.Sent);
+        Assert.Equal(1, await CountCodes());
+    }
+
+    [Fact]
+    public async Task UC111_no_database_connection_is_held_while_the_message_is_being_sent()
+    {
+        var release = new TaskCompletionSource();
+        _sender.AfterSend = () => release.Task;
+        await using var narrow = new CvIaApiFactory(_connectionString + ";Maximum Pool Size=2", configureServices: services =>
+        {
+            services.RemoveAll<IHostedService>();
+            services.RemoveAll<IOtpSender>();
+            services.AddSingleton<IOtpSender>(_sender);
+        });
+        var requests = ThreeNumbers.Select(number => Post(Valid(number: number), narrow)).ToList();
+        for (var i = 0; i < 100 && _sender.Sent.Count < 3; i++)
+        {
+            await Task.Delay(100, TestContext.Current.CancellationToken);
+        }
+
+        using var client = narrow.CreateClient();
+        var countries = client.GetAsync(new Uri("/api/v1/countries", UriKind.Relative), TestContext.Current.CancellationToken);
+        var first = await Task.WhenAny(countries, Task.Delay(TimeSpan.FromSeconds(3), TestContext.Current.CancellationToken));
+        var sent = _sender.Sent.Count;
+        release.SetResult();
+        await Task.WhenAll(requests);
+
+        Assert.Same(countries, first);
+        Assert.Equal(3, sent);
+        Assert.Equal(HttpStatusCode.OK, (await countries).StatusCode);
+    }
+
+    [Fact]
+    public async Task UC111_R4_with_a_budget_of_ten_a_new_visitor_stops_at_seven_but_a_confirmed_phone_still_gets_its_code()
+    {
+        await using var capped = Factory(new Dictionary<string, string> { ["Identity:Otp:DailyBudgetPerCountry"] = "10" });
+        var first = await Post(Valid(), capped);
+        var device = $"cvia_device={DeviceOf(first)}";
+        await SignIn(capped, device, _sender.Sent[^1].Code);
+        for (var i = 1; i < 7; i++)
+        {
+            Assert.Equal(HttpStatusCode.OK, (await Post(Valid(number: $"69999990{i}"), capped)).Status);
+        }
+
+        _time.Advance(TimeSpan.FromSeconds(60));
+        var newVisitor = await Post(Valid(number: "699999908"), capped);
+        var registeredFromAnUnknownPhone = await Post(Valid(), capped);
+        var confirmed = await Send(capped, Valid(), device, csrf: true);
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, newVisitor.Status);
+        Assert.Equal((newVisitor.Status, newVisitor.Code), (registeredFromAnUnknownPhone.Status, registeredFromAnUnknownPhone.Code));
+        Assert.Equal(HttpStatusCode.OK, confirmed.Status);
+    }
+
+    [Fact]
+    public async Task UC111_R4_an_address_has_a_daily_limit_on_top_of_the_hourly_one()
+    {
+        await using var limited = Factory(new Dictionary<string, string> { ["RateLimiting:OtpRequestsPerIpPerDay"] = "2" });
+
+        var first = await Post(Valid(country: "ZZ"), limited);
+        var second = await Post(Valid(country: "ZZ"), limited);
+        var third = await Post(Valid(country: "ZZ"), limited);
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, first.Status);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, second.Status);
+        Assert.Equal((HttpStatusCode.TooManyRequests, "TOO_MANY_REQUESTS"), (third.Status, third.Code));
+    }
+
+    [Fact]
     public async Task The_clear_code_and_the_number_are_never_written_to_the_database()
     {
         await Post(Valid());
@@ -360,7 +531,52 @@ public sealed class RequestOtpCodeTests(PostgresFixture postgres) : IAsyncLifeti
             services.AddSingleton<TimeProvider>(_time);
         }, settings: settings);
 
-    private static string Valid(string country = "CM", string number = "612345678", string channel = "sms", string language = "fr", string? terms = CvIaApiFactory.TermsVersion) =>
+    /// <summary>Le vrai envoi WhatsApp, choisi par la configuration ; seul le transport est simulé.</summary>
+    private CvIaApiFactory WithMeta(FakeMeta meta) =>
+        new(_connectionString,
+            configureServices: services => services.AddHttpClient("whatsapp").ConfigurePrimaryHttpMessageHandler(() => meta),
+            settings: new Dictionary<string, string>
+            {
+                ["Identity:Otp:Sender"] = "WhatsApp",
+                ["Identity:Otp:WhatsApp:PhoneNumberId"] = "104567890123456",
+                ["Identity:Otp:WhatsApp:AccessToken"] = "jeton-de-test",
+                ["Identity:Otp:WhatsApp:ApiVersion"] = "v23.0",
+                ["Identity:Otp:WhatsApp:TemplateName"] = "code_cvia",
+                ["Identity:Otp:DailyBudgetPerCountry"] = "200",
+            });
+
+    private static async Task SignIn(CvIaApiFactory factory, string deviceCookie, string code)
+    {
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = false });
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/v1/auth/otp/verify")
+        {
+            Content = JsonContent.Create(new { phoneNumber = "+237612345678", code }),
+        };
+        request.Headers.Add("X-CvIa-Request", "1");
+        request.Headers.Add("Cookie", deviceCookie);
+        using var response = await client.SendAsync(request, TestContext.Current.CancellationToken);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    /// <summary>La première validation de transaction échoue comme une coupure passagère : la stratégie de la base rejoue.</summary>
+    private sealed class FailingFirstCommit : DbTransactionInterceptor
+    {
+        public bool HasFailed { get; private set; }
+
+        public override ValueTask<InterceptionResult> TransactionCommittingAsync(
+            DbTransaction transaction, TransactionEventData eventData, InterceptionResult result, CancellationToken cancellationToken = default)
+        {
+            if (!HasFailed)
+            {
+                HasFailed = true;
+                throw new NpgsqlException("Panne passagère.", new TimeoutException());
+            }
+
+            return ValueTask.FromResult(result);
+        }
+    }
+
+    private static string Valid(string country = "CM", string number = "612345678", string channel = "whatsapp", string language = "fr", string? terms = CvIaApiFactory.TermsVersion) =>
         JsonSerializer.Serialize(new Dictionary<string, string?>
         {
             ["countryCode"] = country,

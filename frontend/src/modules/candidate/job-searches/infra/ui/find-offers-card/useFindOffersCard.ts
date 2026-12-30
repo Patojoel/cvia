@@ -2,6 +2,7 @@ import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { toUiLanguage } from "@/modules/auth/models/UiLanguage";
 
 import { candidatePaths } from "../../../../routes/candidateRoutes";
+import { priceFor } from "../../../models/SearchChoices";
 import { useGetJobSearchOptionsQuery } from "../../api/jobSearchesApi";
 
 /** L'entrée « Trouver des offres » : proposée seulement si la recherche est ouverte. */
@@ -16,7 +17,8 @@ export function useFindOffersCard(tailoredCvId: string | null) {
 
   return {
     isShown: options?.isOpen === true,
-    cost: options?.credits ?? 0,
+    /** Le plus petit nombre proposé, et son prix. */
+    price: priceFor(options?.prices ?? [], 10),
     href: candidatePaths.findOffers(tailoredCvId),
   };
 }

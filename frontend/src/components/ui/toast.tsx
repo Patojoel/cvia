@@ -2,10 +2,10 @@ import * as React from "react";
 import { Toast as ToastPrimitive } from "@base-ui/react/toast";
 import { cn } from "@/shared/lib/utils";
 
+import type { SuccessMessage } from "@/app/store/announce-when";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import {
-  CircleCheckIcon,
   CircleXIcon,
   InfoIcon,
   Loader2Icon,
@@ -28,7 +28,9 @@ function ToastViewport({ className, ...props }: ToastPrimitive.Viewport.Props) {
     <ToastPrimitive.Viewport
       data-slot="toast-viewport"
       className={cn(
-        "pointer-events-none fixed inset-x-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-50 mx-auto w-auto max-w-sm outline-none sm:right-4 sm:left-auto sm:mx-0 sm:w-full",
+        "pointer-events-none fixed inset-x-4 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-50 mx-auto w-auto max-w-sm outline-none sm:right-4 sm:left-auto sm:mx-0 sm:w-full md:bottom-4",
+        // Sans cacher l'action principale de l'écran, en bas à droite elle aussi.
+        "md:[body:has([data-slot=app-shell-action-bar])_&]:bottom-22",
         className,
       )}
       {...props}
@@ -138,11 +140,34 @@ function ToastClose({
   );
 }
 
+/** La coche dont le trait se dessine ; immobile avec `prefers-reduced-motion`. */
+function DrawnCheck() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.25"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className="size-6 text-success"
+    >
+      <circle cx="12" cy="12" r="10" />
+      <path
+        d="m7.5 12.5 3 3 6-6.5"
+        pathLength="1"
+        className="[stroke-dasharray:1] motion-safe:animate-draw-check"
+      />
+    </svg>
+  );
+}
+
 function ToastIcon({ type }: { type: string | undefined }) {
   let icon: React.ReactNode = null;
 
   if (type === "success") {
-    icon = <CircleCheckIcon className="text-success" aria-hidden="true" />;
+    icon = <DrawnCheck />;
   }
 
   if (type === "info") {
@@ -177,13 +202,19 @@ function ToastIcon({ type }: { type: string | undefined }) {
 
 function ToastList() {
   const { toasts } = ToastPrimitive.useToastManager();
+  const { formatMessage } = useI18n();
 
   return toasts.map((toastItem) => (
     <Toast key={toastItem.id} toast={toastItem}>
       <ToastContent>
         <ToastIcon type={toastItem.type} />
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <ToastTitle />
+          {/* Une annonce arrive en clé : traduite ici, dans la langue affichée. */}
+          <ToastTitle>
+            {toastItem.data
+              ? formatMessage(toastItem.data as SuccessMessage)
+              : undefined}
+          </ToastTitle>
           <ToastDescription />
           {/* Sous le texte : à côté, un libellé long le recouvrait. */}
           <ToastAction className="mt-1 self-start" />

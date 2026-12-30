@@ -3,8 +3,7 @@ export const shellFrLang = {
   "nav.home": "Accueil",
   "nav.cvs": "Mes CV",
   "nav.globalCv": "CV global",
-  "nav.applications": "Candidatures",
-  "nav.applicationsTab": "Suivi",
+  "nav.myOffers": "Mes offres",
   "nav.newOffer": "Nouvelle offre",
   "nav.credits": "Crédits",
   "nav.profile": "Profil",
@@ -19,7 +18,6 @@ export const shellFrLang = {
   "appShell.logout": "Se déconnecter",
 
   "appShell.breadcrumb": "Fil d'Ariane",
-  "crumb.apply": "Postuler",
   "crumb.application": "Candidature",
   "crumb.applicationSent": "Envoyée",
   "crumb.followUp": "Relancer",
@@ -37,6 +35,5 @@ export const shellFrLang = {
   "crumb.payPack": "Paiement",
   "crumb.payment": "Suivi du paiement",
   "crumb.referral": "Parrainage",
-  "crumb.portfolio": "Portfolio",
-  "crumb.project": "Projet",
+  "crumb.portfolio": "Mon portfolio",
 } as const;

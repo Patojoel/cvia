@@ -309,6 +309,20 @@ public sealed class JobAlertsTests(PostgresFixture postgres) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task UC103_R3_a_search_that_breaks_is_counted_and_not_paid_again_at_the_next_round()
+    {
+        var access = await _api.SignUpWithGlobalCv();
+        await Save(access, Alert());
+        _provider.IsBroken = true;
+
+        await Round();
+        _api.Time.Advance(TimeSpan.FromMinutes(15));
+        await Round();
+
+        Assert.Equal(1, _provider.Count);
+    }
+
+    [Fact]
     public async Task UC103_offers_searches_and_notices_leave_after_30_days()
     {
         var access = await _api.SignUpWithGlobalCv();
@@ -410,11 +424,19 @@ public sealed class JobAlertsTests(PostgresFixture postgres) : IAsyncLifetime
 
         public bool IsDown { get; set; }
 
+        /// <summary>Une panne que personne n'attend, après que le fournisseur a été payé.</summary>
+        public bool IsBroken { get; set; }
+
         public int MonthlySearches => inner.MonthlySearches;
 
         public Task<IReadOnlyList<FoundPosting>> Find(JobSearchQuery query, CancellationToken cancellationToken)
         {
             Count++;
+            if (IsBroken)
+            {
+                throw new InvalidOperationException("panne imprévue");
+            }
+
             return IsDown ? throw new JobSearchUnavailable() : inner.Find(query, cancellationToken);
         }
     }

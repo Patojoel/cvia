@@ -13,6 +13,7 @@ import {
   type JobSearchApiDto,
 } from "../../infra/repo/factory/JobSearchesFactory";
 import {
+  alertSearchOf,
   chosenJob,
   chosenTown,
   daysAgo,
@@ -31,6 +32,7 @@ import {
 import { openFoundOfferAsync } from "../../usecases/open-found-offer/OpenFoundOfferAsync";
 import { requestJobSearchAsync } from "../../usecases/request-job-search/RequestJobSearchAsync";
 import {
+  FakeCitiesReadGateway,
   FakeJobSearchesReadGateway,
   FakeJobSearchesWriteGateway,
 } from "./FakeJobSearchesGateways";
@@ -40,10 +42,10 @@ const offer = (overrides: Partial<FoundOffer> = {}): FoundOffer => ({
   title: "Assistant comptable",
   company: "Groupe Wouri",
   location: "Douala",
+  isRemote: false,
   excerpt: "",
   isShort: false,
   url: "https://exemple.cm/a",
-  source: "Offres 237",
   postedOn: "2026-12-20",
   level: "close",
   reason: "",
@@ -56,6 +58,12 @@ const search = (overrides: Partial<JobSearch> = {}): JobSearch => ({
   job: "Aide-comptable",
   town: "Douala",
   countryCode: "CM",
+  isRemote: false,
+  from: null,
+  to: null,
+  requestedOffers: 10,
+  price: 5,
+  refundedCredits: 0,
   tailoredCvId: null,
   status: "ready",
   errorCode: null,
@@ -68,7 +76,12 @@ const command = {
   searchId: "s1",
   idempotencyKey: "cle-1",
   job: "Aide-comptable",
+  countryCode: "CM",
   town: "Douala",
+  offers: 10,
+  isRemote: false,
+  from: null,
+  to: null,
   language: "fr" as const,
   tailoredCvId: null,
 };
@@ -161,6 +174,23 @@ describe("UC-096 : les offres trouvées", () => {
     expect(searchPhase(search({ status: "searching" }))).toBe("searching");
   });
 
+  it("UC-103 : une alerte ne reprend qu'une recherche faite sur place, au pays du compte", () => {
+    const search = {
+      job: "Comptable",
+      town: "Douala",
+      countryCode: "CM",
+      isRemote: false,
+    };
+    expect(alertSearchOf(search, "CM")).toEqual({
+      job: "Comptable",
+      town: "Douala",
+    });
+    expect(alertSearchOf(search, "SN")).toBeNull();
+    expect(alertSearchOf(search, undefined)).toBeNull();
+    expect(alertSearchOf({ ...search, isRemote: true }, "CM")).toBeNull();
+    expect(alertSearchOf({ ...search, countryCode: "" }, "CM")).toBeNull();
+  });
+
   it("R11 : relit toutes les 2 s tant qu'elle cherche", () => {
     expect(jobSearchPollingInterval(undefined)).toBe(2000);
     expect(jobSearchPollingInterval("searching")).toBe(2000);
@@ -173,6 +203,7 @@ describe("UC-096 : la Factory", () => {
   const dto: FoundOfferApiDto = {
     ...offer(),
     url: "javascript:alert(1)",
+    source: "exemple.cm",
     level: "autre",
   };
   const searchDto: JobSearchApiDto = {
@@ -188,16 +219,36 @@ describe("UC-096 : la Factory", () => {
     expect(result.offers[0]?.url).toBeNull();
   });
 
-  it("R12 : n'envoie que l'id, le métier, la ville, la langue et le CV", () => {
+  it("UC-112 R11 : envoie le métier, le lieu, le nombre et les critères", () => {
     expect(
       JobSearchesFactory.toRequestApi({ ...command, job: " Caissière " }),
     ).toEqual({
       id: "s1",
       job: "Caissière",
+      countryCode: "CM",
       town: "Douala",
+      offers: 10,
+      isRemote: false,
+      from: null,
+      to: null,
       language: "fr",
       tailoredCvId: null,
     });
+  });
+
+  it("UC-112 R6 : les deux dates, ou aucune", () => {
+    const sent = JobSearchesFactory.toRequestApi({
+      ...command,
+      from: "2026-12-01",
+    });
+    expect([sent.from, sent.to]).toEqual([null, null]);
+  });
+
+  it("garde seulement les noms du fichier des villes", () => {
+    expect(JobSearchesFactory.citiesFromApi(["Douala", 3, null])).toEqual([
+      "Douala",
+    ]);
+    expect(JobSearchesFactory.citiesFromApi({})).toEqual([]);
   });
 
   it("ajoute le CV adapté aux choix seulement s'il y en a un", () => {
@@ -242,7 +293,7 @@ describe("UC-096 : les écritures et le cache", () => {
 
     expect(write.requests).toEqual([command]);
     expect(write.requests[0]?.idempotencyKey).toBe("cle-1");
-    expect(response).toEqual({ searchId: "s1", isReused: false, credits: 2 });
+    expect(response).toEqual({ searchId: "s1", isReused: false, credits: 5 });
   });
 
   it("R10 : rend la recherche déjà faite, sans crédit", async () => {
@@ -321,6 +372,22 @@ describe("UC-096 : les écritures et le cache", () => {
     expect(response.offerId).toBe("r1");
     expect(write.opened).toEqual([{ searchId: "s1", resultId: "r1" }]);
     expect(read.calls.search).toBe(2);
+  });
+});
+
+describe("UC-112 R4 : les villes d'un pays", () => {
+  it("se lisent une fois par pays", async () => {
+    const cities = new FakeCitiesReadGateway();
+    const { store } = createTestStore({
+      candidate: { jobSearches: { citiesReadGateway: cities } },
+    });
+    const read = () =>
+      store.dispatch(jobSearchesApi.endpoints.listCities.initiate("CM"));
+
+    expect((await read()).data).toEqual(["Douala", "Yaoundé"]);
+    await read();
+
+    expect(cities.calls).toEqual(["CM"]);
   });
 });
 

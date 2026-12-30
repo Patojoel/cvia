@@ -2,14 +2,16 @@ import { ChevronLeftIcon } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 
+import { ActionError } from "@/components/feedback/ActionError";
 import { PageLoader } from "@/components/feedback/Loaders";
 import { AppShellActionBar, AppShellHeaderTitle } from "@/components/app-shell";
+import { Choice, ChoiceGroup } from "@/components/ui/choice-group";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
-import { Pill } from "@/components/ui/pill";
 import { QueryError } from "@/components/ui/query-error";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
+import { CreditPrice } from "@/modules/candidate/credits/infra/ui/credit-price/CreditPrice";
 import { cn } from "@/shared/lib/utils";
 
 import { ANSWER_LEVELS } from "../../../models/OfferComparison";
@@ -147,52 +149,49 @@ function Answers({ page }: { page: OfferQuestionsPageBehavior }) {
 
   return (
     <div className="-mx-3 -mt-7 flex flex-1 flex-col gap-2.5 rounded-t-[2rem] bg-card px-4 pt-5 pb-4 md:m-0 md:rounded-3xl md:p-6">
-      <div
-        role="radiogroup"
+      <ChoiceGroup
         aria-label={formatMessage({ id: "tailoring.questions.level" })}
+        orientation="vertical"
+        value={page.level}
+        onChange={page.chooseLevel}
         className="flex flex-col gap-2.5"
       >
         {ANSWER_LEVELS.map((level) => (
-          <button
+          <Choice
             key={level}
-            type="button"
-            role="radio"
-            aria-checked={page.level === level}
-            onClick={() => page.chooseLevel(level)}
-            className="flex min-h-15.5 flex-col justify-center rounded-[1.25rem] bg-secondary px-4 py-2 text-left text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring aria-checked:bg-primary aria-checked:text-primary-foreground"
+            value={level}
+            className="flex min-h-15.5 flex-col justify-center rounded-[1.25rem] bg-secondary px-4 py-2 text-left text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring data-pressed:bg-primary data-pressed:text-primary-foreground"
           >
             <span className="text-lg leading-tight font-semibold">
               {formatMessage({ id: `tailoring.questions.${level}` })}
             </span>
             {formatMessage({ id: `tailoring.questions.${level}Hint` })}
-          </button>
+          </Choice>
         ))}
-      </div>
+      </ChoiceGroup>
 
       {page.level !== null && page.level !== "never" && (
         <div className="flex animate-in flex-col gap-2 pt-1.5 duration-200 fade-in motion-reduce:animate-none">
           <p id="where" className="text-[0.9375rem] font-semibold">
             {formatMessage({ id: "tailoring.questions.where" })}
           </p>
-          <div
-            role="radiogroup"
+          <ChoiceGroup
             aria-labelledby="where"
+            value={page.place}
+            onChange={page.choosePlace}
             className="flex flex-wrap gap-2"
           >
             {[...page.places, ""].map((place) => (
-              <button
+              <Choice
                 key={place}
-                type="button"
-                role="radio"
-                aria-checked={page.place === place}
-                onClick={() => page.choosePlace(place)}
-                className="min-h-11 max-w-full truncate rounded-full bg-secondary px-4 text-[0.9375rem] font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring aria-checked:bg-foreground aria-checked:text-background"
+                value={place}
+                className="min-h-11 max-w-full truncate rounded-full bg-secondary px-4 text-[0.9375rem] font-semibold outline-none focus-visible:ring-3 focus-visible:ring-ring data-pressed:bg-foreground data-pressed:text-background"
               >
                 {place ||
                   formatMessage({ id: "tailoring.questions.elsewhere" })}
-              </button>
+              </Choice>
             ))}
-          </div>
+          </ChoiceGroup>
         </div>
       )}
 
@@ -214,17 +213,17 @@ function Answers({ page }: { page: OfferQuestionsPageBehavior }) {
         </div>
       )}
 
-      {page.errorMessage && (
+      {page.isOutdated ? (
         <Alert variant="destructive">
           <AlertDescription className="flex flex-col items-start gap-2">
             {page.errorMessage}
-            {page.isOutdated && (
-              <Button variant="outline" onClick={page.reload}>
-                {formatMessage({ id: "tailoring.questions.reload" })}
-              </Button>
-            )}
+            <Button variant="outline" onClick={page.reload}>
+              {formatMessage({ id: "tailoring.questions.reload" })}
+            </Button>
           </AlertDescription>
         </Alert>
+      ) : (
+        <ActionError message={page.errorMessage} onRetry={page.retryAction} />
       )}
       <p className="mt-auto pt-2 text-center text-sm text-muted-foreground">
         {formatMessage({ id: "tailoring.questions.promise" })}
@@ -255,11 +254,7 @@ function Actions({ page }: { page: OfferQuestionsPageBehavior }) {
             ? "tailoring.cta.tailor"
             : "tailoring.questions.save",
       })}
-      {page.isLast && page.willTailor && (
-        <Pill tone="highlight">
-          {formatMessage({ id: "cvs.cost", values: { count: page.cost } })}
-        </Pill>
-      )}
+      {page.isLast && page.willTailor && <CreditPrice cost={page.cost} />}
     </Button>
   );
 }

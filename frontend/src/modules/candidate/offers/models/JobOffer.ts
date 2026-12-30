@@ -36,8 +36,6 @@ export interface JobOffer {
   sheet: JobOfferSheet | null;
   version: number;
   createdAt: string;
-  /** UC-096 R7 : la page de l'annonce, en https ; `null` si on ne la connaît pas. */
-  adUrl: string | null;
 }
 
 export const OFFER_POLL_MS = 2000;

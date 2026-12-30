@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import type { AppDispatch } from "@/app/store/create-store";
+import { creditsApi } from "@/modules/candidate/credits/infra/api/creditsApi";
+import { FakeCreditsReadGateway } from "@/modules/candidate/credits/tests/unit/FakeCreditsReadGateway";
 import { createTestStore } from "@/shared/test-utils/createTestStore";
 import { MemoryStorage } from "@/shared/test-utils/MemoryStorage";
 import HttpException from "@/shared/exceptions/HttpException";
@@ -82,6 +84,21 @@ describe("Le compte connecté se relit après une écriture qui le change", () =
     await settled();
 
     expect(read.meCalls).toBe(2);
+  });
+
+  it("un numéro ajouté relit aussi les crédits : ceux de bienvenue n'attendent plus (UC-021 R12)", async () => {
+    const credits = new FakeCreditsReadGateway();
+    const { store, dispatch } = createTestStore({
+      candidate: { credits: { creditsReadGateway: credits } },
+    });
+    await store.dispatch(creditsApi.endpoints.getMyCredits.initiate());
+
+    await dispatch(
+      addPhoneNumberAsync({ phoneNumber: "+237612345678", code: "123456" }),
+    );
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(credits.calls).toBe(2);
   });
 
   it("pas après un refus", async () => {

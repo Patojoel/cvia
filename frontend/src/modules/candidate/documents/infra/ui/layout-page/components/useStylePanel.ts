@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { useAppDispatch } from "@/app/store/hooks";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
+import { canRetry } from "@/shared/errors/canRetry";
 import type { ErrorState } from "@/shared/errors/getErrorState";
 
 import {
@@ -43,7 +44,11 @@ export function useStylePanel() {
 
   // 3. État local : le dernier choix (affiché tout de suite), et l'envoi en attente.
   const [draft, setDraft] = useState<CvStyle | null>(null);
-  const [error, setError] = useState<ErrorState | null>(null);
+  // Le réglage refusé par le réseau, pour le renvoyer tel quel.
+  const [failed, setFailed] = useState<{
+    error: ErrorState;
+    style: CvStyle;
+  } | null>(null);
   const timer = useRef<number | undefined>(undefined);
   const pending = useRef<CvStyle | null>(null);
 
@@ -56,14 +61,17 @@ export function useStylePanel() {
     pending.current = null;
     const result = await dispatch(saveCvStyleAsync(next));
     if (!saveCvStyleAsync.fulfilled.match(result)) {
-      setError(result.payload ?? { kind: "unknown" });
+      setFailed({
+        error: result.payload ?? { kind: "unknown" },
+        style: next,
+      });
       setDraft(null);
     }
   };
 
   const apply = (next: CvStyle) => {
     setDraft(next);
-    setError(null);
+    setFailed(null);
     window.clearTimeout(timer.current);
     pending.current = null;
     if (unreadableColor(next)) return;
@@ -124,7 +132,11 @@ export function useStylePanel() {
     printNote: style.background !== null,
     isDefault: isDefaultStyle(style),
     reset: () => apply(DEFAULT_CV_STYLE),
-    errorMessage: error ? documentsErrorMessage(error, formatMessage) : null,
+    errorMessage: failed
+      ? documentsErrorMessage(failed.error, formatMessage)
+      : null,
+    retryAction:
+      failed && canRetry(failed.error) ? () => apply(failed.style) : undefined,
   };
 }
 

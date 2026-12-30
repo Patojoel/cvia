@@ -1,3 +1,4 @@
+import type { RemoveOfferCommand } from "../../usecases/remove-offer/RemoveOfferCommand";
 import type { DeleteApplicationCommand } from "../../usecases/delete-application/DeleteApplicationCommand";
 import type { RecordApplicationStepCommand } from "../../usecases/record-application-step/RecordApplicationStepCommand";
 import type { RequestWrittenMessageCommand } from "../../usecases/request-written-message/RequestWrittenMessageCommand";
@@ -9,6 +10,8 @@ import type { WriteApplicationNoteCommand } from "../../usecases/write-applicati
 
 /** Port d'écriture des candidatures. */
 export interface ApplicationsWriteGateway {
+  /** UC-113 R6 : ni la candidature ni le CV adapté ne sont supprimés. */
+  removeOffer(command: RemoveOfferCommand): Promise<void>;
   /** UC-098 : 1 crédit, `Idempotency-Key`. */
   requestWrittenMessage(
     command: RequestWrittenMessageCommand,

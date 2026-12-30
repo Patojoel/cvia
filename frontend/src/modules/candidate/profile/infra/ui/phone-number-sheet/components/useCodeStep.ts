@@ -5,6 +5,7 @@ import { OTP_LENGTH } from "@/modules/auth/models/OtpChannel";
 import { toE164 } from "@/modules/auth/models/phoneNumber";
 import { addPhoneNumberAsync } from "@/modules/auth/usecases/add-phone-number/AddPhoneNumberAsync";
 import { requestPhoneNumberCodeAsync } from "@/modules/auth/usecases/request-phone-number-code/RequestPhoneNumberCodeAsync";
+import { canRetryNow } from "@/modules/auth/models/retrySend";
 import type { ErrorState } from "@/shared/errors/getErrorState";
 import { useCountdown } from "@/shared/hooks/useCountdown";
 
@@ -24,7 +25,11 @@ export function useCodeStep(
   const [code, setCode] = useState("");
   const [pending, setPending] = useState(false);
   const [isResending, setIsResending] = useState(false);
-  const [error, setError] = useState<ErrorState | null>(null);
+  const [failed, setFailed] = useState<{
+    action: "verify" | "resend";
+    error: ErrorState;
+  } | null>(null);
+  const error = failed?.error ?? null;
   const [resent, setResent] = useState(false);
   const { remaining, restart } = useCountdown(sent.resendAfterSeconds);
 
@@ -36,7 +41,7 @@ export function useCodeStep(
   const verify = async (value: string) => {
     if (pending || value.length !== OTP_LENGTH) return;
     setPending(true);
-    setError(null);
+    setFailed(null);
     setResent(false);
     const result = await dispatch(
       addPhoneNumberAsync({
@@ -50,7 +55,10 @@ export function useCodeStep(
       return;
     }
 
-    setError(result.payload ?? { kind: "unknown" });
+    const refusal = result.payload ?? { kind: "unknown" as const };
+    setFailed({ action: "verify", error: refusal });
+    // Après une panne le code reste, pour le revérifier sans le retaper.
+    if (canRetryNow(refusal)) return;
     setCode("");
     focusFirstSlot();
   };
@@ -58,7 +66,7 @@ export function useCodeStep(
   const resend = async () => {
     if (isResending) return;
     setIsResending(true);
-    setError(null);
+    setFailed(null);
     setResent(false);
     const result = await dispatch(
       requestPhoneNumberCodeAsync({
@@ -75,7 +83,7 @@ export function useCodeStep(
       focusFirstSlot();
     } else {
       const refusal = result.payload ?? { kind: "unknown" };
-      setError(refusal);
+      setFailed({ action: "resend", error: refusal });
       if (refusal.retryAfterSeconds) restart(refusal.retryAfterSeconds);
     }
   };
@@ -90,6 +98,13 @@ export function useCodeStep(
     pending,
     isResending,
     error,
+    // Un renvoi raté se refait par « Renvoyer le code », après son délai.
+    retry:
+      failed?.action === "verify" &&
+      canRetryNow(failed.error) &&
+      code.length === OTP_LENGTH
+        ? () => void verify(code)
+        : undefined,
     /** « Code renvoyé » ne s'affiche qu'en l'absence d'erreur. */
     resent: resent && !error,
     resendIn: remaining,

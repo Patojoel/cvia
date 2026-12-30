@@ -45,6 +45,11 @@ export function usePromptsPage() {
     /** Le refus s'affiche sous la famille concernée. */
     errorOf: (family: PromptFamily) =>
       target?.prompt === family.prompt ? write.error : null,
+    /** La même version, sur la famille telle qu'elle est lue maintenant. */
+    retryOf: (family: PromptFamily) =>
+      target?.prompt === family.prompt && !query.isFetching
+        ? () => void activate(family, target.version)
+        : undefined,
     // La version lue doit être à jour avant un autre choix (RC5).
     isLocked: write.isSubmitting || query.isFetching,
     isLoading: query.isLoading,

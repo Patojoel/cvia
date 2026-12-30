@@ -42,7 +42,6 @@ export const alertsEnLang: Record<keyof typeof alertsFrLang, string> = {
   "alerts.notify.hint":
     "One message a day at most, on this phone, when there is something new.",
   "alerts.notify.button": "Notify me",
-  "alerts.notify.on": "Done. This phone will notify you.",
   "alerts.notify.install":
     "On iPhone, add the app to your home screen (Share button), then open it to get notifications.",
   "alerts.notify.denied":

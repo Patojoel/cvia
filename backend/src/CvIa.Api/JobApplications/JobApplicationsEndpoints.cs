@@ -2,12 +2,14 @@ using CvIa.Api.Billing;
 using CvIa.Api.Shared.RateLimiting;
 using CvIa.Application.JobApplications;
 using CvIa.Application.JobApplications.Commands.DeleteApplication;
+using CvIa.Application.JobApplications.Commands.HideOffer;
 using CvIa.Application.JobApplications.Commands.RequestWrittenMessage;
 using CvIa.Application.JobApplications.Queries.GetApplicationDraft;
 using CvIa.Application.JobApplications.Queries.GetFollowUpDraft;
 using CvIa.Application.JobApplications.Queries.GetMyApplication;
 using CvIa.Application.JobApplications.Queries.GetMyWrittenMessage;
 using CvIa.Application.JobApplications.Queries.ListMyApplications;
+using CvIa.Application.JobApplications.Queries.ListMyOffers;
 using CvIa.Application.Shared;
 
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -20,6 +22,22 @@ public static class JobApplicationsEndpoints
 {
     public static IEndpointRouteBuilder MapJobApplications(this IEndpointRouteBuilder api)
     {
+        // UC-113 : une ligne par offre, de l'annonce à la réponse ; l'écran filtre lui-même.
+        var offers = api.MapGroup("/me/offers").WithTags("MyOffers").RequireAuthorization().RequireRateLimiting(RateLimitPolicies.MyOffersPerUser);
+        offers.MapGet("", (ICurrentUser user, IQueryDispatcher queries, CancellationToken ct) => queries.Send(new ListMyOffersQuery(user.UserId), ct))
+            .WithName("ListMyOffers")
+            .WithSummary("Lister toutes ses offres, trouvées, reçues ou données, avec l'étape de chacune (500 au plus)")
+            .Produces<IReadOnlyList<MyOfferReadModel>>();
+
+        offers.MapDelete("/{offerId:guid}", async Task<NoContent> (Guid offerId, ICurrentUser user, ICommandDispatcher commands, CancellationToken ct) =>
+                {
+                    await commands.Send(new HideOfferCommand(user.UserId, offerId), ct);
+                    return TypedResults.NoContent();
+                })
+            .WithName("HideOffer")
+            .WithSummary("Retirer une offre de son tableau ; ni son CV ni sa candidature ne sont supprimés")
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
         // UC-090 R4 : composé des faits du CV et de l'offre, sans IA.
         api.MapGet("/me/job-offers/{offerId:guid}/application-draft", (
                 Guid offerId, Guid? tailoredCvId, ICurrentUser user, IQueryDispatcher queries, CancellationToken ct) =>

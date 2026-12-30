@@ -6,6 +6,7 @@ import {
   type CoverLetterStatus,
 } from "../../../models/CoverLetter";
 import { versionReasonOf, type CvVersion } from "../../../models/CvVersion";
+import { askedLinksOf } from "../../../models/cvLinks";
 import {
   ANSWER_LEVELS,
   DEMAND_SOURCES,
@@ -163,6 +164,7 @@ export const TailoredCvsFactory = {
       ),
       original: dto.original ? CvsFactory.documentFromApi(dto.original) : null,
       changes: changesFromApi(dto.changes),
+      askedLinks: askedLinksOf(dto.askedLinks),
       version: dto.version,
       createdAt: dto.createdAt,
     };

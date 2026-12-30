@@ -2,13 +2,12 @@ using CvIa.Domain.Shared;
 
 namespace CvIa.Domain.Sharing;
 
-/// <summary>Ce qu'un lien public montre.</summary>
+/// <summary>Ce qu'un lien public montre. Le portfolio a son site, à une adresse choisie (UC-110).</summary>
 public static class PublicPageKinds
 {
     public const string Cv = "cv";
-    public const string Portfolio = "portfolio";
 
-    public static IReadOnlyList<string> All { get; } = [Cv, Portfolio];
+    public static IReadOnlyList<string> All { get; } = [Cv];
 }
 
 /// <summary>
@@ -45,7 +44,7 @@ public sealed class PublicLink : AggregateRoot
     /// <summary>Une valeur de <see cref="PublicPageKinds"/>.</summary>
     public string Kind { get; }
 
-    /// <summary>Le CV adapté montré ; <c>null</c> : le CV global ou le portfolio.</summary>
+    /// <summary>Le CV adapté montré ; <c>null</c> : le CV global.</summary>
     public Guid? TailoredCvId { get; }
 
     /// <summary>R3 : faux tant que le candidat n'a pas choisi de montrer son numéro.</summary>
@@ -57,7 +56,7 @@ public sealed class PublicLink : AggregateRoot
     {
         ArgumentOutOfRangeException.ThrowIfEqual(userId, Guid.Empty);
         ArgumentException.ThrowIfNullOrWhiteSpace(token);
-        if (!PublicPageKinds.All.Contains(kind) || (kind == PublicPageKinds.Portfolio && tailoredCvId is not null))
+        if (!PublicPageKinds.All.Contains(kind))
         {
             throw new ArgumentException("Page publique inconnue.", nameof(kind));
         }

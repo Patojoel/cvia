@@ -22,11 +22,11 @@ internal sealed class EfJobSearchRepository(CvIaDbContext db) : IJobSearchReposi
     public async Task<JobSearchCounts> Count(Guid userId, DateTimeOffset now, CancellationToken cancellationToken)
     {
         var day = now - JobSearchRules.Day;
-        var month = now - JobSearchRules.KeepFor;
+        var month = now - JobSearchRules.Month;
         var rows = await db.Database.SqlQuery<CountsRow>($"""
             SELECT count(*) FILTER (WHERE s.requested_at >= {day})::int AS in_day,
                    count(*) FILTER (WHERE s.requested_at >= {day} AND f.error_code = {NoJobFound.ErrorCode})::int AS empty_in_day,
-                   count(*)::int AS in_month
+                   coalesce(sum(coalesce((s.query->>'offers')::int, {JobSearchRules.FewestOffers}) / {JobSearchRules.FewestOffers}), 0)::int AS in_month
             FROM job_searches s
             LEFT JOIN ai_job_completed_steps f ON f.job_id = s.job_id AND f.user_id = {userId}
             WHERE s.user_id = {userId} AND s.requested_at >= {month}
@@ -38,8 +38,25 @@ internal sealed class EfJobSearchRepository(CvIaDbContext db) : IJobSearchReposi
         db.JobSearchResults.Where(r => r.UserId == userId && r.Reason != "").ExecuteUpdateAsync(set => set.SetProperty(r => r.Reason, ""), cancellationToken);
 
     // Un compte de recherches, tous comptes : aucun filtre user_id, rien n'en sort vers un client.
-    public Task<int> CountAllSince(DateTimeOffset since, CancellationToken cancellationToken) =>
-        db.JobSearches.CountAsync(s => s.RequestedAt >= since, cancellationToken);
+    public async Task<int> CountAllSince(DateTimeOffset since, CancellationToken cancellationToken) =>
+        (await db.Database.SqlQuery<int>($"""
+            SELECT coalesce(sum(coalesce((s.query->>'offers')::int, {JobSearchRules.FewestOffers}) / {JobSearchRules.FewestOffers}), 0)::int AS "Value"
+            FROM job_searches s
+            WHERE s.requested_at >= {since}
+            """).ToListAsync(cancellationToken))[0];
+
+    public async Task<IReadOnlySet<string>> KnownUrls(Guid userId, CancellationToken cancellationToken) =>
+        (await db.Database.SqlQuery<string>($"""
+            SELECT r.posting->>'url' AS "Value"
+            FROM job_search_results r
+            WHERE r.user_id = {userId}
+            UNION ALL
+            SELECT o.posting->>'url'
+            FROM job_alert_offers o
+            JOIN job_alerts a ON a.id = o.alert_id AND a.user_id = {userId}
+            WHERE o.user_id = {userId}
+              AND (o.level = {OfferFitLevels.VeryClose} OR (o.level = {OfferFitLevels.Close} AND a.min_level = {OfferFitLevels.Close}))
+            """).ToListAsync(cancellationToken)).ToHashSet(StringComparer.Ordinal);
 
     public Task Add(JobSearch search, CancellationToken cancellationToken)
     {

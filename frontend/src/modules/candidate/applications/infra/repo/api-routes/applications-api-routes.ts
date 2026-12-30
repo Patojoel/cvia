@@ -3,6 +3,8 @@ const one = (applicationId: string) =>
 
 /** Routes de l'API des candidatures (relatives à `VITE_API_BASE_URL`). */
 export const applicationsApiRoutes = {
+  offers: "me/offers",
+  offer: (offerId: string) => `me/offers/${encodeURIComponent(offerId)}`,
   mine: "me/applications",
   one,
   followUps: (applicationId: string) => `${one(applicationId)}/follow-ups`,

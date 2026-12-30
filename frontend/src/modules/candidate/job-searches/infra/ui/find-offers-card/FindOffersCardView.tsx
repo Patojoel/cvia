@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
+import { useCreditPrice } from "@/modules/candidate/credits/infra/ui/credit-price/useCreditPrice";
 
 import { useFindOffersCard } from "./useFindOffersCard";
 
@@ -16,6 +17,7 @@ export function FindOffersCardView({
   children?: ReactNode;
 }) {
   const { formatMessage } = useI18n();
+  const creditPrice = useCreditPrice();
   const card = useFindOffersCard(tailoredCvId);
   if (!card.isShown) return null;
 
@@ -33,7 +35,10 @@ export function FindOffersCardView({
           <span className="text-sm">
             {formatMessage({
               id: "jobSearches.card.body",
-              values: { cost: card.cost },
+              values: {
+                count: card.price.offers,
+                price: creditPrice(card.price.credits).label,
+              },
             })}
           </span>
         </span>

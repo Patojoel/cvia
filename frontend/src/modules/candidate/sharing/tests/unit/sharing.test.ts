@@ -33,7 +33,6 @@ describe("lien public : règles", () => {
   const links = [
     link({ id: "global" }),
     link({ id: "tailored", tailoredCvId: "t1" }),
-    link({ id: "folio", kind: "portfolio" }),
   ];
 
   it("retrouve le lien d'une page", () => {
@@ -42,9 +41,6 @@ describe("lien public : règles", () => {
     );
     expect(findLink(links, { kind: "cv", tailoredCvId: "t1" })?.id).toBe(
       "tailored",
-    );
-    expect(findLink(links, { kind: "portfolio", tailoredCvId: null })?.id).toBe(
-      "folio",
     );
     expect(findLink(links, { kind: "cv", tailoredCvId: "t2" })).toBeNull();
   });

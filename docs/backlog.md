@@ -4,9 +4,58 @@ Un seul cas d'usage « En cours » à la fois (skill `backend-workflow`). L'ordr
 
 ## En cours
 
-Aucun cas d'usage. Le code du MVP est écrit (2026-12-25), sauf le paiement par carte, qui dépend de l'agrégateur choisi. La suite est la mise en service : `docs/mise-en-service.md` (services à brancher, clés, réglages de production).
+**UC-111 Codes par WhatsApp** (`docs/use-cases/UC-111-code-whatsapp.md`) est écrit et audité ; il attend un vrai essai chez Meta (modèle « authentification » approuvé, jeton permanent, vrai numéro). **Bloqué le 2026-12-27** : Meta refuse la création du modèle tant que, probablement, l'entreprise n'est pas vérifiée (`docs/mise-en-service.md`, « WhatsApp »). Sans WhatsApp, un compte Google n'a pas de numéro vérifié et ne peut pas payer (UC-023 R1).
+
+Retouches demandées le 2026-12-30, terminées en mode light (front seulement) : tableau « Mes offres » par pages, composants sur Base UI, « Réessayer » sur les actions ratées, CV collé à l'écran sur ordinateur, lien d'origine des offres retiré. Répertoire de sources : 198 pays dans `offersexcel/`. Décision du user (2026-12-30) : notre base d'abord, Apify gratuit en complément, sans abonnement (UC-119 à UC-122, tout est validé).
+
+Refonte des candidatures, terminée le 2026-12-28 en mode light (UC-112 à UC-115, `docs/use-cases/UC-112-115-offres-partout-et-postuler.md`, maquettes choisies par le user) : chercher dans tous les pays et à distance, 10 offres pour 5 crédits, tableau « Mes offres », postuler en quatre étapes, recharge préparée dans quatre pays. Migrations `CvAssistantV9`, `MyOffers`, `PreparedCfaCountries`. À traiter :
+
+- Avant l'ouverture au public : nouveau jeton chez Apify. Pas d'offre payante (décision du user, 2026-12-30) : le plafond de l'application doit rester sous les 5 $ gratuits par mois (UC-121 R10).
+- Demander à Notch Pay d'activer ses opérateurs hors du Cameroun, puis un vrai petit paiement en XOF avant d'ouvrir un pays.
+- À décider par le user : huit offres trouvées sur dix n'ont pas d'e-mail ; le parcours ouvre alors l'annonce. Proposer de nouveau « Postuler sur le site » avec le CV et la lettre prêts ?
+- Les 5 crédits offerts paient exactement une recherche de 10 offres : rien ne reste pour adapter un CV. À décider par le user.
+- Sans CV global, « Créer mon CV » du parcours pour postuler ne ramène pas à l'offre.
+- Premier chargement mesuré le 2026-12-28 : 339 Ko compressés (code 281, textes 34, styles 24) pour un budget de 300. Le 2026-12-30 : code 284. Déjà 333 au commit précédent. À alléger avant la bêta.
+- Audits `backend-security` (UC-112, UC-113, UC-115) : 0 critique ; tous les constats sont corrigés.
+
+Recharge depuis l'accueil, terminé le 2026-12-28 en mode light (UC-022, UC-023) : « Recharger » à côté du solde, carte avec les logos des opérateurs du pays, mêmes logos sous les packs et sur l'écran de paiement. Rien ne s'affiche si la recharge est fermée dans le pays.
+
+Crédits offerts expliqués à l'écran, terminé le 2026-12-28 en mode light (UC-021 R12 et R13, choix B du user : un compte Google reçoit ses 5 crédits après la vérification de son numéro). Reste : « 5 crédits offerts » est écrit en dur sur l'écran de connexion et sa troisième diapositive, avant de connaître le pays ; à lire en base si un pays ouvre avec un autre nombre.
+
+Crédits offerts (audit `backend-security`, 2026-12-28 : 0 critique, 0 important) :
+
+- **Avant d'ouvrir un deuxième pays**, à décider par le user : le nombre de crédits suit le pays du compte (UC-020 R3), pas celui du numéro. Un compte ouvert dans un pays plus généreux reçoit plus avec un numéro camerounais. Conseillé : accorder le plus petit des deux réglages.
+- Mineur, plus ancien : si la session expire et qu'un autre compte se connecte par code dans le même onglet, le solde du compte précédent peut s'afficher un instant. À vérifier, puis vider le cache du front quand la session se ferme (`resetApiState`).
+
+Le reste du MVP est écrit (2026-12-25), sauf le paiement par carte. Services à brancher, clés et réglages : `docs/mise-en-service.md`.
+
+Paiements Notch Pay (audit `backend-security`, 2026-12-26), à traiter **avant l'ouverture au public** :
+
+- N7 : premiers vrais webhooks reçus le 2026-12-27 (bac à sable, poste local par ngrok) : signature acceptée, paiement confirmé et crédité par le webhook en 7 secondes. À refaire en `Staging` avec l'adresse définitive, puis avec un vrai paiement de petit montant.
+- Audit du 2026-12-27 (sécurité et idempotence) : double débit simultané corrigé, crédits perdus repris par la relance ; détail dans la fiche UC-023. I6 fermé : 5 demandes par heure et par numéro payeur (R15). Reste mineur : après une correction **partielle** du support, la relance n'ajoute pas le reste d'un paiement confirmé dont l'événement s'est perdu.
+- m5 : `ReverseProxy` vide derrière un proxy en Production fait compter toutes les limites par adresse IP sur le proxy (voir « Au premier déploiement » plus bas).
+
+E-mails (Brevo) : premier vrai envoi accepté le 2026-12-27, avec une adresse d'expéditeur provisoire. Il reste à vérifier un nom de domaine (Brevo code, DKIM, DMARC) et à autoriser l'adresse IP du serveur avant la production. Mineur (audit du 2026-12-27) : `PUT /me/email` garde une connexion à la base pendant l'envoi, 10 s au plus ; à sortir de la transaction si la charge le demande.
+
+Site du portfolio (audit `backend-security`, 2026-12-26), à traiter **avant l'ouverture au public** :
+
+- I3 : garder une adresse libérée pour son ancien titulaire. À décider par le user (conseillé : 90 jours).
+- I4 : interrupteur « Montrer mon e-mail », et limite plus basse par adresse IP sur les sites inconnus (recherche de noms au hasard). L'interrupteur est à décider par le user.
+- Signaler un site et le fermer depuis l'administration (vaut aussi pour la page publique d'un CV, UC-100).
+- Images servies par le stockage d'objets ou un CDN plutôt que par PostgreSQL.
+- Mineur : le 404 d'une page UC-100 perd l'en-tête `X-Robots-Tag`.
+
+Codes par WhatsApp (audit `backend-security`, 2026-12-26), à traiter **avant l'ouverture au public** :
+
+- Contrôle anti-robot (Turnstile ou preuve de travail) pour un numéro et un appareil inconnus quand le budget d'envoi se remplit. Sans lui, un attaquant réparti peut encore bloquer les nouvelles inscriptions par code ; Google reste ouvert. À décider par le user.
+- Alerte quand la part des codes confirmés chute sur une heure, puis webhook d'état de Meta : certaines erreurs n'arrivent que par lui.
+- Prévenir le titulaire quand la suppression de son compte est demandée (e-mail vérifié, ou modèle WhatsApp sans code).
 
 ## Terminé
+
+UC-116 Créer son portfolio pas à pas, UC-117 Mon portfolio sur une seule page et UC-118 Six modèles animés, terminés le 2026-12-30 en mode light (`docs/use-cases/UC-116-118-portfolio-parcours-et-modeles.md`, maquette validée par le user : `docs/maquettes/portfolio-2026-12-28/`). Migration `PortfolioModels`. Parcours complet essayé dans Chrome avec une API simulée et des données fictives (360 px et ordinateur, clair et sombre). Un vrai téléphone n'a pas été essayé. Audit `backend-security` : 0 critique, constats corrigés (envoi d'images en masse, limites manquantes).
+
+UC-108 Liens professionnels, UC-109 Choisir l'allure de son site et UC-110 Mettre son site en ligne, terminés le 2026-12-26 en mode light (`docs/use-cases/UC-108-liens-professionnels.md`, `docs/use-cases/UC-109-110-site-portfolio.md`, maquettes validées par le user dans `docs/maquettes/portfolio/`). Migration `PortfolioSites`. Audit `backend-security` : 0 critique, constats corrigés ou notés plus haut. Parcours complet essayé dans Chrome avec une API isolée et des données fictives (390 px et ordinateur, clair, sombre, anglais).
 
 UC-074 à UC-086 Administration, terminés le 2026-12-25 en mode light (`docs/use-cases/UC-070-086-admin.md`, écrans A01 à A10). Migrations `CreditAdjustments`, `AdminPacksAndMethods`, `CountrySettings`, `AiCallsAndPromptVersions`. Audits `backend-security` : 0 critique ; les constats importants sont corrigés. À traiter :
 
@@ -34,6 +83,7 @@ UC-094 à UC-107, terminés le 2026-12-25 en mode light, options recommandées p
 
 Migrations `CvScores`, `JobSearches`, `TranslatedCvs`, `WrittenMessagesAndEuropass`, `PublicLinksAndPortfolios`, `PortfolioImageSize`, `Referrals`, `JobAlertsAndNotices`. Audits `backend-security` : 0 critique restant. Tests au vert : 860 unitaires, 881 intégration (6 essais sur les vrais services lancés à part), 7 architecture, 477 front. Écrans vus dans Chrome avec une API isolée et des données fictives (360 px clair, sombre et anglais, ordinateur). Ni notification réelle, ni e-mail réel, ni paiement réel n'ont été essayés. À traiter :
 
+- UC-096, vu le 2026-12-28 : l'outil de recherche Apify indique que son option `fetchDetails`, que nous envoyons, n'a plus d'effet ; `includeJobDetails`, facturée en plus, la remplace. Les textes d'offres peuvent donc être plus courts. À mesurer et à décider avec la refonte.
 - Avant le lancement public : avis juridique sur les annonces lues par Google (UC-096), et un moyen de signaler et de fermer une page publique abusive (UC-100).
 - Avant une deuxième instance de l'API : verrou des tâches IA (`SKIP LOCKED`) et des recherches Apify, limites de débit partagées. Un résultat payant arrivé après un remboursement n'est déjà plus enregistré (corrigé le 2026-12-25).
 - Au premier déploiement : refuser de démarrer en production si `ReverseProxy` est vide.
@@ -126,6 +176,17 @@ UC-010 Supprimer son compte, UC-011 Effacer à 30 jours, UC-013 Lier Google, UC-
 
 ## À faire
 
+### Recherche sur notre base (2026-12-30)
+
+Dans l'ordre des dépendances. Fiche commune : `docs/use-cases/UC-119-122-recherche-sur-notre-base.md` (partie métier et maquette validées par le user le 2026-12-30). Conception validée par le user le 2026-12-30 : 12 pas ; il a demandé les pas 1 à 5, puis de les voir. Le passage de nuit demande une API allumée de 0 h à 5 h : le déploiement sur le serveur du user (rien n'est encore écrit : ni image, ni procédure) passe avant le pas 6.
+
+| N° | Cas d'usage | Exigences PRD | Crédits | Fiche |
+|---|---|---|---|---|
+| UC-119 | Préparer les sources d'un pays (administrateur) | demande du user, §14 | 0 | validé |
+| UC-120 | Relire les sources chaque nuit (tâche du système) | demande du user, R5, R7, R12 | 0 | validé |
+| UC-121 | Chercher d'abord dans notre base, Apify en complément (revoit UC-112 et UC-103) | demande du user, ALERT-01, R8 | 5 pour 10 offres, 10 pour 20, moins s'il y en a moins | validé |
+| UC-122 | Suivre la recherche : sources, coûts, recette (administrateur) | demande du user, §7, §13 | 0 | validé |
+
 ### Identity (phase 1, socle)
 
 Dans l'ordre des dépendances. Les fiches UC-001 à UC-006 sont dans `docs/use-cases/`.
@@ -199,6 +260,7 @@ Les identifiants viennent du PRD §4. Les modules sans « terminé » restent à
 | 2. Cœur IA | Cv (modification, versions) | **terminé** (UC-047, UC-064 à UC-067, 2026-12-23) |
 | 2. Cœur IA | Documents (modèles, PDF) | **terminé** (UC-040 à UC-046, 2026-12-22), EXP-01 à EXP-03 ; Word, formats par pays et retouche en plus |
 | 3. Bêta | Referral | **terminé** (UC-105 et UC-106, 2026-12-25). PAY-04 |
+| 3. Bêta | Billing (agrégateur réel) | UC-023 : **Notch Pay écrit** (2026-12-26, essayé au bac à sable) ; clés réelles et webhook à déclarer (`docs/mise-en-service.md`) |
 | 3. Bêta | Billing (carte bancaire) | PAY-01 « Mobile Money et carte selon le pays » : **à faire**, avec l'agrégateur réel |
 | 3. Bêta | Admin | **terminé** (UC-070 à UC-086, 2026-12-25) : pays, packs, moyens de paiement, prompts, coûts |
 | MVP (ajout du 2026-12-22, PRD §3 et §4.8) | Documents, Sharing | **terminé** (2026-12-25) : FMT-01 Europass (UC-099) et Canada (UC-040 à UC-046) ; SHARE-01 envoi sur WhatsApp, sans lien privé vers le CV (UC-090) ; SHARE-02 lien public et QR code (UC-100) |

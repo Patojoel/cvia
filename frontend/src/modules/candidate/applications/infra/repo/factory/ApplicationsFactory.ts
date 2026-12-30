@@ -15,6 +15,7 @@ import {
   type ApplicationDraft,
   type ApplicationMessages,
 } from "../../../models/ApplicationMessage";
+import type { MyOffer } from "../../../models/MyOffer";
 import type { WrittenMessage } from "../../../models/WrittenMessage";
 import type { RecordApplicationStepCommand } from "../../../usecases/record-application-step/RecordApplicationStepCommand";
 import type { RequestWrittenMessageCommand } from "../../../usecases/request-written-message/RequestWrittenMessageCommand";
@@ -22,6 +23,7 @@ import type { SendApplicationCommand } from "../../../usecases/send-application/
 import type { SendFollowUpCommand } from "../../../usecases/send-follow-up/SendFollowUpCommand";
 
 type Schemas = components["schemas"];
+export type MyOfferApiDto = Schemas["MyOfferReadModel"];
 export type MyApplicationsApiDto = Schemas["ApplicationsReadModel"];
 export type ApplicationApiDto = Schemas["ApplicationReadModel"];
 export type ApplicationDraftApiDto = Schemas["ApplicationDraftReadModel"];
@@ -38,6 +40,12 @@ export type WriteNoteApiRequest = Schemas["WriteApplicationNoteRequest"];
 
 const stageOf = (stage: string): ApplicationStage =>
   APPLICATION_STAGES.find((known) => known === stage) ?? "sent";
+
+const originOf = (origin: string): MyOffer["origin"] =>
+  origin === "search" || origin === "alert" ? origin : "own";
+
+const stepOf = (step: string): MyOffer["step"] =>
+  step === "to_send" || step === "sent" || step === "answered" ? step : "new";
 
 const sendChannelOf = (channel: string): SendChannel =>
   SEND_CHANNELS.find((known) => known === channel) ?? "email";
@@ -58,6 +66,33 @@ const contentToApi = ({ channel, ...content }: ApplicationContent) => ({
 
 /** Toutes les conversions du module ; une valeur inconnue de l'API devient une valeur sûre. */
 export const ApplicationsFactory = {
+  offerFromApi(dto: MyOfferApiDto): MyOffer {
+    return {
+      id: dto.id,
+      origin: originOf(dto.origin),
+      searchId: dto.searchId,
+      isOpened: dto.isOpened,
+      title: dto.title,
+      company: dto.company,
+      location: dto.location,
+      countryCode: dto.countryCode,
+      isRemote: dto.isRemote,
+      postedOn: dto.postedOn,
+      deadline: dto.deadline,
+      addedAt: dto.addedAt,
+      reason: dto.reason,
+      step: stepOf(dto.step),
+      tailoredCvId: dto.tailoredCvId,
+      application: dto.application && {
+        id: dto.application.id,
+        stage: stageOf(dto.application.stage),
+        interviewAt: dto.application.interviewAt,
+        lastSentAt: dto.application.lastSentAt,
+        isFollowUpDue: dto.application.isFollowUpDue,
+      },
+    };
+  },
+
   listFromApi(dto: MyApplicationsApiDto): MyApplications {
     return {
       sentThisMonth: dto.sentThisMonth,

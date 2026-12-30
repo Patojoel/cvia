@@ -4,7 +4,11 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
 import { candidatePaths } from "../../../../routes/candidateRoutes";
-import { aiJobDestination, aiJobPollingInterval } from "../../../models/AiJob";
+import {
+  aiJobDestination,
+  aiJobPollingInterval,
+  aiJobRetryTarget,
+} from "../../../models/AiJob";
 import { cvsApi, useGetMyAiJobQuery } from "../../api/cvsApi";
 import { failedJobMessage } from "../cvsErrorMessage";
 
@@ -42,8 +46,17 @@ export function useAiJobPage() {
     );
   }, [destination, navigate]);
 
+  const target = aiJobRetryTarget(job);
+
   // 7. Contrat rendu à la vue
   return {
+    /** Le fichier ou la photo se redonne sur son écran. */
+    retryHref:
+      target === "import"
+        ? candidatePaths.cvImport
+        : target === "retouch"
+          ? candidatePaths.cvRetouch
+          : null,
     kind: job?.kind,
     isPending: !job || job.status === "pending",
     isFailed: job?.status === "failed",

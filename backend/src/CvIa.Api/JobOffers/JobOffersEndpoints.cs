@@ -83,13 +83,15 @@ public static class JobOffersEndpoints
         offers.MapPut("/{offerId:guid}/sheet", (
                 Guid offerId, CorrectJobOfferSheetRequest body, ICurrentUser user, ICommandDispatcher commands, CancellationToken ct) =>
                 commands.Send(JobOfferMappers.ToCommand(offerId, body, user), ct))
+            .RequireRateLimiting(RateLimitPolicies.CvEditsPerUser)
             .WithName("CorrectJobOfferSheet")
             .WithSummary("Corriger la fiche d'une offre (gratuit)")
             .Produces<CorrectJobOfferSheetResponse>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status409Conflict)
-            .ProducesProblem(StatusCodes.Status422UnprocessableEntity);
+            .ProducesProblem(StatusCodes.Status422UnprocessableEntity)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests);
 
         return api;
     }

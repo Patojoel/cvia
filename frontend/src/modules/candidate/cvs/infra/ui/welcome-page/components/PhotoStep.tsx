@@ -1,8 +1,8 @@
 import { Trash2Icon } from "lucide-react";
 
+import { ActionError } from "@/components/feedback/ActionError";
 import { BlockLoader } from "@/components/feedback/Loaders";
 import { PortraitPhotoIllustration } from "@/components/illustrations";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { CvPhotoImage } from "@/modules/candidate/documents/infra/ui/components/CvPhotoImage";
@@ -73,11 +73,7 @@ export function PhotoStep({
           )}
         </div>
       )}
-      {photo.errorMessage && (
-        <Alert variant="destructive">
-          <AlertDescription>{photo.errorMessage}</AlertDescription>
-        </Alert>
-      )}
+      <ActionError message={photo.errorMessage} onRetry={photo.retryAction} />
     </QuestionFrame>
   );
 }

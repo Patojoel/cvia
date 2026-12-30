@@ -1,0 +1,9 @@
+# Tunnel ngrok pour essayer le webhook de Notch Pay en local. Seul le webhook est joignable depuis Internet : le reste de l'API de
+# développement répond 404. Usage : ngrok http 5180 --traffic-policy-file ngrok-notchpay.yml
+on_http_request:
+  - expressions:
+      - "!(req.method == 'POST' && req.url.path == '/api/v1/webhooks/payments/notchpay')"
+    actions:
+      - type: deny
+        config:
+          status_code: 404

@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import { useAppDispatch } from "@/app/store/hooks";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
+import { canRetry } from "@/shared/errors/canRetry";
 import type { ErrorState } from "@/shared/errors/getErrorState";
 
 import { missionsToText } from "../../../models/CvDocument";
@@ -32,22 +33,30 @@ export function useAssistedText({
   const [proposal, setProposal] = useState<string[] | null>(null);
   const [rewriting, setRewriting] = useState(false);
   const [transcribing, setTranscribing] = useState(false);
-  const [error, setError] = useState<ErrorState | null>(null);
+  // L'échec, et de quoi le refaire : la voix enregistrée se renvoie.
+  const [failed, setFailed] = useState<{
+    error: ErrorState;
+    audio: Blob | null;
+  } | null>(null);
 
   // 5. Actions
   const rewrite = async () => {
-    setError(null);
+    setFailed(null);
     setRewriting(true);
     const result = await dispatch(
       rewriteTextAsync({ text: value.trim(), kind, language: lang }),
     );
     setRewriting(false);
     if (rewriteTextAsync.fulfilled.match(result)) setProposal(result.payload);
-    else setError(result.payload ?? { kind: "unknown" });
+    else
+      setFailed({
+        error: result.payload ?? { kind: "unknown" },
+        audio: null,
+      });
   };
 
   const transcribe = async (audio: Blob) => {
-    setError(null);
+    setFailed(null);
     setTranscribing(true);
     const result = await dispatch(
       transcribeAudioAsync({ audio, language: lang }),
@@ -61,7 +70,7 @@ export function useAssistedText({
             ? `${value.trimEnd()}${kind === "missions" ? "\n" : " "}${text}`
             : text,
         );
-    } else setError(result.payload ?? { kind: "unknown" });
+    } else setFailed({ error: result.payload ?? { kind: "unknown" }, audio });
   };
 
   const proposalText = proposal
@@ -76,7 +85,11 @@ export function useAssistedText({
     rewriting,
     transcribing,
     proposal,
-    error: error ? cvsErrorMessage(error, formatMessage) : null,
+    error: failed ? cvsErrorMessage(failed.error, formatMessage) : null,
+    retryAction:
+      failed && canRetry(failed.error)
+        ? () => void (failed.audio ? transcribe(failed.audio) : rewrite())
+        : undefined,
     rewrite: () => void rewrite(),
     transcribe: (audio: Blob) => void transcribe(audio),
     /** Accepter : la proposition remplace la réponse. */

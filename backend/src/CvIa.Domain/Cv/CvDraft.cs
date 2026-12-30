@@ -50,7 +50,7 @@ public sealed partial class CvDraft : AggregateRoot
 
     public void Save(CvDocument document, string step, DateTimeOffset now)
     {
-        Document = CvDocumentRules.Validate(document);
+        Document = CvDocumentRules.Validate(document.KeepingLinksOf(Document));
         Step = ValidStep(step);
         UpdatedAt = now;
     }
@@ -61,7 +61,7 @@ public sealed partial class CvDraft : AggregateRoot
 
     /// <summary>Nom, métier, ville, téléphone et e-mail ; la date de naissance, la nationalité et la situation familiale s'effacent.</summary>
     private static CvDocument OnlyContact(CvIdentity identity) =>
-        CvDocument.Empty with { Identity = identity with { BirthDate = "", Nationality = "", MaritalStatus = "" } };
+        CvDocument.Empty with { Identity = identity with { BirthDate = "", Nationality = "", MaritalStatus = "" }, Links = [] };
 
     private static string ValidStep(string step) =>
         step is not null && StepPattern().IsMatch(step) ? step : throw new CvDocumentInvalid();

@@ -11,6 +11,7 @@ import {
   isValidNationalNumber,
   nationalDigits,
 } from "@/modules/auth/models/phoneNumber";
+import { canRetry } from "@/shared/errors/canRetry";
 import type { ErrorState } from "@/shared/errors/getErrorState";
 import { generateUuid } from "@/shared/utils/generateUuid";
 
@@ -18,6 +19,7 @@ import { candidatePaths } from "../../../../routes/candidateRoutes";
 import { priceInMajorUnits } from "../../../models/CreditPack";
 import {
   findPack,
+  isAnotherPayer,
   isPaymentAttemptSpent,
   payerNumberFrom,
   usableMethods,
@@ -34,7 +36,8 @@ type UsableMethod = Exclude<PaymentMethodCode, "other">;
 /**
  * UC-023 (E18) : payer un pack. Le pack vient de la liste du pays (R2), le
  * numéro payeur est prérempli avec celui du compte (R5), et la clé
- * d'idempotence est gardée pour les renvois du même opérateur (R7).
+ * d'idempotence est gardée pour les renvois de la même demande : même
+ * opérateur, même numéro (R7).
  */
 export function usePayPackPage() {
   // 1. Paramètres et outils
@@ -137,10 +140,18 @@ export function usePayPackPage() {
       setIdempotencyKey(generateUuid());
     },
     payer,
-    setPayer: (value: string) => setEditedPayer(value),
+    setPayer: (value: string) => {
+      if (isAnotherPayer(payer, value)) setIdempotencyKey(generateUuid());
+      setEditedPayer(value);
+    },
     payerInvalid: triedOnce && !payerValid,
     pending,
     error,
+    /** Au toucher seulement, avec la même clé tant que la demande est la même (R7). */
+    retryPayment:
+      canRetry(error) && pack && method && payerValid
+        ? () => void submit()
+        : undefined,
     submit: (event?: FormEvent) => {
       event?.preventDefault();
       void submit();

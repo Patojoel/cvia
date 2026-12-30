@@ -1,11 +1,12 @@
 import { CheckIcon, SearchIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 
+import { ActionError } from "@/components/feedback/ActionError";
 import { AppShellActionBar } from "@/components/app-shell";
 import { Mascot } from "@/components/mascot";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
+import { CreditPrice } from "@/modules/candidate/credits/infra/ui/credit-price/CreditPrice";
 import { AlertEntryCard } from "@/modules/candidate/alerts/infra/ui/alert-entry/AlertEntryCard";
 
 import type { SearchPageBehavior } from "../useSearchPage";
@@ -36,6 +37,11 @@ export function NoOffer({ page }: { page: SearchPageBehavior }) {
           values: page.names,
         })}
       </h2>
+      {isNone && (
+        <p className="max-w-sm text-sm">
+          {formatMessage({ id: "jobSearches.none.body" })}
+        </p>
+      )}
       {page.isReused ? (
         // Rouverte sans débit : rien ne vient d'être rendu.
         <p className="text-sm">
@@ -61,14 +67,10 @@ export function NoOffer({ page }: { page: SearchPageBehavior }) {
           </span>
         </p>
       )}
-      {page.errorMessage && (
-        <Alert variant="destructive">
-          <AlertDescription>{page.errorMessage}</AlertDescription>
-        </Alert>
-      )}
+      <ActionError message={page.errorMessage} />
 
       <div className="self-stretch">
-        <AlertEntryCard search={page.alertSearch} />
+        {page.alertSearch && <AlertEntryCard search={page.alertSearch} />}
       </div>
 
       <AppShellActionBar>
@@ -83,10 +85,8 @@ export function NoOffer({ page }: { page: SearchPageBehavior }) {
               onClick={relaunch.run}
             >
               <SearchIcon aria-hidden="true" />
-              {formatMessage({
-                id: "jobSearches.relaunch",
-                values: { label: relaunch.label, cost: page.cost },
-              })}
+              {relaunch.label}
+              <CreditPrice cost={page.cost} />
             </Button>
           )}
           <Link

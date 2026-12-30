@@ -1,7 +1,7 @@
 import { InfoIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { ActionError } from "@/components/feedback/ActionError";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
@@ -88,11 +88,7 @@ export function TailorSettings({
       {tailor.alreadyTailored && (
         <Note text={formatMessage({ id: "cvs.tailor.already" })} />
       )}
-      {tailor.errorMessage && (
-        <Alert variant="destructive">
-          <AlertDescription>{tailor.errorMessage}</AlertDescription>
-        </Alert>
-      )}
+      <ActionError message={tailor.errorMessage} onRetry={tailor.retryAction} />
       {children}
     </section>
   );

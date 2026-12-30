@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
 
 using CvIa.Domain.Cv;
 
@@ -15,7 +16,20 @@ public static class CvDocumentJson
     {
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
         NumberHandling = JsonNumberHandling.Strict,
+        TypeInfoResolver = new DefaultJsonTypeInfoResolver { Modifiers = { SkipEmptyLinks } },
     };
+
+    /// <summary>
+    /// UC-108 : une liste de liens vide ne s'écrit pas. Un CV sans lien garde son écriture d'avant, donc l'empreinte de ses scores, et les
+    /// demandes à l'IA ne mentionnent pas la rubrique.
+    /// </summary>
+    private static void SkipEmptyLinks(JsonTypeInfo type)
+    {
+        if (type.Type == typeof(CvDocument))
+        {
+            type.Properties.Single(property => property.Name == "links").ShouldSerialize = (_, links) => links is IReadOnlyList<CvLink> { Count: > 0 };
+        }
+    }
 
     public static string Serialize(CvDocument document) => JsonSerializer.Serialize(document, Options);
 

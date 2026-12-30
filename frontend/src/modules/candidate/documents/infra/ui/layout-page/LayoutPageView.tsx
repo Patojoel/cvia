@@ -6,16 +6,17 @@ import {
   Share2Icon,
 } from "lucide-react";
 
+import { ActionError } from "@/components/feedback/ActionError";
 import { PaperLoader } from "@/components/feedback/Loaders";
 import { AppShellActionBar } from "@/components/app-shell";
 import { Busy } from "@/components/feedback/Busy";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { QueryError } from "@/components/ui/query-error";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
+import { useCreditPrice } from "@/modules/candidate/credits/infra/ui/credit-price/useCreditPrice";
 
 import { CvPhotoImage } from "../components/CvPhotoImage";
 import { StylePanelView } from "./components/StylePanelView";
@@ -88,11 +89,7 @@ export function LayoutPageView() {
         {page.panel === "photo" && <PhotoPanel page={page} />}
         {page.panel === "titles" && <TitlesPanel page={page} />}
 
-        {page.errorMessage && (
-          <Alert variant="destructive">
-            <AlertDescription>{page.errorMessage}</AlertDescription>
-          </Alert>
-        )}
+        <ActionError message={page.errorMessage} onRetry={page.retryAction} />
         {page.done && (
           <p role="status" className="text-sm text-muted-foreground">
             {formatMessage({ id: `documents.download.${page.done}` })}
@@ -219,6 +216,7 @@ function FormatPanel({ page }: { page: LayoutPageBehavior }) {
 
 function PhotoPanel({ page }: { page: LayoutPageBehavior }) {
   const { formatMessage } = useI18n();
+  const creditPrice = useCreditPrice();
   const { photo } = page;
   return (
     <div className="overflow-hidden surface">
@@ -293,7 +291,7 @@ function PhotoPanel({ page }: { page: LayoutPageBehavior }) {
             <span className="text-xs text-muted-foreground">
               {formatMessage({
                 id: "documents.photo.retouchHint",
-                values: { cost: photo.retouchCost },
+                values: { price: creditPrice(photo.retouchCost).label },
               })}
             </span>
           </span>

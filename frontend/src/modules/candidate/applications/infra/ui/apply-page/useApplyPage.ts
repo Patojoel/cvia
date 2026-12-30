@@ -1,10 +1,11 @@
-import { useState } from "react";
-import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import {
+  useLocation,
+  useNavigate,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
 
-import { useAppDispatch } from "@/app/store/hooks";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
-import type { ErrorState } from "@/shared/errors/getErrorState";
-import { generateUuid } from "@/shared/utils/generateUuid";
 
 import { useGetMyJobOfferQuery } from "../../../../offers/infra/api/offersApi";
 import { offerEmployer } from "../../../../offers/models/JobOffer";
@@ -12,27 +13,20 @@ import {
   candidatePaths,
   GLOBAL_CV_CHOICE,
 } from "../../../../routes/candidateRoutes";
-import type { ApplicationContent } from "../../../models/ApplicationMessage";
-import { sendApplicationAsync } from "../../../usecases/send-application/SendApplicationAsync";
 import { useGetApplicationDraftQuery } from "../../api/applicationsApi";
 import { useDialCode } from "../message-composer/useDialCode";
-
-const newIds = () => ({
-  applicationId: generateUuid(),
-  sendId: generateUuid(),
-});
+import type { ApplyHeader } from "./components/ApplyScreen";
 
 /**
- * UC-090 : postuler à une offre, en deux temps : le CV à envoyer, puis le
- * message. Le CV choisi est dans l'adresse (`?cv=`) : le retour du téléphone
- * ramène au choix.
+ * UC-114 : ce qu'il faut pour postuler. Le CV choisi et l'étape sont dans
+ * l'adresse (`?cv=&step=`) : le retour du téléphone suit les écrans.
  */
 export function useApplyPage() {
   // 1. Paramètres et outils
   const { offerId = "" } = useParams();
   const [search] = useSearchParams();
   const navigate = useNavigate();
-  const dispatch = useAppDispatch();
+  const location = useLocation();
   const { formatMessage } = useI18n();
   const choice = search.get("cv");
   const tailoredCvId = choice === GLOBAL_CV_CHOICE ? null : choice;
@@ -45,40 +39,25 @@ export function useApplyPage() {
   );
   const country = useDialCode();
 
-  // 3. État local : les mêmes ids à chaque essai, l'envoi n'est noté qu'une fois.
-  const [ids] = useState(newIds);
-
   // 4. Valeurs dérivées
   const sheet = offerQuery.data?.sheet ?? null;
   const failed = offerQuery.isError ? offerQuery : draftQuery;
-
-  // 5. Actions
-  const send = async (
-    content: ApplicationContent,
-  ): Promise<ErrorState | null> => {
-    const result = await dispatch(
-      sendApplicationAsync({
-        ...ids,
-        offerId,
-        tailoredCvId,
-        content,
-      }),
-    );
-    if (sendApplicationAsync.fulfilled.match(result)) {
-      void navigate(candidatePaths.applicationSent(ids.applicationId), {
-        replace: true,
-      });
-      return null;
-    }
-    return result.payload ?? { kind: "unknown" };
+  const header: ApplyHeader = {
+    title: sheet?.title || formatMessage({ id: "applications.untitled" }),
+    employer: sheet ? offerEmployer(sheet) : "",
+    step: "cv",
+    // Ouvert directement (lien, nouvel onglet) : le retour mène à l'offre.
+    back: () =>
+      void (location.key === "default"
+        ? navigate(candidatePaths.offer(offerId))
+        : navigate(-1)),
   };
 
   // 7. Contrat rendu à la vue
   return {
     offerId,
-    offerTitle: sheet?.title || formatMessage({ id: "applications.untitled" }),
+    header,
     offerLanguage: sheet?.language ?? null,
-    employer: sheet ? offerEmployer(sheet) : "",
     isLoading:
       offerQuery.isLoading ||
       (choice !== null && (draftQuery.isLoading || country.isLoading)),
@@ -90,7 +69,6 @@ export function useApplyPage() {
     tailoredCvId,
     draft: draftQuery.data ?? null,
     dialCode: country.dialCode,
-    send,
   };
 }
 

@@ -6,6 +6,9 @@ import {
 import { Button } from "@/components/ui/button";
 import { QueryError } from "@/components/ui/query-error";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
+import { OfferedCreditsLeft } from "@/modules/candidate/credits/infra/ui/offered-credits/OfferedCreditsLeft";
+import { OfferedCreditsView } from "@/modules/candidate/credits/infra/ui/offered-credits/OfferedCreditsView";
+import { WaitingCreditsView } from "@/modules/candidate/credits/infra/ui/waiting-credits/WaitingCreditsView";
 
 import { CV_IMPORT_COST } from "../../../models/cvCosts";
 import { TextField } from "../cv-editor/fields";
@@ -75,6 +78,12 @@ function Question({ page }: { page: WelcomePageBehavior }) {
             placeholder={formatMessage({ id: "firstCv.name.placeholder" })}
             value={identity.fullName}
             onChange={(fullName) => page.change({ fullName })}
+          />
+          <WaitingCreditsView
+            note={formatMessage({ id: "firstCv.freeNote" })}
+          />
+          <OfferedCreditsView
+            note={formatMessage({ id: "firstCv.freeNote" })}
           />
         </QuestionFrame>
       );
@@ -151,27 +160,19 @@ function Question({ page }: { page: WelcomePageBehavior }) {
           <h3 className="mt-1 text-lg">
             {formatMessage({ id: "firstCv.next.question" })}
           </h3>
+          <OfferedCreditsLeft />
           <OptionCard
             Illustration={GuidedQuestionsIllustration}
             title={formatMessage({ id: "firstCv.next.no" })}
             hint={formatMessage({ id: "firstCv.next.noHint" })}
-            price={{
-              label: formatMessage({ id: "firstCv.free" }),
-              isFree: true,
-            }}
+            cost={null}
             onClick={page.create}
           />
           <OptionCard
             Illustration={ImportFileIllustration}
             title={formatMessage({ id: "firstCv.next.yes" })}
             hint={formatMessage({ id: "firstCv.next.yesHint" })}
-            price={{
-              label: formatMessage({
-                id: "cvs.cost",
-                values: { count: CV_IMPORT_COST },
-              }),
-              isFree: false,
-            }}
+            cost={CV_IMPORT_COST}
             onClick={page.importCv}
           />
         </QuestionFrame>

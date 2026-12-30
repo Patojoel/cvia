@@ -12,6 +12,9 @@ Un terme = un mot. Tout nouveau terme entre ici **avant** d'être codé. Le code
 | Score de correspondance | `MatchScore` | 0 à 100, offre ↔ CV |
 | Score de qualité | `QualityScore` | 0 à 100, CV global seul. Faux ami avec le précédent |
 | Lettre de motivation | `CoverLetter` | ton : formel, administratif, moderne |
+| Lien professionnel | `CvLink` | adresse https (LinkedIn, GitHub…) dans le CV global, 8 au plus ; `OnCv` = « Montrer sur mes CV » (UC-108). Faux ami : `PublicLink` |
+| Site d'un lien | `CvLinkSites` | reconnu par l'adresse ; « Site web » = `website` |
+| Lien demandé par l'offre | `AskedLinks` | sites que la fiche de l'offre demande (UC-108 R5, R6) |
 | Modèle de mise en page | `Template` | faux ami : le modèle d'IA (`AiModel`) |
 | Crédit | `Credit` | unité de paiement à l'usage |
 | Pack de crédits | `CreditPack` (table `credit_packs`) | prix par pays, en devise locale (R11). Nom français et anglais saisi par l'admin (`credit_pack_names`), ordre `position`, un seul pack mis en avant par pays (« Le plus choisi ») |
@@ -35,6 +38,9 @@ Un terme = un mot. Tout nouveau terme entre ici **avant** d'être codé. Le code
 | Numéro de téléphone | `PhoneNumber` | format international E.164 |
 | Canal d'envoi du code | `OtpChannel` | SMS ou WhatsApp, actifs par pays |
 | Blocage du numéro | `OtpLockout` | 15 min après 3 codes faux (AUTH-01) |
+| Budget d'envoi des codes | `OtpSendBudget` | plafond de codes partis par pays sur 24 heures glissantes (UC-111 R4), réglage `Identity:Otp:DailyBudgetPerCountry` ; les demandes ordinaires s'arrêtent à 70 % |
+| Téléphone confirmé | `OneTimeCodeHistory.IsConfirmed` | couple (numéro, appareil) qui a déjà saisi un bon code (UC-111) |
+| Envoi incertain | | on ne sait pas si le message est parti : le code est gardé et compté (UC-111 R3) |
 | Langue de l'interface | `UiLanguage` | FR ou EN ; faux ami : la langue d'un CV. Une fois connecté, c'est la langue du compte : elle vaut sur tout téléphone et pour les SMS et e-mails envoyés au compte ; elle se change depuis le profil (UC-007a) |
 | Changer la langue de l'interface | `ChangeUiLanguage` | commande de UC-007a (`PUT /me/ui-language`, méthode `User.ChangeUiLanguage`) ; côté front, un choix fait sans réseau est un **changement de langue en attente** (la dernière valeur seulement), envoyé au retour du réseau |
 | Langue d'un CV | `CvLanguage` | FR ou EN, propre à chaque CV ; indépendante de la langue de l'interface (PRD §6, UC-001 R7) |
@@ -45,7 +51,7 @@ Un terme = un mot. Tout nouveau terme entre ici **avant** d'être codé. Le code
 | Révocation | `revoked` | fin de session décidée par le système après le rejeu d'un jeton de renouvellement ; faux ami : la déconnexion (`logged_out`) est voulue par l'utilisateur |
 | Connexion Google | `GoogleSignIn` | identifiant Google `GoogleId` (le `sub`). Flux « authorization code » côté serveur avec PKCE ; l'état tient dans le cookie `cvia_google` (Data Protection, 10 min). Tables `user_emails` (e-mail en minuscules, vérifié) et `user_google_identities` (UNIQUE `google_id`). Un compte Google est créé sans numéro et n'émet jamais `PhoneNumberVerified` |
 | Fake Google | `FakeGoogleIdentityProvider` | en Development et Test sans `Google:ClientId` ni `Google:ClientSecret` : identité fixe `fake-google-demo` / `demo.google@cvia.local`, sans quitter l'application |
-| Crédits de bienvenue | `WelcomeBonus` (ancien nom de la fiche : `SignupBonus`) | 5 crédits au Cameroun (réglage par pays, `billing_countries.welcome_bonus_credits`, décision du user 2026-12-21), à la vérification d'un numéro jamais crédité (pas pour un compte Google sans numéro), une fois par numéro pour toujours (`welcome_bonus_grants`), expirent après 90 jours (AUTH-03, R10). Écrits par `Billing` (UC-020), nature `welcome_bonus` dans le grand livre |
+| Crédits de bienvenue | `WelcomeBonus` (ancien nom de la fiche : `SignupBonus`) | 5 crédits au Cameroun (réglage par pays, `billing_countries.welcome_bonus_credits`, décision du user 2026-12-21), à la vérification d'un numéro jamais crédité (pas pour un compte Google sans numéro), une fois par numéro pour toujours (`welcome_bonus_grants`), expirent après 90 jours (AUTH-03, R10). Écrits par `Billing` (UC-020), nature `welcome_bonus` dans le grand livre. En attente d'un numéro : `PendingWelcomeBonus`, un nombre à afficher (UC-021 R12) |
 | Consentement | `Consent` | acceptation des conditions et de la politique de données (PRD §7), avant le code OTP ou Google ; date et version des textes. Version en vigueur : option `Identity:Consent:TermsVersion` ; gardée avec le code dans `one_time_code_contexts.terms_version` |
 | Accès court | voir `AccessToken` | mot de l'utilisateur pour le jeton d'accès : 15 minutes |
 | Compte créé (fait annoncé) | `UserRegistered` | à la création d'un compte, par OTP ou Google ; porte le pays, la langue et le code parrain éventuel |
@@ -60,7 +66,7 @@ Un terme = un mot. Tout nouveau terme entre ici **avant** d'être codé. Le code
 | Recharge, paiement | `Payment` | l'achat d'un pack par Mobile Money (UC-023) : prix et crédits figés à la création, statut déduit `pending` (10 min), `expired`, `confirmed` ou `failed`. Tables `payments`, `payment_states` (intention `paid`), `payment_collections` (fournisseur, moyen, référence, clé d'idempotence), `payment_completed_steps` (`confirmed` ou `rejected`) |
 | Moyen de paiement | `PaymentMethod` | opérateur Mobile Money ouvert dans un pays : `mtn_momo`, `orange_money` (table `payment_methods`, avec le fournisseur qui l'encaisse) |
 | Fournisseur de paiement | `IPaymentProvider` | l'agrégateur qui encaisse ; en Development et Test, le simulateur `simulator` |
-| Numéro payeur | `PayerPhoneNumber` | le numéro qui valide le paiement ; prérempli avec celui du compte, modifiable, jamais stocké |
+| Numéro payeur | `PayerPhoneNumber` | le numéro qui valide le paiement ; prérempli avec celui du compte, modifiable, jamais stocké en clair (une empreinte est gardée environ une heure pour limiter les demandes, UC-023 R15) |
 | Paiement confirmé (fait annoncé) | `PaymentConfirmed` | le fournisseur a encaissé le prix figé ; déclenche l'ajout des crédits achetés (nature `purchase`, sans échéance) |
 | Crédits offerts | `CreditAccount.Offered` | la part offerte du solde (bienvenue), dépensée en premier ; ce qui reste d'un lot expire à 90 jours (UC-024, genre `expiry`) |
 | Réservation de crédits | `CreditReservation` | crédits mis de côté au lancement d'une tâche IA, puis débités (`debit`) au succès ou rendus (`refund`) à l'échec ; une seule fin (UC-025) |
@@ -104,12 +110,22 @@ Un terme = un mot. Tout nouveau terme entre ici **avant** d'être codé. Le code
 | Contact de l'offre | `JobOfferContact` | e-mail, téléphone ou adresse web, seulement s'il est écrit dans l'annonce |
 | Grille d'une offre | `OfferGrid` | les demandes de l'offre avec leur poids, lues une fois par l'IA ; sert à noter tous les CV face à cette offre (UC-094) |
 | Score à venir | `CvScoreStatus` | l'IA est en panne ou travaille encore : l'écran ne montre jamais un faux nombre (UC-094 R9) |
-| Recherche d'offres | `JobSearch` | un métier, une ville et un pays cherchés pour 2 crédits, rendus si rien n'est trouvé (UC-096) |
+| Recherche d'offres | `JobSearch` | un métier cherché dans un pays, une ville et une période, ou à distance partout dans le monde : 5 crédits pour 10 offres, 10 pour 20 ; ce qui n'est pas trouvé est rendu (UC-096, UC-112) |
+| Mes offres | `MyOfferReadModel`, `OfferSteps` | le tableau de toutes les offres du compte, trouvées, reçues ou données. Étapes déduites : nouvelle, à envoyer, envoyée, réponse (UC-113) |
+| Offre retirée | `HideOffer`, table `hidden_offers` | sortie du tableau par le candidat ; son CV et sa candidature restent (UC-113) |
+| Moyen de paiement activé | `IPaymentProvider.IsActivated` | le fournisseur l'accepte sur notre compte dans ce pays ; sans cela, l'admin ne peut pas l'ouvrir (UC-115) |
 | Offre trouvée | `JobSearchResult`, `FoundOffer` | annonce rendue par le fournisseur, classée par proximité en mots, pas encore une offre du candidat ; `OpenFoundOffer` l'importe |
 | Traduction d'un CV | `RequestCvTranslation` | un nouveau CV dans l'autre langue, sans rien inventer ; l'original ne change pas (UC-097) |
 | Message de candidature rédigé | `WrittenMessage` | texte écrit par l'IA pour un e-mail ou WhatsApp, 1 crédit (UC-098). Faux ami : le message proposé d'office, gratuit et sans IA (UC-090) |
-| Lien public | `PublicLink` | adresse secrète d'une page (CV ou portfolio), fermée quand le candidat le veut (UC-100). Table `public_links` |
+| Lien public | `PublicLink` | adresse secrète de la page d'un CV, fermée quand le candidat le veut (UC-100). Table `public_links` |
 | Portfolio | `Portfolio`, `PortfolioProject` | présentation, 12 projets au plus et leurs images, un par compte (UC-101) |
+| Modèle et couleur de site | `PortfolioTemplates`, `PortfolioPalettes` | l'allure du site (UC-118), chaque modèle a son écriture ; couleur et rubriques cachées sont le `PortfolioStyle` |
+| Réalisation | `PortfolioProject` | le mot montré au candidat pour un projet du portfolio |
+| Rubrique cachée | `PortfolioSections`, `HiddenSections` | à propos, parcours, compétences, liens : cachée, elle n'est pas envoyée au visiteur |
+| Phrase d'accueil | `Headline` | 100 caractères ; vide : le métier du CV |
+| Site | `PortfolioSite` | le portfolio en ligne à `/portfolio/<adresse>` (UC-110). Table `portfolio_sites` |
+| Adresse du site | `SiteAddress` | 3 à 40 caractères, à un seul compte, gardée après retrait |
+| Mettre en ligne, retirer | `PublishSite`, `UnpublishSite` | `published_at` rempli ou vide |
 | Code de parrainage | `ReferralCode` | 8 caractères, un par compte, partagé par un lien `?ref=` (UC-105) |
 | Parrain, filleul | `ReferrerId`, `UserId` de `Referral` | le parrain partage son code, le filleul s'inscrit avec ; chacun reçoit 5 crédits à la première recharge du filleul (UC-106) |
 | Alerte d'offres | `JobAlert` | métier, ville, contrat et proximité voulue ; les nouvelles offres sont cherchées chaque jour (UC-103) |

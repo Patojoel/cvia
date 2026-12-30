@@ -49,6 +49,20 @@ public sealed class PurchaseCreditsTests
     }
 
     [Fact]
+    public async Task R10_the_credits_of_a_payment_asked_twice_are_added_once()
+    {
+        var accounts = new InMemoryCreditAccountRepository();
+        accounts.Seed(UserId, 5);
+        var handler = new PurchaseCreditsHandler(accounts, new SequentialIdGenerator(), new FakeTimeProvider(Now));
+        await handler.Handle(new PurchaseCreditsCommand(UserId, PaymentId, 30), TestContext.Current.CancellationToken);
+
+        var again = await handler.Handle(new PurchaseCreditsCommand(UserId, PaymentId, 30), TestContext.Current.CancellationToken);
+
+        Assert.Equal((35, 0), (accounts.BalanceOf(UserId), again.Credits));
+        Assert.Single(accounts.Entries);
+    }
+
+    [Fact]
     public async Task S1_a_first_purchase_opens_the_credit_account()
     {
         var accounts = new InMemoryCreditAccountRepository();

@@ -1,4 +1,4 @@
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { ActionError } from "@/components/feedback/ActionError";
 import { Button } from "@/components/ui/button";
 import { InputOTP, InputOTPSlot } from "@/components/ui/input-otp";
 import {
@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/sheet";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { authErrorMessage } from "@/modules/auth/infra/ui/authErrorMessage";
+import { OTP_CHANNEL_LABELS } from "@/modules/auth/models/OtpChannel";
 import type { SessionUser } from "@/modules/auth/models/SessionUser";
 
 import { useDeleteAccountSheet } from "./useDeleteAccountSheet";
@@ -46,13 +47,12 @@ export function DeleteAccountSheet({
           onSubmit={sheet.submit}
           className="flex flex-col gap-5 px-4 pb-6"
         >
-          {sheet.error && (
-            <Alert variant="destructive">
-              <AlertDescription>
-                {authErrorMessage(sheet.error, formatMessage)}
-              </AlertDescription>
-            </Alert>
-          )}
+          <ActionError
+            message={
+              sheet.error && authErrorMessage(sheet.error, formatMessage)
+            }
+            onRetry={sheet.retry}
+          />
 
           {sheet.mode === "google" && (
             <>
@@ -70,7 +70,7 @@ export function DeleteAccountSheet({
             </>
           )}
 
-          {sheet.mode === "sms" && sheet.codeSent && (
+          {sheet.mode === "code" && sheet.codeSent && (
             <>
               <p role="status" className="text-sm text-muted-foreground">
                 {formatMessage({
@@ -111,7 +111,7 @@ export function DeleteAccountSheet({
             </>
           )}
 
-          {sheet.mode === "sms" &&
+          {sheet.mode === "code" &&
             (sheet.canSend ? (
               <Button
                 type="button"
@@ -129,6 +129,11 @@ export function DeleteAccountSheet({
                   id: sheet.codeSent
                     ? "auth.otp.resend"
                     : "pages.profile.deleteSheet.sendCode",
+                  values: {
+                    channel: formatMessage({
+                      id: OTP_CHANNEL_LABELS[sheet.channel],
+                    }),
+                  },
                 })}
               </Button>
             ) : (

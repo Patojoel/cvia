@@ -8,7 +8,7 @@ internal static class AdminData
     /// <summary>Un appel au modèle ; les valeurs viennent du test, jamais d'un client.</summary>
     public static Task AiCall(
         this AdminApi api, string calledAt, string action = "cv.letter", long? cost = 1000, string outcome = "succeeded",
-        Guid? job = null, string model = "model-a", string version = "cv-assistant/v8", string country = "CM", string language = "fr")
+        Guid? job = null, string model = "model-a", string version = "cv-assistant/v9", string country = "CM", string language = "fr")
     {
         var call = Guid.CreateVersion7();
         var jobId = job is { } id ? $"'{id}'" : "NULL";

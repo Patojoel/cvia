@@ -84,6 +84,9 @@ export const pagesEnLang: Record<keyof typeof pagesFrLang, string> = {
   "pages.credits.payment.method": "Operator",
   "pages.credits.payment.methods.mtn_momo": "MTN MoMo",
   "pages.credits.payment.methods.orange_money": "Orange Money",
+  "pages.credits.payment.methods.moov_money": "Moov Money",
+  "pages.credits.payment.methods.wave": "Wave",
+  "pages.credits.payment.methods.free_money": "Free Money",
   "pages.credits.payment.methods.other": "Mobile Money",
   "pages.credits.payment.payer": "Paying number",
   "pages.credits.payment.payerHint":
@@ -131,9 +134,10 @@ export const pagesEnLang: Record<keyof typeof pagesFrLang, string> = {
   "pages.profile.deleteSheet.title": "Delete your account",
   "pages.profile.deleteSheet.description":
     "The account is blocked at once and cannot be restored. Your CVs, letters, credits and payments are erased within 30 days.",
-  "pages.profile.deleteSheet.sendCode": "Get the code by SMS",
+  "pages.profile.deleteSheet.sendCode": "Get the code by {channel}",
   "pages.profile.deleteSheet.sending": "Sending…",
-  "pages.profile.deleteSheet.codeSent": "Code sent to {phone}.",
+  "pages.profile.deleteSheet.codeSent":
+    "Code sent to {phone}. It deletes your account: do not share it with anyone.",
   "pages.profile.deleteSheet.confirm": "Delete for good",
   "pages.profile.deleteSheet.deleting": "Deleting…",
   "pages.profile.deleteSheet.withGoogle": "Confirm with Google",

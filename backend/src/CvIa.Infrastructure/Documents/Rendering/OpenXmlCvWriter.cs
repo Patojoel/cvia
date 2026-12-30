@@ -37,6 +37,11 @@ internal static class OpenXmlCvWriter
                 body.Append(Paragraph(string.Join("  |  ", content.Contact), color: muted));
             }
 
+            if (content.Links.Count > 0)
+            {
+                body.Append(LinksLine(main, content.Links, font, muted));
+            }
+
             foreach (var section in content.Sections)
             {
                 body.Append(Paragraph(section.Title.ToUpperInvariant(), size: 24, bold: true, color: accent, spaceBefore: 240));
@@ -85,6 +90,27 @@ internal static class OpenXmlCvWriter
         }
 
         return stream.ToArray();
+    }
+
+    /// <summary>UC-108 R7 : les liens sur une ligne, chacun cliquable.</summary>
+    private static Paragraph LinksLine(MainDocumentPart main, IReadOnlyList<CvContentLink> links, string font, string color)
+    {
+        var line = Line("", font, 21, bold: false, italic: false, color, spaceBefore: 0, indent: 0);
+        var style = line.GetFirstChild<Run>()!.RunProperties!;
+        line.RemoveAllChildren<Run>();
+        Run Written(string text) => new((RunProperties)style.CloneNode(true), new Text(text) { Space = SpaceProcessingModeValues.Preserve });
+        for (var i = 0; i < links.Count; i++)
+        {
+            if (i > 0)
+            {
+                line.Append(Written("  |  "));
+            }
+
+            var target = main.AddHyperlinkRelationship(new Uri(links[i].Url), isExternal: true);
+            line.Append(new Hyperlink(Written(links[i].Label)) { Id = target.Id });
+        }
+
+        return line;
     }
 
     internal static Paragraph Line(string text, string font, int size, bool bold, bool italic, string color, int spaceBefore, int indent)

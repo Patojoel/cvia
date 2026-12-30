@@ -4,7 +4,5 @@ const page = (token: string) => `public/${encodeURIComponent(token)}`;
 export const publicPagesApiRoutes = {
   page,
   photo: (token: string) => `${page(token)}/photo`,
-  image: (token: string, imageId: string) =>
-    `${page(token)}/images/${encodeURIComponent(imageId)}`,
   document: (token: string) => `${page(token)}/document.pdf`,
 } as const;

@@ -2,7 +2,7 @@ import { BellIcon, MailIcon } from "lucide-react";
 import { useId } from "react";
 import { Link } from "react-router-dom";
 
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { ActionError } from "@/components/feedback/ActionError";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
@@ -53,11 +53,6 @@ export function NotifyCard({ settings }: { settings: NotificationSettings }) {
           {formatMessage({ id: "alerts.notify.denied" })}
         </p>
       )}
-      {notify.push === "on" && notify.justEnabled && (
-        <p role="status" className="text-sm font-medium text-success">
-          {formatMessage({ id: "alerts.notify.on" })}
-        </p>
-      )}
       {notify.needsEmail && (
         <>
           <p className="text-sm">
@@ -86,11 +81,7 @@ export function NotifyCard({ settings }: { settings: NotificationSettings }) {
           onCheckedChange={notify.toggleReminders}
         />
       </div>
-      {notify.errorMessage && (
-        <Alert variant="destructive">
-          <AlertDescription>{notify.errorMessage}</AlertDescription>
-        </Alert>
-      )}
+      <ActionError message={notify.errorMessage} onRetry={notify.retry} />
     </section>
   );
 }

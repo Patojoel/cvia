@@ -1,10 +1,7 @@
 import { Busy } from "@/components/feedback/Busy";
 import { BlockLoader } from "@/components/feedback/Loaders";
 import { Field, FieldLabel } from "@/components/ui/field";
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@/components/ui/native-select";
+import { SelectOptions } from "@/components/ui/select";
 import { QueryError } from "@/components/ui/query-error";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
@@ -99,20 +96,21 @@ function Filters({ page }: { page: MetricsPageBehavior }) {
           <FieldLabel htmlFor="metrics-country">
             {formatMessage({ id: "admin.country.label" })}
           </FieldLabel>
-          <NativeSelect
+          <SelectOptions
             id="metrics-country"
             value={page.countryCode}
-            onChange={(event) => page.setCountryCode(event.target.value)}
-          >
-            <NativeSelectOption value="">
-              {formatMessage({ id: "admin.metrics.allCountries" })}
-            </NativeSelectOption>
-            {page.countries.map((country) => (
-              <NativeSelectOption key={country.code} value={country.code}>
-                {country.label}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
+            onChange={page.setCountryCode}
+            options={[
+              {
+                value: "",
+                label: formatMessage({ id: "admin.metrics.allCountries" }),
+              },
+              ...page.countries.map((country) => ({
+                value: country.code,
+                label: country.label,
+              })),
+            ]}
+          />
         </Field>
       )}
     </>

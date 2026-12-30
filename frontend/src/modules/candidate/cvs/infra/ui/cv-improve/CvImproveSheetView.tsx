@@ -1,15 +1,9 @@
-import {
-  CheckIcon,
-  PencilLineIcon,
-  Repeat2Icon,
-  WalletIcon,
-  XIcon,
-} from "lucide-react";
-import { Link } from "react-router-dom";
+import { CheckIcon, PencilLineIcon, Repeat2Icon, XIcon } from "lucide-react";
 
+import { ActionError } from "@/components/feedback/ActionError";
 import { TaskLoader } from "@/components/feedback/Loaders";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Choice, ChoiceGroup } from "@/components/ui/choice-group";
+import { Button } from "@/components/ui/button";
 import {
   Sheet,
   SheetContent,
@@ -20,9 +14,10 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
-import { cn } from "@/shared/lib/utils";
+import { CreditPrice } from "@/modules/candidate/credits/infra/ui/credit-price/CreditPrice";
+import { TopUpAction } from "@/modules/candidate/credits/infra/ui/top-up/TopUpAction";
 
-import { candidatePaths } from "../../../../routes/candidateRoutes";
+import { PaidRetry } from "../components/PaidRetry";
 import { IMPROVEMENT_TONES } from "../../../models/cvImprovement";
 import type { CvImproveBehavior } from "./useCvImprove";
 
@@ -59,7 +54,8 @@ export function CvImproveSheetView({
             {formatMessage({ id: "cvs.improve.title", values: { subject } })}
           </SheetTitle>
           <SheetDescription>
-            {formatMessage({ id: `cvs.improve.text.${improve.phase}` })}
+            {improve.phase !== "closed" &&
+              formatMessage({ id: `cvs.improve.text.${improve.phase}` })}
           </SheetDescription>
         </SheetHeader>
         <div className="flex flex-col gap-4 px-4 pb-6">
@@ -73,9 +69,22 @@ export function CvImproveSheetView({
           )}
           {improve.phase === "failed" && (
             <>
-              <Alert variant="destructive">
-                <AlertDescription>{improve.failedMessage}</AlertDescription>
-              </Alert>
+              {improve.failure === "read" ? (
+                <ActionError
+                  message={improve.failedMessage}
+                  onRetry={improve.reread}
+                  isRetrying={improve.isRereading}
+                />
+              ) : (
+                <>
+                  <ActionError message={improve.failedMessage} />
+                  <PaidRetry
+                    cost={improve.cost}
+                    sending={improve.pending}
+                    onRetry={improve.startAgain}
+                  />
+                </>
+              )}
               <Button
                 type="button"
                 size="lg"
@@ -102,24 +111,22 @@ function Configure({ improve }: { improve: CvImproveBehavior }) {
         <legend className="mb-2 text-sm font-medium">
           {formatMessage({ id: "cvs.improve.tone" })}
         </legend>
-        <div className="flex flex-wrap gap-2">
+        <ChoiceGroup
+          aria-label={formatMessage({ id: "cvs.improve.tone" })}
+          value={improve.tone}
+          onChange={improve.chooseTone}
+          className="flex flex-wrap gap-2"
+        >
           {IMPROVEMENT_TONES.map((tone) => (
-            <button
+            <Choice
               key={tone}
-              type="button"
-              aria-pressed={improve.tone === tone}
-              className={cn(
-                "h-11 rounded-full border px-4 text-sm transition-colors",
-                improve.tone === tone
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "bg-card",
-              )}
-              onClick={() => improve.chooseTone(tone)}
+              value={tone}
+              className="h-11 rounded-full border bg-card px-4 text-sm transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/40 data-pressed:border-primary data-pressed:bg-primary data-pressed:text-primary-foreground"
             >
               {formatMessage({ id: `cvs.improve.tones.${tone}` })}
-            </button>
+            </Choice>
           ))}
-        </div>
+        </ChoiceGroup>
       </fieldset>
 
       <label className="flex flex-col gap-2">
@@ -144,11 +151,10 @@ function Configure({ improve }: { improve: CvImproveBehavior }) {
         {formatMessage({ id: "cvs.improve.promise" })}
       </p>
 
-      {improve.errorMessage && (
-        <Alert variant="destructive">
-          <AlertDescription>{improve.errorMessage}</AlertDescription>
-        </Alert>
-      )}
+      <ActionError
+        message={improve.errorMessage}
+        onRetry={improve.retryAction}
+      />
 
       {improve.canAfford ? (
         <Button
@@ -161,10 +167,8 @@ function Configure({ improve }: { improve: CvImproveBehavior }) {
           onClick={improve.start}
         >
           <PencilLineIcon aria-hidden="true" />
-          {formatMessage({
-            id: "cvs.improve.start",
-            values: { credits: improve.cost },
-          })}
+          {formatMessage({ id: "cvs.improve.start" })}
+          <CreditPrice cost={improve.cost} />
         </Button>
       ) : (
         <>
@@ -174,13 +178,7 @@ function Configure({ improve }: { improve: CvImproveBehavior }) {
               values: { credits: improve.cost },
             })}
           </p>
-          <Link
-            to={candidatePaths.credits}
-            className={buttonVariants({ size: "lg" })}
-          >
-            <WalletIcon aria-hidden="true" />
-            {formatMessage({ id: "cvs.improve.topUp" })}
-          </Link>
+          <TopUpAction />
         </>
       )}
       {improve.balance !== null && (

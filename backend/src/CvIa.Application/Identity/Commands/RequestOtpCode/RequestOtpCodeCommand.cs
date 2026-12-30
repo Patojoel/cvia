@@ -16,4 +16,8 @@ public sealed record RequestOtpCodeCommand(
     OtpChannel Channel,
     UiLanguage Language,
     string? TermsVersion,
-    Guid? DeviceId) : ICommand<RequestOtpCodeResponse>;
+    Guid? DeviceId) : ICommand<RequestOtpCodeResponse>, ICommandInSteps
+{
+    // Le numéro est une donnée personnelle : il ne sort pas dans un journal.
+    public override string ToString() => nameof(RequestOtpCodeCommand);
+}

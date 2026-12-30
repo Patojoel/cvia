@@ -7,8 +7,8 @@ import {
 } from "lucide-react";
 import { useId } from "react";
 
+import { ActionError } from "@/components/feedback/ActionError";
 import { BlockLoader } from "@/components/feedback/Loaders";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -28,11 +28,12 @@ import { TailoredCvPaper } from "./TailoredCvPaper";
 export function TailoredCvSheets({ page }: { page: TailoredCvPageBehavior }) {
   return (
     <>
-      <RenameSheet rename={page.rename} pending={page.pending === "rename"} />
+      <RenameSheet page={page} />
       <DeleteSheet
         remove={page.remove}
         pending={page.pending === "delete"}
         errorMessage={page.errorMessage}
+        onRetry={page.retryAction}
       />
       <VersionsSheet page={page} />
       <PreviewSheet page={page} />
@@ -63,14 +64,10 @@ function PreviewSheet({ page }: { page: TailoredCvPageBehavior }) {
   );
 }
 
-function RenameSheet({
-  rename,
-  pending,
-}: {
-  rename: TailoredCvPageBehavior["rename"];
-  pending: boolean;
-}) {
+function RenameSheet({ page }: { page: TailoredCvPageBehavior }) {
   const { formatMessage } = useI18n();
+  const { rename } = page;
+  const pending = page.pending === "rename";
   const inputId = useId();
   return (
     <Sheet open={rename.isOpen} onOpenChange={rename.setOpen}>
@@ -108,6 +105,7 @@ function RenameSheet({
               })}
             </FieldDescription>
           </Field>
+          <ActionError message={page.errorMessage} onRetry={page.retryAction} />
           <Button
             type="submit"
             size="lg"
@@ -127,10 +125,12 @@ function DeleteSheet({
   remove,
   pending,
   errorMessage,
+  onRetry,
 }: {
   remove: TailoredCvPageBehavior["remove"];
   pending: boolean;
   errorMessage: string | null;
+  onRetry?: () => void;
 }) {
   const { formatMessage } = useI18n();
   return (
@@ -145,11 +145,7 @@ function DeleteSheet({
           </SheetDescription>
         </SheetHeader>
         <div className="flex flex-col gap-3 px-4 pb-6">
-          {errorMessage && (
-            <Alert variant="destructive">
-              <AlertDescription>{errorMessage}</AlertDescription>
-            </Alert>
-          )}
+          <ActionError message={errorMessage} onRetry={onRetry} />
           <Button
             type="button"
             size="lg"
@@ -193,11 +189,7 @@ function VersionsSheet({ page }: { page: TailoredCvPageBehavior }) {
           {sheet.isLoading && (
             <BlockLoader label={formatMessage({ id: "loading.versions" })} />
           )}
-          {page.errorMessage && (
-            <Alert variant="destructive">
-              <AlertDescription>{page.errorMessage}</AlertDescription>
-            </Alert>
-          )}
+          <ActionError message={page.errorMessage} onRetry={page.retryAction} />
           <ul className="flex flex-col divide-y rounded-xl border">
             {sheet.rows.map((row, index) => (
               <li

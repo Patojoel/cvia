@@ -1,8 +1,11 @@
 using CvIa.Domain.Identity.Errors;
 using CvIa.Domain.JobApplications.Errors;
+using CvIa.Domain.Portfolios.Errors;
 using CvIa.Domain.Shared.Errors;
+using CvIa.Infrastructure.Billing.Persistence;
 using CvIa.Infrastructure.Identity.Persistence;
 using CvIa.Infrastructure.JobApplications.Persistence;
+using CvIa.Infrastructure.Portfolios.Persistence;
 
 namespace CvIa.Infrastructure.Shared.Persistence;
 
@@ -17,8 +20,14 @@ internal static class UniqueViolations
         // UC-009 C3 : l'adresse a été vérifiée sur un autre compte entre-temps.
         [UserEmailRecordConfiguration.VerifiedEmailIndex] = () => new EmailTaken(),
 
+        // UC-023 R10 : une autre fin a été écrite entre la lecture et l'écriture ; relue, la commande sait quoi en dire.
+        [PaymentCompletedStepRecordConfiguration.OneEndingPerPayment] = () => new ConcurrencyConflictError(),
+
         // UC-090 R2 : la même offre envoyée deux fois au même moment.
         [JobApplicationRecordConfiguration.OnePerOfferIndex] = () => new ApplicationAlreadyExists(),
+
+        // UC-110 R3 : deux comptes prennent la même adresse au même moment, ou elle est déjà prise.
+        [PortfolioSiteRecordConfiguration.OneSitePerAddress] = () => new PortfolioAddressTaken(),
     };
 
     public static DomainError ErrorFor(string? constraintName) =>

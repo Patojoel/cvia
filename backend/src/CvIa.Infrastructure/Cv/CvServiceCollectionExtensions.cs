@@ -37,6 +37,7 @@ using CvIa.Application.Cv.Commands.SaveCoverLetter;
 using CvIa.Application.Cv.Commands.SaveCvDraft;
 using CvIa.Application.Cv.Commands.SaveCvImport;
 using CvIa.Application.Cv.Commands.SaveCvImprovement;
+using CvIa.Application.Cv.Commands.SaveCvPhoto;
 using CvIa.Application.Cv.Commands.SaveGlobalCvScore;
 using CvIa.Application.Cv.Commands.SaveJobChoices;
 using CvIa.Application.Cv.Commands.SaveOfferComparison;
@@ -65,6 +66,7 @@ using CvIa.Application.Cv.Queries.GetMyOfferComparison;
 using CvIa.Application.Cv.Queries.GetMyTailoredCv;
 using CvIa.Application.Cv.Queries.GetMyTailoredCvScore;
 using CvIa.Application.Cv.Queries.HasCvPhoto;
+using CvIa.Application.Cv.Queries.HasGlobalCv;
 using CvIa.Application.Cv.Queries.ListMyCvVersions;
 using CvIa.Application.Cv.Queries.ListMyTailoredCvs;
 using CvIa.Application.Cv.Queries.ListMyTailoredCvUpdates;
@@ -250,6 +252,7 @@ internal static class CvServiceCollectionExtensions
         services.AddSingleton<IPhotoRetoucher>(SelectRetoucher);
 
         services.AddScoped<ICommandHandler<UploadCvPhotoCommand, UploadCvPhotoResponse>, UploadCvPhotoHandler>();
+        services.AddScoped<ICommandHandler<SaveCvPhotoCommand, SaveCvPhotoResponse>, SaveCvPhotoHandler>();
         services.AddScoped<ICommandHandler<DeleteCvPhotoCommand, DeleteCvPhotoResponse>, DeleteCvPhotoHandler>();
         services.AddScoped<ICommandHandler<ChooseCvPhotoCommand, ChooseCvPhotoResponse>, ChooseCvPhotoHandler>();
         services.AddScoped<ICommandHandler<RequestPhotoRetouchCommand, RequestPhotoRetouchResponse>, RequestPhotoRetouchHandler>();
@@ -260,6 +263,7 @@ internal static class CvServiceCollectionExtensions
         services.AddScoped<IQueryHandler<GetMyCvPhotoQuery, CvPhotoReadModel>, GetMyCvPhotoHandler>();
         services.AddScoped<IQueryHandler<GetMyCvPhotoImageQuery, CvPhotoImage>, GetMyCvPhotoImageHandler>();
         services.AddScoped<IQueryHandler<HasCvPhotoQuery, bool>, HasCvPhotoHandler>();
+        services.AddScoped<IQueryHandler<HasGlobalCvQuery, bool>, HasGlobalCvHandler>();
         return services;
     }
 

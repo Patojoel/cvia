@@ -1,5 +1,6 @@
 import { SearchIcon } from "lucide-react";
 
+import { Input } from "@base-ui/react/input";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
@@ -16,14 +17,14 @@ export function AccountSearchForm({
   return (
     <form role="search" onSubmit={form.submit} noValidate>
       <div className="surface flex h-13.5 items-center gap-1 rounded-full pr-1 pl-4 focus-within:ring-3 focus-within:ring-ring/40">
-        <input
+        <Input
           type="text"
           inputMode="email"
           autoCapitalize="none"
           autoComplete="off"
           spellCheck={false}
           value={form.text}
-          onChange={(event) => form.change(event.target.value)}
+          onValueChange={form.change}
           aria-label={formatMessage({ id: "admin.search.label" })}
           aria-invalid={form.issue !== null || undefined}
           aria-describedby="account-search-help"

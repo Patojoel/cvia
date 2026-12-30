@@ -1,10 +1,8 @@
 using CvIa.Application.Cv.Queries.GetMyGlobalCv;
 using CvIa.Application.Cv.Queries.GetMyTailoredCv;
-using CvIa.Application.Portfolios.Queries.GetMyPortfolio;
 using CvIa.Application.Shared;
 using CvIa.Application.Sharing.Ports;
 using CvIa.Domain.Cv.Errors;
-using CvIa.Domain.Portfolios.Errors;
 using CvIa.Domain.Sharing;
 
 namespace CvIa.Application.Sharing.Commands.SavePublicLink;
@@ -32,7 +30,6 @@ public sealed class SavePublicLinkHandler(IPublicLinkRepository links, IQueryDis
 
     private async Task CheckPage(SavePublicLinkCommand command, CancellationToken cancellationToken)
     {
-        // Le portfolio prend le nom, le métier et le contact dans le CV global : il en faut un aussi.
         if (command.TailoredCvId is null)
         {
             await queries.Send(new GetMyGlobalCvQuery(command.UserId), cancellationToken);
@@ -40,12 +37,6 @@ public sealed class SavePublicLinkHandler(IPublicLinkRepository links, IQueryDis
         else if ((await queries.Send(new GetMyTailoredCvQuery(command.UserId, command.TailoredCvId.Value), cancellationToken)).Document is null)
         {
             throw new TailoredCvNotReady();
-        }
-
-        if (command.Kind == PublicPageKinds.Portfolio
-            && (await queries.Send(new GetMyPortfolioQuery(command.UserId), cancellationToken)).Projects.Count == 0)
-        {
-            throw new PortfolioNotFound();
         }
     }
 }

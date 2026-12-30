@@ -36,6 +36,7 @@ const tailored = (overrides: Partial<TailoredCv> = {}): TailoredCv => ({
   steps: [],
   original: null,
   changes: [],
+  askedLinks: [],
   version: 1,
   createdAt: "2026-12-23T08:00:00Z",
   ...overrides,

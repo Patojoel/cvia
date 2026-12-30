@@ -1,14 +1,16 @@
-import { BrushIcon, CameraIcon, ImageIcon, WalletIcon } from "lucide-react";
-import { Link } from "react-router-dom";
+import { BrushIcon, CameraIcon, ImageIcon } from "lucide-react";
 
+import { ActionError } from "@/components/feedback/ActionError";
 import { PageLoader } from "@/components/feedback/Loaders";
 import { AppShellActionBar } from "@/components/app-shell";
 import { RetouchPhotoIllustration } from "@/components/illustrations";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { QueryError } from "@/components/ui/query-error";
 import { Switch } from "@/components/ui/switch";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
+import { CreditPrice } from "@/modules/candidate/credits/infra/ui/credit-price/CreditPrice";
+import { TopUpAction } from "@/modules/candidate/credits/infra/ui/top-up/TopUpAction";
 
 import { CvPhotoImage } from "../components/CvPhotoImage";
 import { useRetouchPage } from "./useRetouchPage";
@@ -105,22 +107,12 @@ export function RetouchPageView() {
               id: "documents.retouch.notEnough",
               values: { cost: page.cost, balance: page.balance },
             })}
-            <Link
-              to={page.topUp}
-              className={buttonVariants({ variant: "outline" })}
-            >
-              <WalletIcon aria-hidden="true" />
-              {formatMessage({ id: "documents.retouch.topUp" })}
-            </Link>
+            <TopUpAction variant="outline" size="default" />
           </AlertDescription>
         </Alert>
       )}
 
-      {page.errorMessage && (
-        <Alert variant="destructive">
-          <AlertDescription>{page.errorMessage}</AlertDescription>
-        </Alert>
-      )}
+      <ActionError message={page.errorMessage} onRetry={page.retryAction} />
 
       <AppShellActionBar>
         <div className="flex w-full flex-col gap-2 md:w-auto md:flex-row">
@@ -135,10 +127,8 @@ export function RetouchPageView() {
             onClick={page.start}
           >
             <BrushIcon aria-hidden="true" />
-            {formatMessage({
-              id: "documents.retouch.button",
-              values: { cost: page.cost },
-            })}
+            {formatMessage({ id: "documents.retouch.button" })}
+            <CreditPrice cost={page.cost} />
           </Button>
           <Button
             type="button"

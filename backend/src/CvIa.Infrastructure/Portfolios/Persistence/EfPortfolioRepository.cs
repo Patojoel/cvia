@@ -1,5 +1,4 @@
 using CvIa.Domain.Portfolios;
-using CvIa.Infrastructure.Shared.Outbox;
 using CvIa.Infrastructure.Shared.Persistence;
 
 using Microsoft.EntityFrameworkCore;
@@ -10,7 +9,7 @@ namespace CvIa.Infrastructure.Portfolios.Persistence;
 /// Le portfolio, ses projets et la liste de ses images, verrou optimiste sur <c>portfolios</c>. Le contenu des images n'est jamais relu : une
 /// image s'ajoute ou s'efface.
 /// </summary>
-internal sealed class EfPortfolioRepository(CvIaDbContext db, OutboxWriter outbox) : IPortfolioRepository
+internal sealed class EfPortfolioRepository(CvIaDbContext db) : IPortfolioRepository
 {
     private Dictionary<Guid, (Guid ProjectId, int Position)> _images = [];
 
@@ -30,15 +29,26 @@ internal sealed class EfPortfolioRepository(CvIaDbContext db, OutboxWriter outbo
             .ToListAsync(cancellationToken);
         _images = images.ToDictionary(i => i.Id, i => (i.ProjectId, i.Position));
         var ofProject = images.ToLookup(i => i.ProjectId, i => new PortfolioImage(i.Id));
+        var style = await db.PortfolioStyles.SingleOrDefaultAsync(s => s.UserId == userId, cancellationToken);
+        var facts = await db.PortfolioProjectFacts.Where(f => f.UserId == userId).ToDictionaryAsync(f => f.ProjectId, cancellationToken);
         return Portfolio.Restore(
-            record.UserId, record.Template, record.Intro,
-            projects.Select(p => new PortfolioProject(p.Id, p.Title, p.Role, p.Description, p.Links, [.. ofProject[p.Id]])),
-            record.UpdatedAt, record.Version);
+            record.UserId,
+            new PortfolioState(
+                record.Template, record.Headline, record.Intro,
+                style is null ? null : new PortfolioStyle(style.Palette, style.HiddenSections),
+                projects.Select(p => new PortfolioProject(p.Id, p.Title, p.Role, p.Description, p.Links, [.. ofProject[p.Id]])
+                {
+                    Year = facts.GetValueOrDefault(p.Id)?.Year ?? "",
+                    Place = facts.GetValueOrDefault(p.Id)?.Place ?? "",
+                }),
+                record.UpdatedAt),
+            record.Version);
     }
 
     public Task Save(Portfolio portfolio, CancellationToken cancellationToken)
     {
         SaveRoot(portfolio);
+        SaveStyle(portfolio);
         SaveProjects(portfolio);
         SaveImages(portfolio);
         return Task.CompletedTask;
@@ -49,7 +59,6 @@ internal sealed class EfPortfolioRepository(CvIaDbContext db, OutboxWriter outbo
         var record = db.Portfolios.Local.Single(p => p.UserId == portfolio.UserId);
         db.Entry(record).Property(p => p.Version).OriginalValue = portfolio.Version;
         db.Portfolios.Remove(record);
-        outbox.Add(portfolio.PullEvents());
         return Task.CompletedTask;
     }
 
@@ -69,8 +78,40 @@ internal sealed class EfPortfolioRepository(CvIaDbContext db, OutboxWriter outbo
         }
 
         record.Template = portfolio.Template;
+        record.Headline = portfolio.Headline;
         record.Intro = portfolio.Intro;
         record.UpdatedAt = portfolio.UpdatedAt;
+    }
+
+    private void SaveStyle(Portfolio portfolio)
+    {
+        if (portfolio.Style is not { } style)
+        {
+            return;
+        }
+
+        var record = db.PortfolioStyles.Local.SingleOrDefault(s => s.UserId == portfolio.UserId);
+        if (record is null)
+        {
+            record = new PortfolioStyleRecord { UserId = portfolio.UserId };
+            db.PortfolioStyles.Add(record);
+        }
+
+        record.Palette = style.Palette;
+        record.HiddenSections = [.. style.HiddenSections];
+    }
+
+    private void SaveFacts(Guid userId, PortfolioProject project)
+    {
+        var record = db.PortfolioProjectFacts.Local.SingleOrDefault(f => f.ProjectId == project.Id);
+        if (record is null)
+        {
+            record = new PortfolioProjectFactsRecord { ProjectId = project.Id, UserId = userId };
+            db.PortfolioProjectFacts.Add(record);
+        }
+
+        record.Year = project.Year;
+        record.Place = project.Place;
     }
 
     private void SaveProjects(Portfolio portfolio)
@@ -89,6 +130,7 @@ internal sealed class EfPortfolioRepository(CvIaDbContext db, OutboxWriter outbo
             record.Role = project.Role;
             record.Description = project.Description;
             record.Links = [.. project.Links];
+            SaveFacts(portfolio.UserId, project);
         }
 
         db.PortfolioProjects.RemoveRange(known.Values);
@@ -104,7 +146,7 @@ internal sealed class EfPortfolioRepository(CvIaDbContext db, OutboxWriter outbo
             foreach (var image in project.Images)
             {
                 kept.Add(image.Id);
-                if (image.NewContent is { } content)
+                if (image.New is { } picture)
                 {
                     db.PortfolioImages.Add(new PortfolioImageRecord
                     {
@@ -112,7 +154,9 @@ internal sealed class EfPortfolioRepository(CvIaDbContext db, OutboxWriter outbo
                         UserId = portfolio.UserId,
                         ProjectId = project.Id,
                         Position = next++,
-                        Content = content,
+                        Content = picture.Content,
+                        Width = picture.Width,
+                        Height = picture.Height,
                     });
                 }
             }

@@ -3,22 +3,25 @@ import { mergeProps } from "@base-ui/react/merge-props";
 import type { ComponentType } from "react";
 
 import { Pill } from "@/components/ui/pill";
+import { useI18n } from "@/lib/i18n/hooks/useI18n";
+import { CreditPrice } from "@/modules/candidate/credits/infra/ui/credit-price/CreditPrice";
 
 /** Une grande réponse illustrée : un bouton, ou un lien avec `render`. */
 export function OptionCard({
   Illustration,
   title,
   hint,
-  price,
+  cost,
   render,
   ...props
 }: useRender.ComponentProps<"button"> & {
   Illustration: ComponentType<{ className?: string }>;
   title: string;
   hint: string;
-  /** Le coût, toujours dit avant de toucher. */
-  price?: { label: string; isFree: boolean };
+  /** Le coût, toujours dit avant de toucher ; `null` : gratuit. */
+  cost?: number | null;
 }) {
+  const { formatMessage } = useI18n();
   return useRender({
     defaultTagName: "button",
     render,
@@ -35,11 +38,12 @@ export function OptionCard({
                 {title}
               </span>
               <span className="text-sm text-muted-foreground">{hint}</span>
-              {price && (
-                <Pill tone={price.isFree ? "success" : "warning"}>
-                  {price.label}
+              {cost === null && (
+                <Pill tone="success">
+                  {formatMessage({ id: "firstCv.free" })}
                 </Pill>
               )}
+              {!!cost && <CreditPrice cost={cost} />}
             </span>
           </>
         ),

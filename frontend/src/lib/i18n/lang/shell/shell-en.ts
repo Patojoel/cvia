@@ -5,8 +5,7 @@ export const shellEnLang: Record<keyof typeof shellFrLang, string> = {
   "nav.home": "Home",
   "nav.cvs": "My CVs",
   "nav.globalCv": "Main CV",
-  "nav.applications": "Applications",
-  "nav.applicationsTab": "Tracking",
+  "nav.myOffers": "My jobs",
   "nav.newOffer": "New offer",
   "nav.credits": "Credits",
   "nav.profile": "Profile",
@@ -21,7 +20,6 @@ export const shellEnLang: Record<keyof typeof shellFrLang, string> = {
   "appShell.logout": "Sign out",
 
   "appShell.breadcrumb": "Breadcrumb",
-  "crumb.apply": "Apply",
   "crumb.application": "Application",
   "crumb.applicationSent": "Sent",
   "crumb.followUp": "Follow up",
@@ -39,6 +37,5 @@ export const shellEnLang: Record<keyof typeof shellFrLang, string> = {
   "crumb.payPack": "Payment",
   "crumb.payment": "Payment status",
   "crumb.referral": "Referral",
-  "crumb.portfolio": "Portfolio",
-  "crumb.project": "Project",
+  "crumb.portfolio": "My portfolio",
 };

@@ -54,7 +54,7 @@ public sealed class AdminCountrySettingsTests(PostgresFixture postgres) : IAsync
         var paymentId = await StartPayment("orange_money", "om-1");
 
         Assert.Equal(HttpStatusCode.NoContent, (await SetMethod("orange_money", isOpen: false, confirm: false, version: 0)).Status);
-        Assert.Equal(HttpStatusCode.NoContent, await Confirm(paymentId, 2_500));
+        Assert.Equal(HttpStatusCode.OK, await Confirm(paymentId, 2_500));
         var refused = await _api.Post("/api/v1/me/payments", PaymentBody("orange_money"), "om-2", Candidate);
 
         Assert.Equal("confirmed", (await _api.Get($"/api/v1/me/payments/{paymentId}", Candidate)).Body.GetProperty("status").GetString());
@@ -150,8 +150,29 @@ public sealed class AdminCountrySettingsTests(PostgresFixture postgres) : IAsync
         Assert.Equal(600, cameroon.GetProperty("minorPerUsd").GetInt64());
         Assert.Equal(0, cameroon.GetProperty("rateVersion").GetInt32());
         Assert.False(senegal.GetProperty("isActive").GetBoolean());
-        Assert.Equal(JsonValueKind.Null, senegal.GetProperty("currency").ValueKind);
-        Assert.Equal(JsonValueKind.Null, senegal.GetProperty("rateVersion").ValueKind);
+        Assert.Equal(("XOF", 5), (senegal.GetProperty("currency").GetString(), senegal.GetProperty("welcomeBonusCredits").GetInt32()));
+        var ghana = await CountryRow("GH");
+        Assert.Equal(JsonValueKind.Null, ghana.GetProperty("currency").ValueKind);
+        Assert.Equal(JsonValueKind.Null, ghana.GetProperty("rateVersion").ValueKind);
+    }
+
+    [Fact]
+    public async Task UC115_R1_a_prepared_operator_is_closed_and_opens_only_once_activated_by_the_provider()
+    {
+        const string prepared = "/api/v1/admin/countries/CI/payment-methods";
+        var before = (await _api.Get(prepared)).Body.GetProperty("methods").EnumerateArray()
+            .Select(m => (m.GetProperty("method").GetString(), m.GetProperty("isOpen").GetBoolean()));
+        Assert.Equal([("orange_money", false), ("mtn_momo", false), ("wave", false), ("moov_money", false)], before);
+
+        // Notch Pay n'est pas branché ici : rien ne peut être activé.
+        await _api.Execute("UPDATE payment_methods SET provider = 'notchpay' WHERE country_code = 'CI' AND method = 'wave'");
+        const string open = """{"isOpen":true,"confirmCloseTopUp":false,"version":0}""";
+        var refused = await _api.Put($"{prepared}/wave", open);
+        var accepted = await _api.Put($"{prepared}/orange_money", open);
+
+        Assert.Equal((HttpStatusCode.UnprocessableEntity, "PAYMENT_METHOD_NOT_ACTIVATED"), (refused.Status, AdminApi.Code(refused.Body)));
+        Assert.Equal(HttpStatusCode.NoContent, accepted.Status);
+        Assert.Equal(1, await Journaled("payment_method.opened"));
     }
 
     [Fact]
@@ -173,14 +194,14 @@ public sealed class AdminCountrySettingsTests(PostgresFixture postgres) : IAsync
     [Fact]
     public async Task Q13_the_first_rate_of_a_currency_is_created()
     {
-        await _api.Execute("INSERT INTO billing_countries (country_code, welcome_bonus_credits, currency) VALUES ('SN', 0, 'XOF')");
+        await _api.Execute("INSERT INTO billing_countries (country_code, welcome_bonus_credits, currency) VALUES ('GH', 0, 'GHS')");
 
-        var (status, _) = await _api.Put("/api/v1/admin/currencies/XOF/usd-rate", """{"minorPerUsd":605,"version":0}""");
+        var (status, _) = await _api.Put("/api/v1/admin/currencies/GHS/usd-rate", """{"minorPerUsd":605,"version":0}""");
 
         Assert.Equal(HttpStatusCode.NoContent, status);
-        var senegal = await CountryRow("SN");
-        Assert.Equal(605, senegal.GetProperty("minorPerUsd").GetInt64());
-        Assert.Equal(1, senegal.GetProperty("rateVersion").GetInt32());
+        var ghana = await CountryRow("GH");
+        Assert.Equal(605, ghana.GetProperty("minorPerUsd").GetInt64());
+        Assert.Equal(1, ghana.GetProperty("rateVersion").GetInt32());
     }
 
     [Fact]
@@ -231,7 +252,7 @@ public sealed class AdminCountrySettingsTests(PostgresFixture postgres) : IAsync
     {
         using var client = _api.Factory.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = false });
         using var request = Json("/api/v1/auth/otp/request",
-            $$"""{"countryCode":"CM","nationalNumber":"{{nationalNumber}}","channel":"sms","uiLanguage":"fr","termsVersion":"{{CvIaApiFactory.TermsVersion}}"}""");
+            $$"""{"countryCode":"CM","nationalNumber":"{{nationalNumber}}","channel":"whatsapp","uiLanguage":"fr","termsVersion":"{{CvIaApiFactory.TermsVersion}}"}""");
         using var requested = await client.SendAsync(request, TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.OK, requested.StatusCode);
         var device = requested.Headers.GetValues("Set-Cookie").Single(c => c.StartsWith("cvia_device=", StringComparison.Ordinal)).Split(';')[0];

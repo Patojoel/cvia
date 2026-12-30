@@ -1,3 +1,5 @@
+import { cleanLinks } from "./cvLinks";
+
 /** Le contenu d'un CV, section par section (CVG-01). Une section passée est une liste vide. */
 export interface CvIdentity {
   fullName: string;
@@ -52,6 +54,12 @@ export interface CvReferee {
   contact: string;
 }
 
+/** UC-108 : un lien professionnel ; `onCv` : montré sur les CV, sinon seulement sur le portfolio. */
+export interface CvLink {
+  url: string;
+  onCv: boolean;
+}
+
 export interface CvDocument {
   identity: CvIdentity;
   summary: string;
@@ -63,6 +71,7 @@ export interface CvDocument {
   volunteering: CvVolunteering[];
   interests: string[];
   referees: CvReferee[];
+  links: CvLink[];
 }
 
 export const emptyCvDocument = (): CvDocument => ({
@@ -85,6 +94,7 @@ export const emptyCvDocument = (): CvDocument => ({
   volunteering: [],
   interests: [],
   referees: [],
+  links: [],
 });
 
 export const emptyExperience = (): CvExperience => ({
@@ -164,6 +174,7 @@ export const cleanCvDocument = (document: CvDocument): CvDocument => ({
   volunteering: document.volunteering.map(trimmed).filter(isFilled),
   interests: document.interests.map((s) => s.trim()).filter(Boolean),
   referees: document.referees.map(trimmed).filter(isFilled),
+  links: cleanLinks(document.links),
 });
 
 /** Un mois ou une année (« 2022 », « 2022-01 ») ; vide accepté. */

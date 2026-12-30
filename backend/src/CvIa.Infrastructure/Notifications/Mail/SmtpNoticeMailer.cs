@@ -29,7 +29,7 @@ internal sealed partial class SmtpNoticeMailer(IOptions<SmtpOptions> options, IL
         var smtp = options.Value;
         try
         {
-            await SmtpMailer.Send(Build(email, smtp), smtp, cancellationToken);
+            await SmtpMailer.Send(Build(email, smtp), smtp, logger, cancellationToken);
             return true;
         }
         catch (SmtpMailer.DeliveryFailure)

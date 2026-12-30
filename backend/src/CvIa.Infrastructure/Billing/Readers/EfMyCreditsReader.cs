@@ -22,6 +22,6 @@ internal sealed class EfMyCreditsReader(CvIaDbContext db) : IMyCreditsReader
             .Take(maxEntries)
             .Select(e => new CreditEntryReadModel(e.Id, e.Kind, e.Amount, e.CreatedAt, e.ExpiresAt))
             .ToListAsync(cancellationToken);
-        return new MyCreditsReadModel(balance?.Available ?? 0, balance?.Offered ?? 0, entries);
+        return new MyCreditsReadModel(balance?.Available ?? 0, balance?.Offered ?? 0, entries, PendingWelcomeBonus: 0);
     }
 }

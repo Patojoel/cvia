@@ -4,6 +4,9 @@ const project = (projectId: string) =>
 /** URL relatives à `VITE_API_BASE_URL`. */
 export const portfolioApiRoutes = {
   mine: "me/portfolio",
+  site: "me/portfolio/site",
+  address: (address: string) =>
+    `me/portfolio/addresses/${encodeURIComponent(address)}`,
   project,
   projectImage: (projectId: string, imageId: string) =>
     `${project(projectId)}/images/${encodeURIComponent(imageId)}`,

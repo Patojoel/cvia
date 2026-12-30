@@ -24,7 +24,8 @@ public static class TailoredCvRules
     /// l'adaptation s'ajoute : une compétence reformulée n'est pas une compétence manquante. UC-097 R6 : vers un CV écrit dans l'autre
     /// langue, seuls les faits qui ne se traduisent pas (nom, contacts, dates) sont recopiés.
     /// </summary>
-    public static CvDocument Refresh(CvDocument global, CvDocument tailored, CvDocument? original = null)
+    public static CvDocument Refresh(
+        CvDocument global, CvDocument tailored, CvDocument? original = null, IReadOnlyList<string>? askedSites = null)
     {
         ArgumentNullException.ThrowIfNull(global);
         ArgumentNullException.ThrowIfNull(tailored);
@@ -47,6 +48,7 @@ public static class TailoredCvRules
                     BirthDate = identity.BirthDate,
                 },
                 Experiences = experiences,
+                Links = AddedLinks(),
             };
         }
 
@@ -69,7 +71,24 @@ public static class TailoredCvRules
             Volunteering = Added(tailored.Volunteering, global.Volunteering, original?.Volunteering, v => v.Role + v.Organization, CvDocumentRules.MaxEntries),
             Interests = Added(tailored.Interests, global.Interests, original?.Interests, interest => interest, CvDocumentRules.MaxTags),
             Referees = Added(tailored.Referees, global.Referees, original?.Referees, referee => referee.Name, CvDocumentRules.MaxReferees),
+            Links = AddedLinks(),
         };
+
+        // Une adresse ne se traduit pas. Un lien ajouté que l'offre demande est allumé (UC-108 R5) ; l'interrupteur d'un lien déjà là
+        // reste celui que le candidat a laissé.
+        List<CvLink> AddedLinks()
+        {
+            var links = Added(tailored.Links, global.Links, original?.Links, link => CvLinks.Key(link.Url), CvLinks.Max);
+            for (var i = tailored.Links.Count; i < links.Count; i++)
+            {
+                if (askedSites?.Any(site => CvLinkSites.Answers(links[i].Url, site)) == true)
+                {
+                    links[i] = links[i] with { OnCv = true };
+                }
+            }
+
+            return links;
+        }
     }
 
     /// <summary>Vrai si <see cref="Refresh"/> changerait le CV adapté.</summary>
@@ -85,7 +104,8 @@ public static class TailoredCvRules
             || !refreshed.Projects.SequenceEqual(tailored.Projects)
             || !refreshed.Volunteering.SequenceEqual(tailored.Volunteering)
             || !refreshed.Interests.SequenceEqual(tailored.Interests)
-            || !refreshed.Referees.SequenceEqual(tailored.Referees);
+            || !refreshed.Referees.SequenceEqual(tailored.Referees)
+            || !refreshed.Links.SequenceEqual(tailored.Links);
     }
 
     // Deux textes trop courts pour trancher passent pour la même langue.

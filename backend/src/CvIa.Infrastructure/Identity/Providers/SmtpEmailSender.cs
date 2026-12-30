@@ -7,6 +7,7 @@ using CvIa.Domain.Identity.Errors;
 using CvIa.Infrastructure.Identity.Options;
 using CvIa.Infrastructure.Shared.Email;
 
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
 using MimeKit;
@@ -14,7 +15,7 @@ using MimeKit;
 namespace CvIa.Infrastructure.Identity.Providers;
 
 /// <summary>Envoie l'e-mail de confirmation par SMTP (Mailpit en local), dans la langue du compte. Toute panne devient <see cref="EmailDeliveryFailed"/>.</summary>
-internal sealed class SmtpEmailSender(IOptions<SmtpOptions> options) : IEmailSender
+internal sealed class SmtpEmailSender(IOptions<SmtpOptions> options, ILogger<SmtpEmailSender> logger) : IEmailSender
 {
     private static readonly ResourceManager Texts = new("CvIa.Infrastructure.Identity.Resources.EmailMessages", typeof(SmtpEmailSender).Assembly);
 
@@ -23,7 +24,7 @@ internal sealed class SmtpEmailSender(IOptions<SmtpOptions> options) : IEmailSen
         var smtp = options.Value;
         try
         {
-            await SmtpMailer.Send(Build(message, smtp), smtp, cancellationToken);
+            await SmtpMailer.Send(Build(message, smtp), smtp, logger, cancellationToken);
         }
         catch (SmtpMailer.DeliveryFailure)
         {

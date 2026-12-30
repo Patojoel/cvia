@@ -5,7 +5,6 @@ import type { ErrorState } from "@/shared/errors/getErrorState";
 /** Codes métier que le partage sait expliquer (`sharing.errors.<CODE>`). */
 const KNOWN_CODES = new Set([
   "PUBLIC_LINK_NOT_FOUND",
-  "PORTFOLIO_NOT_FOUND",
   "GLOBAL_CV_NOT_FOUND",
   "TAILORED_CV_NOT_FOUND",
   "TAILORED_CV_NOT_READY",

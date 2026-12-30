@@ -36,6 +36,7 @@ internal static class CvPhotoEndpoints
                 })
             .DisableAntiforgery()
             .RequireRateLimiting(RateLimitPolicies.DocumentsPerUser)
+            .WithMetadata(new ImageUploadRoute())
             .WithName("UploadCvPhoto")
             .WithSummary("Envoyer ou remplacer la photo du CV (une retouche existante est retirée)")
             .Accepts<IFormFile>("multipart/form-data")

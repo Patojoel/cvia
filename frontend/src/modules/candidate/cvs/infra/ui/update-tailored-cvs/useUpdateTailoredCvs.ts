@@ -3,6 +3,7 @@ import { useState } from "react";
 
 import { useAppDispatch } from "@/app/store/hooks";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
+import { canRetry } from "@/shared/errors/canRetry";
 import type { ErrorState } from "@/shared/errors/getErrorState";
 
 import { updateTailoredCvsAsync } from "../../../usecases/update-tailored-cvs/UpdateTailoredCvsAsync";
@@ -71,6 +72,7 @@ export function useUpdateTailoredCvs(asked: boolean) {
     updated,
     errorMessage: error ? cvsErrorMessage(error, formatMessage) : null,
     confirm: () => void confirm(),
+    retryAction: error && canRetry(error) ? () => void confirm() : undefined,
   };
 }
 

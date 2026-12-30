@@ -14,6 +14,7 @@ import type { TailorLanguage } from "../../../../../cvs/models/TailoredCv";
 import { inOfferLanguageFirst } from "../../../../../cvs/models/translation";
 import { useCvPaperSettings } from "../../../../../documents/infra/ui/components/useCvPaperSettings";
 import { candidatePaths } from "../../../../../routes/candidateRoutes";
+import { withApplyResume } from "../../../../models/applyResume";
 
 const GLOBAL = "global";
 const NEW = "new";
@@ -27,7 +28,7 @@ export function useCvChoice(offerId: string, offerLanguage: TailorLanguage) {
   // 1. Paramètres et outils
   const navigate = useNavigate();
   const { formatDate, formatMessage } = useI18n();
-  const tailor = useTailorOffer(offerId, offerLanguage);
+  const tailor = useTailorOffer(offerId, offerLanguage, { fromApply: true });
 
   // 2. Lectures
   const listQuery = useListMyTailoredCvsQuery();
@@ -113,14 +114,18 @@ export function useCvChoice(offerId: string, offerLanguage: TailorLanguage) {
         : ("continue" as const),
     balance: tailor.balance,
     cost: tailor.cost,
-    creditsHref: tailor.creditsHref,
     isAdapting: tailor.sending,
     errorMessage: tailor.errorMessage,
+    retryAction: tailor.retryAction,
     adapt: tailor.generate,
     go: () =>
       void navigate(
         selected === generating?.id
-          ? candidatePaths.tailoredCv(selected)
+          ? withApplyResume(candidatePaths.tailoredCv(selected), {
+              offerId,
+              tailoredCvId: selected,
+              step: "cv",
+            })
           : candidatePaths.apply(offerId, isGlobal ? null : selected),
       ),
   };

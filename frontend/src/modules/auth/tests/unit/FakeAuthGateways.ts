@@ -21,7 +21,7 @@ export const CAMEROON: Country = {
   code: "CM",
   dialCode: "+237",
   nationalNumberLength: 9,
-  otpChannels: ["sms"],
+  otpChannels: ["whatsapp"],
   defaultLanguage: "fr",
 };
 
@@ -47,7 +47,7 @@ export class FakeAuthWriteGateway implements AuthWriteGateway {
   readonly verified: VerifyOtpCommand[] = [];
   logOutCalls = 0;
   requestAnswer: () => Promise<RequestOtpResponse> = async () => ({
-    channel: "sms",
+    channel: "whatsapp",
     expiresInSeconds: 300,
     resendAfterSeconds: 60,
   });

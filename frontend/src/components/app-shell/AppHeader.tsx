@@ -10,7 +10,7 @@ import { cn } from "@/shared/lib/utils";
 
 import { breadcrumbTrail } from "./breadcrumbs";
 import { headerButtonClassName } from "./headerButton";
-import { headerBackHref } from "./navigation";
+import { headerBack } from "./navigation";
 import type { AppShellConfig } from "./types";
 import { useActiveEntry } from "./useActiveEntry";
 
@@ -39,7 +39,7 @@ export function AppHeader({
   const { activeEntry } = useActiveEntry(config);
   const trail = breadcrumbTrail(useMatches());
 
-  const backHref = headerBackHref(config, pathname, trail);
+  const back = headerBack(config, pathname, trail);
   const isHome = activeEntry?.href === config.homeHref;
   const titleId =
     trail.at(-1)?.titleId ?? activeEntry?.titleId ?? config.brandId;
@@ -50,16 +50,24 @@ export function AppHeader({
     <header className="sticky top-0 z-20 flex min-h-15 shrink-0 items-center gap-2 rounded-b-3xl bg-header px-3 py-2 text-header-foreground md:rounded-none md:rounded-tl-3xl md:bg-background md:px-4 md:text-foreground">
       <SidebarTrigger className="max-md:hidden" />
 
-      {backHref ? (
+      {back && (
         <Link
-          to={backHref}
-          aria-label={formatMessage({ id: "appShell.back" })}
-          className={cn(headerButtonClassName, "md:hidden")}
+          to={back.href}
+          className={cn(
+            headerButtonClassName,
+            "md:w-auto md:gap-1 md:pr-3 md:pl-2 md:text-sm md:font-medium",
+            !back.onMobile && "max-md:hidden",
+          )}
         >
           <ChevronLeftIcon aria-hidden="true" />
+          <span className="max-md:sr-only">
+            {formatMessage({ id: "appShell.back" })}
+          </span>
         </Link>
-      ) : (
-        !isHome && <span className="w-11 shrink-0 md:hidden" />
+      )}
+      {/* Garde le titre au centre sur téléphone, sans Retour. */}
+      {!back?.onMobile && !isHome && (
+        <span className="w-11 shrink-0 md:hidden" />
       )}
 
       <Title

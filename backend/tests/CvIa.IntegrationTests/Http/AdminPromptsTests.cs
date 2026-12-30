@@ -26,7 +26,7 @@ public sealed class AdminPromptsTests(PostgresFixture postgres) : IAsyncLifetime
 
     private static readonly Guid Candidate = Guid.Parse("0193d5a0-0000-7000-8000-0000000000c1");
     private static readonly PromptFamily Second = new(
-        PromptFamily.CvAssistant, [new PromptVersion("cv-assistant/v9", (_, instructions) => instructions + "\nVERSION NEUF")]);
+        PromptFamily.CvAssistant, [new PromptVersion("cv-assistant/v10", (_, instructions) => instructions + "\nVERSION NEUF")]);
 
     private AdminApi _api = null!;
 
@@ -70,9 +70,9 @@ public sealed class AdminPromptsTests(PostgresFixture postgres) : IAsyncLifetime
             ["cv-assistant", "job-offer-reader", "photo-retouch"],
             body.GetProperty("prompts").EnumerateArray().Select(p => p.GetProperty("prompt").GetString()));
         var assistant = await Prompt("cv-assistant");
-        Assert.Equal(("cv-assistant/v8", 0), (assistant.GetProperty("activeVersion").GetString(), assistant.GetProperty("version").GetInt32()));
+        Assert.Equal(("cv-assistant/v9", 0), (assistant.GetProperty("activeVersion").GetString(), assistant.GetProperty("version").GetInt32()));
         Assert.Equal(
-            [("cv-assistant/v8", 3, 2, 1, 2200L, 1), ("cv-assistant/v9", 0, 0, 0, 0L, 0)],
+            [("cv-assistant/v9", 3, 2, 1, 2200L, 1), ("cv-assistant/v10", 0, 0, 0, 0L, 0)],
             assistant.GetProperty("versions").EnumerateArray().Select(v => (
                 v.GetProperty("name").GetString(), v.GetProperty("calls").GetInt32(), v.GetProperty("actions").GetInt32(),
                 v.GetProperty("actionsWithKnownCost").GetInt32(), v.GetProperty("knownCostUsdMicros").GetInt64(),
@@ -85,24 +85,24 @@ public sealed class AdminPromptsTests(PostgresFixture postgres) : IAsyncLifetime
     [Fact]
     public async Task S2_a_delivered_version_is_activated_and_journaled_then_the_previous_one_comes_back()
     {
-        var (status, _) = await _api.Put(Active, Choice("cv-assistant/v9"));
+        var (status, _) = await _api.Put(Active, Choice("cv-assistant/v10"));
 
         Assert.Equal(HttpStatusCode.NoContent, status);
         var assistant = await Prompt("cv-assistant");
-        Assert.Equal(("cv-assistant/v9", 1), (assistant.GetProperty("activeVersion").GetString(), assistant.GetProperty("version").GetInt32()));
+        Assert.Equal(("cv-assistant/v10", 1), (assistant.GetProperty("activeVersion").GetString(), assistant.GetProperty("version").GetInt32()));
         Assert.Equal(1, await Journaled());
 
-        Assert.Equal(HttpStatusCode.NoContent, (await _api.Put(Active, Choice("cv-assistant/v8", 1))).Status);
-        Assert.Equal("cv-assistant/v8", (await Prompt("cv-assistant")).GetProperty("activeVersion").GetString());
+        Assert.Equal(HttpStatusCode.NoContent, (await _api.Put(Active, Choice("cv-assistant/v9", 1))).Status);
+        Assert.Equal("cv-assistant/v9", (await Prompt("cv-assistant")).GetProperty("activeVersion").GetString());
         Assert.Equal(2, await Journaled());
     }
 
     [Fact]
     public async Task RC4_the_same_choice_sent_again_changes_nothing()
     {
-        await _api.Put(Active, Choice("cv-assistant/v9"));
+        await _api.Put(Active, Choice("cv-assistant/v10"));
 
-        var (status, _) = await _api.Put(Active, Choice("cv-assistant/v9"));
+        var (status, _) = await _api.Put(Active, Choice("cv-assistant/v10"));
 
         Assert.Equal(HttpStatusCode.NoContent, status);
         Assert.Equal(1, (await Prompt("cv-assistant")).GetProperty("version").GetInt32());
@@ -112,9 +112,9 @@ public sealed class AdminPromptsTests(PostgresFixture postgres) : IAsyncLifetime
     [Fact]
     public async Task RC5_a_choice_made_on_an_old_reading_is_a_conflict()
     {
-        await _api.Put(Active, Choice("cv-assistant/v9"));
+        await _api.Put(Active, Choice("cv-assistant/v10"));
 
-        var (status, body) = await _api.Put(Active, Choice("cv-assistant/v8"));
+        var (status, body) = await _api.Put(Active, Choice("cv-assistant/v9"));
 
         Assert.Equal((HttpStatusCode.Conflict, "CONCURRENCY_CONFLICT"), (status, AdminApi.Code(body)));
     }
@@ -131,7 +131,7 @@ public sealed class AdminPromptsTests(PostgresFixture postgres) : IAsyncLifetime
     [Fact]
     public async Task An_unknown_family_is_not_found()
     {
-        var (status, body) = await _api.Put("/api/v1/admin/prompts/inconnue/active-version", Choice("cv-assistant/v8"));
+        var (status, body) = await _api.Put("/api/v1/admin/prompts/inconnue/active-version", Choice("cv-assistant/v9"));
 
         Assert.Equal((HttpStatusCode.NotFound, "PROMPT_NOT_FOUND"), (status, AdminApi.Code(body)));
     }
@@ -139,7 +139,7 @@ public sealed class AdminPromptsTests(PostgresFixture postgres) : IAsyncLifetime
     [Theory]
     [InlineData("""{"version":0}""")]
     [InlineData("""{"activeVersion":"","version":0}""")]
-    [InlineData("""{"activeVersion":"cv-assistant/v9","version":-1}""")]
+    [InlineData("""{"activeVersion":"cv-assistant/v10","version":-1}""")]
     public async Task An_invalid_body_is_a_bad_request(string json) =>
         Assert.Equal(HttpStatusCode.BadRequest, (await _api.Put(Active, json)).Status);
 
@@ -147,7 +147,7 @@ public sealed class AdminPromptsTests(PostgresFixture postgres) : IAsyncLifetime
     public async Task The_routes_are_closed_to_anyone_but_an_admin()
     {
         Assert.Equal(HttpStatusCode.NotFound, (await _api.Get(Url, asUser: Candidate)).Status);
-        Assert.Equal(HttpStatusCode.NotFound, (await _api.Put(Active, Choice("cv-assistant/v9"), asUser: Candidate)).Status);
+        Assert.Equal(HttpStatusCode.NotFound, (await _api.Put(Active, Choice("cv-assistant/v10"), asUser: Candidate)).Status);
         Assert.Equal(HttpStatusCode.Unauthorized, (await _api.Get(Url, asUser: Guid.Empty)).Status);
     }
 
@@ -171,14 +171,14 @@ public sealed class AdminPromptsTests(PostgresFixture postgres) : IAsyncLifetime
             model.BeforeAnswer = null;
             using var scope = api.Factory.Services.CreateScope();
             await scope.ServiceProvider.GetRequiredService<ICommandDispatcher>().Send(
-                new ActivatePromptVersionCommand(admin, PromptFamily.CvAssistant, "cv-assistant/v9", 0), Ct);
+                new ActivatePromptVersionCommand(admin, PromptFamily.CvAssistant, "cv-assistant/v10", 0), Ct);
         };
         model.Answers("pas du JSON").Answers(Review).Answers(Review);
 
         await Score(access);
         await Score(await api.SignUpWithGlobalCv("699999999"));
 
-        Assert.Equal(["cv-assistant/v8", "cv-assistant/v8", "cv-assistant/v9"], log.Calls.Select(c => c.PromptVersion));
+        Assert.Equal(["cv-assistant/v9", "cv-assistant/v9", "cv-assistant/v10"], log.Calls.Select(c => c.PromptVersion));
         Assert.Equal([false, false, true], model.Instructions.Select(i => i.Contains("VERSION NEUF", StringComparison.Ordinal)));
 
         async Task Score(string by)

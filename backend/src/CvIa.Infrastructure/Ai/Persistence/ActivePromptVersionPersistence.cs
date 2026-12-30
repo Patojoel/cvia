@@ -30,7 +30,7 @@ internal sealed class ActivePromptVersionRecordConfiguration : IEntityTypeConfig
         // Les versions livrées avec cette migration.
         var seededAt = new DateTimeOffset(2026, 12, 25, 0, 0, 0, TimeSpan.Zero);
         builder.HasData(
-            Seed(PromptFamily.CvAssistant, "cv-assistant/v8", seededAt),
+            Seed(PromptFamily.CvAssistant, "cv-assistant/v9", new DateTimeOffset(2026, 12, 28, 0, 0, 0, TimeSpan.Zero)),
             Seed(PromptFamily.JobOfferReader, "job-offer-reader/v2", seededAt),
             Seed(PromptFamily.PhotoRetouch, "photo-retouch/v1", seededAt));
     }

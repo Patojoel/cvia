@@ -28,6 +28,7 @@ import { useGetMyCreditsQuery } from "../../../../credits/infra/api/creditsApi";
 import { releaseFile, saveFile } from "../../../../documents/infra/ui/saveFile";
 import { downloadMyDataAsync } from "../../../../documents/usecases/download-my-data/DownloadMyDataAsync";
 import {
+  actionToRetry,
   profileNoticeFrom,
   type ProfileNotice,
 } from "../../../models/profileNotice";
@@ -72,7 +73,11 @@ export function useProfilePage() {
     setNotice(
       changeCountryAsync.fulfilled.match(result)
         ? { tone: "success", id: "pages.profile.countryChanged" }
-        : { tone: "error", error: result.payload ?? { kind: "unknown" } },
+        : {
+            tone: "error",
+            error: result.payload ?? { kind: "unknown" },
+            action: { kind: "country", code },
+          },
     );
   };
 
@@ -93,8 +98,15 @@ export function useProfilePage() {
       setNotice({
         tone: "error",
         error: result.payload ?? { kind: "unknown" },
+        action: { kind: "export" },
       });
   };
+  const toRetry = actionToRetry(notice);
+  const retry = !toRetry
+    ? undefined
+    : toRetry.kind === "export"
+      ? () => void exportData()
+      : () => void chooseCountry(toRetry.code);
   const countryChoices = otherOpenCountries(countries, me);
 
   return {
@@ -108,6 +120,7 @@ export function useProfilePage() {
       if (isSupportedTheme(value)) setTheme(value);
     },
     notice,
+    retry,
     balance:
       credits.data && !credits.isError
         ? formatNumber(credits.data.balance)

@@ -6,8 +6,10 @@ import { useAppDispatch } from "@/app/store/hooks";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { defaultCvLanguage } from "@/modules/candidate/documents/models/CvLayout";
 import { useCvPaperSettings } from "@/modules/candidate/documents/infra/ui/components/useCvPaperSettings";
+import { canRetry } from "@/shared/errors/canRetry";
 import type { ErrorState } from "@/shared/errors/getErrorState";
 
+import { useApplyResume } from "../../../../../applications/infra/ui/components/useApplyResume";
 import { candidatePaths } from "../../../../../routes/candidateRoutes";
 import type { CvDocument } from "../../../../models/CvDocument";
 import {
@@ -16,6 +18,7 @@ import {
   usableUnsavedCv,
   type EditedSection,
 } from "../../../../models/cvEditing";
+import { hasLinkProblem } from "../../../../models/cvLinks";
 import type { GlobalCv } from "../../../../models/GlobalCv";
 import type { TailoredCv } from "../../../../models/TailoredCv";
 import { editGlobalCvAsync } from "../../../../usecases/edit-global-cv/EditGlobalCvAsync";
@@ -36,7 +39,8 @@ export type StudioTarget =
 
 /** Résultat d'un enregistrement : la nouvelle version, ou le refus. */
 type Saved = { ok: true; version: number } | { ok: false; error: ErrorState };
-type SaveState = "idle" | "saving" | "conflict" | "error";
+/** `links` : un lien refusé (UC-108 R1), à corriger avant d'enregistrer. */
+type SaveState = "idle" | "saving" | "conflict" | "error" | "links";
 
 /**
  * UC-036 : le CV se modifie avec son aperçu en direct, puis s'enregistre au
@@ -54,6 +58,7 @@ export function useCvStudio(target: StudioTarget) {
   const navigate = useNavigate();
   const { formatMessage, language } = useI18n();
   const location = useLocation();
+  const resume = useApplyResume();
 
   // 2. Lectures : le CV relu après un conflit.
   const globalQuery = useGetMyGlobalCvQuery(isTailored ? skipToken : undefined);
@@ -66,9 +71,11 @@ export function useCvStudio(target: StudioTarget) {
     target.kind === "tailored"
       ? target.cv.language
       : (paper.options?.language ?? defaultCvLanguage(language));
-  const backHref = isTailored
-    ? candidatePaths.tailoredCv(initial.id)
-    : candidatePaths.globalCv;
+  const backHref = resume.keep(
+    isTailored
+      ? candidatePaths.tailoredCv(initial.id)
+      : candidatePaths.globalCv,
+  );
 
   // 3. État local : la copie reprise du téléphone, ou le CV enregistré.
   const [restored] = useState(() =>
@@ -128,6 +135,11 @@ export function useCvStudio(target: StudioTarget) {
   };
 
   const save = async (): Promise<boolean> => {
+    if (hasLinkProblem(document.links)) {
+      setState("links");
+      setTab("edit");
+      return false;
+    }
     setState("saving");
     setError(null);
     const result = await send();
@@ -151,6 +163,9 @@ export function useCvStudio(target: StudioTarget) {
     void navigate(backHref, { state: { saved: true } });
   };
 
+  // Le message part dès que le lien est corrigé ou retiré.
+  const linksToFix = state === "links" && hasLinkProblem(document.links);
+
   // 7. Contrat rendu à la vue
   return {
     isTailored,
@@ -171,8 +186,17 @@ export function useCvStudio(target: StudioTarget) {
     dirty,
     saving: state === "saving",
     saveState: state,
-    errorMessage: error ? cvsErrorMessage(error, formatMessage) : null,
+    linksToFix,
+    errorMessage: linksToFix
+      ? formatMessage({ id: "cvs.links.toFix" })
+      : error
+        ? cvsErrorMessage(error, formatMessage)
+        : null,
     save: () => void saveAndClose(),
+    retryAction:
+      state === "error" && canRetry(error)
+        ? () => void saveAndClose()
+        : undefined,
     close: () => void navigate(backHref),
     /** Conflit : on reprend la version enregistrée par l'autre appareil. */
     reload: async () => {

@@ -10,6 +10,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Pill } from "@/components/ui/pill";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
+import { CreditPrice } from "@/modules/candidate/credits/infra/ui/credit-price/CreditPrice";
 import {
   CV_SECTIONS,
   extrasCount,
@@ -26,7 +27,7 @@ import {
   EducationsEditor,
   ExperiencesEditor,
   ExtrasEditor,
-  IdentityFields,
+  IdentityEditor,
   InterestsEditor,
   LanguagesEditor,
   ProjectsEditor,
@@ -37,7 +38,7 @@ import {
 } from "./sections";
 
 const EDITORS: Record<CvSection, ComponentType<SectionProps>> = {
-  identity: IdentityFields,
+  identity: IdentityEditor,
   summary: SummaryField,
   experiences: ExperiencesEditor,
   educations: EducationsEditor,
@@ -160,10 +161,8 @@ function ImproveButton({
         onClick={() => onImprove(section)}
       >
         <PencilLineIcon aria-hidden="true" />
-        {formatMessage({
-          id: "cvs.improve.sectionButton",
-          values: { credits: improvementCost([section]) },
-        })}
+        {formatMessage({ id: "cvs.improve.sectionButton" })}
+        <CreditPrice cost={improvementCost([section])} />
       </Button>
       <p className="text-xs text-muted-foreground">
         {formatMessage({ id: "cvs.improve.sectionHint" })}

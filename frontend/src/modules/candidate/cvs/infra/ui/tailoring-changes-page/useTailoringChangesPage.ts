@@ -4,6 +4,7 @@ import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useAppDispatch } from "@/app/store/hooks";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { useCvPaperSettings } from "@/modules/candidate/documents/infra/ui/components/useCvPaperSettings";
+import { canRetry } from "@/shared/errors/canRetry";
 import type { ErrorState } from "@/shared/errors/getErrorState";
 
 import { candidatePaths } from "../../../../routes/candidateRoutes";
@@ -131,6 +132,7 @@ export function useTailoringChangesPage() {
     saving,
     errorMessage: error ? cvsErrorMessage(error, formatMessage) : null,
     save: () => void save(),
+    retryAction: error && canRetry(error) ? () => void save() : undefined,
     paper: {
       document: result,
       options:

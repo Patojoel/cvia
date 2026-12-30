@@ -1,8 +1,9 @@
 import { CheckIcon } from "lucide-react";
 
+import { ActionError } from "@/components/feedback/ActionError";
 import { AppShellHero } from "@/components/app-shell";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Pill } from "@/components/ui/pill";
 import { MascotFace } from "@/components/mascot";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { AlertEntryCard } from "@/modules/candidate/alerts/infra/ui/alert-entry/AlertEntryCard";
@@ -28,10 +29,20 @@ export function FoundOffers({ page }: { page: SearchPageBehavior }) {
               id: "jobSearches.results.summary",
               values: { ...page.names, count: page.count },
             })}
+            {", "}
+            {page.criteria}
           </span>
         </p>
       </AppShellHero>
 
+      {page.partialRefund && (
+        <p role="status" className="surface p-3 text-sm font-medium">
+          {formatMessage({
+            id: "jobSearches.results.partial",
+            values: page.partialRefund,
+          })}
+        </p>
+      )}
       {page.isReused && (
         <p role="status" className="surface p-3 text-sm">
           {formatMessage({ id: "jobSearches.results.reused" })}
@@ -42,11 +53,7 @@ export function FoundOffers({ page }: { page: SearchPageBehavior }) {
           {formatMessage({ id: "jobSearches.results.uncompared" })}
         </p>
       )}
-      {page.errorMessage && (
-        <Alert variant="destructive">
-          <AlertDescription>{page.errorMessage}</AlertDescription>
-        </Alert>
-      )}
+      <ActionError message={page.errorMessage} onRetry={page.retryOpening} />
 
       {page.groups.map((group) => (
         <section key={group.level} className="flex flex-col gap-3">
@@ -82,7 +89,7 @@ export function FoundOffers({ page }: { page: SearchPageBehavior }) {
         </section>
       ))}
 
-      <AlertEntryCard search={page.alertSearch} />
+      {page.alertSearch && <AlertEntryCard search={page.alertSearch} />}
 
       <ShortOfferSheet opener={page.opener} />
     </>
@@ -113,6 +120,11 @@ function OfferCard({
       <span className="text-base leading-tight font-semibold">
         {offer.title}
       </span>
+      {offer.isRemote && (
+        <Pill tone="info" className="self-start">
+          {formatMessage({ id: "jobSearches.results.remote" })}
+        </Pill>
+      )}
       {row.employer && (
         <span className="text-[0.8125rem] text-muted-foreground">
           {row.employer}
@@ -130,9 +142,8 @@ function OfferCard({
           {formatMessage({ id: "jobSearches.results.opened" })}
         </span>
       )}
-      <span className="mt-auto flex w-full flex-wrap justify-between gap-x-3 pt-1 text-[0.8125rem] text-muted-foreground">
-        <span>{row.published}</span>
-        <span>{offer.source}</span>
+      <span className="mt-auto pt-1 text-[0.8125rem] text-muted-foreground">
+        {row.published}
       </span>
       {row.isOpening && (
         <span className="flex items-center gap-2 text-sm font-medium">

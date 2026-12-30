@@ -16,7 +16,9 @@ public sealed class CreateGlobalCvHandler(IGlobalCvRepository globalCvs, ICvDraf
             return existing.Id == command.GlobalCvId ? new CreateGlobalCvResponse(existing.Id, existing.Version) : throw new GlobalCvExists();
         }
 
-        var cv = GlobalCv.CreateByHand(command.GlobalCvId, command.UserId, command.Document, clock.GetUtcNow());
+        var draft = await drafts.Find(command.UserId, cancellationToken);
+        var document = draft is null ? command.Document : command.Document.KeepingLinksOf(draft.Document);
+        var cv = GlobalCv.CreateByHand(command.GlobalCvId, command.UserId, document, clock.GetUtcNow());
         await globalCvs.Save(cv, cancellationToken);
         await drafts.Delete(command.UserId, cancellationToken);
         return new CreateGlobalCvResponse(cv.Id, cv.Version);

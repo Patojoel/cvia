@@ -1,10 +1,11 @@
-import { CoinsIcon, FilePenLineIcon } from "lucide-react";
+import { FilePenLineIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Pill } from "@/components/ui/pill";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
+import { CreditPrice } from "@/modules/candidate/credits/infra/ui/credit-price/CreditPrice";
+import { TopUpAction } from "@/modules/candidate/credits/infra/ui/top-up/TopUpAction";
 
 import type { TailorOfferBehavior } from "../useTailorOffer";
 
@@ -83,10 +84,8 @@ export function TailorAction({ tailor }: { tailor: TailorOfferBehavior }) {
           }
           onClick={tailor.generate}
         >
-          {formatMessage({
-            id: "tailoring.cta.without",
-            values: { cost: tailor.cost },
-          })}
+          {formatMessage({ id: "tailoring.cta.without" })}
+          <CreditPrice cost={tailor.cost} />
         </Button>
       ) : (
         <Balance tailor={tailor} />
@@ -117,18 +116,11 @@ export function GenerateButton({
 
   if (!tailor.canAfford && tailor.balance !== null)
     return (
-      <Link
-        to={tailor.creditsHref}
-        className={buttonVariants({
-          size: "lg",
-          variant,
-          className: `${WIDE} md:order-2`,
-        })}
+      <TopUpAction
+        variant={variant}
+        className={`${WIDE} md:order-2`}
         aria-describedby={secondary ? undefined : "tailor-balance"}
-      >
-        <CoinsIcon aria-hidden="true" />
-        {formatMessage({ id: "cvs.tailor.topUp" })}
-      </Link>
+      />
     );
 
   return (
@@ -153,9 +145,7 @@ export function GenerateButton({
             ? "tailoring.cta.tailorWithLetter"
             : "tailoring.cta.tailor",
       })}
-      <Pill tone="highlight">
-        {formatMessage({ id: "cvs.cost", values: { count: tailor.cost } })}
-      </Pill>
+      <CreditPrice cost={tailor.cost} />
     </Button>
   );
 }

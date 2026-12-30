@@ -1,5 +1,6 @@
 using CvIa.Application.Admin.Queries.GetSupportAccountView;
 using CvIa.Domain.Billing.Payments;
+using CvIa.Infrastructure.Billing.Persistence;
 using CvIa.Infrastructure.Shared.Persistence;
 
 using Microsoft.EntityFrameworkCore;
@@ -122,7 +123,10 @@ internal sealed class SqlSupportAccountViewReader(CvIaDbContext db) : ISupportAc
                    j.kind,
                    s.outcome,
                    s.error_code,
-                   r.credits AS reserved_credits,
+                   (r.credits - CASE WHEN f.outcome = {BillingCodes.Debited}
+                        THEN (SELECT COALESCE(sum(e.amount), 0) FROM credit_entries e
+                              WHERE e.user_id = {accountId} AND e.kind = {BillingCodes.Refund} AND e.source_id = r.id)
+                        ELSE 0 END)::int AS reserved_credits,
                    f.outcome AS reservation_outcome
             FROM ai_jobs j
             LEFT JOIN ai_job_completed_steps s ON s.job_id = j.id AND s.user_id = {accountId}

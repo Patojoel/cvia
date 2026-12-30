@@ -15,8 +15,7 @@ public sealed class RefundReservedCreditsHandler(ICreditAccountRepository accoun
         var reservation = await accounts.FindReservation(command.UserId, command.ReservationId, cancellationToken) ?? throw new CreditReservationNotFound();
         var account = await accounts.Find(command.UserId, cancellationToken) ?? throw new CreditReservationNotFound();
         var now = clock.GetUtcNow();
-        var lots = await accounts.OpenOfferedLots(command.UserId, cancellationToken);
-        var offeredCapacity = lots.Where(lot => lot.ExpiresAt > now).Sum(lot => lot.Amount);
+        var offeredCapacity = await accounts.OfferedCapacity(command.UserId, now, cancellationToken);
 
         var refunded = account.Refund(reservation, ids.NewId(), ids.NewId(), offeredCapacity, now);
         if (refunded)

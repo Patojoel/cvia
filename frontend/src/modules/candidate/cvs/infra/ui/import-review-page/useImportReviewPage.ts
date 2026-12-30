@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 
 import { useAppDispatch } from "@/app/store/hooks";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
+import { canRetry } from "@/shared/errors/canRetry";
 import type { ErrorState } from "@/shared/errors/getErrorState";
 
 import { candidatePaths } from "../../../../routes/candidateRoutes";
@@ -65,6 +66,7 @@ export function useImportReviewPage() {
     pending,
     errorMessage: error ? cvsErrorMessage(error, formatMessage) : null,
     check: () => void check(),
+    retryAction: error && canRetry(error) ? () => void check() : undefined,
   };
 }
 

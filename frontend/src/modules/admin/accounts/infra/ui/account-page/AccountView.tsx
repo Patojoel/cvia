@@ -14,7 +14,6 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Pill, type PillTone } from "@/components/ui/pill";
 import { QueryError } from "@/components/ui/query-error";
@@ -58,13 +57,6 @@ export function AccountView() {
       ) : page.sheet ? (
         <Busy busy={page.isRefetching} className="flex flex-col gap-3">
           <Identity sheet={page.sheet} userId={page.userId} />
-          {page.justCorrected && (
-            <Alert role="status">
-              <AlertDescription>
-                {formatMessage({ id: "admin.correction.done" })}
-              </AlertDescription>
-            </Alert>
-          )}
           <History sheet={page.sheet} />
           <p className="px-1 text-[0.8125rem] text-muted-foreground">
             {formatMessage({ id: "admin.sheet.noContent" })}

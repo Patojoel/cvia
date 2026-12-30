@@ -39,6 +39,10 @@ public static class JobOfferSheetRules
         return valid ? clean : throw new JobOfferSheetInvalid();
     }
 
+    /// <summary>Ce que la fiche dit du poste, une ligne par élément.</summary>
+    public static string TextOf(JobOfferSheet sheet) =>
+        string.Join('\n', new[] { sheet.Title }.Concat(sheet.Missions).Concat(sheet.Skills).Append(sheet.Education).Append(sheet.Experience));
+
     /// <summary>Le titre par défaut d'un CV adapté (UC-060 R9) : « Poste · Entreprise ».</summary>
     public static string TitleOf(JobOfferSheet sheet) =>
         string.Join(" · ", new[] { sheet.Title, sheet.Company }.Where(part => part.Length > 0));

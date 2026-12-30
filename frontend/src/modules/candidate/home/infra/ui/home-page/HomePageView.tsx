@@ -22,6 +22,8 @@ import { FindOffersCardView } from "@/modules/candidate/job-searches/infra/ui/fi
 import { ServiceStatusNotice } from "@/modules/system/status/infra/ui/service-status/ServiceStatusNotice";
 import { cn } from "@/shared/lib/utils";
 
+import { TopUpCardView } from "../../../../credits/infra/ui/top-up/TopUpCardView";
+import { WaitingCreditsView } from "../../../../credits/infra/ui/waiting-credits/WaitingCreditsView";
 import { TailoredCvPill } from "../../../../cvs/infra/ui/components/TailoredCvPill";
 import { candidatePaths } from "../../../../routes/candidateRoutes";
 import { FirstCvCard } from "./components/FirstCvCard";
@@ -59,6 +61,7 @@ export function HomePageView() {
       </AppShellHero>
 
       <ServiceStatusNotice />
+      <WaitingCreditsView />
       <PhoneReminder />
       <WelcomeBonus />
 
@@ -69,6 +72,8 @@ export function HomePageView() {
       <FindOffersCardView />
 
       <Tiles home={home} />
+
+      <TopUpCardView />
 
       <div
         className={
@@ -148,7 +153,7 @@ function Tiles({ home }: { home: HomePageBehavior }) {
         icon={SendIcon}
         tone="green"
         className={tileClassName}
-        label={formatMessage({ id: "nav.applications" })}
+        label={formatMessage({ id: "nav.myOffers" })}
         detail={home.applicationsDetail}
         render={<Link to={candidatePaths.applications} />}
       />

@@ -1,6 +1,5 @@
 import {
   CheckIcon,
-  CoinsIcon,
   CopyIcon,
   DownloadIcon,
   FileTextIcon,
@@ -15,6 +14,7 @@ import {
 import { useId } from "react";
 import { Link } from "react-router-dom";
 
+import { ActionError } from "@/components/feedback/ActionError";
 import { Mascot } from "@/components/mascot";
 import {
   PageLoader,
@@ -27,8 +27,7 @@ import {
   AppShellHero,
 } from "@/components/app-shell";
 import { CoverLetterIllustration } from "@/components/illustrations";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { QueryError } from "@/components/ui/query-error";
 import {
@@ -41,9 +40,14 @@ import {
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { Tile, TileGrid } from "@/components/ui/tile-grid";
+import { ResumeApplyLink } from "@/modules/candidate/applications/infra/ui/components/ResumeApplyLink";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
+import { CreditPrice } from "@/modules/candidate/credits/infra/ui/credit-price/CreditPrice";
+import { useCreditPrice } from "@/modules/candidate/credits/infra/ui/credit-price/useCreditPrice";
+import { TopUpAction } from "@/modules/candidate/credits/infra/ui/top-up/TopUpAction";
 
 import { LETTER_TONES } from "../../../models/CoverLetter";
+import { PaidRetry } from "../components/PaidRetry";
 import { useLetterPage, type LetterPageBehavior } from "./useLetterPage";
 
 /** UC-062 : la lettre de motivation d'un CV adapté, de sa demande à son envoi. */
@@ -84,6 +88,8 @@ export function LetterPageView() {
         </p>
       </AppShellHero>
 
+      <ResumeApplyLink />
+
       {page.hasNoLetter ? (
         <NoLetter page={page} />
       ) : page.isWriting ? (
@@ -119,10 +125,8 @@ function NoLetter({ page }: { page: LetterPageBehavior }) {
           onClick={page.requestSheet.open}
         >
           <MailIcon aria-hidden="true" />
-          {formatMessage({
-            id: "cvs.letter.write",
-            values: { count: page.requestSheet.cost },
-          })}
+          {formatMessage({ id: "cvs.letter.write" })}
+          <CreditPrice cost={page.requestSheet.cost} />
         </Button>
       </AppShellActionBar>
     </div>
@@ -145,21 +149,33 @@ function Failed({ page }: { page: LetterPageBehavior }) {
   return (
     <div className="flex flex-1 flex-col gap-3">
       <Mascot mood="sorry" className="mx-auto w-32" />
-      <Alert variant="destructive">
-        <AlertDescription>{page.failure}</AlertDescription>
-      </Alert>
+      {/* Un seul message ; la feuille ouverte montre elle-même son refus. */}
+      <ActionError
+        message={
+          (!page.requestSheet.isOpen && page.errorMessage) || page.failure
+        }
+      />
       <p className="text-center text-sm text-muted-foreground">
         {formatMessage({ id: "cvs.letter.failed.refund" })}
       </p>
       <AppShellActionBar>
-        <Button
-          size="lg"
-          className="w-full md:w-auto md:px-8"
-          onClick={page.requestSheet.open}
-        >
-          <RotateCcwIcon aria-hidden="true" />
-          {formatMessage({ id: "cvs.letter.failed.retry" })}
-        </Button>
+        <div className="flex w-full flex-col gap-2 md:w-auto md:flex-row">
+          <PaidRetry
+            cost={page.writeAgain.cost}
+            sending={page.writeAgain.sending}
+            onRetry={page.writeAgain.run}
+            className="md:w-auto md:px-8"
+          />
+          <Button
+            size="lg"
+            variant="outline"
+            className="w-full md:w-auto md:px-8"
+            onClick={page.requestSheet.open}
+          >
+            <SlidersHorizontalIcon aria-hidden="true" />
+            {formatMessage({ id: "cvs.letter.changeTone" })}
+          </Button>
+        </div>
       </AppShellActionBar>
     </div>
   );
@@ -167,17 +183,23 @@ function Failed({ page }: { page: LetterPageBehavior }) {
 
 function Ready({ page, body }: { page: LetterPageBehavior; body: string }) {
   const { formatMessage } = useI18n();
+  const creditPrice = useCreditPrice();
   const textId = useId();
   const busy = page.pending !== null;
 
   return (
     <div className="flex flex-1 flex-col gap-3">
       {page.failure && (
-        <Alert variant="destructive">
-          <AlertDescription>
-            {page.failure} {formatMessage({ id: "cvs.letter.failed.kept" })}
-          </AlertDescription>
-        </Alert>
+        <>
+          <ActionError
+            message={`${page.failure} ${formatMessage({ id: "cvs.letter.failed.kept" })}`}
+          />
+          <PaidRetry
+            cost={page.writeAgain.cost}
+            sending={page.writeAgain.sending}
+            onRetry={page.writeAgain.run}
+          />
+        </>
       )}
 
       {page.edit.isEditing ? (
@@ -207,11 +229,7 @@ function Ready({ page, body }: { page: LetterPageBehavior; body: string }) {
               })}
             </FieldDescription>
           </Field>
-          {page.errorMessage && (
-            <Alert variant="destructive">
-              <AlertDescription>{page.errorMessage}</AlertDescription>
-            </Alert>
-          )}
+          <ActionError message={page.errorMessage} onRetry={page.retryAction} />
           <div className="grid grid-cols-2 gap-2">
             <Button
               type="button"
@@ -276,10 +294,7 @@ function Ready({ page, body }: { page: LetterPageBehavior; body: string }) {
               icon={SlidersHorizontalIcon}
               tone="orange"
               label={formatMessage({ id: "cvs.letter.changeTone" })}
-              detail={formatMessage({
-                id: "cvs.cost",
-                values: { count: page.requestSheet.cost },
-              })}
+              detail={creditPrice(page.requestSheet.cost).label}
               onClick={page.requestSheet.open}
               disabled={busy}
             />
@@ -298,11 +313,7 @@ function Ready({ page, body }: { page: LetterPageBehavior; body: string }) {
             />
           </TileGrid>
 
-          {page.errorMessage && (
-            <Alert variant="destructive">
-              <AlertDescription>{page.errorMessage}</AlertDescription>
-            </Alert>
-          )}
+          <ActionError message={page.errorMessage} onRetry={page.retryAction} />
 
           <AppShellActionBar>
             <div className="flex w-full gap-2 md:justify-end">
@@ -380,11 +391,7 @@ function RequestSheet({ page }: { page: LetterPageBehavior }) {
           <p className="text-sm text-muted-foreground">
             {formatMessage({ id: `cvs.letter.toneHint.${sheet.tone}` })}
           </p>
-          {page.errorMessage && (
-            <Alert variant="destructive">
-              <AlertDescription>{page.errorMessage}</AlertDescription>
-            </Alert>
-          )}
+          <ActionError message={page.errorMessage} onRetry={page.retryAction} />
           {sheet.canAfford ? (
             <Button
               pendingLabel={
@@ -397,20 +404,11 @@ function RequestSheet({ page }: { page: LetterPageBehavior }) {
               aria-describedby="letter-balance"
             >
               <MailIcon aria-hidden="true" />
-              {formatMessage({
-                id: "cvs.letter.write",
-                values: { count: sheet.cost },
-              })}
+              {formatMessage({ id: "cvs.letter.write" })}
+              <CreditPrice cost={sheet.cost} />
             </Button>
           ) : (
-            <Link
-              to={sheet.creditsHref}
-              className={buttonVariants({ size: "lg" })}
-              aria-describedby="letter-balance"
-            >
-              <CoinsIcon aria-hidden="true" />
-              {formatMessage({ id: "cvs.tailor.topUp" })}
-            </Link>
+            <TopUpAction aria-describedby="letter-balance" />
           )}
           {sheet.balance !== null && (
             <p
@@ -449,11 +447,7 @@ function VersionsSheet({ page }: { page: LetterPageBehavior }) {
           {sheet.isLoading && (
             <BlockLoader label={formatMessage({ id: "loading.versions" })} />
           )}
-          {page.errorMessage && (
-            <Alert variant="destructive">
-              <AlertDescription>{page.errorMessage}</AlertDescription>
-            </Alert>
-          )}
+          <ActionError message={page.errorMessage} onRetry={page.retryAction} />
           <ul className="flex flex-col divide-y rounded-xl border">
             {sheet.rows.map((row, index) => (
               <li

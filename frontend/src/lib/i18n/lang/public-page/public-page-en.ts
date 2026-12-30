@@ -5,8 +5,4 @@ export const publicPageEnLang: Record<keyof typeof publicPageFrLang, string> = {
   "publicPage.cv.label": "CV of {name}",
   "publicPage.cv.download": "Download PDF",
   "publicPage.photo": "Photo of {name}",
-  "publicPage.skills": "Skills",
-  "publicPage.projects": "Projects",
-  "publicPage.image": "Image {number} of {title}",
-  "publicPage.image.open": "View large: image {number} of {title}",
 };

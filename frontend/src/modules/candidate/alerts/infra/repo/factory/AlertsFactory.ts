@@ -1,4 +1,3 @@
-import { httpsUrl } from "@/modules/candidate/job-searches/models/JobSearch";
 import type { components } from "@/shared/api/openapi";
 
 import {
@@ -61,8 +60,6 @@ export const AlertsFactory = {
       title: dto.title,
       company: dto.company,
       location: dto.location,
-      url: httpsUrl(dto.url),
-      source: dto.source,
       postedOn: dto.postedOn,
       level: levelFromApi(dto.level),
       isOpened: dto.isOpened,

@@ -1,10 +1,8 @@
 /** Module CV : création du CV global, parcours guidé, import, score (UC-031 à UC-036). */
 export const cvsFrLang = {
-  "cvs.cost": "{count, plural, one {# crédit} other {# crédits}}",
   "cvs.balance": "Solde : {count, plural, one {# crédit} other {# crédits}}",
   "cvs.balanceAfter":
     "Après : {count, plural, one {# crédit} other {# crédits}}",
-  "cvs.topUp": "Recharger mes crédits",
   "cvs.chooser.resume": "Continuer mon CV",
   "cvs.chooser.guidedBody":
     "5 petites étapes. On touche des réponses, presque sans écrire.",
@@ -12,7 +10,7 @@ export const cvsFrLang = {
     "Photo du papier, PDF ou Word : nous le lisons pour vous.",
   "cvs.chooser.reassurance":
     "Vos réponses sont gardées : vous pouvez arrêter et reprendre plus tard.",
-  "cvs.sections.identity": "Identité",
+  "cvs.sections.identity": "Identité et liens",
   "cvs.sections.summary": "Résumé",
   "cvs.sections.experiences": "Expériences",
   "cvs.sections.educations": "Formations",
@@ -24,6 +22,37 @@ export const cvsFrLang = {
   "cvs.sections.extras": "Informations complémentaires",
   "cvs.extras.hint":
     "Facultatif. Ces informations n'apparaissent que sur les formats où c'est l'usage : informations personnelles en Afrique francophone, référents en Afrique anglophone.",
+  "cvs.links.title": "Liens",
+  "cvs.links.hint":
+    "LinkedIn, GitHub, GitLab, votre site... Collez l'adresse de votre page. Ils servent aussi à votre portfolio.",
+  "cvs.links.linkN": "Adresse du lien {n}",
+  "cvs.links.add": "Ajouter un lien",
+  "cvs.links.remove": "Retirer le lien {n}",
+  "cvs.links.max":
+    "Vous avez vos {count} liens. Retirez-en un pour en ajouter un autre.",
+  "cvs.links.onCv": "Montrer sur mes CV",
+  "cvs.links.invalid":
+    "Cette adresse n'est pas complète. Exemple : linkedin.com/in/votre-nom",
+  "cvs.links.duplicate": "Ce lien est déjà dans la liste.",
+  "cvs.links.toFix":
+    "Un lien est à corriger dans « Identité et liens ». Corrigez-le ou retirez-le, puis enregistrez.",
+  "cvs.links.asked":
+    "{count, plural, one {L'offre demande ce lien} other {L'offre demande ces liens}}",
+  "cvs.links.askedHint":
+    "{count, plural, one {Il manque à votre CV. L'ajouter est gratuit.} other {Ils manquent à votre CV. Les ajouter est gratuit.}}",
+  "cvs.links.addAsked": "Ajouter à ce CV",
+  "cvs.links.site.linkedin": "LinkedIn",
+  "cvs.links.site.github": "GitHub",
+  "cvs.links.site.gitlab": "GitLab",
+  "cvs.links.site.behance": "Behance",
+  "cvs.links.site.dribbble": "Dribbble",
+  "cvs.links.site.youtube": "YouTube",
+  "cvs.links.site.instagram": "Instagram",
+  "cvs.links.site.facebook": "Facebook",
+  "cvs.links.site.x": "X",
+  "cvs.links.site.tiktok": "TikTok",
+  "cvs.links.site.website": "Site web",
+  "cvs.links.site.portfolio": "Votre portfolio",
   "cvs.editor.optional": "Facultatif",
   "cvs.editor.addReferee": "Ajouter un référent",
   "cvs.editor.refereeN": "Référent {n}",
@@ -130,7 +159,8 @@ export const cvsFrLang = {
     "Solde : {balance, plural, one {# crédit} other {# crédits}}. Rendus si la génération échoue.",
   "cvs.tailor.notEnough":
     "Solde : {balance, plural, one {# crédit} other {# crédits}}. Il en faut {cost} pour ce CV.",
-  "cvs.tailor.topUp": "Recharger mes crédits",
+  "cvs.retry.notEnough":
+    "Solde : {balance, plural, one {# crédit} other {# crédits}}. Il en faut {cost} pour réessayer.",
   "cvs.tailored.generating.title": "Votre CV est en préparation",
   "cvs.tailored.generating.text":
     "Moins de 30 secondes. Vous pouvez quitter cet écran : le CV vous attendra dans Mes CV.",
@@ -185,7 +215,6 @@ export const cvsFrLang = {
   "cvs.edit.leaveTitle": "Enregistrer vos modifications ?",
   "cvs.edit.leaveText": "Vous avez modifié votre CV sans l'enregistrer.",
   "cvs.edit.leaveDiscard": "Quitter sans enregistrer",
-  "cvs.overview.saved": "CV global enregistré",
   "cvs.overview.savedOn": "Enregistré le {date}",
   "cvs.overview.delete": "Supprimer le CV",
   "cvs.overview.openLayout": "Mise en page et téléchargement",
@@ -198,7 +227,7 @@ export const cvsFrLang = {
   "cvs.overview.deleteConfirm": "Supprimer mon CV",
   "cvs.overview.deleteCancel": "Annuler",
   "cvs.import.notEnough":
-    "Votre solde ne suffit pas. Rechargez vos crédits, ou créez votre CV gratuitement.",
+    "Il faut {cost} crédits, il vous en reste {balance}. Créer votre CV en répondant à des questions est gratuit.",
   "cvs.import.title": "Montrez-nous votre CV",
   "cvs.import.body":
     "Même froissé ou écrit à la main. Vous vérifiez tout ensuite.",
@@ -210,8 +239,11 @@ export const cvsFrLang = {
   "cvs.import.problems.empty": "Ce fichier est vide.",
   "cvs.import.ready": "{size} Ko · prêt à importer",
   "cvs.import.refund": "Rendus si la lecture échoue.",
+  "cvs.import.gift.title": "Payé avec vos crédits offerts",
+  "cvs.import.gift.body":
+    "{cost} utilisés, il vous en restera {left}. Rendus si la lecture échoue.",
   "cvs.import.missing": "Prenez une photo ou choisissez un fichier.",
-  "cvs.import.start": "Lire mon CV · {cost}",
+  "cvs.import.start": "Lire mon CV",
   "cvs.job.readingTitle": "Nous lisons votre CV",
   "cvs.job.composingTitle": "Création de votre CV…",
   "cvs.job.retouchingTitle": "Retouche de votre photo…",
@@ -254,7 +286,6 @@ export const cvsFrLang = {
   "cvs.errors.TOO_MANY_REQUESTS": "Trop de demandes. Réessayez dans une heure.",
   "cvs.improve.title": "Améliorer : {subject}",
   "cvs.improve.wholeCv": "tout le CV",
-  "cvs.improve.text.closed": "",
   "cvs.improve.text.configure":
     "L'IA réécrit le texte avec vos informations, sans rien inventer.",
   "cvs.improve.text.waiting": "Cela prend en général moins d'une minute.",
@@ -271,11 +302,9 @@ export const cvsFrLang = {
     "Par exemple : mettre en avant la gestion d'équipe",
   "cvs.improve.promise":
     "Deux propositions, la seconde offerte. Votre CV ne change que si vous touchez Garder.",
-  "cvs.improve.start":
-    "Proposer · {credits, plural, one {# crédit} other {# crédits}}",
+  "cvs.improve.start": "Proposer",
   "cvs.improve.notEnough":
-    "Il faut {credits, plural, one {# crédit} other {# crédits}}. Rechargez pour continuer.",
-  "cvs.improve.topUp": "Recharger mes crédits",
+    "Il faut {credits, plural, one {# crédit} other {# crédits}} pour continuer.",
   "cvs.improve.balance":
     "Solde : {balance, plural, one {# crédit} other {# crédits}}",
   "cvs.improve.waiting": "L'IA prépare deux propositions…",
@@ -289,8 +318,7 @@ export const cvsFrLang = {
   "cvs.improve.discard": "Ne rien garder",
   "cvs.improve.fillFirst":
     "Remplissez d'abord cette section pour pouvoir l'améliorer avec l'IA.",
-  "cvs.improve.sectionButton":
-    "Améliorer avec l'IA · {credits, plural, one {# crédit} other {# crédits}}",
+  "cvs.improve.sectionButton": "Améliorer avec l'IA",
   "cvs.errors.CV_SECTION_NOT_IMPROVABLE":
     "Cette section ne peut pas être améliorée par l'IA. Modifiez-la vous-même.",
   "cvs.errors.CV_SECTION_EMPTY":
@@ -349,8 +377,7 @@ export const cvsFrLang = {
     "Sobre et réglementaire, pour un concours ou une administration.",
   "cvs.letter.toneHint.modern":
     "Direct et chaleureux, pour une start-up ou une ONG.",
-  "cvs.letter.write":
-    "Rédiger la lettre · {count, plural, one {# crédit} other {# crédits}}",
+  "cvs.letter.write": "Rédiger la lettre",
   "cvs.letter.empty.title": "Pas encore de lettre",
   "cvs.letter.empty.text":
     "La lettre reprend les faits de ce CV et l'offre visée, sans rien inventer.",
@@ -358,7 +385,6 @@ export const cvsFrLang = {
   "cvs.letter.writing.text":
     "Quelques secondes. Vous pouvez quitter l'écran, la lettre vous attendra.",
   "cvs.letter.failed.refund": "Vos crédits ont été remboursés.",
-  "cvs.letter.failed.retry": "Réessayer",
   "cvs.letter.failed.kept": "Votre CV adapté, lui, est conservé.",
   "cvs.letter.meta": "Ton : {tone}. Modifiée le {date}",
   "cvs.letter.editLabel": "Texte de la lettre",
@@ -402,6 +428,7 @@ export const cvsFrLang = {
   "cvs.push.section.projects": "Projet",
   "cvs.push.section.volunteering": "Bénévolat",
   "cvs.push.section.interests": "Centre d'intérêt",
+  "cvs.push.section.links": "Lien",
   "cvs.push.confirm":
     "{count, plural, =0 {Cochez un élément} one {Ajouter # élément} other {Ajouter # éléments}}",
   "cvs.push.skip": "Pas maintenant",

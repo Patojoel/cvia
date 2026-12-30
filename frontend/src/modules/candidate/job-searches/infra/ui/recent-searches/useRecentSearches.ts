@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { useCountryName } from "@/lib/i18n/hooks/useCountryName";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { isoDay } from "@/modules/candidate/offers/models/JobOffer";
 
@@ -12,10 +13,11 @@ import {
 } from "../../../models/JobSearch";
 import { useListMyJobSearchesQuery } from "../../api/jobSearchesApi";
 
-/** R11 : les recherches des 30 derniers jours, à rouvrir. */
+/** R10 : les recherches des 60 derniers jours, à rouvrir. */
 export function useRecentSearches() {
   // 1. Paramètres et outils
   const { formatMessage, formatRelativeTime } = useI18n();
+  const countryName = useCountryName();
 
   // 2. Lectures
   const query = useListMyJobSearchesQuery(undefined, {
@@ -47,6 +49,21 @@ export function useRecentSearches() {
       },
     });
   };
+  const title = ({ job, town, countryCode }: JobSearchSummary) =>
+    town
+      ? formatMessage({
+          id: "jobSearches.recent.title",
+          values: { job, town },
+        })
+      : formatMessage({
+          id: "jobSearches.recent.titleWide",
+          values: {
+            job,
+            place: countryCode
+              ? countryName(countryCode)
+              : formatMessage({ id: "jobSearches.place.worldwideIn" }),
+          },
+        });
   const shown = showAll ? searches : searches.slice(0, VISIBLE_COUNT);
 
   // 7. Contrat rendu à la vue
@@ -57,13 +74,13 @@ export function useRecentSearches() {
     retry: () => void query.refetch(),
     rows: shown.map((search) => ({
       id: search.id,
-      title: search.town
+      title: title(search),
+      detail: search.isRemote
         ? formatMessage({
-            id: "jobSearches.recent.title",
-            values: { job: search.job, town: search.town },
+            id: "jobSearches.recent.remote",
+            values: { detail: detail(search) },
           })
-        : search.job,
-      detail: detail(search),
+        : detail(search),
       href: candidatePaths.jobSearch(search.id),
     })),
     hiddenCount: searches.length - shown.length,

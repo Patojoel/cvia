@@ -10,7 +10,6 @@ import {
   deadlineState,
   followUpDate,
   groupApplications,
-  interviewCount,
   interviewFields,
   interviewInstant,
   stageStep,
@@ -92,9 +91,6 @@ describe("Suivi des candidatures", () => {
 
     expect(groups.interviews.map(({ id }) => id)).toEqual(["near", "far"]);
     expect(groups.others.map(({ id }) => id)).toEqual(["sent", "past"]);
-    expect(interviewCount([sent, far, past, card({ stage: "accepted" })])).toBe(
-      3,
-    );
   });
 
   it("dit sur l'accueil ce qui presse le plus", () => {

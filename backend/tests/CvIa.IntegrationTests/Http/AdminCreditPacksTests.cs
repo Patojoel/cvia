@@ -90,7 +90,7 @@ public sealed class AdminCreditPacksTests(PostgresFixture postgres) : IAsyncLife
 
         var (status, _) = await _api.Put($"{Url}/{StandardId}", Revision("Standard", 30, 3_000, position: 2, version: 0));
         Assert.Equal(HttpStatusCode.NoContent, status);
-        Assert.Equal(HttpStatusCode.NoContent, await Confirm(paymentId, 2_500));
+        Assert.Equal(HttpStatusCode.OK, await Confirm(paymentId, 2_500));
 
         Assert.Equal("confirmed", (await _api.Get($"/api/v1/me/payments/{paymentId}", Candidate)).Body.GetProperty("status").GetString());
         Assert.Equal(30, await _api.Scalar<int>($"SELECT credits FROM payments WHERE id = '{paymentId}'"));
@@ -119,7 +119,7 @@ public sealed class AdminCreditPacksTests(PostgresFixture postgres) : IAsyncLife
         Assert.Equal(HttpStatusCode.Created, (await _api.Post(url, correction, "correction-1")).Status);
         // Un second admin, ou le même avec une autre clé.
         Assert.Equal(HttpStatusCode.Conflict, (await _api.Post(url, correction, "correction-2")).Status);
-        Assert.Equal(HttpStatusCode.NoContent, await Confirm(paymentId, 2_500));
+        Assert.Equal(HttpStatusCode.OK, await Confirm(paymentId, 2_500));
         await PurchaseHandled();
 
         Assert.Equal(30, await _api.Scalar<int>($"SELECT available FROM credit_balances WHERE user_id = '{Candidate}'"));
@@ -168,7 +168,7 @@ public sealed class AdminCreditPacksTests(PostgresFixture postgres) : IAsyncLife
         var paymentId = await StartPayment(DiscoveryId);
 
         Assert.Equal(HttpStatusCode.NoContent, (await Sale(DiscoveryId, onSale: false, confirm: false, version: 0)).Status);
-        Assert.Equal(HttpStatusCode.NoContent, await Confirm(paymentId, 1_000));
+        Assert.Equal(HttpStatusCode.OK, await Confirm(paymentId, 1_000));
         var refused = await _api.Post(
             "/api/v1/me/payments", PaymentBody(DiscoveryId), idempotencyKey: "after-withdrawal", asUser: Candidate);
 

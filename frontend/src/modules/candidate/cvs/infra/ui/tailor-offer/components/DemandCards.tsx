@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { PillList } from "@/components/ui/pill";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
+import { CreditPrice } from "@/modules/candidate/credits/infra/ui/credit-price/CreditPrice";
 
 import type { OfferDemand } from "../../../../models/OfferComparison";
 import { ScoreNotice } from "../../score/components/ScoreNotice";
@@ -172,10 +173,8 @@ function FarCards({ tailor }: { tailor: TailorOfferBehavior }) {
             }
             onClick={tailor.generate}
           >
-            {formatMessage({
-              id: "tailoring.cta.without",
-              values: { cost: tailor.cost },
-            })}
+            {formatMessage({ id: "tailoring.cta.without" })}
+            <CreditPrice cost={tailor.cost} />
           </Button>
         )}
       </div>

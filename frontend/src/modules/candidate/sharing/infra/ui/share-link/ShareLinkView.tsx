@@ -8,8 +8,8 @@ import {
 } from "lucide-react";
 import { useId, type ReactNode } from "react";
 
+import { ActionError } from "@/components/feedback/ActionError";
 import { BlockLoader } from "@/components/feedback/Loaders";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { QueryError } from "@/components/ui/query-error";
 import {
@@ -106,10 +106,8 @@ function SheetBody({ share }: { share: ShareLinkBehavior }) {
       />
     </label>
   );
-  const error = share.errorMessage && (
-    <Alert variant="destructive">
-      <AlertDescription>{share.errorMessage}</AlertDescription>
-    </Alert>
+  const error = (
+    <ActionError message={share.errorMessage} onRetry={share.retryAction} />
   );
 
   if (!share.url)
@@ -142,13 +140,17 @@ function SheetBody({ share }: { share: ShareLinkBehavior }) {
         <CopyIcon aria-hidden="true" />
         {formatMessage({ id: "sharing.copy" })}
       </Button>
-      {share.copy && (
+      {share.copy === "done" && (
         <p role="status" className="text-center">
-          {formatMessage({
-            id: share.copy === "done" ? "sharing.copied" : "sharing.copyFailed",
-          })}
+          {formatMessage({ id: "sharing.copied" })}
         </p>
       )}
+      <ActionError
+        message={
+          share.copy === "failed" && formatMessage({ id: "sharing.copyFailed" })
+        }
+        onRetry={share.copyUrl}
+      />
       {share.canShare ? (
         <Button type="button" size="lg" variant="outline" onClick={share.share}>
           <Share2Icon aria-hidden="true" />

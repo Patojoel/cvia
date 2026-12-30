@@ -83,6 +83,9 @@ export const pagesFrLang = {
   "pages.credits.payment.method": "Opérateur",
   "pages.credits.payment.methods.mtn_momo": "MTN MoMo",
   "pages.credits.payment.methods.orange_money": "Orange Money",
+  "pages.credits.payment.methods.moov_money": "Moov Money",
+  "pages.credits.payment.methods.wave": "Wave",
+  "pages.credits.payment.methods.free_money": "Free Money",
   "pages.credits.payment.methods.other": "Mobile Money",
   "pages.credits.payment.payer": "Numéro qui paie",
   "pages.credits.payment.payerHint":
@@ -132,9 +135,10 @@ export const pagesFrLang = {
   "pages.profile.deleteSheet.title": "Supprimer votre compte",
   "pages.profile.deleteSheet.description":
     "Le compte est bloqué tout de suite, sans retour possible. Vos CV, lettres, crédits et paiements sont effacés sous 30 jours.",
-  "pages.profile.deleteSheet.sendCode": "Recevoir le code par SMS",
+  "pages.profile.deleteSheet.sendCode": "Recevoir le code par {channel}",
   "pages.profile.deleteSheet.sending": "Envoi…",
-  "pages.profile.deleteSheet.codeSent": "Code envoyé au {phone}.",
+  "pages.profile.deleteSheet.codeSent":
+    "Code envoyé au {phone}. Il supprime votre compte : ne le donnez à personne.",
   "pages.profile.deleteSheet.confirm": "Supprimer définitivement",
   "pages.profile.deleteSheet.deleting": "Suppression…",
   "pages.profile.deleteSheet.withGoogle": "Confirmer avec Google",

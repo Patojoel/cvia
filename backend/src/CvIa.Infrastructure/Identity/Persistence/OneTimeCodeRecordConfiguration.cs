@@ -19,6 +19,8 @@ internal sealed class OneTimeCodeRecordConfiguration : IEntityTypeConfiguration<
 
         builder.HasIndex(c => new { c.PhoneFingerprint, c.SentAt }).IsDescending(false, true).HasDatabaseName("ix_one_time_codes_phone_sent");
         builder.HasIndex(c => new { c.DeviceId, c.SentAt }).HasDatabaseName("ix_one_time_codes_device_sent");
+        // UC-111 R4 : le budget d'envoi compte les codes des dernières 24 heures, tous numéros confondus.
+        builder.HasIndex(c => c.SentAt).HasDatabaseName("ix_one_time_codes_sent");
 
         builder.HasOne(c => c.Context).WithOne().HasForeignKey<OneTimeCodeContextRecord>(c => c.OneTimeCodeId);
     }

@@ -2,6 +2,7 @@ import { api, gatewayQuery } from "@/app/store/api";
 
 import type { Application, MyApplications } from "../../models/Application";
 import type { ApplicationDraft } from "../../models/ApplicationMessage";
+import type { MyOffer } from "../../models/MyOffer";
 import type { WrittenMessage } from "../../models/WrittenMessage";
 
 export interface ApplicationDraftArg {
@@ -12,6 +13,12 @@ export interface ApplicationDraftArg {
 
 export const applicationsApi = api.injectEndpoints({
   endpoints: (build) => ({
+    listMyOffers: build.query<MyOffer[], void>({
+      queryFn: gatewayQuery(({ candidate }, _arg, signal) =>
+        candidate.applications.applicationsReadGateway.listMyOffers(signal),
+      ),
+      providesTags: [{ type: "MyOffers", id: "LIST" }],
+    }),
     listMyApplications: build.query<MyApplications, void>({
       queryFn: gatewayQuery(({ candidate }, _arg, signal) =>
         candidate.applications.applicationsReadGateway.listMyApplications(
@@ -61,6 +68,7 @@ export const applicationsApi = api.injectEndpoints({
 });
 
 export const {
+  useListMyOffersQuery,
   useListMyApplicationsQuery,
   useGetMyApplicationQuery,
   useGetApplicationDraftQuery,

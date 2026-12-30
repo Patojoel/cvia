@@ -1,7 +1,7 @@
 /** UC-100 : la page qu'un lien montre. */
 export interface PageRef {
-  kind: "cv" | "portfolio";
-  /** `null` : le CV global, ou le portfolio. */
+  kind: "cv";
+  /** `null` : le CV global. */
   tailoredCvId: string | null;
 }
 

@@ -3,7 +3,6 @@ using CvIa.Application.Cv.Queries.GetMyTailoredCv;
 using CvIa.Application.Cv.Queries.HasCvPhoto;
 using CvIa.Application.Documents.Queries.GetMyCvLayout;
 using CvIa.Application.Documents.Queries.GetMyCvStyle;
-using CvIa.Application.Portfolios.Queries.GetMyPortfolio;
 using CvIa.Application.Shared;
 using CvIa.Domain.Cv;
 using CvIa.Domain.Documents;
@@ -22,23 +21,10 @@ public sealed class GetPublicPageHandler(IPublicPageReader pages, IQueryDispatch
         var layout = await queries.Send(new GetMyCvLayoutQuery(page.UserId), cancellationToken);
         var hasPhoto = CvFormats.Apply(document, layout.Format, layout.ShowPhoto, hasPhoto: true).ShowsPhoto
             && await queries.Send(new HasCvPhotoQuery(page.UserId), cancellationToken);
-        var shown = CvPrivacy.ForPublic(document, page.ShowsPhone);
-        if (page.Kind == PublicPageKinds.Cv)
-        {
-            var style = await queries.Send(new GetMyCvStyleQuery(page.UserId), cancellationToken);
-            return new PublicPageReadModel(page.Kind, language, hasPhoto, new PublicCvReadModel(shown, layout.Template, layout.Format, style), null);
-        }
-
-        var portfolio = await queries.Send(new GetMyPortfolioQuery(page.UserId), cancellationToken);
-        if (portfolio.Projects.Count == 0)
-        {
-            throw new PublicLinkNotFound();
-        }
-
-        var intro = portfolio.Intro.Length > 0 ? portfolio.Intro : shown.Summary;
+        var style = await queries.Send(new GetMyCvStyleQuery(page.UserId), cancellationToken);
         return new PublicPageReadModel(
-            page.Kind, language, hasPhoto, null,
-            new PublicPortfolioReadModel(portfolio.Template, shown.Identity, intro, shown.Skills, portfolio.Projects));
+            PublicPageKinds.Cv, language, hasPhoto,
+            new PublicCvReadModel(CvPrivacy.ForPublic(document, page.ShowsPhone), layout.Template, layout.Format, style));
     }
 
     private async Task<(CvDocument Document, string Language)> Document(PublicPageRow page, CancellationToken cancellationToken)

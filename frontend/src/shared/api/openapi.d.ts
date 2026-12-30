@@ -1319,10 +1319,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Lister ses recherches d'offres des 30 derniers jours */
+        /** Lister ses recherches d'offres des 2 derniers mois */
         get: operations["ListMyJobSearches"];
         put?: never;
-        /** Chercher des offres proches de son CV (2 crédits, Idempotency-Key) */
+        /** Chercher 10 ou 20 offres proches de son CV, dans un pays ou à distance (5 ou 10 crédits, Idempotency-Key) */
         post: operations["RequestJobSearch"];
         delete?: never;
         options?: never;
@@ -1359,6 +1359,40 @@ export interface paths {
         /** Ajouter une offre trouvée à ses offres (gratuit) */
         post: operations["OpenFoundOffer"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/offers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lister toutes ses offres, trouvées, reçues ou données, avec l'étape de chacune (500 au plus) */
+        get: operations["ListMyOffers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/offers/{offerId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Retirer une offre de son tableau ; ni son CV ni sa candidature ne sont supprimés */
+        delete: operations["HideOffer"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1468,6 +1502,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/public/portfolios/{address}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lire le site d'un candidat, sans les informations privées ni les rubriques cachées */
+        get: operations["GetPublicPortfolio"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/portfolios/{address}/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lire la photo du site */
+        get: operations["GetPublicPortfolioPhoto"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/portfolios/{address}/images/{imageId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lire une image d'un projet du site */
+        get: operations["GetPublicPortfolioImage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/portfolio": {
         parameters: {
             query?: never;
@@ -1475,13 +1560,48 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Lire son portfolio ; vide s'il n'a rien enregistré */
+        /** Lire son portfolio et son site ; les valeurs de départ s'il n'a rien enregistré */
         get: operations["GetMyPortfolio"];
-        /** Choisir le modèle et la présentation de son portfolio (gratuit) */
+        /** Choisir l'allure et la présentation de son portfolio (gratuit) */
         put: operations["SavePortfolio"];
         post?: never;
         /** Effacer son portfolio, ses projets et leurs images */
         delete: operations["DeletePortfolio"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/portfolio/site": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Mettre son site en ligne ou changer son adresse et ses réglages (gratuit) */
+        put: operations["PublishSite"];
+        post?: never;
+        /** Retirer son site du web ; l'adresse reste au compte */
+        delete: operations["UnpublishSite"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/portfolio/addresses/{address}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Savoir si une adresse de site est libre, et en proposer une sinon */
+        get: operations["CheckSiteAddress"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1599,7 +1719,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Ouvrir le lien public d'un CV ou du portfolio, ou changer ce qu'il montre (gratuit) */
+        /** Ouvrir le lien public d'un CV, ou changer ce qu'il montre (gratuit) */
         put: operations["SavePublicLink"];
         post?: never;
         /** Fermer un lien public : la page ne répond plus, l'adresse ne servira plus */
@@ -1616,7 +1736,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Lire la page publique d'un CV ou d'un portfolio, sans les informations privées */
+        /** Lire la page publique d'un CV, sans les informations privées */
         get: operations["GetPublicPage"];
         put?: never;
         post?: never;
@@ -1635,23 +1755,6 @@ export interface paths {
         };
         /** Lire la photo de la page publique */
         get: operations["GetPublicPhoto"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/public/{token}/images/{imageId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Lire une image d'un projet du portfolio public */
-        get: operations["GetPublicImage"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2091,7 +2194,7 @@ export interface components {
         };
         /** @description Choisir la version utilisée d'une famille de consignes (UC-084). */
         ActivatePromptVersionRequest: {
-            /** @description Une version livrée, ex. `cv-assistant/v8`. */
+            /** @description Une version livrée, ex. `cv-assistant/v9`. */
             activeVersion: string;
             /**
              * Format: int32
@@ -2259,7 +2362,7 @@ export interface components {
         };
         /** @description Un moyen de paiement vu par l'admin. */
         AdminPaymentMethodReadModel: {
-            /** @description Code (`mtn_momo`, `orange_money`). */
+            /** @description Code : mtn_momo, orange_money, moov_money, wave ou free_money. */
             method: string;
             /** @description Fournisseur qui l'encaisse. */
             provider: string;
@@ -2785,6 +2888,8 @@ export interface components {
             interests: string[];
             /** @description UC-045 : les référents (« Referees »), affichés par le format Afrique anglophone. */
             referees?: components["schemas"]["CvReferee"][];
+            /** @description UC-108 : les liens professionnels (LinkedIn, GitHub…). */
+            links?: components["schemas"]["CvLink"][];
         };
         /** @description UC-031 : le brouillon du parcours ; vide (UpdatedAt nul) s'il n'a pas commencé. */
         CvDraftReadModel: {
@@ -2868,6 +2973,12 @@ export interface components {
             suggestedFormat: string;
             /** @description Vrai si le candidat a déjà enregistré un choix. */
             isSaved: boolean;
+        };
+        /** @description Un lien professionnel. OnCv : montré sur les CV (allumé au départ, UC-108 R3). */
+        CvLink: {
+            url: string;
+            /** @default true */
+            onCv: boolean;
         };
         /** @description UC-040, UC-046 : l'état de la photo, sans l'image (lue par `GET /me/cv/photo/{variant}`). */
         CvPhotoReadModel: {
@@ -3082,6 +3193,8 @@ export interface components {
             company: string;
             /** @description Le lieu, ou vide. */
             location: string;
+            /** @description Vrai si le poste se fait à distance ; faux aussi quand l'annonce n'en dit rien. */
+            isRemote: boolean;
             /** @description Le début de l'annonce. */
             excerpt: string;
             /** @description R9 : l'annonce est trop courte pour adapter un CV ; il faut coller le texte complet. */
@@ -3214,19 +3327,23 @@ export interface components {
         JobSearchOptionsReadModel: {
             /** @description Faux sans fournisseur ou quand le budget du mois est atteint : la recherche ne se propose pas. */
             isOpen: boolean;
-            /**
-             * Format: int32
-             * @description Le prix d'une recherche.
-             */
-            credits: number;
+            /** @description UC-112 R1 : combien d'offres on peut demander, et pour combien de crédits. */
+            prices: components["schemas"]["JobSearchPrice"][];
             /** @description Faux si le candidat n'a pas encore de CV (R2). */
             hasCv: boolean;
-            /** @description Le pays du compte, où l'on cherche. */
+            /** @description Le pays du compte, proposé d'abord. */
             countryCode: string;
             /** @description Les métiers du CV, le plus utile d'abord. */
             jobs: string[];
-            /** @description La ville du CV, puis les villes du pays. */
+            /** @description La ville du CV, puis les villes du pays du compte. */
             towns: string[];
+        };
+        /** @description UC-112 R1 : Offers offres demandées, Credits crédits réservés. */
+        JobSearchPrice: {
+            /** Format: int32 */
+            offers: number;
+            /** Format: int32 */
+            credits: number;
         };
         /** @description Une recherche d'offres. */
         JobSearchReadModel: {
@@ -3239,8 +3356,20 @@ export interface components {
             job: string;
             /** @description La ville, ou vide pour tout le pays. */
             town: string;
-            /** @description Le pays cherché (ex. CM). */
+            /** @description Le pays cherché (ex. CM), ou vide pour partout dans le monde. */
             countryCode: string;
+            /** @description Vrai si seules des offres à distance ont été cherchées. */
+            isRemote: boolean;
+            /**
+             * Format: date
+             * @description Le début de la période choisie, ou `null` pour les 30 derniers jours.
+             */
+            from: null | string;
+            /**
+             * Format: date
+             * @description La fin de la période choisie, ou `null`.
+             */
+            to: null | string;
             /**
              * Format: uuid
              * @description Le CV adapté de départ, ou `null` pour le CV global.
@@ -3255,6 +3384,21 @@ export interface components {
              * @description Quand la recherche a été demandée.
              */
             requestedAt: string;
+            /**
+             * Format: int32
+             * @description Combien d'offres ont été demandées.
+             */
+            requestedOffers: number;
+            /**
+             * Format: int32
+             * @description UC-112 R2 : les crédits pris pour les offres trouvées ; ceux réservés tant que la recherche n'est pas prête.
+             */
+            price: number;
+            /**
+             * Format: int32
+             * @description UC-112 R2 : les crédits rendus, faute d'avoir trouvé toutes les offres demandées.
+             */
+            refundedCredits: number;
             /** @description Les offres, de la plus proche à la plus éloignée ; vide tant que la recherche n'est pas prête. */
             offers: components["schemas"]["FoundOfferReadModel"][];
         };
@@ -3269,6 +3413,10 @@ export interface components {
             job: string;
             /** @description La ville, ou vide pour tout le pays. */
             town: string;
+            /** @description Le pays cherché, ou vide pour partout dans le monde. */
+            countryCode: string;
+            /** @description Vrai si seules des offres à distance ont été cherchées. */
+            isRemote: boolean;
             /** @description searching, ready ou failed. */
             status: string;
             /** @description Si failed, pourquoi. */
@@ -3320,6 +3468,69 @@ export interface components {
             offered: number;
             /** @description Les 50 derniers mouvements. */
             entries: components["schemas"]["CreditEntryReadModel"][];
+            /**
+             * Format: int32
+             * @description Les crédits de bienvenue que ce compte recevra en vérifiant un numéro jamais crédité (R12) ; 0 s'il a déjà un numéro.
+             */
+            pendingWelcomeBonus: number;
+        };
+        /** @description Une offre du tableau « Mes offres ». */
+        MyOfferReadModel: {
+            /**
+             * Format: uuid
+             * @description L'id de l'offre, le même avant et après son ouverture.
+             */
+            id: string;
+            /** @description search (trouvée par une recherche), alert (reçue d'une alerte) ou own (donnée par le candidat). */
+            origin: string;
+            /**
+             * Format: uuid
+             * @description La recherche qui l'a trouvée, ou `null`.
+             */
+            searchId: null | string;
+            /** @description Vrai si sa fiche est lue : on peut adapter un CV et postuler sans l'ouvrir d'abord. */
+            isOpened: boolean;
+            /** @description Le poste. */
+            title: string;
+            /** @description L'employeur, ou vide. */
+            company: string;
+            /** @description Le lieu, ou vide. */
+            location: string;
+            /** @description Le pays où elle a été cherchée, ou vide si on ne le sait pas. */
+            countryCode: string;
+            /** @description Vrai si le poste se fait à distance. */
+            isRemote: boolean;
+            /**
+             * Format: date
+             * @description Sa date de parution, ou `null`.
+             */
+            postedOn: null | string;
+            /**
+             * Format: date
+             * @description La date limite pour postuler, ou `null`.
+             */
+            deadline: null | string;
+            /**
+             * Format: date-time
+             * @description Quand elle est arrivée dans le tableau.
+             */
+            addedAt: string;
+            /** @description L'adresse de l'annonce, ou vide. */
+            url: string;
+            /** @description Le site de l'annonce, ou vide. */
+            source: string;
+            /** @description very_close, close, far, ou `null` si elle n'a pas été comparée au CV. */
+            level: null | string;
+            /** @description Pourquoi, en une phrase, ou vide. */
+            reason: string;
+            /** @description new, to_send, sent ou answered. */
+            step: string;
+            /**
+             * Format: uuid
+             * @description Le CV adapté prêt à partir, ou `null`.
+             */
+            tailoredCvId: null | string;
+            application: null | components["schemas"]["OfferApplicationReadModel"];
         };
         /** @description UC-105 : le code du compte et ce qu'il a apporté. */
         MyReferralReadModel: {
@@ -3381,6 +3592,28 @@ export interface components {
             level: string;
             place?: null | string;
             statement?: null | string;
+        };
+        /** @description Où en est la candidature d'une offre. */
+        OfferApplicationReadModel: {
+            /**
+             * Format: uuid
+             * @description L'id de la candidature.
+             */
+            id: string;
+            /** @description sent, interview, refused ou accepted. */
+            stage: string;
+            /**
+             * Format: date-time
+             * @description La date de l'entretien, s'il est noté.
+             */
+            interviewAt: null | string;
+            /**
+             * Format: date-time
+             * @description Le dernier envoi, relance comprise.
+             */
+            lastSentAt: string;
+            /** @description Vrai après 7 jours sans réponse. */
+            isFollowUpDue: boolean;
         };
         /**
          * @description UC-068 : string OfferComparisonReadModel.Status vaut `none`, `comparing`, `ready`, `outdated` (l'offre ou le CV a changé) ou `failed`.
@@ -3465,7 +3698,7 @@ export interface components {
         };
         /** @description Les moyens de paiement ouverts dans le pays du compte, dans l'ordre d'affichage. */
         PaymentMethodsReadModel: {
-            /** @description Codes : mtn_momo, orange_money. Liste vide si rien n'est ouvert. */
+            /** @description Codes : mtn_momo, orange_money, moov_money, wave ou free_money. Liste vide si rien n'est ouvert. */
             methods: string[];
         };
         /** @description Un paiement du compte, avec son statut déduit (UC-023). */
@@ -3502,22 +3735,39 @@ export interface components {
              */
             expiresAt: string;
         };
-        /** @description Un projet ; IReadOnlyList&lt;Guid&gt; PortfolioProjectReadModel.ImageIds : ses images, à lire une par une. */
+        /** @description Un projet ; IReadOnlyList&lt;ProjectImageReadModel&gt; PortfolioProjectReadModel.Images : à lire une par une. */
         PortfolioProjectReadModel: {
             /** Format: uuid */
             id: string;
             title: string;
             role: string;
+            year: string;
+            place: string;
             description: string;
             links: string[];
-            imageIds: string[];
+            images: components["schemas"]["ProjectImageReadModel"][];
         };
-        /** @description UC-101 : le portfolio du compte ; vide, avec le modèle général, s'il n'a rien enregistré (bool PortfolioReadModel.IsSaved faux). */
+        /**
+         * @description UC-101, UC-109 : le portfolio du compte. bool PortfolioReadModel.IsSaved : l'apparence a déjà été enregistrée. PortfolioSiteReadModel? PortfolioReadModel.Site : `null` tant
+         *     qu'aucune adresse n'a été prise. string PortfolioReadModel.SuggestedAddress : d'après le nom du CV global, vide s'il n'y en a pas d'exploitable.
+         */
         PortfolioReadModel: {
             template: string;
+            palette: string;
+            hiddenSections: string[];
+            headline: string;
             intro: string;
             projects: components["schemas"]["PortfolioProjectReadModel"][];
+            site: null | components["schemas"]["PortfolioSiteReadModel"];
+            suggestedAddress: string;
             isSaved: boolean;
+        };
+        /** @description UC-110 : l'adresse gardée par le compte et les réglages du site. */
+        PortfolioSiteReadModel: {
+            address: string;
+            isOnline: boolean;
+            showsPhone: boolean;
+            isListed: boolean;
         };
         ProblemDetails: {
             type?: null | string;
@@ -3534,6 +3784,15 @@ export interface components {
             status: string;
             errorCode: null | string;
             text: null | string;
+        };
+        /** @description UC-118 R4 : une image et sa taille en pixels, pour lui réserver sa place dans la page. */
+        ProjectImageReadModel: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            width: number;
+            /** Format: int32 */
+            height: number;
         };
         /** @description Une famille de consignes. */
         PromptRow: {
@@ -3555,7 +3814,7 @@ export interface components {
         };
         /** @description Une version livrée et ses appels des 30 derniers jours. */
         PromptVersionRow: {
-            /** @description Ex. `cv-assistant/v8`. */
+            /** @description Ex. `cv-assistant/v9`. */
             name: string;
             /**
              * Format: int32
@@ -3591,7 +3850,7 @@ export interface components {
             style: components["schemas"]["CvStyleReadModel"];
         };
         /**
-         * @description UC-100 : un lien ouvert. string PublicLinkReadModel.Kind : `cv` ou `portfolio` ; Guid? PublicLinkReadModel.TailoredCvId et string? PublicLinkReadModel.Title : le CV
+         * @description UC-100 : un lien ouvert. string PublicLinkReadModel.Kind : `cv` ; Guid? PublicLinkReadModel.TailoredCvId et string? PublicLinkReadModel.Title : le CV
          *     adapté montré, sinon `null`. Le front compose l'adresse avec string PublicLinkReadModel.Token.
          */
         PublicLinkReadModel: {
@@ -3606,24 +3865,45 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
         };
-        /**
-         * @description UC-100 : ce que voit un visiteur, sans compte. string PublicPageReadModel.Kind : `cv` (avec PublicCvReadModel? PublicPageReadModel.Cv) ou `portfolio` (avec
-         *     PublicPortfolioReadModel? PublicPageReadModel.Portfolio). Aucun identifiant du candidat n'y figure.
-         */
+        /** @description UC-100 : ce que voit un visiteur, sans compte. string PublicPageReadModel.Kind : `cv`. Aucun identifiant du candidat n'y figure. */
         PublicPageReadModel: {
             kind: string;
             language: string;
             hasPhoto: boolean;
-            cv: null | components["schemas"]["PublicCvReadModel"];
-            portfolio: null | components["schemas"]["PublicPortfolioReadModel"];
+            cv: components["schemas"]["PublicCvReadModel"];
         };
-        /** @description Le portfolio : l'identité et les compétences viennent du CV global, les projets du portfolio. */
+        /**
+         * @description UC-109, UC-110 : ce que voit un visiteur, sans compte. Aucun identifiant du candidat n'y figure ; une rubrique cachée est vide ;
+         *     bool PublicPortfolioReadModel.IsListed faux demande aux moteurs de recherche de ne pas montrer la page.
+         */
         PublicPortfolioReadModel: {
+            language: string;
+            hasPhoto: boolean;
+            isListed: boolean;
             template: string;
-            identity: components["schemas"]["CvIdentity"];
+            palette: string;
+            identity: components["schemas"]["SiteIdentity"];
+            headline: string;
             intro: string;
             skills: string[];
+            experiences: components["schemas"]["SiteExperience"][];
+            educations: components["schemas"]["SiteEducation"][];
+            links: components["schemas"]["SiteLink"][];
             projects: components["schemas"]["PortfolioProjectReadModel"][];
+        };
+        /**
+         * @description UC-110 : l'adresse déjà convertie (3 à 40 lettres sans accent, chiffres ou tirets), le téléphone montré ou non, le site proposé ou non
+         *     aux moteurs de recherche.
+         */
+        PublishSiteRequest: {
+            address: string;
+            showsPhone: boolean;
+            isListed: boolean;
+        };
+        /** @description UC-110 : le site mis en ligne, à l'adresse string PublishSiteResponse.Address. */
+        PublishSiteResponse: {
+            address: string;
+            isOnline: boolean;
         };
         ReadOnlyMemoryOfbyte: string;
         /** @description UC-091 : l'étape notée. DateTimeOffset? RecordApplicationStepRequest.OccursAt : la date de l'entretien, seulement pour `interview`. */
@@ -3738,14 +4018,33 @@ export interface components {
             /** Format: uuid */
             jobId: null | string;
         };
-        /** @description UC-096 : chercher des offres pour 2 crédits. L'id vient du front (UUID v7). */
+        /** @description UC-096, UC-112 : chercher des offres. L'id vient du front (UUID v7). */
         RequestJobSearchRequest: {
             /** Format: uuid */
             id: string;
             /** @description Le métier à chercher, choisi dans le CV ou écrit par le candidat. */
             job: string;
-            /** @description La ville, ou vide pour tout le pays du compte. */
+            /** @description Le pays où chercher (ex. CM), ou vide pour partout dans le monde, à distance seulement. */
+            countryCode: string;
+            /** @description La ville, ou vide pour tout le pays. */
             town: string;
+            /**
+             * Format: int32
+             * @description Combien d'offres : une quantité de `prices` (GET /me/job-searches/options). On ne paie que celles qui sont trouvées.
+             */
+            offers: number;
+            /** @description Vrai pour ne chercher que des offres à distance. */
+            isRemote?: boolean;
+            /**
+             * Format: date
+             * @description Le premier jour de parution voulu, 60 jours en arrière au plus. Sans `from` ni `to` : les 30 derniers jours.
+             */
+            from?: null | string;
+            /**
+             * Format: date
+             * @description Le dernier jour de parution voulu, compris.
+             */
+            to?: null | string;
             /** @description fr ou en : la langue de la recherche et des raisons. */
             language: string;
             /**
@@ -4040,10 +4339,13 @@ export interface components {
             contractType: string;
             minLevel: string;
         };
-        /** @description UC-101 : un projet. Seul le titre est obligatoire. */
+        /** @description UC-101, UC-109 : un projet. Seul le titre est obligatoire. */
         SavePortfolioProjectRequest: {
             title: string;
             role: string;
+            year: string;
+            /** @description Le lieu ou le client. */
+            place: string;
             description: string;
             links: string[];
         };
@@ -4051,16 +4353,22 @@ export interface components {
             /** Format: uuid */
             id: string;
         };
-        /** @description UC-101 : le modèle (developer, designer, communication, architecture, photo_video, general) et la présentation, vide permise. */
+        /**
+         * @description UC-109, UC-118 : le modèle (kiosque, mosaique, defile, sommaire, studio, fil), la couleur (soleil, lagune, hibiscus, craie, nuit, foret),
+         *     les rubriques cachées (about, path, skills, links), la phrase d'accueil et la présentation, vides permises.
+         */
         SavePortfolioRequest: {
             template: string;
+            palette: string;
+            hiddenSections: string[];
+            headline: string;
             intro: string;
         };
         SavePortfolioResponse: {
             /** Format: int32 */
             projectCount: number;
         };
-        /** @description UC-100 : la page à rendre publique. Sans Guid? SavePublicLinkRequest.TailoredCvId : le CV global, ou le portfolio. */
+        /** @description UC-100 : la page à rendre publique. Sans Guid? SavePublicLinkRequest.TailoredCvId : le CV global. */
         SavePublicLinkRequest: {
             kind: string;
             /** Format: uuid */
@@ -4207,6 +4515,42 @@ export interface components {
             /** @description Code de parrainage (lettres et chiffres, 32 au plus). Pris en compte à la création du compte seulement. */
             referralCode?: null | string;
         };
+        /**
+         * @description UC-110 R3 : string SiteAddressReadModel.Address telle que demandée ; string SiteAddressReadModel.Suggestion : elle-même si elle est libre, sinon la suivante libre
+         *     (vide si rien d'exploitable).
+         */
+        SiteAddressReadModel: {
+            address: string;
+            isFree: boolean;
+            suggestion: string;
+        };
+        SiteEducation: {
+            degree: string;
+            school: string;
+            city: string;
+            year: string;
+        };
+        /** @description Un poste, sans ses missions. */
+        SiteExperience: {
+            title: string;
+            company: string;
+            city: string;
+            start: string;
+            end: string;
+        };
+        /** @description Le nom, le métier, la ville et le contact. Phone est vide tant que le candidat ne le montre pas. */
+        SiteIdentity: {
+            fullName: string;
+            headline: string;
+            city: string;
+            phone: string;
+            email: string;
+        };
+        /** @description Un lien ; Site : le code de string CvLinkSites.Of(string url). */
+        SiteLink: {
+            url: string;
+            site: string;
+        };
         /** @description La tâche de lecture ; son id est aussi celui de l'import lu. */
         StartCvImportResponse: {
             /** Format: uuid */
@@ -4232,7 +4576,7 @@ export interface components {
              * @description Le prix du pack, tel qu'affiché, dans la plus petite unité de la devise.
              */
             priceMinor: number;
-            /** @description Moyen de paiement : mtn_momo ou orange_money. */
+            /** @description Moyen de paiement : mtn_momo, orange_money, moov_money, wave ou free_money. */
             method: string;
             /** @description Le numéro qui paie, sans indicatif (ex. 699887766). Prérempli avec celui du compte, modifiable. */
             payerNationalNumber: string;
@@ -4358,7 +4702,7 @@ export interface components {
             errorCode: null | string;
             /**
              * Format: int32
-             * @description Crédits réservés, ou null pour une tâche gratuite.
+             * @description Crédits réservés, moins ceux déjà rendus si la tâche est débitée : le plus qu'on puisse rendre. Null pour une tâche gratuite.
              */
             reservedCredits: null | number;
             /** @description debited, refunded, ou null tant que la réservation est ouverte. */
@@ -4464,6 +4808,8 @@ export interface components {
             changes?: null | components["schemas"]["TailoringChange"][];
             /** @default false */
             isTranslation: boolean;
+            /** @description UC-108 R6 : les sites que l'offre demande et qu'aucun lien du CV ne porte (`github`, `portfolio`…). */
+            askedLinks?: string[];
         };
         /**
          * @description UC-094 : le score d'un CV adapté et celui du CV global sur la même grille. string TailoredCvScoreReadModel.Status : `none`, `computing`, `ready`,
@@ -9330,6 +9676,15 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
         };
     };
     GetJobSearchOptions: {
@@ -9554,6 +9909,55 @@ export interface operations {
             };
             /** @description Too Many Requests */
             429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ListMyOffers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyOfferReadModel"][];
+                };
+            };
+        };
+    };
+    HideOffer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                offerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -9938,6 +10342,129 @@ export interface operations {
             };
         };
     };
+    GetPublicPortfolio: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                address: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicPortfolioReadModel"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetPublicPortfolioPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                address: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": components["schemas"]["FileContentHttpResult"];
+                    "image/png": components["schemas"]["FileContentHttpResult"];
+                    "image/webp": components["schemas"]["FileContentHttpResult"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetPublicPortfolioImage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                address: string;
+                imageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/webp": components["schemas"]["FileContentHttpResult"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     GetMyPortfolio: {
         parameters: {
             query?: never;
@@ -10043,6 +10570,133 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    PublishSite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublishSiteRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublishSiteResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    UnpublishSite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    CheckSiteAddress: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                address: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteAddressReadModel"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
         };
     };
     SavePortfolioProject: {
@@ -10127,6 +10781,15 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -10227,6 +10890,15 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
         };
     };
     GetMyPortfolioImage: {
@@ -10251,6 +10923,15 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -10532,47 +11213,6 @@ export interface operations {
                 content: {
                     "image/jpeg": components["schemas"]["FileContentHttpResult"];
                     "image/png": components["schemas"]["FileContentHttpResult"];
-                    "image/webp": components["schemas"]["FileContentHttpResult"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ProblemDetails"];
-                };
-            };
-        };
-    };
-    GetPublicImage: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                token: string;
-                imageId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
                     "image/webp": components["schemas"]["FileContentHttpResult"];
                 };
             };

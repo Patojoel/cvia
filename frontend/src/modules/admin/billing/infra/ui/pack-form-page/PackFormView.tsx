@@ -3,7 +3,6 @@ import { useParams } from "react-router-dom";
 
 import { AppShellActionBar } from "@/components/app-shell";
 import { PageLoader } from "@/components/feedback/Loaders";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
   Field,
@@ -61,14 +60,7 @@ function PackForm() {
 
       <Preview form={form} />
 
-      {form.saved && (
-        <Alert role="status">
-          <AlertDescription>
-            {formatMessage({ id: "admin.saved" })}
-          </AlertDescription>
-        </Alert>
-      )}
-      <WriteError error={form.saveError} />
+      <WriteError error={form.saveError} onRetry={form.retrySave} />
 
       {form.isNew ? (
         <p className="px-1 text-[0.8125rem] text-muted-foreground">
@@ -108,7 +100,9 @@ function PackForm() {
         }
         onConfirm={form.confirmWithdrawal}
         onCancel={form.cancelWithdrawal}
-      />
+      >
+        <WriteError error={form.saleError} onRetry={form.retrySale} />
+      </ConfirmSheet>
     </form>
   );
 }
@@ -231,7 +225,7 @@ function Availability({ form }: { form: PackFormBehavior }) {
           aria-describedby="pack-featured-help"
         />
       </label>
-      <WriteError error={form.featureError} />
+      <WriteError error={form.featureError} onRetry={form.toggleFeatured} />
 
       <p className="text-[0.8125rem] text-muted-foreground">
         {formatMessage({ id: "admin.pack.priceNotice" })}
@@ -252,7 +246,9 @@ function Availability({ form }: { form: PackFormBehavior }) {
           id: form.pack.isOnSale ? "admin.pack.withdraw" : "admin.pack.sell",
         })}
       </Button>
-      <WriteError error={form.saleError} />
+      {!form.confirmingWithdrawal && (
+        <WriteError error={form.saleError} onRetry={form.retrySale} />
+      )}
     </div>
   );
 }

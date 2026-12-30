@@ -12,27 +12,13 @@ export const applicationsFrLang = {
   "applications.channel.whatsapp": "WhatsApp",
   "applications.channel.site": "Leur site",
 
-  "applications.list.sentThisMonth":
-    "{count, plural, one {envoyée ce mois-ci} other {envoyées ce mois-ci}}",
-  "applications.list.interviews":
-    "{count, plural, one {# entretien décroché} other {# entretiens décrochés}}",
   "applications.list.interviewAt": "Entretien à {time}",
-  "applications.list.toSend": "À envoyer",
-  "applications.list.sent": "Envoyées",
-  "applications.list.cvReady": "CV adapté prêt",
   "applications.list.deadlineToday": "Dernier jour pour postuler",
   "applications.list.deadlineSoon":
     "{days, plural, one {Plus qu'un jour pour postuler} other {Plus que # jours pour postuler}}",
   "applications.list.deadlinePassed": "Date limite passée",
   "applications.list.deadlineOn": "Avant le {date}",
-  "applications.list.send": "Envoyer",
   "applications.list.followUp": "Relancer",
-  "applications.list.noAnswer":
-    "{days, plural, one {Sans réponse depuis # jour} other {Sans réponse depuis # jours}}",
-  "applications.list.emptyTitle": "Aucune candidature envoyée",
-  "applications.list.emptyText":
-    "Ajoutez une offre : vous l'envoyez d'ici, et vous suivez les réponses au même endroit.",
-  "applications.list.emptyAction": "Ajouter une offre",
 
   "applications.link.apply": "Postuler",
   "applications.link.applyTitle": "Postuler à cette offre",
@@ -53,14 +39,12 @@ export const applicationsFrLang = {
   "applications.choice.continue": "Continuer avec ce CV",
   "applications.choice.adapt": "Adapter mon CV",
   "applications.choice.follow": "Suivre la préparation",
-  "applications.choice.topUp": "Recharger mes crédits",
   "applications.choice.notEnough":
     "Il vous reste {balance, plural, one {# crédit} other {# crédits}}, il en faut {cost}.",
   "applications.choice.noCv":
     "Il vous faut d'abord un CV. Il est gratuit, et nous revenons à cette offre.",
   "applications.choice.createCv": "Créer mon CV",
 
-  "applications.compose.title": "Relisez, puis envoyez",
   "applications.compose.followUpTitle": "Relisez votre relance",
   "applications.compose.by": "Envoyer par",
   "applications.compose.to": "À",
@@ -81,7 +65,7 @@ export const applicationsFrLang = {
   "applications.compose.consent":
     "Rien ne part d'ici : c'est vous qui envoyez.",
   "applications.compose.openEmail": "Ouvrir mon e-mail",
-  "applications.compose.openOffer": "Chercher dans l'annonce",
+  "applications.compose.openOffer": "Voir l'annonce",
   "applications.compose.openGmail": "Rien ne s'est ouvert ? Écrire dans Gmail",
   "applications.compose.preparedEmail":
     "{files, plural, one {Votre CV est téléchargé : joignez-le à l'e-mail.} other {Votre CV et votre lettre sont téléchargés : joignez-les à l'e-mail.}} Une fois l'e-mail envoyé, revenez toucher « C'est envoyé ».",
@@ -101,7 +85,7 @@ export const applicationsFrLang = {
   "applications.sent.by": "Par",
   "applications.sent.followUp":
     "Sans réponse, nous vous préparons une relance.",
-  "applications.sent.seeAll": "Voir mes candidatures",
+  "applications.sent.seeAll": "Voir mes offres",
   "applications.sent.next": "Offre suivante",
 
   "applications.detail.where": "Où en êtes-vous ?",
@@ -125,7 +109,6 @@ export const applicationsFrLang = {
     "Un nom, un numéro, ce qu'on vous a dit au téléphone",
   "applications.detail.noteHint": "Vous seul la voyez.",
   "applications.detail.saveNote": "Enregistrer",
-  "applications.detail.noteSaved": "Note enregistrée",
   "applications.detail.messages": "Ce que vous avez envoyé",
   "applications.detail.first": "Candidature",
   "applications.detail.followUpNumber": "Relance {number}",
@@ -139,8 +122,7 @@ export const applicationsFrLang = {
   "applications.detail.deleteConfirm": "Supprimer",
   "applications.detail.deleteCancel": "Garder",
   "applications.interview.title": "Quand est l'entretien ?",
-  "applications.interview.text":
-    "La date reste en haut de vos candidatures jusqu'au jour prévu.",
+  "applications.interview.text": "La date s'affiche dans Mes offres.",
   "applications.interview.day": "Jour",
   "applications.interview.time": "Heure",
   "applications.interview.save": "Noter l'entretien",
@@ -157,7 +139,7 @@ export const applicationsFrLang = {
   "applications.errors.APPLICATION_NOT_FOUND":
     "Cette candidature n'existe plus. Revenez à la liste.",
   "applications.errors.APPLICATION_ALREADY_EXISTS":
-    "Vous avez déjà postulé à cette offre. Ouvrez-la dans vos candidatures pour relancer.",
+    "Vous avez déjà postulé à cette offre. Ouvrez-la dans Mes offres pour relancer.",
   "applications.errors.APPLICATION_RECIPIENT_INVALID":
     "Ce destinataire n'est pas valable. Corrigez-le, puis réessayez.",
   "applications.errors.APPLICATION_MESSAGE_INVALID":
@@ -200,4 +182,136 @@ export const applicationsFrLang = {
     "Votre solde ne suffit pas. Rechargez vos crédits, puis réessayez.",
   "applications.errors.AI_TOO_MANY_REJECTIONS":
     "Trop de demandes refusées aujourd'hui. Aucun crédit n'a été pris. Réessayez demain.",
+  "applications.apply.steps": "Étapes pour postuler",
+  "applications.apply.step.cv": "CV",
+  "applications.apply.step.letter": "Lettre",
+  "applications.apply.step.message": "Message",
+  "applications.apply.step.send": "Envoi",
+  "applications.apply.back": "Retour",
+  "applications.apply.cv.title": "Relisez votre CV",
+  "applications.apply.cv.tailored": "Il est déjà adapté à cette offre.",
+  "applications.apply.cv.global": "C'est votre CV global, tel qu'il est.",
+  "applications.apply.cv.preview": "Votre CV",
+  "applications.apply.cv.confirm": "Mon CV est bon",
+  "applications.apply.cv.correct": "Corriger mon CV",
+  "applications.apply.letter.title": "Relisez votre lettre",
+  "applications.apply.letter.hint": "Elle parle de cette offre et de vous.",
+  "applications.apply.letter.confirm": "Ma lettre est bonne",
+  "applications.apply.letter.correct": "Corriger",
+  "applications.apply.letter.skip": "Ne pas la joindre",
+  "applications.apply.letter.noneTitle": "Votre lettre",
+  "applications.apply.letter.none": "Elle n'est pas obligatoire.",
+  "applications.apply.letter.writeHint":
+    "Une lettre dit pourquoi ce poste vous convient. Après l'écriture, touchez Reprendre ma candidature.",
+  "applications.apply.letter.globalCv":
+    "Pour avoir une lettre, adaptez d'abord votre CV à cette offre.",
+  "applications.apply.letter.failed":
+    "La lettre n'a pas pu être écrite. Vos crédits sont rendus.",
+  "applications.apply.letter.write": "Écrire ma lettre",
+  "applications.apply.letter.without": "Continuer sans lettre",
+  "applications.apply.message.title": "Voici quoi écrire",
+  "applications.apply.message.hint": "Le message est prêt. Relisez-le.",
+  "applications.apply.message.by.email": "Par e-mail",
+  "applications.apply.message.by.whatsapp": "Par WhatsApp",
+  "applications.apply.message.noPhone":
+    "Vous choisirez le contact dans WhatsApp.",
+  "applications.apply.message.confirm": "Mon message est bon",
+  "applications.apply.message.correct": "Corriger le message",
+  "applications.apply.message.incomplete":
+    "Complétez le message pour continuer.",
+  "applications.apply.send.title": "Tout est prêt",
+  "applications.apply.send.hint": "Faites ces 3 gestes, dans cet ordre.",
+  "applications.apply.send.recipient": "Destinataire : {recipient}",
+  "applications.apply.send.contactLater":
+    "Vous choisirez le contact dans WhatsApp.",
+  "applications.apply.send.done": "Fait",
+  "applications.apply.send.download.title": "Téléchargez vos fichiers",
+  "applications.apply.send.download.action": "Télécharger",
+  "applications.apply.send.download.again": "Télécharger à nouveau",
+  "applications.apply.send.open.email": "Ouvrez votre e-mail",
+  "applications.apply.send.open.whatsapp": "Ouvrez WhatsApp",
+  "applications.apply.send.open.hint": "Votre message y est déjà écrit.",
+  "applications.apply.send.open.action": "Ouvrir",
+  "applications.apply.send.open.again": "Ouvrir à nouveau",
+  "applications.apply.send.open.gmail": "Ouvrir dans Gmail",
+  "applications.apply.send.join.title": "Joignez les fichiers, puis envoyez",
+  "applications.apply.send.join.email":
+    "Touchez le trombone, puis choisissez vos fichiers.",
+  "applications.apply.send.join.whatsapp":
+    "Touchez le trombone, puis Document, et choisissez vos fichiers.",
+  "applications.apply.send.join.shared":
+    "Vos fichiers sont déjà joints. Choisissez le contact, puis envoyez.",
+  "applications.apply.resume": "Reprendre ma candidature",
+  "myOffers.newSearch": "Nouvelle recherche",
+  "myOffers.filters.step": "Étapes",
+  "myOffers.step.all": "Toutes {count}",
+  "myOffers.step.new": "Nouvelles {count}",
+  "myOffers.step.to_send": "À envoyer {count}",
+  "myOffers.step.sent": "Envoyées {count}",
+  "myOffers.step.answered": "Réponses {count}",
+  "myOffers.count":
+    "{count, plural, =0 {Aucune offre} one {# offre} other {# offres}}",
+  "myOffers.filters.open": "Filtrer",
+  "myOffers.filters.openActive": "Filtrer ({count})",
+  "myOffers.filters.clear": "Tout effacer",
+  "myOffers.filters.title": "Filtrer mes offres",
+  "myOffers.filters.hint": "La liste change dès que vous choisissez.",
+  "myOffers.filters.country": "Pays",
+  "myOffers.filters.anyCountry": "Tous les pays",
+  "myOffers.filters.city": "Ville",
+  "myOffers.filters.cityPlaceholder": "Écrivez une ville",
+  "myOffers.filters.period": "Offres parues",
+  "myOffers.filters.undated": "Les annonces sans date sont masquées.",
+  "myOffers.filters.remote": "À distance seulement",
+  "myOffers.filters.show":
+    "{count, plural, =0 {Aucune offre à voir} one {Voir # offre} other {Voir # offres}}",
+  "myOffers.period.any": "Toutes",
+  "myOffers.period.today": "Aujourd'hui",
+  "myOffers.period.week": "7 jours",
+  "myOffers.period.month": "30 jours",
+  "myOffers.period.custom": "Dates précises",
+  "myOffers.column.offer": "Offre",
+  "myOffers.column.published": "Publiée",
+  "myOffers.column.state": "Où j'en suis",
+  "myOffers.remote": "À distance",
+  "myOffers.undated": "Non précisée",
+  "myOffers.state.undated": "Date non précisée",
+  "myOffers.state.published": "Parue {when}",
+  "myOffers.state.publishedOn": "Parue le {date}",
+  "myOffers.state.new": "Nouvelle offre",
+  "myOffers.state.cvReady": "CV prêt",
+  "myOffers.state.sent":
+    "{days, plural, =0 {Envoyée aujourd'hui} one {Envoyée hier} other {Envoyée il y a # jours}}",
+  "myOffers.state.noAnswer":
+    "{days, plural, =0 {Envoyée, sans réponse} one {Envoyée hier, sans réponse} other {Envoyée, # jours sans réponse}}",
+  "myOffers.state.interview": "Entretien à venir",
+  "myOffers.state.interviewOn": "Entretien le {date}",
+  "myOffers.state.refused": "Refusée",
+  "myOffers.state.accepted": "Acceptée",
+  "myOffers.action.apply": "Postuler",
+  "myOffers.action.send": "Envoyer",
+  "myOffers.action.followUp": "Relancer",
+  "myOffers.action.see": "Voir",
+  "myOffers.action.prepare": "Préparer",
+  "myOffers.detail.label": "Détail de l'offre",
+  "myOffers.detail.whatLeaves": "Ce qui partira",
+  "myOffers.detail.cv": "Mon CV, adapté à cette offre",
+  "myOffers.detail.cvReady": "Mon CV adapté",
+  "myOffers.detail.letter": "Ma lettre, si vous la voulez",
+  "myOffers.detail.seeOffer": "Lire l'offre",
+  "myOffers.remove.action": "Retirer du tableau",
+  "myOffers.remove.title": "Retirer cette offre ?",
+  "myOffers.remove.text":
+    "Elle ne reviendra pas dans le tableau. Votre CV adapté et votre candidature ne sont pas effacés.",
+  "myOffers.remove.confirm": "Retirer",
+  "myOffers.remove.cancel": "Garder",
+  "myOffers.empty.title": "Aucune offre pour le moment",
+  "myOffers.empty.text":
+    "Cherchez des offres : elles s'affichent ici, avec ce qu'il reste à faire pour chacune.",
+  "myOffers.empty.search": "Chercher des offres",
+  "myOffers.empty.add": "J'ai déjà une offre",
+  "myOffers.filtered.title": "Aucune offre avec ces filtres",
+  "myOffers.filtered.text": "Vos offres sont toujours là.",
+  "applications.errors.JOB_OFFER_NOT_FOUND":
+    "Cette offre n'est plus dans votre tableau.",
 } as const;

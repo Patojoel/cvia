@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import { useAppDispatch } from "@/app/store/hooks";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
+import { canRetry } from "@/shared/errors/canRetry";
 import type { ErrorState } from "@/shared/errors/getErrorState";
 
 import {
@@ -65,6 +66,10 @@ export function useOfferSheetForm(
     pending,
     save: () => void save(),
     errorMessage: error ? offersErrorMessage(error, formatMessage) : null,
+    retry:
+      canRetry(error) && values.title.trim() !== ""
+        ? () => void save()
+        : undefined,
   };
 }
 

@@ -29,7 +29,7 @@ using Microsoft.Extensions.Time.Testing;
 namespace CvIa.IntegrationTests.Http;
 
 /// <summary>
-/// UC-096 en E2E : chercher des offres pour 2 crédits, les lire rangées, en ouvrir une. Fournisseur et assistant scriptés, sans réseau ; le worker
+/// UC-096 et UC-112 en E2E : chercher des offres, les lire rangées, ne payer que ce qui est trouvé, en ouvrir une. Fournisseur et assistant scriptés, sans réseau ; le worker
 /// est arrêté : le test lance lui-même ses tours.
 /// </summary>
 public sealed class JobSearchesTests(PostgresFixture postgres) : IAsyncLifetime
@@ -69,7 +69,7 @@ public sealed class JobSearchesTests(PostgresFixture postgres) : IAsyncLifetime
     public async ValueTask DisposeAsync() => await _factory.DisposeAsync();
 
     [Fact]
-    public async Task UC096_a_search_finds_offers_ranked_by_closeness_for_2_credits()
+    public async Task UC112_R2_a_search_ranks_its_offers_and_only_takes_the_price_of_what_it_found()
     {
         var access = await SignUpWithGlobalCv();
         var balance = await Balance(access);
@@ -78,8 +78,9 @@ public sealed class JobSearchesTests(PostgresFixture postgres) : IAsyncLifetime
         using var asked = await Search(access, id, "Aide-comptable", "Douala");
         Assert.Equal(HttpStatusCode.Accepted, asked.StatusCode);
         Assert.Equal($"/api/v1/me/job-searches/{id}", asked.Headers.Location!.ToString());
-        Assert.Equal(balance - 2, await Balance(access));
-        Assert.Equal("searching", (await Read(access, id)).GetProperty("status").GetString());
+        Assert.Equal(balance - 5, await Balance(access));
+        var searching = await Read(access, id);
+        Assert.Equal(("searching", 5, 0), (Text(searching, "status"), Number(searching, "price"), Number(searching, "refundedCredits")));
 
         Assert.Equal(1, await RunJobs());
 
@@ -94,21 +95,80 @@ public sealed class JobSearchesTests(PostgresFixture postgres) : IAsyncLifetime
         Assert.Equal([false, true, false], offers.Select(o => o.GetProperty("isShort").GetBoolean()));
         Assert.Equal("2026-12-19", Text(offers[0], "postedOn"));
         Assert.StartsWith("https://", Text(offers[0], "url"), StringComparison.Ordinal);
+        // R2 : 3 offres sur les 10 demandées, 2 crédits pris, 3 rendus.
+        Assert.Equal((10, 2, 3), (Number(search, "requestedOffers"), Number(search, "price"), Number(search, "refundedCredits")));
         Assert.Equal(balance - 2, await Balance(access));
 
         using var listed = await Send(access, HttpMethod.Get, "/api/v1/me/job-searches");
         var summary = Assert.Single((await Body(listed)).EnumerateArray());
+        Assert.Equal(("CM", false), (Text(summary, "countryCode"), summary.GetProperty("isRemote").GetBoolean()));
         Assert.Equal((id, 3, "ready"), (summary.GetProperty("id").GetGuid(), summary.GetProperty("offerCount").GetInt32(), Text(summary, "status")));
     }
 
     [Fact]
-    public async Task UC096_R12_the_provider_only_receives_the_job_the_town_the_country_and_the_language()
+    public async Task UC112_the_search_goes_where_and_when_the_candidate_says()
     {
         var access = await SignUpWithGlobalCv();
-        using var asked = await Search(access, Guid.CreateVersion7(), " comptable ", "");
+        await Sql("UPDATE credit_balances SET available = 100");
+        var id = Guid.CreateVersion7();
+        using var first = await Search(access, Guid.CreateVersion7(), " comptable ", "");
+        _time.Advance(TimeSpan.FromSeconds(1));
+        using var second = await Ask(access, id, new
+        {
+            id,
+            job = "Assistante",
+            town = "",
+            countryCode = "",
+            offers = 20,
+            isRemote = true,
+            from = "2026-12-01",
+            to = "2026-12-23",
+            language = "fr",
+        });
+        Assert.Equal((HttpStatusCode.Accepted, 10), (second.StatusCode, Number(await Body(second), "credits")));
         await RunJobs();
 
-        Assert.Equal(new JobSearchQuery("comptable", "", "CM", "fr", null), Assert.Single(_provider.Received));
+        Assert.Equal(
+            [
+                new JobSearchQuery("comptable", "", "CM", "fr", null),
+                new JobSearchQuery("Assistante", "", "", "fr", null) { Offers = 20, IsRemote = true, From = new DateOnly(2026, 12, 1), To = new DateOnly(2026, 12, 23) },
+            ],
+            _provider.Received);
+        var search = await Read(access, id);
+        Assert.Equal(("", "2026-12-01", "2026-12-23", 20), (Text(search, "countryCode"), Text(search, "from"), Text(search, "to"), Number(search, "requestedOffers")));
+        Assert.True(search.GetProperty("isRemote").GetBoolean());
+        // R5 : l'annonce qui n'est pas à distance est écartée.
+        Assert.Equal(["Assistante", "Chauffeur livreur"], search.GetProperty("offers").EnumerateArray().Select(o => Text(o, "title")).Order());
+        Assert.All(search.GetProperty("offers").EnumerateArray(), o => Assert.True(o.GetProperty("isRemote").GetBoolean()));
+    }
+
+    [Fact]
+    public async Task UC112_R2_an_offer_already_found_is_not_paid_twice()
+    {
+        var access = await SignUpWithGlobalCv();
+        await Sql("UPDATE credit_balances SET available = 100");
+        using var first = await Search(access, Guid.CreateVersion7(), "Aide-comptable", "Douala");
+        await RunJobs();
+        var balance = await Balance(access);
+
+        // Les mêmes annonces, cherchées sur une autre période.
+        var id = Guid.CreateVersion7();
+        using var second = await Ask(access, id, new
+        {
+            id,
+            job = "Aide-comptable",
+            town = "Douala",
+            countryCode = "CM",
+            offers = 10,
+            from = "2026-12-01",
+            to = "2026-12-25",
+            language = "fr",
+        });
+        Assert.Equal(HttpStatusCode.Accepted, second.StatusCode);
+        await RunJobs();
+
+        Assert.Equal("NO_JOB_FOUND", Text(await Read(access, id), "errorCode"));
+        Assert.Equal(balance, await Balance(access));
     }
 
     [Fact]
@@ -186,6 +246,7 @@ public sealed class JobSearchesTests(PostgresFixture postgres) : IAsyncLifetime
     {
         var access = await SignUpWithGlobalCv();
         var id = Guid.CreateVersion7();
+        await Sql("UPDATE credit_balances SET available = 100");
         using var first = await Search(access, id, "Aide-comptable", "Douala");
         await RunJobs();
         var balance = await Balance(access);
@@ -215,7 +276,7 @@ public sealed class JobSearchesTests(PostgresFixture postgres) : IAsyncLifetime
         using var second = await Search(access, id, "Aide-comptable", "Douala", "cle-1");
 
         Assert.Equal((HttpStatusCode.Accepted, HttpStatusCode.Accepted), (first.StatusCode, second.StatusCode));
-        Assert.Equal(balance - 2, await Balance(access));
+        Assert.Equal(balance - 5, await Balance(access));
     }
 
     [Fact]
@@ -240,7 +301,7 @@ public sealed class JobSearchesTests(PostgresFixture postgres) : IAsyncLifetime
         Assert.Equal(("ready", "search"), (Text(offer, "status"), Text(offer, "source")));
         Assert.Equal(("Aide-comptable", "Groupe Exemple"), (Text(offer.GetProperty("sheet"), "title"), Text(offer.GetProperty("sheet"), "company")));
         // On postule sur la page de l'annonce, que notre serveur n'a pas ouverte.
-        Assert.Equal("https://emplois.exemple.test/offres/metier", Text(offer.GetProperty("sheet").GetProperty("contact"), "url"));
+        Assert.Equal("https://emplois.exemple.test/aide-comptable-douala/metier", Text(offer.GetProperty("sheet").GetProperty("contact"), "url"));
         Assert.Equal(balance, await Balance(access));
         Assert.True((await Read(access, id)).GetProperty("offers")[0].GetProperty("isOpened").GetBoolean());
     }
@@ -252,6 +313,17 @@ public sealed class JobSearchesTests(PostgresFixture postgres) : IAsyncLifetime
         var balance = await Balance(access);
 
         await AssertRefused(HttpStatusCode.UnprocessableEntity, "JOB_SEARCH_INVALID", await Search(access, Guid.CreateVersion7(), "comptable 699000000", "Douala"));
+        foreach (var refused in new object[]
+        {
+            new { id = Guid.CreateVersion7(), job = "Comptable", town = "", countryCode = "XX", offers = 10, language = "fr" },
+            new { id = Guid.CreateVersion7(), job = "Comptable", town = "", countryCode = "", offers = 10, language = "fr" },
+            new { id = Guid.CreateVersion7(), job = "Comptable", town = "", countryCode = "CM", offers = 200, language = "fr" },
+            new { id = Guid.CreateVersion7(), job = "Comptable", town = "", countryCode = "CM", offers = 10, from = "2026-10-01", to = "2026-12-25", language = "fr" },
+        })
+        {
+            await AssertRefused(HttpStatusCode.UnprocessableEntity, "JOB_SEARCH_INVALID", await Ask(access, Guid.CreateVersion7(), refused));
+        }
+
         await AssertRefused(HttpStatusCode.NotFound, "TAILORED_CV_NOT_FOUND", await Search(access, Guid.CreateVersion7(), "Comptable", "", tailoredCvId: Guid.CreateVersion7()));
         await AssertRefused(HttpStatusCode.BadRequest, "IDEMPOTENCY_KEY_REQUIRED", await Search(access, Guid.CreateVersion7(), "Comptable", "", key: ""));
         _provider.MonthlySearches = 0;
@@ -264,7 +336,7 @@ public sealed class JobSearchesTests(PostgresFixture postgres) : IAsyncLifetime
     public async Task UC096_R1_without_enough_credits_nothing_leaves()
     {
         var access = await SignUpWithGlobalCv();
-        await Sql("UPDATE credit_balances SET available = 1, offered = 1");
+        await Sql("UPDATE credit_balances SET available = 4, offered = 4");
 
         await AssertRefused(HttpStatusCode.UnprocessableEntity, "INSUFFICIENT_CREDITS", await Search(access, Guid.CreateVersion7(), "Comptable", "Douala"));
 
@@ -303,13 +375,45 @@ public sealed class JobSearchesTests(PostgresFixture postgres) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task UC112_R13_a_search_of_20_offers_counts_for_two()
+    {
+        var access = await SignUpWithGlobalCv();
+        await Sql("UPDATE credit_balances SET available = 100");
+        using var asked = await Ask(access, Guid.CreateVersion7(), new { id = Guid.CreateVersion7(), job = "Soudeur", town = "", countryCode = "CM", offers = 20, language = "fr" });
+        Assert.Equal(HttpStatusCode.Accepted, asked.StatusCode);
+
+        _provider.MonthlySearches = 2;
+        await AssertRefused(HttpStatusCode.ServiceUnavailable, "JOB_SEARCH_UNAVAILABLE", await Search(access, Guid.CreateVersion7(), "Vendeur", "Douala"));
+
+        // Avant elle : 13 recherches de 20 offres et une d'avant UC-112, sans nombre, qui en vaut 10. Il reste 10 offres sur 300.
+        _provider.MonthlySearches = 1_000;
+        await Sql("""
+            UPDATE job_searches SET requested_at = requested_at - interval '2 days';
+            WITH jobs AS (
+                INSERT INTO ai_jobs (id, user_id, kind, idempotency_key, requested_at)
+                SELECT gen_random_uuid(), j.user_id, j.kind, 'avant-' || n, s.requested_at
+                FROM job_searches s JOIN ai_jobs j ON j.id = s.job_id, generate_series(1, 14) n
+                RETURNING id, user_id, requested_at, idempotency_key
+            )
+            INSERT INTO job_searches (id, user_id, job_id, query, query_hash, requested_at)
+            SELECT gen_random_uuid(), jobs.user_id, jobs.id,
+                   CASE WHEN jobs.idempotency_key = 'avant-1' THEN s.query - 'offers' ELSE s.query END, repeat('a', 64), jobs.requested_at
+            FROM jobs, job_searches s
+            """);
+        using var last = await Search(access, Guid.CreateVersion7(), "Vendeur", "Douala");
+        Assert.Equal(HttpStatusCode.Accepted, last.StatusCode);
+        await AssertRefused(HttpStatusCode.UnprocessableEntity, "JOB_SEARCH_MONTHLY_LIMIT", await Search(access, Guid.CreateVersion7(), "Caissier", "Douala"));
+    }
+
+    [Fact]
     public async Task UC096_R4_the_options_come_from_the_cv_then_the_country()
     {
         var access = await SignUpWithGlobalCv();
         using var read = await Send(access, HttpMethod.Get, "/api/v1/me/job-searches/options?language=fr");
         var options = await Body(read);
 
-        Assert.Equal((true, true, 2, "CM"), (options.GetProperty("isOpen").GetBoolean(), options.GetProperty("hasCv").GetBoolean(), options.GetProperty("credits").GetInt32(), Text(options, "countryCode")));
+        Assert.Equal((true, true, "CM"), (options.GetProperty("isOpen").GetBoolean(), options.GetProperty("hasCv").GetBoolean(), Text(options, "countryCode")));
+        Assert.Equal([(10, 5), (20, 10)], options.GetProperty("prices").EnumerateArray().Select(p => (Number(p, "offers"), Number(p, "credits"))));
         Assert.Equal(["Assistante", "Aide-comptable"], options.GetProperty("jobs").EnumerateArray().Select(j => j.GetString()));
         var towns = options.GetProperty("towns").EnumerateArray().Select(t => t.GetString()).ToList();
         Assert.Equal("Douala", towns[0]);
@@ -337,18 +441,23 @@ public sealed class JobSearchesTests(PostgresFixture postgres) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task UC096_a_search_and_its_offers_are_erased_after_30_days()
+    public async Task UC112_R10_a_search_and_its_offers_are_erased_after_60_days()
     {
         var access = await SignUpWithGlobalCv();
         using var asked = await Search(access, Guid.CreateVersion7(), "Aide-comptable", "Douala");
         await RunJobs();
 
-        _time.Advance(TimeSpan.FromDays(31));
-        await _factory.Services.GetRequiredService<ExpiredContactsPurger>().RunOnce(TestContext.Current.CancellationToken);
+        Assert.Equal((1, 3), await KeptAfter(TimeSpan.FromDays(59)));
+        Assert.Equal((0, 0), await KeptAfter(TimeSpan.FromDays(2)));
 
-        using var scope = _factory.Services.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<CvIaDbContext>();
-        Assert.Equal((0, 0), (await db.JobSearches.CountAsync(TestContext.Current.CancellationToken), await db.JobSearchResults.CountAsync(TestContext.Current.CancellationToken)));
+        async Task<(int Searches, int Offers)> KeptAfter(TimeSpan delay)
+        {
+            _time.Advance(delay);
+            await _factory.Services.GetRequiredService<ExpiredContactsPurger>().RunOnce(TestContext.Current.CancellationToken);
+            using var scope = _factory.Services.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<CvIaDbContext>();
+            return (await db.JobSearches.CountAsync(TestContext.Current.CancellationToken), await db.JobSearchResults.CountAsync(TestContext.Current.CancellationToken));
+        }
     }
 
     [Fact]
@@ -415,9 +524,11 @@ public sealed class JobSearchesTests(PostgresFixture postgres) : IAsyncLifetime
         }
     }
 
-    private Task<HttpResponseMessage> Search(string access, Guid id, string job, string town, string? key = null, Guid? tailoredCvId = null) => Send(
-        access, HttpMethod.Post, "/api/v1/me/job-searches", JsonSerializer.Serialize(new { id, job, town, language = "fr", tailoredCvId }),
-        key is "" ? null : key ?? $"cle-{id}");
+    private Task<HttpResponseMessage> Search(string access, Guid id, string job, string town, string? key = null, Guid? tailoredCvId = null) =>
+        Ask(access, id, new { id, job, town, countryCode = "CM", offers = 10, language = "fr", tailoredCvId }, key);
+
+    private Task<HttpResponseMessage> Ask(string access, Guid id, object body, string? key = null) => Send(
+        access, HttpMethod.Post, "/api/v1/me/job-searches", JsonSerializer.Serialize(body), key is "" ? null : key ?? $"cle-{id}");
 
     private Task<HttpResponseMessage> Open(string access, Guid searchId, Guid resultId) =>
         Send(access, HttpMethod.Post, $"/api/v1/me/job-searches/{searchId}/results/{resultId}/offer");
@@ -430,6 +541,8 @@ public sealed class JobSearchesTests(PostgresFixture postgres) : IAsyncLifetime
     }
 
     private static string? Text(JsonElement element, string name) => element.GetProperty(name).GetString();
+
+    private static int Number(JsonElement element, string name) => element.GetProperty(name).GetInt32();
 
     /// <summary>L'horloge a avancé : le jeton de 5 minutes est fini, on en signe un pour le même compte.</summary>
     private async Task<string> Renewed(string access)
@@ -471,7 +584,7 @@ public sealed class JobSearchesTests(PostgresFixture postgres) : IAsyncLifetime
     {
         using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = false });
         using var request = Request(null, HttpMethod.Post, "/api/v1/auth/otp/request",
-            $$"""{"countryCode":"CM","nationalNumber":"{{nationalNumber}}","channel":"sms","uiLanguage":"fr","termsVersion":"{{CvIaApiFactory.TermsVersion}}"}""");
+            $$"""{"countryCode":"CM","nationalNumber":"{{nationalNumber}}","channel":"whatsapp","uiLanguage":"fr","termsVersion":"{{CvIaApiFactory.TermsVersion}}"}""");
         using var requested = await client.SendAsync(request, TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.OK, requested.StatusCode);
         var device = requested.Headers.GetValues("Set-Cookie").Single(c => c.StartsWith("cvia_device=", StringComparison.Ordinal)).Split(';')[0];

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Maquettes du portfolio</title>
+<meta name="claude:search" content="Maquettes interactives d'un portfolio qui devient un vrai site web : six modèles de site à essayer, en vue téléphone ou ordinateur, avec choix des couleurs, de l'écriture et des rubriques. Suivent les six écrans de l'application pour choisir un modèle et mettre le site en ligne, et les décisions à prendre. Un prototype de créateur de site, avec des contenus fictifs.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=Instrument+Sans:wght@400..700&family=Newsreader:opsz,wght@6..72,400..600&family=Outfit:wght@400..700&family=Parkinsans:wght@400..700&display=swap">
+<link rel="stylesheet" href="sites.css">
+<style>
+:root{color-scheme:light dark;--bg0:light-dark(#fff,#14161d);--ink0:light-dark(#171b2a,#f2f3f8);--mut0:light-dark(#555c70,#b1b6c6);--desk:light-dark(#dfe5f6,#1f2434);--line0:light-dark(#cdd3e4,#3a4055);--blue:light-dark(#3350b0,#9db2ff);--onb:light-dark(#fff,#111733)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg0);color:var(--ink0);font:16px/1.55 'Parkinsans',system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(4vw,16px)}.wrap{max-width:1320px;margin:auto}
+.wrap>:is(h1,h2){line-height:1.08;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}.wrap>h1{font-size:clamp(32px,4.6vw,50px)}.wrap>h2{font-size:clamp(26px,3.4vw,38px)}
+.wrap>p,.dec p{margin:0;max-width:62ch}.ph p{margin:0}.mut{color:var(--mut0)}
+.studio{background:var(--desk)}
+.lab{display:grid;gap:18px}
+.ctl{display:grid;gap:18px;align-content:start}
+fieldset{border:0;margin:0;padding:0}legend{padding:0;font-weight:700;margin-bottom:8px}
+.ctl button,.bar button{font:inherit;color:inherit;cursor:pointer;min-height:44px}
+:is(.ctl,.bar,.strip) :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.tpls{display:flex;gap:8px;overflow-x:auto;padding:3px;margin:-3px;scrollbar-width:none}
+.tpls button{flex:0 0 190px;background:var(--bg0);border:0;border-radius:14px;padding:10px 14px;text-align:left}
+.tpls b,.tpls span{display:block}.tpls span{font-size:14px;line-height:1.35;color:var(--mut0)}
+.tpls [aria-pressed=true]{background:var(--blue);color:var(--onb)}.tpls [aria-pressed=true] span{color:inherit}
+.sw{display:flex;flex-wrap:wrap;gap:8px}
+.sw button{border:0;border-radius:99px;padding:0 14px 0 6px;display:flex;align-items:center;gap:8px;background:var(--bg0)}
+.sw i{width:32px;height:32px;border-radius:50%;box-shadow:inset 0 0 0 1px #0003}.sw [aria-pressed=true]{background:var(--blue);color:var(--onb)}.sw .f{padding:0 18px;font-size:18px}
+.chk{display:flex;flex-wrap:wrap;gap:4px 20px}.chk label{display:flex;gap:10px;align-items:center;min-height:44px}.chk input{width:22px;height:22px;accent-color:var(--blue);margin:0}
+.ctl select{font:inherit;font-size:16px;min-height:48px;width:100%;border:0;border-radius:12px;padding:0 12px;background:var(--bg0);color:inherit}
+.stage{display:grid;gap:10px;align-content:start}
+.bar{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.bar .seg{display:flex;background:var(--bg0);border-radius:99px;padding:3px}.bar button{border:0;border-radius:99px;background:none;padding:0 18px}.bar [aria-pressed=true]{background:var(--blue);color:var(--onb)}
+.win{background:#1b1d24;border-radius:18px;padding:0 8px 8px;margin:auto;width:100%;overflow:hidden}
+.win.phone{max-width:392px;border-radius:36px;padding:0 9px 9px}
+.addr{color:#e6e8f0;font:500 14px/40px 'Instrument Sans',sans-serif;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 16px}
+.view{position:relative;overflow:hidden;border-radius:10px;height:min(76vh,700px)}.phone .view{border-radius:28px}
+.scr{position:absolute;top:0;left:0;transform-origin:0 0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+.strip{display:flex;gap:26px;overflow-x:auto;scroll-snap-type:x proximity;padding:22px 4px 14px;margin-top:8px}
+figure{margin:0;flex:0 0 312px;scroll-snap-align:start}figcaption{margin-top:14px}figcaption b{display:block;font-size:18px}
+/* écrans de l'app, style grille */
+.ph{--hd:#3350b0;--bg:#f7f8fc;--card:#fff;--ink:#171d33;--mut:#5a6178;--ln:#dfe3ef;color-scheme:light;background:#1b1d24;border-radius:38px;padding:8px}
+.ph>div{background:var(--bg);color:var(--ink);border-radius:30px;height:640px;overflow:hidden;display:flex;flex-direction:column;font-size:15px;line-height:1.4}
+.ph>div>header{background:var(--hd);color:#fff;padding:22px 12px 14px;display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px}
+.ph>div>main{flex:1;overflow:hidden;padding:12px;display:grid;gap:12px;align-content:start}
+.ph .s{background:var(--card);border-radius:18px;box-shadow:0 3px 12px #20346e17;padding:12px}.ph .s.n{padding:0;overflow:hidden}
+.ph .r{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:52px;padding:0 12px;border-top:1px solid var(--ln)}.ph .r:first-child{border:0}.ph .r span:last-child{color:var(--mut);text-align:right}
+.ph .go{padding:10px 12px 16px;background:var(--card);border-top:1px solid var(--ln)}
+.ph .bt{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:99px;background:var(--hd);color:#fff;font-weight:650;width:100%}.ph .bt.o{background:none;color:var(--hd);box-shadow:inset 0 0 0 1.5px var(--hd);min-height:44px}
+.ph .lb,.ph .r small,.ph .s>small{font-size:13px;color:var(--mut);display:block}.ph .in{border:1px solid #bcc3d8;border-radius:12px;min-height:46px;padding:0 12px;display:flex;align-items:center;background:#fff}
+.ph .tb{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:#e8ecf7;border-radius:99px;padding:3px;text-align:center;font-size:13.5px}.ph .tb b,.ph .tb span{line-height:38px}.ph .tb b{background:#fff;border-radius:99px;color:var(--hd)}
+.tg{width:44px;height:26px;border-radius:99px;background:#aab1c6;position:relative;flex:none}.tg::after{content:"";position:absolute;inset:3px auto 3px 3px;width:20px;border-radius:50%;background:#fff}.tg.on{background:var(--hd)}.tg.on::after{left:21px}
+.mini{position:relative;overflow:hidden;pointer-events:none;background:#fff}.mini>div{position:absolute;top:0;left:0;width:390px;transform-origin:0 0}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g2 .s{padding:0;overflow:hidden}.g2 p{padding:7px 10px 9px;line-height:1.25}.g2 .sel{outline:3px solid var(--hd)}
+.ims{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ims span{aspect-ratio:1;border-radius:12px;overflow:hidden;display:grid;place-items:center;border:1.5px dashed #9aa3bd;color:var(--hd);text-align:center;font-size:13px}.ims span:has(svg.art){border:0}.ims .art{width:100%;height:100%}
+.dec{display:grid;gap:0;margin-top:18px}.dec div{display:grid;gap:4px 40px;padding:20px 0;border-top:2px solid var(--ink0)}.dec h3{margin:0;font-size:20px;line-height:1.25}
+.keep{columns:2 300px;column-gap:40px;padding-left:20px;margin:14px 0 0}.keep li{margin-bottom:10px;break-inside:avoid}
+@media(min-width:760px){.dec div{grid-template-columns:4fr 5fr 4fr}}
+@media(min-width:1040px){.lab{grid-template-columns:320px minmax(0,1fr);gap:32px}.tpls{display:grid;overflow:visible}.tpls button{padding:9px 14px}}
+@media(max-width:1039px){.lab .stage{order:-1}.lab{display:flex;flex-direction:column}.ctl{width:100%}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<section class="band studio"><div class="wrap">
+<h1>Le portfolio devient un vrai site</h1>
+<p>Six modèles, six couleurs, quatre écritures. Essayez-les ici : tout se clique, chaque projet a sa page. Les personnes et les réalisations sont fictives, et les dessins tiennent la place des photos.</p>
+<div class="lab" style="margin-top:24px">
+ <div class="ctl">
+  <fieldset><legend>Modèle</legend><div class="tpls" id="tpls"></div></fieldset>
+  <fieldset><legend>Couleurs</legend><div class="sw" id="pals"></div></fieldset>
+  <fieldset><legend>Écriture</legend><div class="sw" id="fonts"></div></fieldset>
+  <fieldset><legend>Rubriques</legend><div class="chk"><label><input type="checkbox" id="s-about" checked>À propos</label><label><input type="checkbox" id="s-path" checked>Parcours</label><label><input type="checkbox" id="s-skills" checked>Compétences</label></div></fieldset>
+  <div><label for="who" style="display:block;font-weight:700;margin-bottom:8px">Le même modèle avec un autre métier</label><select id="who"></select></div>
+ </div>
+ <div class="stage">
+  <div class="bar"><span id="what"></span><div class="seg"><button id="d-phone">Téléphone</button><button id="d-desk">Ordinateur</button></div></div>
+  <div class="win" id="win"><div class="addr" id="addr"></div><div class="view" id="view"><div class="scr" id="scr" tabindex="0" aria-label="Aperçu du site"></div></div></div>
+ </div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Dans l'application : du choix du modèle à la mise en ligne</h2>
+<p class="mut">Le site est prêt dès l'ouverture : il se remplit avec le CV global et les projets déjà saisis. Le candidat n'a plus qu'à choisir et corriger.</p>
+<div class="strip" tabindex="0" aria-label="Écrans de l'application" id="strip"></div>
+</div></section>
+
+<section class="band studio"><div class="wrap">
+<h2>Quatre choix à valider</h2>
+<div class="dec">
+ <div><h3>L'adresse du site</h3><p><b>Conseillé :</b> une adresse lisible, choisie par le candidat, comme exemple.cm/mireille-etoa. Elle tient sur une carte de visite.</p><p class="mut">Sinon : garder le lien secret d'aujourd'hui, fait de 22 lettres et chiffres.</p></div>
+ <div><h3>Google</h3><p><b>Conseillé :</b> caché de Google au départ. Un interrupteur permet d'y apparaître, avec une phrase qui dit ce que tout le monde pourra lire.</p><p class="mut">Sinon : jamais sur Google, comme aujourd'hui.</p></div>
+ <div><h3>Le prix</h3><p><b>Conseillé :</b> les six modèles sont gratuits, comme le portfolio actuel. Seule l'écriture d'une description par l'assistant coûte 1 crédit.</p><p class="mut">Sinon : deux modèles gratuits, les quatre autres en crédits.</p></div>
+ <div><h3>Modèle et métier</h3><p><b>Conseillé :</b> chaque modèle va à tous les métiers. L'application place en premier celui qui convient au métier du CV.</p><p class="mut">Sinon : un modèle fixe par métier, comme aujourd'hui.</p></div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Ce qui change, ce qui reste</h2>
+<ul class="keep">
+<li>Chaque projet gagne sa propre page, avec les images en grand et un lien vers le projet suivant.</li>
+<li>Trois champs facultatifs s'ajoutent : la phrase d'accueil du site, l'année et le lieu ou client d'un projet.</li>
+<li>Le parcours et les compétences viennent du CV global. Chaque rubrique peut être cachée.</li>
+<li>Les projets, les images et les textes déjà enregistrés sont gardés et passent dans le nouveau site.</li>
+<li>Le téléphone reste caché tant que le candidat ne l'affiche pas. La date de naissance, la nationalité et les références ne sont jamais montrées.</li>
+<li>Limites inchangées : 12 projets, 5 images et 3 liens par projet. Le site reste léger : une seule écriture chargée, images en WebP.</li>
+</ul>
+</div></section>
+
+<script src="art.js"></script><script src="sites.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const ini=t=>({tpl:t,who:TPLS[t].who,pal:TPLS[t].pal,font:TPLS[t].font,sec:{about:true,path:true,skills:true},proj:null,dev:innerWidth<700?'phone':'desk'});
+const fromHash=()=>{const h=location.hash.slice(1);return TPLS[h]?h:null};
+let st=ini(fromHash()||'atelier');
+const ic={back:'M15 18l-6-6 6-6',ok:'M5 13l4 4L19 7',globe:'M12 3a9 9 0 100 18 9 9 0 000-18M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',copy:'M9 9h11v11H9zM5 15H4V4h11v1'};
+const svg=(d,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+
+const fit=()=>{const v=$('view'),W=v.clientWidth,H=v.clientHeight,w=st.dev==='desk'?1180:W,k=W/w,s=$('scr');s.style.width=w+'px';s.style.height=H/k+'px';s.style.transform=k===1?'none':`scale(${k})`;s.style.setProperty('--fh',H/k+'px')};
+const paint=(keep)=>{const s=$('scr'),y=s.scrollTop;
+ $('win').className='win '+(st.dev==='phone'?'phone':'');
+ s.innerHTML=site(st);fit();s.scrollTop=keep?y:0;
+ const p=PEOPLE[st.who];$('addr').textContent='exemple.cm/'+p.slug+(st.proj!=null?'/projet-'+(st.proj+1):'');
+ $('what').textContent=TPLS[st.tpl].about;
+ for(const [box,key] of [['tpls','tpl'],['pals','pal'],['fonts','font']])for(const b of $(box).children)b.setAttribute('aria-pressed',b.dataset.v===st[key]);
+ for(const d of ['phone','desk'])$('d-'+d).setAttribute('aria-pressed',st.dev===d);
+ for(const k of ['about','path','skills'])$('s-'+k).checked=st.sec[k];$('who').value=st.who;
+};
+$('tpls').innerHTML=Object.entries(TPLS).map(([k,t])=>`<button data-v="${k}"><b>${t.n}</b><span>${t.for}</span></button>`).join('');
+$('pals').innerHTML=Object.entries(PALS).map(([k,c])=>`<button data-v="${k}"><i style="background:linear-gradient(135deg,${c.bg} 50%,${c.acc} 50%)"></i>${c.n}</button>`).join('');
+$('fonts').innerHTML=Object.entries(FONTS).map(([k,f])=>`<button class="f" data-v="${k}" style="font-family:${f.h.replace(/"/g,'')};font-weight:${f.w};font-stretch:${f.st}">${f.n}</button>`).join('');
+$('who').innerHTML=Object.entries(PEOPLE).map(([k,p])=>`<option value="${k}">${p.name}, ${p.job.toLowerCase()}</option>`).join('');
+$('tpls').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=st.dev;st={...ini(b.dataset.v),dev:d};history.replaceState(null,'','#'+b.dataset.v);paint()};
+$('pals').onclick=e=>{const b=e.target.closest('button');if(b){st.pal=b.dataset.v;paint(true)}};
+$('fonts').onclick=e=>{const b=e.target.closest('button');if(b){st.font=b.dataset.v;paint(true)}};
+for(const k of ['about','path','skills'])$('s-'+k).onchange=e=>{st.sec[k]=e.target.checked;paint(true)};
+$('who').onchange=e=>{st.who=e.target.value;st.proj=null;paint()};
+for(const d of ['phone','desk'])$('d-'+d).onclick=()=>{st.dev=d;paint()};
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+$('scr').onclick=e=>{const a=e.target.closest('a,button');if(!a)return;e.preventDefault();
+ if(a.dataset.p!=null){st.proj=+a.dataset.p;paint();return}
+ if('back' in a.dataset){st.proj=null;paint();return}
+ const g=a.dataset.go;if(!g)return;const s=$('scr'),t=s.querySelector(`[data-s="${g}"]`);
+ let y=0;if(t){const k=s.getBoundingClientRect().width/s.offsetWidth;y=s.scrollTop+(t.getBoundingClientRect().top-s.getBoundingClientRect().top)/k}
+ s.scrollTo({top:y,behavior:calm.matches?'auto':'smooth'})};
+addEventListener('hashchange',()=>{const t=fromHash();if(t&&t!==st.tpl){st={...ini(t),dev:st.dev};paint()}});
+const ro=new ResizeObserver(fit);ro.observe($('view'));
+
+/* Écrans de l'app */
+const mini=(o,w,h)=>`<div class="mini" style="height:${h}px" aria-hidden="true" inert><div style="transform:scale(${w/390});--fh:560px">${site({tpl:'atelier',who:'mireille',pal:TPLS[o.tpl||'atelier'].pal,font:TPLS[o.tpl||'atelier'].font,sec:{about:1,path:1,skills:1},proj:null,...o})}</div></div>`;
+const row=(a,b)=>`<div class="r"><span>${a}</span><span>${b}</span></div>`;
+const hd=t=>`<header>${svg(ic.back)}${t}</header>`;
+const qr=()=>{let s='';const n=21,on=(x,y)=>{const f=(a,b)=>x>=a&&x<a+7&&y>=b&&y<b+7?(x===a||x===a+6||y===b||y===b+6||(x>a+1&&x<a+5&&y>b+1&&y<b+5)?1:0):-1;for(const [a,b] of [[0,0],[14,0],[0,14]]){const r=f(a,b);if(r>=0)return r}return ((x*7+y*13+x*y)%5)<2};for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(on(x,y))s+=`<rect x="${x}" y="${y}" width="1.03" height="1.03"/>`;return `<svg viewBox="-1 -1 23 23" width="168" height="168" style="display:block;margin:auto;background:#fff;border-radius:10px" role="img" aria-label="QR code d'exemple">${s}</svg>`};
+const SCREENS=[
+['Mon site','Le site tel qu\'il sera, et tout ce qui se règle.',hd('Mon site')+`<main><div class="s n">${mini({},280,196)}<div style="padding:12px"><span class="bt o">Changer l'apparence</span></div></div><div class="s n">${row('Projets','3 sur 12')}${row('Accueil et présentation','')}${row('Rubriques','5 affichées')}${row('Adresse','mireille-etoa')}</div></main><div class="go"><span class="bt">${svg(ic.globe)}Mettre en ligne</span></div>`],
+['Choisir un modèle','Chaque vignette montre déjà son contenu. Le modèle conseillé vient en premier.',hd('Choisir un modèle')+`<main><p>Pour une couturière, on vous conseille Atelier.</p><div class="g2">${Object.entries(TPLS).map(([k,t])=>`<div class="s ${k==='atelier'?'sel':''}">${mini({tpl:k},135,k==='atelier'||k==='grille'?122:122)}<p><b>${t.n}</b></p></div>`).join('')}</div></main><div class="go"><span class="bt">${svg(ic.ok)}Prendre Atelier</span></div>`],
+['Couleurs et écriture','L\'aperçu change au toucher, sans enregistrer.',hd('Apparence')+`<main style="padding:0;gap:0">${mini({pal:'bissap',font:'revue'},296,330)}<div style="padding:12px;display:grid;gap:12px;background:#fff;border-radius:18px 18px 0 0;margin-top:-16px;position:relative"><div class="tb"><span>Modèle</span><b>Couleurs</b><span>Écriture</span></div><div style="display:flex;justify-content:space-between">${Object.entries(PALS).map(([k,c])=>`<span style="width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,${c.bg} 50%,${c.acc} 50%);box-shadow:0 0 0 1px #0002${k==='bissap'?',0 0 0 3px #fff,0 0 0 6px #3350b0':''}"></span>`).join('')}</div><p style="text-align:center"><b>Bissap</b></p></div></main><div class="go"><span class="bt">${svg(ic.ok)}Garder ces couleurs</span></div>`],
+['Un projet','Deux champs de plus : l\'année et le lieu ou client.',hd('Robe de mariée')+`<main><div class="ims"><span>${art('dress')}</span><span>${art('couple')}</span><span>Ajouter</span></div><div><small class="lb">Titre du projet</small><div class="in">Robe de mariée, dentelle et wax</div></div><div class="g2"><div><small class="lb">Année</small><div class="in">2026</div></div><div><small class="lb">Lieu ou client</small><div class="in">Kribi</div></div></div><div><small class="lb">Votre rôle</small><div class="in">Création et couture</div></div><div><small class="lb">Description</small><div class="in" style="min-height:92px;align-items:start;padding-block:10px">Une robe en dentelle blanche avec un ourlet en wax, pour une cérémonie sur la plage.</div></div><span class="bt o">Écrire avec l\'assistant, 1 crédit</span></main><div class="go"><span class="bt">${svg(ic.ok)}Enregistrer le projet</span></div>`],
+['Mettre en ligne','L\'adresse se choisit ici. Ce qui devient public est dit avant.',hd('Mettre en ligne')+`<main><div class="s"><small>Adresse de votre site</small><div class="in"><span style="color:#5a6178">exemple.cm/</span>mireille-etoa</div><small style="margin-top:6px">Cette adresse est libre.</small></div><div class="s n"><div class="r" style="min-height:76px"><span><b>Bouton WhatsApp</b><small>Votre numéro sera visible.</small></span><span class="tg on"></span></div><div class="r" style="min-height:92px"><span><b>Apparaître sur Google</b><small>Toute personne qui cherche votre nom pourra trouver ce site.</small></span><span class="tg"></span></div></div><div class="s"><b>Jamais montré</b><small>Date de naissance, nationalité, situation familiale et références.</small></div></main><div class="go"><span class="bt">${svg(ic.globe)}Mettre en ligne</span></div>`],
+['En ligne','Un QR code à imprimer, un lien à envoyer.',hd('Votre site est en ligne')+`<main><div class="s" style="display:grid;gap:12px">${qr()}<p style="text-align:center"><b>exemple.cm/mireille-etoa</b></p><span class="bt o">${svg(ic.copy)}Copier l'adresse</span></div><div class="s n">${row('Voir le site','')}${row('Changer l\'apparence','')}${row('Retirer le site','')}</div></main><div class="go"><span class="bt">Partager sur WhatsApp</span></div>`],
+];
+$('strip').innerHTML=SCREENS.map(([t,d,h])=>`<figure><div class="ph"><div>${h}</div></div><figcaption><b>${t}</b><span class="mut">${d}</span></figcaption></figure>`).join('');
+
+window.claude?.hot?.snapshot?.(()=>st);
+const start=d=>{if(d&&TPLS[d.tpl])st=d;paint()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>

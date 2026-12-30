@@ -296,7 +296,7 @@ describe("Éditeur avec aperçu", () => {
 
   it("la copie gardée sur le téléphone ne se reprend que sur la même version", () => {
     const stored = { version: 3, document: base };
-    expect(usableUnsavedCv(stored, 3)).toBe(base);
+    expect(usableUnsavedCv(stored, 3)).toEqual(base);
     expect(usableUnsavedCv(stored, 4)).toBeNull();
     expect(usableUnsavedCv(null, 3)).toBeNull();
   });

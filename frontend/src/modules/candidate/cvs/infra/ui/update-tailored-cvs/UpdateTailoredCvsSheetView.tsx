@@ -1,6 +1,6 @@
 import { RefreshCwIcon, XIcon } from "lucide-react";
 
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { ActionError } from "@/components/feedback/ActionError";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -52,11 +52,10 @@ export function UpdateTailoredCvsSheetView({
           <p className="text-xs text-muted-foreground">
             {formatMessage({ id: "cvs.updates.note" })}
           </p>
-          {update.errorMessage && (
-            <Alert variant="destructive">
-              <AlertDescription>{update.errorMessage}</AlertDescription>
-            </Alert>
-          )}
+          <ActionError
+            message={update.errorMessage}
+            onRetry={update.retryAction}
+          />
           <Button
             pendingLabel={
               update.saving && formatMessage({ id: "loading.update" })

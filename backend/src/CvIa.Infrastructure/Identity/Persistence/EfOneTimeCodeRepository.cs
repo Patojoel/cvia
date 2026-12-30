@@ -10,6 +10,7 @@ internal sealed class EfOneTimeCodeRepository(CvIaDbContext db, OutboxWriter out
 {
     private const string Rejected = "rejected";
     private const string Verified = "verified";
+    private const string Confirmed = "confirmed";
 
     public async Task<OneTimeCodeHistory> LockAndLoadHistory(
         PhoneNumberFingerprint phoneFingerprint, DeviceId device, DateTimeOffset since, CancellationToken cancellationToken)
@@ -47,8 +48,25 @@ internal sealed class EfOneTimeCodeRepository(CvIaDbContext db, OutboxWriter out
             .Select(c => c.SentAt)
             .ToListAsync(cancellationToken);
 
-        return new OneTimeCodeHistory(ofNumber, sentToDevice);
+        var confirmedDevices = await (
+            from code in db.OneTimeCodes.AsNoTracking()
+            join step in db.OneTimeCodeCompletedSteps.AsNoTracking() on code.Id equals step.OneTimeCodeId
+            where code.PhoneFingerprint == fingerprint && step.Outcome == Confirmed
+            group step.CompletedAt by code.DeviceId into confirmations
+            select new { DeviceId = confirmations.Key, At = confirmations.Max() })
+            .ToListAsync(cancellationToken);
+
+        return new OneTimeCodeHistory(ofNumber, sentToDevice, [.. confirmedDevices.Select(c => new DeviceConfirmation(new DeviceId(c.DeviceId), c.At))]);
     }
+
+    public async Task<DateTimeOffset?> FindNthLatestSend(string countryCode, DateTimeOffset since, int rank, CancellationToken cancellationToken) =>
+        await (
+            from code in db.OneTimeCodes.AsNoTracking()
+            where code.SentAt > since && code.Context!.CountryCode == countryCode
+            orderby code.SentAt descending
+            select (DateTimeOffset?)code.SentAt)
+            .Skip(rank - 1)
+            .FirstOrDefaultAsync(cancellationToken);
 
     public async Task<OneTimeCode?> LockAndLoadLatest(PhoneNumberFingerprint phoneFingerprint, CancellationToken cancellationToken)
     {
@@ -81,6 +99,24 @@ internal sealed class EfOneTimeCodeRepository(CvIaDbContext db, OutboxWriter out
                 v.Outcome == Rejected ? VerificationOutcome.Rejected : VerificationOutcome.Confirmed))]);
     }
 
+    // Sous le verrou du numéro : une vérification en cours passe avant ou après, jamais au milieu. Le contexte part avec le code (cascade).
+    public async Task Withdraw(Guid codeId, CancellationToken cancellationToken)
+    {
+        var fingerprint = await db.OneTimeCodes.AsNoTracking()
+            .Where(c => c.Id == codeId)
+            .Select(c => c.PhoneFingerprint)
+            .FirstOrDefaultAsync(cancellationToken);
+        if (fingerprint is null)
+        {
+            return;
+        }
+
+        await LockNumber(fingerprint, cancellationToken);
+        await db.OneTimeCodes
+            .Where(c => c.Id == codeId && !db.OneTimeCodeStates.Any(s => s.OneTimeCodeId == codeId))
+            .ExecuteDeleteAsync(cancellationToken);
+    }
+
     public Task Save(OneTimeCode code, CancellationToken cancellationToken)
     {
         var snapshot = code.ToSnapshot();
@@ -104,7 +140,7 @@ internal sealed class EfOneTimeCodeRepository(CvIaDbContext db, OutboxWriter out
                 StateId = verification.StateId,
                 OneTimeCodeId = snapshot.Id,
                 Step = Verified,
-                Outcome = verification.Outcome == VerificationOutcome.Rejected ? Rejected : "confirmed",
+                Outcome = verification.Outcome == VerificationOutcome.Rejected ? Rejected : Confirmed,
                 CompletedAt = verification.At,
             });
         }

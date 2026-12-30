@@ -1,8 +1,10 @@
 import { DownloadIcon, Maximize2Icon, Minimize2Icon } from "lucide-react";
 import { useState } from "react";
 
+import { ActionError } from "@/components/feedback/ActionError";
 import { BlockLoader } from "@/components/feedback/Loaders";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Choice } from "@/components/ui/choice-group";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { cn } from "@/shared/lib/utils";
 
@@ -12,11 +14,16 @@ import { downloadQrPng, useQrCode } from "../useQrCode";
 /** Toujours noir sur blanc avec sa marge, même en thème sombre : sinon il ne se lit pas. */
 export function QrCard({ url }: { url: string }) {
   const { formatMessage } = useI18n();
-  const { matrix, hasFailed } = useQrCode(url);
+  const { matrix, hasFailed, retry } = useQrCode(url);
   const [isLarge, setIsLarge] = useState(false);
 
   if (hasFailed)
-    return <p role="alert">{formatMessage({ id: "sharing.qr.failed" })}</p>;
+    return (
+      <ActionError
+        message={formatMessage({ id: "sharing.qr.failed" })}
+        onRetry={retry}
+      />
+    );
   if (!matrix)
     return <BlockLoader label={formatMessage({ id: "loading.qr" })} />;
 
@@ -35,11 +42,10 @@ export function QrCard({ url }: { url: string }) {
         <path fill="#000" d={qrPath(matrix)} />
       </svg>
       <div className="flex flex-wrap justify-center gap-2">
-        <Button
-          type="button"
-          variant="ghost"
-          aria-pressed={isLarge}
-          onClick={() => setIsLarge(!isLarge)}
+        <Choice
+          pressed={isLarge}
+          onPressedChange={setIsLarge}
+          className={buttonVariants({ variant: "ghost" })}
         >
           {isLarge ? (
             <Minimize2Icon aria-hidden="true" />
@@ -49,7 +55,7 @@ export function QrCard({ url }: { url: string }) {
           {formatMessage({
             id: isLarge ? "sharing.qr.small" : "sharing.qr.large",
           })}
-        </Button>
+        </Choice>
         <Button
           type="button"
           variant="ghost"

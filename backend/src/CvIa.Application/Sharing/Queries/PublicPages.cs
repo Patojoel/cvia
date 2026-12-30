@@ -5,7 +5,7 @@ using CvIa.Domain.Sharing.Errors;
 namespace CvIa.Application.Sharing.Queries;
 
 /// <summary>Le lien du jeton. <see cref="UserId"/> : le candidat, pour lire ses données par les queries de son module ; il ne sort jamais.</summary>
-public sealed record PublicPageRow(Guid UserId, string Kind, Guid? TailoredCvId, bool ShowsPhone);
+public sealed record PublicPageRow(Guid UserId, Guid? TailoredCvId, bool ShowsPhone);
 
 public interface IPublicPageReader
 {

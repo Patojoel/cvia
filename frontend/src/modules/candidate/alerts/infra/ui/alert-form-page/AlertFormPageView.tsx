@@ -2,16 +2,13 @@ import { BellIcon } from "lucide-react";
 import { useId } from "react";
 import { Link, useParams } from "react-router-dom";
 
+import { ActionError } from "@/components/feedback/ActionError";
 import { AppShellActionBar } from "@/components/app-shell";
 import { PageLoader } from "@/components/feedback/Loaders";
 import { DailyAlertIllustration } from "@/components/illustrations";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@/components/ui/native-select";
+import { SelectOptions } from "@/components/ui/select";
 import { QueryError } from "@/components/ui/query-error";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
@@ -107,19 +104,17 @@ function AlertForm() {
           <FieldLabel htmlFor={ids.contract}>
             {formatMessage({ id: "alerts.form.contract" })}
           </FieldLabel>
-          <NativeSelect
+          <SelectOptions
             id={ids.contract}
             value={page.contractType}
-            onChange={(event) => page.selectContract(event.target.value)}
-          >
-            {page.contracts.map((contract) => (
-              <NativeSelectOption key={contract} value={contract}>
-                {formatMessage({
-                  id: `alerts.contracts.${contract || "any"}`,
-                })}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
+            onChange={page.selectContract}
+            options={page.contracts.map((contract) => ({
+              value: contract,
+              label: formatMessage({
+                id: `alerts.contracts.${contract || "any"}`,
+              }),
+            }))}
+          />
         </Field>
       </div>
       <div className="surface flex flex-col gap-2 p-3 md:p-4">
@@ -148,11 +143,7 @@ function AlertForm() {
       <p className="px-1 text-sm text-muted-foreground">
         {formatMessage({ id: "jobSearches.form.privacy" })}
       </p>
-      {page.errorMessage && (
-        <Alert variant="destructive">
-          <AlertDescription>{page.errorMessage}</AlertDescription>
-        </Alert>
-      )}
+      <ActionError message={page.errorMessage} onRetry={page.retrySubmit} />
 
       <AppShellActionBar>
         <Button

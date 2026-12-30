@@ -3,6 +3,8 @@ export interface SavePortfolioProjectCommand {
   projectId: string;
   title: string;
   role: string;
+  year: string;
+  place: string;
   description: string;
   links: string[];
 }

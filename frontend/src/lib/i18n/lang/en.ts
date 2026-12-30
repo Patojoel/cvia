@@ -20,6 +20,7 @@ import { portfolioEnLang } from "./portfolio/portfolio-en";
 import { publicPageEnLang } from "./public-page/public-page-en";
 import { referralEnLang } from "./referral/referral-en";
 import { sharingEnLang } from "./sharing/sharing-en";
+import { successEnLang } from "./success/success-en";
 
 export const EN_LOCALE_MESSAGE: Record<BaseMessage, string> = {
   ...commonsEnLang,
@@ -43,4 +44,5 @@ export const EN_LOCALE_MESSAGE: Record<BaseMessage, string> = {
   ...loadingEnLang,
   ...tailoringEnLang,
   ...scoreEnLang,
+  ...successEnLang,
 };

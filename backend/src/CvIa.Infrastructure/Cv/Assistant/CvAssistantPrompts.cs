@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace CvIa.Infrastructure.Cv.Assistant;
 
 /// <summary>
@@ -6,7 +8,7 @@ namespace CvIa.Infrastructure.Cv.Assistant;
 /// </summary>
 internal static class CvAssistantPrompts
 {
-    public const string Version = "cv-assistant/v8";
+    public const string Version = "cv-assistant/v9";
 
     private const string Common = """
         Tu es l'assistant de rédaction d'une application de CV pour des candidats d'Afrique francophone et anglophone.
@@ -145,7 +147,7 @@ internal static class CvAssistantPrompts
         """;
 
     /// <summary>UC-096 : le rang de chaque offre trouvée, sans aucun nombre pour le candidat.</summary>
-    public static string RankOffers(string language) => $"""
+    public static string RankOffers(string language, string countryCode) => $"""
         {Scoring}
         Tâche : tu conseilles la personne dont voici le CV. Une liste d'offres trouvées sur Internet est entre les balises <offre>. Pour chacune,
         dis si elle vaut la peine de postuler. Réponds pour toutes les offres, une seule fois chacune, avec son numéro dans "offer".
@@ -157,6 +159,11 @@ internal static class CvAssistantPrompts
         ce que le CV y répond ou ce qui manque. Par exemple {(language == "en"
             ? "« Asks for Sage and invoicing, both in your CV », « Asks for a Master's degree, your CV shows a BTS »."
             : "« Demande Sage et la facturation, comme dans votre CV », « Demande un Master, votre CV montre un BTS ».")}
+        Cette personne vit dans ce pays : {new RegionInfo(countryCode).EnglishName}. Une offre dont "isRemote" est vrai se fait à distance. Si son
+        texte la réserve aux habitants d'autres pays, "reason" le dit d'abord ({(language == "en"
+            ? "« Only for residents of the United States »"
+            : "« Réservée aux personnes qui vivent aux États-Unis »")}) et "level" descend d'un cran : "very_close" devient
+        "close", "close" devient "far". Si le texte ne réserve l'offre à personne, n'en dis rien.
         N'écris aucun nombre qui n'est pas déjà dans l'offre ou dans le CV, ni nom de personne, ni adresse, ni numéro, ni lien.
         """;
 

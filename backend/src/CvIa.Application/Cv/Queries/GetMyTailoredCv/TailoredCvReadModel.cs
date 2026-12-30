@@ -21,7 +21,11 @@ public sealed record TailoredCvReadModel(
     TailoringProgress? Progress = null,
     CvDocument? Original = null,
     IReadOnlyList<TailoringChange>? Changes = null,
-    bool IsTranslation = false);
+    bool IsTranslation = false)
+{
+    /// <summary>UC-108 R6 : les sites que l'offre demande et qu'aucun lien du CV ne porte (<c>github</c>, <c>portfolio</c>…).</summary>
+    public IReadOnlyList<string> AskedLinks { get; init; } = [];
+}
 
 /// <summary>
 /// UC-069 R9 : l'adaptation en cours. <see cref="Steps"/> : les étapes terminées (<c>profile</c>, <c>experiences</c>, <c>skills</c>). Le texte

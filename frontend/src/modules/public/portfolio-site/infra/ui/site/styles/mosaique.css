@@ -1,0 +1,219 @@
+/* Mosaïque : des blocs de tailles différentes, un par chose à savoir */
+.psite--mosaique {
+  --ps-h: "Outfit Variable", system-ui, sans-serif;
+  --ps-b: "Outfit Variable", system-ui, sans-serif;
+}
+.pm-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-flow: dense;
+  gap: 0.75rem;
+  padding: 0.25rem clamp(0.75rem, 2.4cqw, 2rem) 0;
+}
+.pm-tile {
+  position: relative;
+  overflow: hidden;
+  padding: 1.25rem;
+  border-radius: 24px;
+  background: var(--ps-tint);
+}
+.psite[data-live] .pm-tile[data-reveal]:not([data-seen]) {
+  scale: 0.96;
+}
+.psite[data-live] .pm-tile[data-reveal] {
+  transition-property: opacity, translate, scale;
+}
+.pm-tile p {
+  line-height: 1.4;
+}
+.pm-wide,
+.pm-half,
+.pm-project,
+.pm-job,
+.pm-me {
+  grid-column: 1 / -1;
+}
+
+.pm-me {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 0.75rem;
+  min-height: 16.25rem;
+  padding: 0 0 0 1.375rem;
+}
+.pm-me--solo {
+  grid-template-columns: minmax(0, 1fr);
+  padding-right: 1.375rem;
+}
+.pm-me > div {
+  display: grid;
+  align-content: end;
+  gap: 0.75rem;
+  padding: 1.375rem 0;
+}
+.pm-me h1 {
+  /* La place du texte, à côté du portrait, pour le mot le plus long. */
+  --room: 50cqw;
+  font-size: min(
+    clamp(2.25rem, 6cqw, 5.25rem),
+    calc(var(--room) / var(--word-width))
+  );
+}
+.pm-me--solo h1 {
+  --room: 78cqw;
+}
+.pm-job {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.75rem;
+  background: var(--ps-field);
+  color: var(--ps-on);
+}
+.pm-job h2 {
+  font-size: clamp(1.625rem, 2.8cqw, 2.5rem);
+}
+.pm-number {
+  background: var(--ps-acc);
+  color: var(--ps-onacc);
+}
+.pm-number b {
+  display: block;
+  font: 600 clamp(4rem, 8cqw, 7rem) / 0.9 var(--ps-h);
+  letter-spacing: -0.04em;
+  font-variant-numeric: proportional-nums;
+}
+.pm-clock {
+  display: grid;
+  align-content: space-between;
+  justify-items: start;
+  gap: 1rem;
+}
+.pm-clock svg {
+  width: 4.625rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.pm-clock path {
+  transform-origin: 30px 30px;
+  animation: pm-turn 24s linear infinite;
+}
+.pm-clock .pm-hour {
+  animation-duration: 288s;
+}
+.pm-clock p {
+  font-size: 1.25rem;
+  font-weight: 500;
+}
+@keyframes pm-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.pm-project {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+}
+.pm-project > div {
+  padding: 1rem 1.25rem 1.125rem;
+}
+.pm-project h2 {
+  font-size: 1.375rem;
+  line-height: 1.2;
+}
+.pm-project .ps-pic {
+  background: color-mix(in srgb, var(--ps-ink) 8%, var(--ps-tint));
+}
+.pm-project .ps-pic--none {
+  background: var(--ps-field);
+}
+.pm-intro {
+  font-size: clamp(1.1875rem, 2cqw, 1.6875rem);
+}
+.pm-tile .ps-skills li {
+  padding: 0.5625rem 1rem;
+  border-radius: 99px;
+  background: var(--ps-bg);
+}
+.pm-contact {
+  padding: 1.75rem 1.375rem;
+  background: var(--ps-ink);
+  color: var(--ps-bg);
+}
+.pm-contact h2 {
+  font-size: clamp(2.125rem, 5cqw, 4.375rem);
+}
+.pm-contact .ps-btn {
+  background: var(--ps-acc);
+  color: var(--ps-onacc);
+}
+.psite--mosaique:not(.psite--project) .ps-foot {
+  margin: 0;
+  padding: 1.25rem var(--ps-g) 1.5rem;
+}
+
+@container psite (min-width: 760px) {
+  .pm-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  .pm-tile {
+    padding: 1.625rem;
+    border-radius: 30px;
+  }
+  .pm-me {
+    grid-column: span 2;
+    grid-row: span 2;
+    min-height: 26.25rem;
+    padding: 0 0 0 1.875rem;
+  }
+  .pm-me--solo {
+    padding-right: 1.875rem;
+  }
+  .pm-me h1 {
+    --room: 26cqw;
+  }
+  .pm-me--solo h1 {
+    --room: 42cqw;
+  }
+  .pm-job,
+  .pm-half,
+  .pm-project {
+    grid-column: span 2;
+  }
+  .pm-number.pm-wide,
+  .pm-clock.pm-wide {
+    grid-column: span 2;
+  }
+  .pm-project {
+    padding: 0;
+  }
+  .pm-project .ps-pic {
+    aspect-ratio: auto;
+    height: clamp(15rem, 30cqw, 26rem);
+  }
+  /* Seule sur sa rangée, elle la prend entière : la photo, puis son nom à côté. */
+  .pm-project:nth-child(odd of .pm-project):nth-last-child(1 of .pm-project) {
+    flex-direction: row;
+    grid-column: 1 / -1;
+
+    .ps-pic {
+      flex: 0 0 50%;
+    }
+    > div {
+      align-self: end;
+      padding: 1.875rem;
+    }
+    h2 {
+      font-size: clamp(1.75rem, 3.6cqw, 3.25rem);
+      line-height: 1.05;
+    }
+  }
+  .pm-contact {
+    padding: 2.875rem 2.5rem;
+  }
+}

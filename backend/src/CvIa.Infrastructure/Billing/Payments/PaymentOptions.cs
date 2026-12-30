@@ -29,6 +29,13 @@ internal sealed class PaymentOptions
     [Range(1, 168)]
     public int PollWindowHours { get; init; } = 24;
 
+    /// <summary>Pause entre deux relectures des paiements refusés : l'argent a pu être pris malgré le refus.</summary>
+    [Range(1, 1440)]
+    public int RefusedPollIntervalMinutes { get; init; } = 10;
+
+    /// <summary>L'agrégateur réel.</summary>
+    public NotchPayOptions NotchPay { get; init; } = new();
+
     [Range(1, 500)]
     public int PollBatchSize { get; init; } = 20;
 }

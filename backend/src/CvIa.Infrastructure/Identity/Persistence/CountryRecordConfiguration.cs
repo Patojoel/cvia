@@ -21,22 +21,25 @@ internal sealed class CountryRecordConfiguration : IEntityTypeConfiguration<Coun
         builder.Property(c => c.IsActive).HasColumnType("boolean");
         builder.Property(c => c.Version).HasColumnType("integer").IsConcurrencyToken();
 
-        // Données de référence (PRD §6) : seul le Cameroun est ouvert, avec le SMS seul.
+        // Données de référence (PRD §6) : seul le Cameroun est ouvert, avec WhatsApp seul (UC-111).
         builder.HasData(
-            Country("CM", "237", 9, "fr", isActive: true),
+            Country("CM", "237", 9, "fr", isActive: true, channel: "whatsapp"),
             Country("CI", "225", 10, "fr", isActive: false),
             Country("SN", "221", 9, "fr", isActive: false),
             Country("NG", "234", 10, "en", isActive: false),
-            Country("GH", "233", 9, "en", isActive: false));
+            Country("GH", "233", 9, "en", isActive: false),
+            Country("BJ", "229", 10, "fr", isActive: false, channel: "whatsapp"),
+            Country("BF", "226", 8, "fr", isActive: false, channel: "whatsapp"));
     }
 
-    private static CountryRecord Country(string code, string dialCode, short length, string language, bool isActive) => new()
-    {
-        Code = code,
-        DialCode = dialCode,
-        NationalNumberLength = length,
-        OtpChannels = ["sms"],
-        DefaultLanguage = language,
-        IsActive = isActive,
-    };
+    private static CountryRecord Country(string code, string dialCode, short length, string language, bool isActive, string channel = "sms") =>
+        new()
+        {
+            Code = code,
+            DialCode = dialCode,
+            NationalNumberLength = length,
+            OtpChannels = [channel],
+            DefaultLanguage = language,
+            IsActive = isActive,
+        };
 }

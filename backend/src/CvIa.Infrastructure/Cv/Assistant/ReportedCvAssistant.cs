@@ -51,8 +51,8 @@ internal sealed class ReportedCvAssistant(ICvAssistant inner, IAiCallLog calls, 
         Report(AiActions.TailorCheck, () => inner.CheckLines(claims, language, cancellationToken), cancellationToken);
 
     public Task<IReadOnlyList<OfferFitVerdict>> RankOffers(
-        CvDocument cv, IReadOnlyList<OfferBrief> offers, string language, CancellationToken cancellationToken) =>
-        Report(AiActions.RankOffers, () => inner.RankOffers(cv, offers, language, cancellationToken), cancellationToken);
+        CvDocument cv, IReadOnlyList<OfferBrief> offers, string language, string countryCode, CancellationToken cancellationToken) =>
+        Report(AiActions.RankOffers, () => inner.RankOffers(cv, offers, language, countryCode, cancellationToken), cancellationToken);
 
     public Task<IReadOnlyList<TranslatedText>> Translate(
         IReadOnlyList<TranslatableText> texts, string language, CancellationToken cancellationToken) =>

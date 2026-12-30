@@ -20,7 +20,7 @@ public sealed class CompleteAiJobHandler(IAiJobRepository jobs, ICommandDispatch
         await jobs.Save(job, input: null, cancellationToken);
         if (job.ReservationId is { } reservationId)
         {
-            await commands.Send(new DebitReservedCreditsCommand(job.UserId, reservationId), cancellationToken);
+            await commands.Send(new DebitReservedCreditsCommand(job.UserId, reservationId, command.Price), cancellationToken);
         }
 
         return new CompleteAiJobResponse(job.Id, IsCompleted: true);

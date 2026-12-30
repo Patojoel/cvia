@@ -9,7 +9,7 @@ export const authEnLang: Record<keyof typeof authFrLang, string> = {
     "Paste the link, a screenshot or the text of an offer: your CV highlights what the recruiter is looking for.",
   "auth.slide3.title": "Pay as you go, with Mobile Money",
   "auth.slide3.body":
-    "No subscription. 10 free credits when you sign up, then top up with Mobile Money or a card.",
+    "No subscription. 5 free credits once your number is verified, then top up with Mobile Money or a card.",
   "auth.carousel.label": "What CV IA does",
   "auth.carousel.goTo": "Show slide {index}",
   "auth.carousel.previous": "Previous slide",
@@ -20,13 +20,13 @@ export const authEnLang: Record<keyof typeof authFrLang, string> = {
   "auth.welcome.start": "Get started",
   "auth.welcome.skip": "Skip",
   "auth.welcome.next": "Next",
-  "auth.welcome.gift": "10 free credits when you sign up",
+  "auth.welcome.gift": "5 free credits once your number is verified",
 
   "auth.steps.label": "Sign-in steps",
   "auth.steps.phone": "Your number",
   "auth.steps.phoneHint": "To sign in or create your account",
   "auth.steps.code": "The code you receive",
-  "auth.steps.codeHint": "6 digits, by SMS or WhatsApp",
+  "auth.steps.codeHint": "6 digits, on your phone",
   "auth.steps.space": "Your space",
   "auth.steps.spaceHint": "Create your CV and tailor it to offers",
   "auth.steps.progress": "Step {current} of {total}",
@@ -40,6 +40,8 @@ export const authEnLang: Record<keyof typeof authFrLang, string> = {
   "auth.phone.channel": "Receive the code by",
   "auth.phone.channelSms": "SMS",
   "auth.phone.channelWhatsapp": "WhatsApp",
+  "auth.phone.whatsappHint":
+    "The code arrives on WhatsApp: this number must be registered there.",
   "auth.phone.submit": "Get the code",
   "auth.phone.invalid":
     "This number does not match the format of the selected country. Check the number or the country.",
@@ -68,7 +70,6 @@ export const authEnLang: Record<keyof typeof authFrLang, string> = {
   "auth.phone.sending": "Sending the code…",
   "auth.phone.countriesError":
     "The list of countries could not be loaded. Check your connection, then try again.",
-  "auth.phone.retry": "Try again",
   "auth.otp.verifying": "Checking…",
   "auth.otp.resent": "A new code has just been sent.",
 
@@ -78,17 +79,21 @@ export const authEnLang: Record<keyof typeof authFrLang, string> = {
   "auth.errors.PHONE_NUMBER_INVALID":
     "This number does not match the format of the selected country. Check the number or the country.",
   "auth.errors.OTP_CHANNEL_UNAVAILABLE":
-    "This delivery method is not available in this country. Choose SMS.",
+    "This delivery method is no longer available in this country. Reload the page, then try again.",
   "auth.errors.TERMS_NOT_ACCEPTED":
     "The terms have changed. Tick the box to accept the new version.",
   "auth.errors.OTP_RESEND_TOO_EARLY":
     "A code has just been sent. Wait {seconds} s before asking for another one.",
+  "auth.wait":
+    "{hours, plural, =0 {{minutes, plural, =0 {a few minutes} other {# min}}} one {# hour} other {# hours}}",
   "auth.errors.OTP_TOO_MANY_REQUESTS":
-    "Too many codes requested for this number. Try again in {minutes} min.",
+    "Too many codes requested for this number. Try again in {wait}.",
+  "auth.errors.OTP_DAILY_BUDGET_REACHED":
+    "We cannot send more codes right now. Try again in {wait}, or sign in with Google.",
   "auth.errors.PHONE_NUMBER_LOCKED":
-    "Too many wrong codes. This number is blocked for {minutes} min, then you can ask for a new code.",
+    "Too many wrong codes. This number is blocked for {wait}, then you can ask for a new code.",
   "auth.errors.OTP_DELIVERY_FAILED":
-    "The code could not be sent. Check the number, then try again in a moment.",
+    "The code could not be sent. Check that this number is on WhatsApp, then try again in a moment.",
   "auth.errors.OTP_INVALID":
     "{remaining, plural, one {Wrong code. You have # attempt left.} other {Wrong code. You have # attempts left.}}",
   "auth.errors.OTP_EXPIRED": "This code has expired. Ask for a new code.",
@@ -105,7 +110,7 @@ export const authEnLang: Record<keyof typeof authFrLang, string> = {
   "auth.errors.GOOGLE_CANCELLED":
     "Google sign-in cancelled. You can start again or use your number.",
   "auth.errors.TOO_MANY_REQUESTS":
-    "Too many attempts from this network. Try again in a few minutes.",
+    "Too many attempts from this network. Try again in {wait}.",
   "auth.errors.SIGN_IN_CONFLICT":
     "Two sign-ins arrived at the same time. Start again.",
   "auth.errors.INVALID_REQUEST":
@@ -152,7 +157,6 @@ export const authEnLang: Record<keyof typeof authFrLang, string> = {
   "auth.emailConfirm.failedTitle": "Email not confirmed",
   "auth.emailConfirm.missingToken":
     "This link is incomplete. Open the link from your email again.",
-  "auth.emailConfirm.retry": "Try again",
   "auth.emailConfirm.open": "Open CV IA",
 
   // Top bar

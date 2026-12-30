@@ -17,6 +17,8 @@ import { api } from "./api";
 import { registerCacheInvalidations } from "./cache-invalidations";
 import { listenerMiddleware, startAppListening } from "./listener";
 import { rootReducer } from "./root-reducer";
+import { registerSuccessAnnouncements } from "./success-announcements";
+import { announceSuccess } from "./toast-announce";
 
 const storage = localForage.createInstance({
   name: "cv-ia",
@@ -35,6 +37,8 @@ const persistConfig = {
 
 // Ce que chaque écriture change dans le cache (infra/api/<module>CacheInvalidations.ts).
 registerCacheInvalidations(startAppListening);
+// Ce que chaque écriture réussie annonce (infra/api/<module>Successes.ts).
+registerSuccessAnnouncements(startAppListening, announceSuccess);
 
 const persistedReducer = persistReducer(persistConfig, rootReducer);
 

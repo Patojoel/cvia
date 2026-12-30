@@ -1,7 +1,7 @@
 import { CalendarCheckIcon } from "lucide-react";
 import { useId } from "react";
 
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { ActionError } from "@/components/feedback/ActionError";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -21,10 +21,12 @@ export function InterviewSheet({
   sheet,
   isSaving,
   errorMessage,
+  onRetry,
 }: {
   sheet: ApplicationPageBehavior["interviewSheet"];
   isSaving: boolean;
   errorMessage: string | null;
+  onRetry?: () => void;
 }) {
   const { formatMessage } = useI18n();
   const id = useId();
@@ -72,11 +74,7 @@ export function InterviewSheet({
               />
             </Field>
           </div>
-          {errorMessage && (
-            <Alert variant="destructive">
-              <AlertDescription>{errorMessage}</AlertDescription>
-            </Alert>
-          )}
+          <ActionError message={errorMessage} onRetry={onRetry} />
           <Button
             pendingLabel={isSaving && formatMessage({ id: "loading.save" })}
             type="submit"

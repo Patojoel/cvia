@@ -4,7 +4,7 @@ import type {
   PaperEntry,
 } from "@/modules/candidate/documents/models/CvPaper";
 
-import type { PublicCvPage } from "../../../../models/PublicPage";
+import type { PublicPage } from "../../../../models/PublicPage";
 import { PublicIdentity } from "./PublicIdentity";
 
 /**
@@ -15,7 +15,7 @@ export function PublicCvText({
   page,
   content,
 }: {
-  page: PublicCvPage;
+  page: PublicPage;
   content: PaperContent;
 }) {
   return (

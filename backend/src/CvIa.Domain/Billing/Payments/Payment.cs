@@ -100,6 +100,15 @@ public sealed class Payment : AggregateRoot
         IsNewlyStarted = true;
     }
 
+    /// <summary>
+    /// Une réponse de fournisseur ne concerne ce paiement que si elle nomme la référence enregistrée : avant son enregistrement, aucune
+    /// ne le termine. <c>null</c> : la fin vient de nous.
+    /// </summary>
+    public bool Concerns(string? providerRef) => providerRef is null || ProviderRef == providerRef;
+
+    /// <summary>Le fournisseur dit avoir encaissé, et ce paiement est refusé : de l'argent est pris sans crédit.</summary>
+    public bool IsPaidWithoutCredit(PaymentOutcome outcome) => outcome.IsConfirmed && Settlement?.Outcome == PaymentStepOutcome.Rejected;
+
     /// <summary>En attente : aucune fin, et moins de 10 minutes depuis la demande (R11).</summary>
     public bool IsPendingAt(DateTimeOffset now) => Settlement is null && now < RequestedAt + PendingFor;
 

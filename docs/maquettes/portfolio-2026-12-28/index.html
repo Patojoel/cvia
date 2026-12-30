@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Portfolio, trois parcours</title>
+<meta name="claude:search" content="Maquettes cliquables du portfolio d'une application de CV, en français. On essaie trois parcours complets sur téléphone ou ordinateur (guidé en trois étapes, édition sur le site, écran partagé), puis six modèles de sites animés avec une couturière et un développeur fictifs.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,700;112,800&family=Familjen+Grotesk:wght@400;600&family=Instrument+Sans:wght@400;600&family=Newsreader:wght@400;500&family=Outfit:wght@400;500;600&family=Parkinsans:wght@400;500;600;700&family=Schibsted+Grotesk:wght@400;500;700&family=Syne:wght@600;700&display=swap">
+<link rel="stylesheet" href="sites.css"><link rel="stylesheet" href="app.css"></head>
+<body>
+<header id="top"><h1>Le portfolio, refait</h1><p>Trois parcours à essayer, puis les six nouveaux modèles. Tout se clique.</p>
+<nav id="nav"><a href="#parcours-a" data-p="a">Parcours A</a><a href="#parcours-b" data-p="b">Parcours B</a><a href="#parcours-c" data-p="c">Parcours C</a><a href="#modeles" data-p="m">Les six modèles</a></nav></header>
+<main>
+<div id="bar"><div class="seg" id="pick"><button type="button" data-d="phone">Téléphone</button><button type="button" data-d="desk">Ordinateur</button></div></div>
+<section id="flow"><div id="stage"><div id="dev" class="dev"><div id="base"></div><div id="over"></div><div id="look"></div><div id="toasts" aria-live="polite"></div></div></div>
+<div id="note-w"><div id="note"></div><button type="button" id="again" class="b gh">Recommencer ce parcours</button><p class="ex2">Pour l’exemple, les autres réalisations de Mireille arrivent toutes seules après la première.</p></div></section>
+<section id="models" hidden><div class="ctl"><div class="seg" id="gwho"></div><div class="seg wrap" id="gtpl"></div></div><p id="gtxt"></p><div id="gbox"></div><div id="gpal" class="pals"></div></section>
+<section id="common"><h2>Dans les trois parcours</h2><ul>
+<li><b>Voir mon portfolio</b> ouvre une fenêtre par-dessus la page. On la ferme, on est toujours au même endroit.</li>
+<li><b>Retour</b> est en haut à gauche de chaque page, sur ordinateur aussi.</li>
+<li><b>Une action réussie se voit</b> : le bouton se coche, l’élément ajouté apparaît dans la liste, et un message s’affiche en bas à droite.</li>
+<li><b>Les photos des projets</b> ne vont plus dans l’accueil du site. Chacune garde son format : une photo en hauteur ou une capture d’écran n’est plus coupée.</li></ul>
+<p class="cr">Mireille Etoa et Serge Ngassa sont des personnes inventées. Photos : StockSnap, libres de droits. Les écrans d’applications sont dessinés pour l’exemple.</p></section>
+</main>
+<script src="portrait.js"></script><script src="data.js"></script><script src="sites.js"></script><script src="app.js"></script>
+</body></html>

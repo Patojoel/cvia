@@ -168,6 +168,29 @@ public sealed class AdminAccountsTests(PostgresFixture postgres) : IAsyncLifetim
     }
 
     [Fact]
+    public async Task UC112_R2_a_task_paid_in_part_shows_what_it_really_cost()
+    {
+        var job = Guid.Parse("0193d5a0-0000-7000-8000-0000000000d1");
+        var reservation = Guid.Parse("0193d5a0-0000-7000-8000-0000000000d2");
+        await _api.Execute($"""
+            INSERT INTO credit_reservations (id, user_id, source_id, credits, offered_credits, reserved_at)
+            VALUES ('{reservation}', '{Candidate}', '{job}', 5, 0, '2027-01-06T10:00:00Z');
+            INSERT INTO credit_reservation_completed_steps (reservation_id, user_id, outcome, completed_at)
+            VALUES ('{reservation}', '{Candidate}', 'debited', '2027-01-06T10:01:00Z');
+            INSERT INTO credit_entries (id, user_id, kind, amount, created_at, source_id)
+            VALUES ('0193d5a0-0000-7000-8000-0000000000d3', '{Candidate}', 'refund', 4, '2027-01-06T10:01:00Z', '{reservation}');
+            INSERT INTO ai_jobs (id, user_id, kind, reservation_id, idempotency_key, requested_at)
+            VALUES ('{job}', '{Candidate}', 'job.search', '{reservation}', 'k-1', '2027-01-06T10:00:00Z');
+            INSERT INTO ai_job_completed_steps (job_id, user_id, outcome, error_code, completed_at)
+            VALUES ('{job}', '{Candidate}', 'succeeded', NULL, '2027-01-06T10:01:00Z')
+            """);
+
+        var (_, body) = await _api.Post(View(Candidate), json: null);
+
+        Assert.Equal(1, Assert.Single(body.GetProperty("aiJobs").EnumerateArray()).GetProperty("reservedCredits").GetInt32());
+    }
+
+    [Fact]
     public async Task S3_R2_R3_no_content_appears_and_opening_the_view_is_written_in_the_journal()
     {
         await _api.Execute($"""

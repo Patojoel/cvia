@@ -17,12 +17,31 @@ public sealed record CvDocument(
 {
     /// <summary>
     /// La version du format, enregistrée avec le contenu (colonne <c>schema_version</c>). Version 2 (UC-045) : date de naissance, nationalité,
-    /// situation familiale et référents, facultatifs ; un document de version 1 se lit avec ces champs vides.
+    /// situation familiale et référents, facultatifs ; un document de version 1 se lit avec ces champs vides. Version 3 (UC-108) : les liens.
     /// </summary>
-    public const int SchemaVersion = 2;
+    public const int SchemaVersion = 3;
 
     /// <summary>UC-045 : les référents (« Referees »), affichés par le format Afrique anglophone.</summary>
     public IReadOnlyList<CvReferee> Referees { get; init; } = [];
+
+    /// <summary>UC-108 : les liens professionnels (LinkedIn, GitHub…).</summary>
+    public IReadOnlyList<CvLink> Links
+    {
+        get => _links ?? [];
+        init => _links = value;
+    }
+
+    /// <summary>
+    /// Un document envoyé sans la rubrique « liens » (écran d'avant UC-108) ne l'efface pas : il reprend ceux de <paramref name="previous"/>.
+    /// Une liste vide envoyée les retire.
+    /// </summary>
+    public CvDocument KeepingLinksOf(CvDocument previous)
+    {
+        ArgumentNullException.ThrowIfNull(previous);
+        return _links is null ? this with { Links = previous.Links } : this;
+    }
+
+    private readonly IReadOnlyList<CvLink>? _links;
 
     public static CvDocument Empty { get; } = new(CvIdentity.Empty, "", [], [], [], [], [], [], []);
 }
@@ -57,3 +76,6 @@ public sealed record CvVolunteering(string Role, string Organization, string Des
 
 /// <summary>Un référent : une personne qui peut recommander le candidat.</summary>
 public sealed record CvReferee(string Name, string Role, string Organization, string Contact);
+
+/// <summary>Un lien professionnel. <paramref name="OnCv"/> : montré sur les CV (allumé au départ, UC-108 R3).</summary>
+public sealed record CvLink(string Url, bool OnCv = true);

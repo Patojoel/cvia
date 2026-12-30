@@ -4,6 +4,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAppDispatch } from "@/app/store/hooks";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import type { LocalMessage } from "@/lib/i18n/lang/fr";
+import { canRetry } from "@/shared/errors/canRetry";
 import type { ErrorState } from "@/shared/errors/getErrorState";
 import { generateUuid } from "@/shared/utils/generateUuid";
 
@@ -117,6 +118,9 @@ export function useNewOfferPage() {
     pending,
     submit: () => void submit(),
     errorMessage: error ? offersErrorMessage(error, formatMessage) : null,
+    /** Ce qui est à l'écran maintenant, avec le même id tant que rien n'a changé. */
+    retry:
+      canRetry(error) && problem === null ? () => void submit() : undefined,
   };
 }
 

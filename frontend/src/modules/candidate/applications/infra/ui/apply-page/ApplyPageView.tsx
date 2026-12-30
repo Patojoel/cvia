@@ -1,57 +1,52 @@
 import { PageLoader } from "@/components/feedback/Loaders";
-import { AppShellHeaderTitle, AppShellHero } from "@/components/app-shell";
 import { QueryError } from "@/components/ui/query-error";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
-import { MessageComposerView } from "../message-composer/MessageComposerView";
+import { ApplyFlowView } from "./ApplyFlowView";
+import { ApplyScreen } from "./components/ApplyScreen";
 import { CvChoiceView } from "./components/CvChoiceView";
 import { useApplyPage } from "./useApplyPage";
 
-/** UC-090 : quel CV envoyer, puis le message à relire et à envoyer. */
+/** UC-114 : quel CV envoyer, puis quatre étapes, une chose à faire par écran. */
 export function ApplyPageView() {
   const { formatMessage } = useI18n();
   const page = useApplyPage();
 
   if (page.isError)
     return (
-      <QueryError
-        error={page.error}
-        onRetry={page.retry}
-        isRetrying={page.isRetrying}
-      />
+      <ApplyScreen header={page.header}>
+        <QueryError
+          error={page.error}
+          onRetry={page.retry}
+          isRetrying={page.isRetrying}
+        />
+      </ApplyScreen>
     );
   if (page.isLoading)
-    return <PageLoader label={formatMessage({ id: "loading.message" })} />;
+    return (
+      <ApplyScreen header={page.header}>
+        <PageLoader label={formatMessage({ id: "loading.message" })} />
+      </ApplyScreen>
+    );
+  if (page.isChoosing || !page.draft)
+    return page.offerLanguage ? (
+      <CvChoiceView
+        header={page.header}
+        offerId={page.offerId}
+        offerLanguage={page.offerLanguage}
+      />
+    ) : (
+      <ApplyScreen header={page.header}>{null}</ApplyScreen>
+    );
 
   return (
-    <section className="flex flex-1 flex-col gap-3">
-      <AppShellHeaderTitle>{page.offerTitle}</AppShellHeaderTitle>
-      {page.isChoosing || !page.draft ? (
-        page.offerLanguage && (
-          <CvChoiceView
-            offerId={page.offerId}
-            offerLanguage={page.offerLanguage}
-          />
-        )
-      ) : (
-        <>
-          {page.employer && (
-            <AppShellHero>
-              <p className="text-center text-sm md:text-left md:text-muted-foreground">
-                {page.employer}
-              </p>
-            </AppShellHero>
-          )}
-          <MessageComposerView
-            title={formatMessage({ id: "applications.compose.title" })}
-            draft={page.draft}
-            dialCode={page.dialCode}
-            tailoredCvId={page.tailoredCvId}
-            writtenForOfferId={page.offerId}
-            onSend={page.send}
-          />
-        </>
-      )}
-    </section>
+    <ApplyFlowView
+      key={`${page.offerId}:${page.tailoredCvId}`}
+      header={page.header}
+      offerId={page.offerId}
+      tailoredCvId={page.tailoredCvId}
+      draft={page.draft}
+      dialCode={page.dialCode}
+    />
   );
 }

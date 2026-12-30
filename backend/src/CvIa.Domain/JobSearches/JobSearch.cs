@@ -4,7 +4,7 @@ using CvIa.Domain.Shared;
 namespace CvIa.Domain.JobSearches;
 
 /// <summary>
-/// UC-096 : une recherche d'offres payée 2 crédits, faite par une tâche (<see cref="JobId"/>). Son statut se déduit de la tâche ; ses offres
+/// UC-096 : une recherche d'offres payée au nombre d'offres trouvées (UC-112 R2), faite par une tâche (<see cref="JobId"/>). Son statut se déduit de la tâche ; ses offres
 /// s'écrivent une fois. Son id vient du front.
 /// </summary>
 public sealed class JobSearch : AggregateRoot
@@ -31,7 +31,8 @@ public sealed class JobSearch : AggregateRoot
         ArgumentOutOfRangeException.ThrowIfEqual(id, Guid.Empty);
         ArgumentOutOfRangeException.ThrowIfEqual(userId, Guid.Empty);
         ArgumentOutOfRangeException.ThrowIfEqual(jobId, Guid.Empty);
-        return new JobSearch(id, userId, jobId, JobSearchRules.Check(query), now);
+        var asked = JobSearchRules.CheckScope(JobSearchRules.Check(query), DateOnly.FromDateTime(now.UtcDateTime));
+        return new JobSearch(id, userId, jobId, asked, now);
     }
 
     public static JobSearch Restore(Guid id, Guid userId, Guid jobId, JobSearchQuery query, DateTimeOffset requestedAt) =>
@@ -63,8 +64,11 @@ public interface IJobSearchRepository
     /// <summary>R13 : les recherches de ce compte, sur les 24 heures et les 30 jours avant <paramref name="now"/>.</summary>
     Task<JobSearchCounts> Count(Guid userId, DateTimeOffset now, CancellationToken cancellationToken);
 
-    /// <summary>R13 : les recherches de tous les comptes depuis <paramref name="since"/>, pour le budget.</summary>
+    /// <summary>R13 : les recherches de tous les comptes depuis <paramref name="since"/>, pour le budget ; une de 20 offres en vaut deux.</summary>
     Task<int> CountAllSince(DateTimeOffset since, CancellationToken cancellationToken);
+
+    /// <summary>UC-112 R2 : les adresses des annonces que ce compte a déjà : trouvées par une recherche, ou montrées par une alerte.</summary>
+    Task<IReadOnlySet<string>> KnownUrls(Guid userId, CancellationToken cancellationToken);
 
     Task Add(JobSearch search, CancellationToken cancellationToken);
 

@@ -1,0 +1,3519 @@
+{
+  "meta": {
+    "titre": "CvofJob – sources d'emploi prioritaires, Canada",
+    "version_schema": "1.0",
+    "date_controle": "2026-12-30",
+    "nombre_sources": 70,
+    "encodage": "UTF-8",
+    "avertissement": "Toutes les sources sont livrées avec collecte.active = false. Les conditions d'utilisation des sites n'ont pas été examinées : les valider avant d'activer une source.",
+    "codes": {
+      "type_publication": {
+        "DIRECT": "L'employeur publie lui-même",
+        "RELAY": "Le site publie pour d'autres organisations"
+      },
+      "nature_date": {
+        "PUBLICATION": "Date de parution de l'offre",
+        "CLOTURE": "Date limite de candidature",
+        "FIN_PUBLICATION": "Date de retrait de l'offre"
+      },
+      "robots_txt": {
+        "AUTORISE": "Le fichier n'interdit pas l'URL de collecte",
+        "ABSENT": "Aucun fichier robots.txt exploitable",
+        "NON_LU": "Le fichier n'a pas répondu : à relire",
+        "REFUS_EXPLICITE": "L'éditeur refuse l'agrégation automatisée"
+      },
+      "priorite": {
+        "A": "À intégrer en premier",
+        "B": "Utile, avec une contrainte"
+      },
+      "delai_robots_secondes": "Délai entre deux requêtes demandé par le site ; vide si non précisé",
+      "offres_affichees": "Nombre annoncé par la source, parfois mondial",
+      "groupe_dedoublonnage": "Sources d'une même plateforme, à dédoublonner entre elles"
+    }
+  },
+  "sources": [
+    {
+      "id": "ca-emplois-gc-gc-jobs",
+      "numero_repertoire": 1,
+      "nom": "Emplois GC / GC Jobs",
+      "organisation": "Commission de la fonction publique du Canada",
+      "pays_code": "CA",
+      "portee": "Fédéral",
+      "province_code": null,
+      "categorie_code": "GOUVERNEMENT",
+      "categorie": "Gouvernement, ministères et administrations",
+      "secteurs": [
+        "Administration publique fédérale",
+        "tous domaines"
+      ],
+      "types_postes": [
+        "Fonctionnaires",
+        "contractuels",
+        "occasionnels",
+        "étudiants"
+      ],
+      "type_publication": "DIRECT",
+      "url_officielle": "https://www.canada.ca/fr/services/emplois/opportunites/gouvernement.html",
+      "url_recrutement": "https://emploisfp-psjobs.cfp-psc.gc.ca/psrs-srfp/applicant/page2440?toggleLanguage=fr",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-30",
+        "nature_date": "CLOTURE",
+        "offres_affichees": 511,
+        "url_preuve": "https://emploisfp-psjobs.cfp-psc.gc.ca/psrs-srfp/applicant/page2440?toggleLanguage=fr"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "HTML",
+        "plateforme": "HTML",
+        "url": "https://emploisfp-psjobs.cfp-psc.gc.ca/psrs-srfp/applicant/page2440?toggleLanguage=fr",
+        "methode_http": "GET",
+        "corps_requete": null,
+        "filtre_url_offre": null,
+        "rendu_javascript": true,
+        "filtre_pays_requis": false,
+        "robots_txt": "NON_LU",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": "Les offres ne sont pas dans le HTML brut : navigateur sans interface nécessaire."
+      },
+      "commentaire": "Portail unique des ministères fédéraux (GRC, Service correctionnel, ACIA, Statistique Canada…) : ne pas compter chaque ministère séparément. Rendu JavaScript nécessaire. Certaines offres sont réservées aux citoyens et résidents permanents."
+    },
+    {
+      "id": "ca-emplois-en-ligne-fonction-publique-du-quebec",
+      "numero_repertoire": 2,
+      "nom": "Emplois en ligne – fonction publique du Québec",
+      "organisation": "Gouvernement du Québec",
+      "pays_code": "CA",
+      "portee": "Québec",
+      "province_code": "CA-QC",
+      "categorie_code": "GOUVERNEMENT",
+      "categorie": "Gouvernement, ministères et administrations",
+      "secteurs": [
+        "Administration publique provinciale"
+      ],
+      "types_postes": [
+        "Fonctionnaires réguliers",
+        "occasionnels",
+        "cadres",
+        "étudiants"
+      ],
+      "type_publication": "DIRECT",
+      "url_officielle": "https://www.quebec.ca/gouvernement/travailler-gouvernement/emplois-fonction-publique",
+      "url_recrutement": "https://emplois.carrieres.gouv.qc.ca/plateforme-emploi",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-31",
+        "nature_date": "FIN_PUBLICATION",
+        "offres_affichees": 187,
+        "url_preuve": "https://emplois.carrieres.gouv.qc.ca/plateforme-emploi"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "HTML",
+        "plateforme": "HTML",
+        "url": "https://emplois.carrieres.gouv.qc.ca/plateforme-emploi",
+        "methode_http": "GET",
+        "corps_requete": null,
+        "filtre_url_offre": null,
+        "rendu_javascript": true,
+        "filtre_pays_requis": false,
+        "robots_txt": "AUTORISE",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": "Les offres ne sont pas dans le HTML brut : navigateur sans interface nécessaire."
+      },
+      "commentaire": "Couvre les ministères et organismes québécois. Liste chargée en JavaScript après le choix des témoins (« Je refuse » suffit pour consulter)."
+    },
+    {
+      "id": "ca-alberta-public-service",
+      "numero_repertoire": 5,
+      "nom": "Alberta Public Service",
+      "organisation": "Gouvernement de l'Alberta",
+      "pays_code": "CA",
+      "portee": "Alberta",
+      "province_code": "CA-AB",
+      "categorie_code": "GOUVERNEMENT",
+      "categorie": "Gouvernement, ministères et administrations",
+      "secteurs": [
+        "Administration publique provinciale"
+      ],
+      "types_postes": [
+        "Fonctionnaires",
+        "contractuels",
+        "étudiants"
+      ],
+      "type_publication": "DIRECT",
+      "url_officielle": "https://www.alberta.ca/find-a-job",
+      "url_recrutement": "https://jobpostings.alberta.ca/search/?q=&sortColumn=referencedate&sortDirection=desc",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-30",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": 180,
+        "url_preuve": "https://jobpostings.alberta.ca/search/?q=&sortColumn=referencedate&sortDirection=desc"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "HTML",
+        "plateforme": "SUCCESSFACTORS",
+        "url": "https://jobpostings.alberta.ca/search/?q=&sortColumn=referencedate&sortDirection=desc",
+        "methode_http": "GET",
+        "corps_requete": null,
+        "filtre_url_offre": null,
+        "rendu_javascript": false,
+        "filtre_pays_requis": false,
+        "robots_txt": "AUTORISE",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": "Liste triée par date, la plus récente en premier."
+      },
+      "commentaire": "Portail SuccessFactors triable par date."
+    },
+    {
+      "id": "ca-government-of-saskatchewan-career-portal",
+      "numero_repertoire": 6,
+      "nom": "Government of Saskatchewan – Career Portal",
+      "organisation": "Saskatchewan Public Service Commission",
+      "pays_code": "CA",
+      "portee": "Saskatchewan",
+      "province_code": "CA-SK",
+      "categorie_code": "GOUVERNEMENT",
+      "categorie": "Gouvernement, ministères et administrations",
+      "secteurs": [
+        "Administration publique provinciale"
+      ],
+      "types_postes": [
+        "Fonctionnaires",
+        "contractuels",
+        "étudiants"
+      ],
+      "type_publication": "DIRECT",
+      "url_officielle": "https://www.saskatchewan.ca/residents/jobs-working-and-training/careers-in-the-saskatchewan-public-service",
+      "url_recrutement": "https://careers.saskatchewan.ca/en/sites/CX_1/jobs",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-30",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": 130,
+        "url_preuve": "https://fa-evgd-saasfaprod1.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/jobs"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "API",
+        "plateforme": "ORACLE_RECRUITING",
+        "url": "https://fa-evgd-saasfaprod1.fa.ocs.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList&finder=findReqs;siteNumber=CX_1,limit=25,sortBy=POSTING_DATES_DESC",
+        "methode_http": "GET",
+        "corps_requete": null,
+        "filtre_url_offre": null,
+        "rendu_javascript": false,
+        "filtre_pays_requis": false,
+        "robots_txt": "ABSENT",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": "JSON public du portail, non documenté pour les tiers. Pagination par offset dans l'URL."
+      },
+      "commentaire": "Ancien portail Taleo hors service : utiliser careers.saskatchewan.ca. Données JSON publiques d'Oracle Recruiting, non documentées pour les tiers."
+    },
+    {
+      "id": "ca-manitoba-government-job-opportunities",
+      "numero_repertoire": 7,
+      "nom": "Manitoba Government Job Opportunities",
+      "organisation": "Commission de la fonction publique du Manitoba",
+      "pays_code": "CA",
+      "portee": "Manitoba",
+      "province_code": "CA-MB",
+      "categorie_code": "GOUVERNEMENT",
+      "categorie": "Gouvernement, ministères et administrations",
+      "secteurs": [
+        "Administration publique provinciale"
+      ],
+      "types_postes": [
+        "Fonctionnaires",
+        "contractuels",
+        "postes bilingues"
+      ],
+      "type_publication": "DIRECT",
+      "url_officielle": "https://www.gov.mb.ca/govjobs/",
+      "url_recrutement": "https://jobsearch.gov.mb.ca/search.action",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-29",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": 62,
+        "url_preuve": "https://jobsearch.gov.mb.ca/rss/newJobPostingsFeed.rss"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "RSS",
+        "plateforme": "RSS",
+        "url": "https://jobsearch.gov.mb.ca/rss/newJobPostingsFeed.rss",
+        "methode_http": "GET",
+        "corps_requete": null,
+        "filtre_url_offre": null,
+        "rendu_javascript": false,
+        "filtre_pays_requis": false,
+        "robots_txt": "ABSENT",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": null
+      },
+      "commentaire": "Flux RSS officiels, au total et par catégorie : une des intégrations les plus simples."
+    },
+    {
+      "id": "ca-e-recrutement-nouveau-brunswick",
+      "numero_repertoire": 8,
+      "nom": "e-Recrutement Nouveau-Brunswick",
+      "organisation": "Gouvernement du Nouveau-Brunswick",
+      "pays_code": "CA",
+      "portee": "Nouveau-Brunswick",
+      "province_code": "CA-NB",
+      "categorie_code": "GOUVERNEMENT",
+      "categorie": "Gouvernement, ministères et administrations",
+      "secteurs": [
+        "Administration publique provinciale"
+      ],
+      "types_postes": [
+        "Concours",
+        "postes permanents et temporaires"
+      ],
+      "type_publication": "DIRECT",
+      "url_officielle": "https://www.gnb.ca/",
+      "url_recrutement": "https://www.ere.gnb.ca/competition.aspx?lang=F&t=Y",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2027-01-08",
+        "nature_date": "CLOTURE",
+        "offres_affichees": null,
+        "url_preuve": "https://www.ere.gnb.ca/competition.aspx?lang=F&t=Y"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "HTML",
+        "plateforme": "HTML",
+        "url": "https://www.ere.gnb.ca/competition.aspx?lang=F&t=Y",
+        "methode_http": "GET",
+        "corps_requete": null,
+        "filtre_url_offre": null,
+        "rendu_javascript": false,
+        "filtre_pays_requis": false,
+        "robots_txt": "ABSENT",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": null
+      },
+      "commentaire": "Liste des concours ouverts en français avec date de fermeture. Le site principal gnb.ca refuse les robots (403), pas le portail d'emploi."
+    },
+    {
+      "id": "ca-province-of-nova-scotia-jobs",
+      "numero_repertoire": 9,
+      "nom": "Province of Nova Scotia Jobs",
+      "organisation": "Commission de la fonction publique de la Nouvelle-Écosse",
+      "pays_code": "CA",
+      "portee": "Nouvelle-Écosse",
+      "province_code": "CA-NS",
+      "categorie_code": "GOUVERNEMENT",
+      "categorie": "Gouvernement, ministères et administrations",
+      "secteurs": [
+        "Administration publique provinciale"
+      ],
+      "types_postes": [
+        "Fonctionnaires",
+        "contractuels",
+        "étudiants"
+      ],
+      "type_publication": "DIRECT",
+      "url_officielle": "https://novascotia.ca/psc/",
+      "url_recrutement": "https://jobs.novascotia.ca/search/?q=&sortColumn=referencedate&sortDirection=desc",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-29",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": 71,
+        "url_preuve": "https://jobs.novascotia.ca/search/?q=&sortColumn=referencedate&sortDirection=desc"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "HTML",
+        "plateforme": "SUCCESSFACTORS",
+        "url": "https://jobs.novascotia.ca/search/?q=&sortColumn=referencedate&sortDirection=desc",
+        "methode_http": "GET",
+        "corps_requete": null,
+        "filtre_url_offre": null,
+        "rendu_javascript": false,
+        "filtre_pays_requis": false,
+        "robots_txt": "AUTORISE",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": "Liste triée par date, la plus récente en premier."
+      },
+      "commentaire": "Portail SuccessFactors triable par date."
+    },
+    {
+      "id": "ca-public-career-opportunities-terre-neuve-et-labrador",
+      "numero_repertoire": 11,
+      "nom": "Public Career Opportunities – Terre-Neuve-et-Labrador",
+      "organisation": "Gouvernement de Terre-Neuve-et-Labrador",
+      "pays_code": "CA",
+      "portee": "Terre-Neuve-et-Labrador",
+      "province_code": "CA-NL",
+      "categorie_code": "GOUVERNEMENT",
+      "categorie": "Gouvernement, ministères et administrations",
+      "secteurs": [
+        "Administration publique provinciale"
+      ],
+      "types_postes": [
+        "Postes permanents",
+        "temporaires"
+      ],
+      "type_publication": "DIRECT",
+      "url_officielle": "https://www.hiring.gov.nl.ca/",
+      "url_recrutement": "https://www.hiring.gov.nl.ca/Competitions/Public",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2027-01-08",
+        "nature_date": "CLOTURE",
+        "offres_affichees": null,
+        "url_preuve": "https://www.hiring.gov.nl.ca/Competitions/Public"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "HTML",
+        "plateforme": "HTML",
+        "url": "https://www.hiring.gov.nl.ca/Competitions/Public",
+        "methode_http": "GET",
+        "corps_requete": null,
+        "filtre_url_offre": null,
+        "rendu_javascript": true,
+        "filtre_pays_requis": false,
+        "robots_txt": "ABSENT",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": "Les offres ne sont pas dans le HTML brut : navigateur sans interface nécessaire."
+      },
+      "commentaire": "Liste chargée en JavaScript. Quelques offres anciennes sans date de clôture restent affichées (mai 2026) : filtrer."
+    },
+    {
+      "id": "ca-gnwt-careers",
+      "numero_repertoire": 13,
+      "nom": "GNWT Careers",
+      "organisation": "Gouvernement des Territoires du Nord-Ouest",
+      "pays_code": "CA",
+      "portee": "Territoires du Nord-Ouest",
+      "province_code": "CA-NT",
+      "categorie_code": "GOUVERNEMENT",
+      "categorie": "Gouvernement, ministères et administrations",
+      "secteurs": [
+        "Administration publique territoriale",
+        "santé"
+      ],
+      "types_postes": [
+        "Postes permanents",
+        "temporaires",
+        "occasionnels"
+      ],
+      "type_publication": "DIRECT",
+      "url_officielle": "https://www.gov.nt.ca/careers/en",
+      "url_recrutement": "https://www.gov.nt.ca/careers/en/search/job",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2027-01-06",
+        "nature_date": "CLOTURE",
+        "offres_affichees": null,
+        "url_preuve": "https://www.gov.nt.ca/careers/en/search/job"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "HTML",
+        "plateforme": "HTML",
+        "url": "https://www.gov.nt.ca/careers/en/search/job",
+        "methode_http": "GET",
+        "corps_requete": null,
+        "filtre_url_offre": null,
+        "rendu_javascript": false,
+        "filtre_pays_requis": false,
+        "robots_txt": "ABSENT",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": null
+      },
+      "commentaire": "Salaire, lieu et clôture affichés sur la liste. Bureaux fermés du 23 décembre 2026 au 3 janvier 2027."
+    },
+    {
+      "id": "ca-jobs-at-the-city-toronto",
+      "numero_repertoire": 16,
+      "nom": "Jobs at the City – Toronto",
+      "organisation": "Ville de Toronto",
+      "pays_code": "CA",
+      "portee": "Ontario",
+      "province_code": "CA-ON",
+      "categorie_code": "GOUVERNEMENT",
+      "categorie": "Gouvernement, ministères et administrations",
+      "secteurs": [
+        "Collectivité territoriale"
+      ],
+      "types_postes": [
+        "Permanents",
+        "temporaires",
+        "étudiants"
+      ],
+      "type_publication": "DIRECT",
+      "url_officielle": "https://www.toronto.ca/",
+      "url_recrutement": "https://jobs.toronto.ca/jobsatcity/search/?q=&sortColumn=referencedate&sortDirection=desc",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-26",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": null,
+        "url_preuve": "https://jobs.toronto.ca/jobsatcity/search/?q=&sortColumn=referencedate&sortDirection=desc"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "HTML",
+        "plateforme": "SUCCESSFACTORS",
+        "url": "https://jobs.toronto.ca/jobsatcity/search/?q=&sortColumn=referencedate&sortDirection=desc",
+        "methode_http": "GET",
+        "corps_requete": null,
+        "filtre_url_offre": null,
+        "rendu_javascript": false,
+        "filtre_pays_requis": false,
+        "robots_txt": "AUTORISE",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": "Liste triée par date, la plus récente en premier."
+      },
+      "commentaire": "Portail SuccessFactors triable par date. Période d'affichage indiquée sur chaque fiche."
+    },
+    {
+      "id": "ca-city-jobs-ottawa",
+      "numero_repertoire": 18,
+      "nom": "City Jobs – Ottawa",
+      "organisation": "Ville d'Ottawa",
+      "pays_code": "CA",
+      "portee": "Ontario",
+      "province_code": "CA-ON",
+      "categorie_code": "GOUVERNEMENT",
+      "categorie": "Gouvernement, ministères et administrations",
+      "secteurs": [
+        "Collectivité territoriale"
+      ],
+      "types_postes": [
+        "Permanents",
+        "temporaires",
+        "loisirs",
+        "étudiants"
+      ],
+      "type_publication": "DIRECT",
+      "url_officielle": "https://ottawa.ca/",
+      "url_recrutement": "https://jobs-emplois.ottawa.ca/city-jobs/search/?q=&sortColumn=referencedate&sortDirection=desc",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-29",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": 77,
+        "url_preuve": "https://jobs-emplois.ottawa.ca/city-jobs/search/?q=&sortColumn=referencedate&sortDirection=desc"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "HTML",
+        "plateforme": "SUCCESSFACTORS",
+        "url": "https://jobs-emplois.ottawa.ca/city-jobs/search/?q=&sortColumn=referencedate&sortDirection=desc",
+        "methode_http": "GET",
+        "corps_requete": null,
+        "filtre_url_offre": null,
+        "rendu_javascript": false,
+        "filtre_pays_requis": false,
+        "robots_txt": "AUTORISE",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": "Liste triée par date, la plus récente en premier."
+      },
+      "commentaire": "Portail bilingue SuccessFactors triable par date."
+    },
+    {
+      "id": "ca-city-of-vancouver-jobs",
+      "numero_repertoire": 19,
+      "nom": "City of Vancouver Jobs",
+      "organisation": "Ville de Vancouver",
+      "pays_code": "CA",
+      "portee": "Colombie-Britannique",
+      "province_code": "CA-BC",
+      "categorie_code": "GOUVERNEMENT",
+      "categorie": "Gouvernement, ministères et administrations",
+      "secteurs": [
+        "Collectivité territoriale"
+      ],
+      "types_postes": [
+        "Permanents",
+        "temporaires"
+      ],
+      "type_publication": "DIRECT",
+      "url_officielle": "https://vancouver.ca/",
+      "url_recrutement": "https://jobs.vancouver.ca/search/?q=&sortColumn=referencedate&sortDirection=desc",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-26",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": 16,
+        "url_preuve": "https://jobs.vancouver.ca/search/?q=&sortColumn=referencedate&sortDirection=desc"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "HTML",
+        "plateforme": "SUCCESSFACTORS",
+        "url": "https://jobs.vancouver.ca/search/?q=&sortColumn=referencedate&sortDirection=desc",
+        "methode_http": "GET",
+        "corps_requete": null,
+        "filtre_url_offre": null,
+        "rendu_javascript": false,
+        "filtre_pays_requis": false,
+        "robots_txt": "AUTORISE",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": "Liste triée par date, la plus récente en premier."
+      },
+      "commentaire": "Le site principal refuse les robots (403), pas le portail d'emploi."
+    },
+    {
+      "id": "ca-city-of-calgary-careers",
+      "numero_repertoire": 20,
+      "nom": "City of Calgary Careers",
+      "organisation": "Ville de Calgary",
+      "pays_code": "CA",
+      "portee": "Alberta",
+      "province_code": "CA-AB",
+      "categorie_code": "GOUVERNEMENT",
+      "categorie": "Gouvernement, ministères et administrations",
+      "secteurs": [
+        "Collectivité territoriale"
+      ],
+      "types_postes": [
+        "Permanents",
+        "temporaires",
+        "police"
+      ],
+      "type_publication": "DIRECT",
+      "url_officielle": "https://www.calgary.ca/",
+      "url_recrutement": "https://www.calgary.ca/careers.html",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2027-01-13",
+        "nature_date": "CLOTURE",
+        "offres_affichees": null,
+        "url_preuve": "https://www.calgary.ca/careers.html"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "HTML",
+        "plateforme": "HTML",
+        "url": "https://www.calgary.ca/careers.html",
+        "methode_http": "GET",
+        "corps_requete": null,
+        "filtre_url_offre": null,
+        "rendu_javascript": false,
+        "filtre_pays_requis": false,
+        "robots_txt": "AUTORISE",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": null
+      },
+      "commentaire": "La page carrières liste les postes par famille avec date de clôture."
+    },
+    {
+      "id": "ca-guichet-emplois-job-bank",
+      "numero_repertoire": 21,
+      "nom": "Guichet-Emplois / Job Bank",
+      "organisation": "Emploi et Développement social Canada",
+      "pays_code": "CA",
+      "portee": "Fédéral",
+      "province_code": null,
+      "categorie_code": "ORGANISME_PUBLIC",
+      "categorie": "Organismes et établissements publics",
+      "secteurs": [
+        "Tous secteurs"
+      ],
+      "types_postes": [
+        "Tous types"
+      ],
+      "type_publication": "RELAY",
+      "url_officielle": "https://www.guichetemplois.gc.ca/accueil",
+      "url_recrutement": "https://www.guichetemplois.gc.ca/jobsearch/rechercheemplois?sort=D",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-30",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": null,
+        "url_preuve": "https://www.guichetemplois.gc.ca/jobsearch/rechercheemplois?sort=D"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "RSS",
+        "plateforme": "ATOM",
+        "url": "https://www.guichetemplois.gc.ca/jobsearch/feed/jobSearchRSSfeed",
+        "methode_http": "GET",
+        "corps_requete": null,
+        "filtre_url_offre": null,
+        "rendu_javascript": false,
+        "filtre_pays_requis": false,
+        "robots_txt": "AUTORISE",
+        "delai_robots_secondes": 5,
+        "groupe_dedoublonnage": null,
+        "note": "Flux Atom, 100 dernières offres."
+      },
+      "commentaire": "Service national de l'emploi, source prioritaire. Flux Atom officiel (100 dernières offres). Reprend aussi des offres d'autres sites : dédupliquer. Demander les conditions de réutilisation des données."
+    },
+    {
+      "id": "ca-quebec-emploi",
+      "numero_repertoire": 22,
+      "nom": "Québec emploi",
+      "organisation": "Ministère de l'Emploi et de la Solidarité sociale",
+      "pays_code": "CA",
+      "portee": "Québec",
+      "province_code": "CA-QC",
+      "categorie_code": "ORGANISME_PUBLIC",
+      "categorie": "Organismes et établissements publics",
+      "secteurs": [
+        "Tous secteurs"
+      ],
+      "types_postes": [
+        "Tous types",
+        "travailleurs agricoles",
+        "stages"
+      ],
+      "type_publication": "RELAY",
+      "url_officielle": "https://www.quebecemploi.gouv.qc.ca/",
+      "url_recrutement": "https://www.quebecemploi.gouv.qc.ca/",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2027-01-18",
+        "nature_date": "CLOTURE",
+        "offres_affichees": 4485,
+        "url_preuve": "https://www.quebecemploi.gouv.qc.ca/sitemap.xml"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "SITEMAP",
+        "plateforme": "SITEMAP",
+        "url": "https://www.quebecemploi.gouv.qc.ca/sitemap.xml",
+        "methode_http": "GET",
+        "corps_requete": null,
+        "filtre_url_offre": "/visualisation-de-l-offre",
+        "rendu_javascript": false,
+        "filtre_pays_requis": false,
+        "robots_txt": "AUTORISE",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": null
+      },
+      "commentaire": "Service public d'emploi du Québec, en français. Sitemap déclaré."
+    },
+    {
+      "id": "ca-cnrc-portail-d-emplois",
+      "numero_repertoire": 23,
+      "nom": "CNRC – Portail d'emplois",
+      "organisation": "Conseil national de recherches du Canada",
+      "pays_code": "CA",
+      "portee": "Fédéral",
+      "province_code": null,
+      "categorie_code": "ORGANISME_PUBLIC",
+      "categorie": "Organismes et établissements publics",
+      "secteurs": [
+        "Recherche et technologie"
+      ],
+      "types_postes": [
+        "Chercheurs",
+        "techniciens",
+        "étudiants"
+      ],
+      "type_publication": "DIRECT",
+      "url_officielle": "https://nrc.canada.ca/fr/organisation/carrieres",
+      "url_recrutement": "https://recruitment-recrutement.nrc-cnrc.gc.ca/search/?q=&sortColumn=referencedate&sortDirection=desc",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-30",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": 48,
+        "url_preuve": "https://recruitment-recrutement.nrc-cnrc.gc.ca/search/?q=&sortColumn=referencedate&sortDirection=desc"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "HTML",
+        "plateforme": "SUCCESSFACTORS",
+        "url": "https://recruitment-recrutement.nrc-cnrc.gc.ca/search/?q=&sortColumn=referencedate&sortDirection=desc",
+        "methode_http": "GET",
+        "corps_requete": null,
+        "filtre_url_offre": null,
+        "rendu_javascript": false,
+        "filtre_pays_requis": false,
+        "robots_txt": "AUTORISE",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": "Liste triée par date, la plus récente en premier."
+      },
+      "commentaire": "Portail propre, distinct d'Emplois GC."
+    },
+    {
+      "id": "ca-banque-du-canada-carrieres",
+      "numero_repertoire": 24,
+      "nom": "Banque du Canada – Carrières",
+      "organisation": "Banque du Canada",
+      "pays_code": "CA",
+      "portee": "Fédéral",
+      "province_code": null,
+      "categorie_code": "ORGANISME_PUBLIC",
+      "categorie": "Organismes et établissements publics",
+      "secteurs": [
+        "Banque centrale",
+        "économie"
+      ],
+      "types_postes": [
+        "Économistes",
+        "TI",
+        "soutien",
+        "étudiants"
+      ],
+      "type_publication": "DIRECT",
+      "url_officielle": "https://www.banqueducanada.ca/",
+      "url_recrutement": "https://careers.bankofcanada.ca/search/?q=&sortColumn=referencedate&sortDirection=desc",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2027-01-13",
+        "nature_date": "CLOTURE",
+        "offres_affichees": 14,
+        "url_preuve": "https://careers.bankofcanada.ca/search/?q=&sortColumn=referencedate&sortDirection=desc"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "HTML",
+        "plateforme": "SUCCESSFACTORS",
+        "url": "https://careers.bankofcanada.ca/search/?q=&sortColumn=referencedate&sortDirection=desc",
+        "methode_http": "GET",
+        "corps_requete": null,
+        "filtre_url_offre": null,
+        "rendu_javascript": false,
+        "filtre_pays_requis": false,
+        "robots_txt": "AUTORISE",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": "Liste triée par date, la plus récente en premier."
+      },
+      "commentaire": "Date de clôture affichée sur chaque fiche."
+    },
+    {
+      "id": "ca-ccsn-occasions-d-emploi",
+      "numero_repertoire": 25,
+      "nom": "CCSN – Occasions d'emploi",
+      "organisation": "Commission canadienne de sûreté nucléaire",
+      "pays_code": "CA",
+      "portee": "Fédéral",
+      "province_code": null,
+      "categorie_code": "ORGANISME_PUBLIC",
+      "categorie": "Organismes et établissements publics",
+      "secteurs": [
+        "Nucléaire",
+        "réglementation"
+      ],
+      "types_postes": [
+        "Spécialistes",
+        "techniciens",
+        "étudiants"
+      ],
+      "type_publication": "DIRECT",
+      "url_officielle": "https://www.cnsc-ccsn.gc.ca/",
+      "url_recrutement": "https://clients.njoyn.com/CL4/xweb/xweb.asp?CLID=71850&page=joblisting&lang=2",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-17",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": null,
+        "url_preuve": "https://clients.njoyn.com/CL4/xweb/xweb.asp?CLID=71850&page=joblisting&lang=2"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "HTML",
+        "plateforme": "HTML",
+        "url": "https://clients.njoyn.com/CL4/xweb/xweb.asp?CLID=71850&page=joblisting&lang=2",
+        "methode_http": "GET",
+        "corps_requete": null,
+        "filtre_url_offre": null,
+        "rendu_javascript": false,
+        "filtre_pays_requis": false,
+        "robots_txt": "ABSENT",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": null
+      },
+      "commentaire": "Tableau Njoyn en français : publication et clôture."
+    },
+    {
+      "id": "ca-revenu-quebec-emplois",
+      "numero_repertoire": 26,
+      "nom": "Revenu Québec – Emplois",
+      "organisation": "Revenu Québec",
+      "pays_code": "CA",
+      "portee": "Québec",
+      "province_code": "CA-QC",
+      "categorie_code": "ORGANISME_PUBLIC",
+      "categorie": "Organismes et établissements publics",
+      "secteurs": [
+        "Fiscalité",
+        "TI",
+        "droit"
+      ],
+      "types_postes": [
+        "Réguliers",
+        "occasionnels",
+        "étudiants"
+      ],
+      "type_publication": "DIRECT",
+      "url_officielle": "https://www.revenuquebec.ca/",
+      "url_recrutement": "https://www.revenuquebec.ca/emplois/rechercher-un-emploi/",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-21",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": null,
+        "url_preuve": "https://www.revenuquebec.ca/emplois/rechercher-un-emploi/"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "HTML",
+        "plateforme": "HTML",
+        "url": "https://www.revenuquebec.ca/emplois/rechercher-un-emploi/",
+        "methode_http": "GET",
+        "corps_requete": null,
+        "filtre_url_offre": null,
+        "rendu_javascript": false,
+        "filtre_pays_requis": false,
+        "robots_txt": "AUTORISE",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": null
+      },
+      "commentaire": "Portail propre avec période d'inscription complète."
+    },
+    {
+      "id": "ca-autorite-des-marches-financiers-carrieres",
+      "numero_repertoire": 27,
+      "nom": "Autorité des marchés financiers – Carrières",
+      "organisation": "Autorité des marchés financiers (AMF)",
+      "pays_code": "CA",
+      "portee": "Québec",
+      "province_code": "CA-QC",
+      "categorie_code": "ORGANISME_PUBLIC",
+      "categorie": "Organismes et établissements publics",
+      "secteurs": [
+        "Réglementation financière"
+      ],
+      "types_postes": [
+        "Professionnels",
+        "TI",
+        "cadres"
+      ],
+      "type_publication": "DIRECT",
+      "url_officielle": "https://lautorite.qc.ca/",
+      "url_recrutement": "https://lautorite.wd10.myworkdayjobs.com/fr-CA/AMF",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-18",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": 13,
+        "url_preuve": "https://lautorite.wd10.myworkdayjobs.com/fr-CA/AMF"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "API",
+        "plateforme": "WORKDAY_CXS",
+        "url": "https://lautorite.wd10.myworkdayjobs.com/wday/cxs/lautorite/AMF/jobs",
+        "methode_http": "POST",
+        "corps_requete": {
+          "appliedFacets": {},
+          "limit": 20,
+          "offset": 0,
+          "searchText": ""
+        },
+        "filtre_url_offre": null,
+        "rendu_javascript": false,
+        "filtre_pays_requis": false,
+        "robots_txt": "AUTORISE",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": "JSON public du portail, non documenté pour les tiers. Pagination par offset, 20 offres par page."
+      },
+      "commentaire": "Données JSON publiques de Workday."
+    },
+    {
+      "id": "ca-nova-scotia-health-careers",
+      "numero_repertoire": 29,
+      "nom": "Nova Scotia Health – Careers",
+      "organisation": "Régie de la santé de la Nouvelle-Écosse",
+      "pays_code": "CA",
+      "portee": "Nouvelle-Écosse",
+      "province_code": "CA-NS",
+      "categorie_code": "ORGANISME_PUBLIC",
+      "categorie": "Organismes et établissements publics",
+      "secteurs": [
+        "Santé"
+      ],
+      "types_postes": [
+        "Infirmiers",
+        "médecins",
+        "techniciens",
+        "soutien"
+      ],
+      "type_publication": "DIRECT",
+      "url_officielle": "https://www.nshealth.ca/",
+      "url_recrutement": "https://jobs.nshealth.ca/search/?q=&sortColumn=referencedate&sortDirection=desc",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-30",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": 216,
+        "url_preuve": "https://jobs.nshealth.ca/search/?q=&sortColumn=referencedate&sortDirection=desc"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "HTML",
+        "plateforme": "SUCCESSFACTORS",
+        "url": "https://jobs.nshealth.ca/search/?q=&sortColumn=referencedate&sortDirection=desc",
+        "methode_http": "GET",
+        "corps_requete": null,
+        "filtre_url_offre": null,
+        "rendu_javascript": false,
+        "filtre_pays_requis": false,
+        "robots_txt": "AUTORISE",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": "Liste triée par date, la plus récente en premier."
+      },
+      "commentaire": "Fort volume, triable par date."
+    },
+    {
+      "id": "ca-saskjobs",
+      "numero_repertoire": 32,
+      "nom": "SaskJobs",
+      "organisation": "Gouvernement de la Saskatchewan",
+      "pays_code": "CA",
+      "portee": "Saskatchewan",
+      "province_code": "CA-SK",
+      "categorie_code": "ORGANISME_PUBLIC",
+      "categorie": "Organismes et établissements publics",
+      "secteurs": [
+        "Tous secteurs"
+      ],
+      "types_postes": [
+        "Tous types"
+      ],
+      "type_publication": "RELAY",
+      "url_officielle": "https://www.saskjobs.ca/",
+      "url_recrutement": "https://www.saskjobs.ca/jsp/jobsearch/advanced.jsp",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-29",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": null,
+        "url_preuve": "https://www.saskjobs.ca/jsp/jobsearch/advanced.jsp"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "HTML",
+        "plateforme": "HTML",
+        "url": "https://www.saskjobs.ca/jsp/joborder/listing.jsp",
+        "methode_http": "GET",
+        "corps_requete": null,
+        "filtre_url_offre": "/jsp/joborder/detail.jsp?job_order_id=",
+        "rendu_javascript": false,
+        "filtre_pays_requis": false,
+        "robots_txt": "AUTORISE",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": "Lien et court extrait seulement, selon les signaux du robots.txt."
+      },
+      "commentaire": "Service public provincial de l'emploi. Son robots.txt autorise l'indexation avec lien et court extrait, pas l'entraînement d'IA."
+    },
+    {
+      "id": "ca-postes-canada-emplois",
+      "numero_repertoire": 36,
+      "nom": "Postes Canada – Emplois",
+      "organisation": "Société canadienne des postes",
+      "pays_code": "CA",
+      "portee": "Fédéral",
+      "province_code": null,
+      "categorie_code": "ENTREPRISE_PUBLIQUE",
+      "categorie": "Entreprises publiques et parapubliques",
+      "secteurs": [
+        "Poste et logistique"
+      ],
+      "types_postes": [
+        "Facteurs",
+        "commis",
+        "temporaires",
+        "corporatif"
+      ],
+      "type_publication": "DIRECT",
+      "url_officielle": "https://www.canadapost-postescanada.ca/",
+      "url_recrutement": "https://jobs.canadapost.ca/search/?q=&sortColumn=referencedate&sortDirection=desc",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2027-01-10",
+        "nature_date": "CLOTURE",
+        "offres_affichees": null,
+        "url_preuve": "https://jobs.canadapost.ca/search/?q=&sortColumn=referencedate&sortDirection=desc"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "HTML",
+        "plateforme": "SUCCESSFACTORS",
+        "url": "https://jobs.canadapost.ca/search/?q=&sortColumn=referencedate&sortDirection=desc",
+        "methode_http": "GET",
+        "corps_requete": null,
+        "filtre_url_offre": null,
+        "rendu_javascript": false,
+        "filtre_pays_requis": false,
+        "robots_txt": "AUTORISE",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": "Liste triée par date, la plus récente en premier."
+      },
+      "commentaire": "Portail bilingue, postes partout au pays."
+    },
+    {
+      "id": "ca-cbc-radio-canada-carrieres",
+      "numero_repertoire": 37,
+      "nom": "CBC/Radio-Canada – Carrières",
+      "organisation": "Société Radio-Canada",
+      "pays_code": "CA",
+      "portee": "Fédéral",
+      "province_code": null,
+      "categorie_code": "ENTREPRISE_PUBLIQUE",
+      "categorie": "Entreprises publiques et parapubliques",
+      "secteurs": [
+        "Médias"
+      ],
+      "types_postes": [
+        "Journalistes",
+        "techniciens",
+        "TI"
+      ],
+      "type_publication": "DIRECT",
+      "url_officielle": "https://cbc.radio-canada.ca/",
+      "url_recrutement": "https://cbcrc.wd3.myworkdayjobs.com/CBC_Radio-Canada_Jobs",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-29",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": 83,
+        "url_preuve": "https://cbcrc.wd3.myworkdayjobs.com/CBC_Radio-Canada_Jobs"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "API",
+        "plateforme": "WORKDAY_CXS",
+        "url": "https://cbcrc.wd3.myworkdayjobs.com/wday/cxs/cbcrc/CBC_Radio-Canada_Jobs/jobs",
+        "methode_http": "POST",
+        "corps_requete": {
+          "appliedFacets": {},
+          "limit": 20,
+          "offset": 0,
+          "searchText": ""
+        },
+        "filtre_url_offre": null,
+        "rendu_javascript": false,
+        "filtre_pays_requis": false,
+        "robots_txt": "AUTORISE",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": "JSON public du portail, non documenté pour les tiers. Pagination par offset, 20 offres par page."
+      },
+      "commentaire": "Données JSON publiques de Workday."
+    },
+    {
+      "id": "ca-via-rail-carrieres",
+      "numero_repertoire": 38,
+      "nom": "VIA Rail – Carrières",
+      "organisation": "VIA Rail Canada",
+      "pays_code": "CA",
+      "portee": "Fédéral",
+      "province_code": null,
+      "categorie_code": "ENTREPRISE_PUBLIQUE",
+      "categorie": "Entreprises publiques et parapubliques",
+      "secteurs": [
+        "Transport ferroviaire"
+      ],
+      "types_postes": [
+        "Service",
+        "ingénierie",
+        "corporatif"
+      ],
+      "type_publication": "DIRECT",
+      "url_officielle": "https://www.viarail.ca/",
+      "url_recrutement": "https://careers.viarail.ca/search/?q=&sortColumn=referencedate&sortDirection=desc",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-21",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": 11,
+        "url_preuve": "https://careers.viarail.ca/search/?q=&sortColumn=referencedate&sortDirection=desc"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "HTML",
+        "plateforme": "SUCCESSFACTORS",
+        "url": "https://careers.viarail.ca/search/?q=&sortColumn=referencedate&sortDirection=desc",
+        "methode_http": "GET",
+        "corps_requete": null,
+        "filtre_url_offre": null,
+        "rendu_javascript": false,
+        "filtre_pays_requis": false,
+        "robots_txt": "AUTORISE",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": "Liste triée par date, la plus récente en premier."
+      },
+      "commentaire": "Triable par date."
+    },
+    {
+      "id": "ca-bdc-carrieres",
+      "numero_repertoire": 39,
+      "nom": "BDC – Carrières",
+      "organisation": "Banque de développement du Canada",
+      "pays_code": "CA",
+      "portee": "Fédéral",
+      "province_code": null,
+      "categorie_code": "ENTREPRISE_PUBLIQUE",
+      "categorie": "Entreprises publiques et parapubliques",
+      "secteurs": [
+        "Banque",
+        "financement des PME"
+      ],
+      "types_postes": [
+        "Comptes",
+        "analystes",
+        "TI"
+      ],
+      "type_publication": "DIRECT",
+      "url_officielle": "https://www.bdc.ca/",
+      "url_recrutement": "https://bdc.wd10.myworkdayjobs.com/bdc_careers",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-24",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": 17,
+        "url_preuve": "https://bdc.wd10.myworkdayjobs.com/bdc_careers"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "API",
+        "plateforme": "WORKDAY_CXS",
+        "url": "https://bdc.wd10.myworkdayjobs.com/wday/cxs/bdc/bdc_careers/jobs",
+        "methode_http": "POST",
+        "corps_requete": {
+          "appliedFacets": {},
+          "limit": 20,
+          "offset": 0,
+          "searchText": ""
+        },
+        "filtre_url_offre": null,
+        "rendu_javascript": false,
+        "filtre_pays_requis": false,
+        "robots_txt": "AUTORISE",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": "JSON public du portail, non documenté pour les tiers. Pagination par offset, 20 offres par page."
+      },
+      "commentaire": "Données JSON publiques de Workday. Page de présentation : bdc.ca/fr/carrieres."
+    },
+    {
+      "id": "ca-edc-carrieres",
+      "numero_repertoire": 40,
+      "nom": "EDC – Carrières",
+      "organisation": "Exportation et développement Canada",
+      "pays_code": "CA",
+      "portee": "Fédéral",
+      "province_code": null,
+      "categorie_code": "ENTREPRISE_PUBLIQUE",
+      "categorie": "Entreprises publiques et parapubliques",
+      "secteurs": [
+        "Commerce international",
+        "finance"
+      ],
+      "types_postes": [
+        "Analystes",
+        "services aux clients",
+        "direction"
+      ],
+      "type_publication": "DIRECT",
+      "url_officielle": "https://www.edc.ca/fr/a-propos-de-nous/carrieres.html",
+      "url_recrutement": "https://apply.workable.com/export-development-canada/?lng=fr",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-22",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": 25,
+        "url_preuve": "https://apply.workable.com/export-development-canada/?lng=fr"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "API",
+        "plateforme": "WORKABLE_V3",
+        "url": "https://apply.workable.com/api/v3/accounts/export-development-canada/jobs",
+        "methode_http": "POST",
+        "corps_requete": {
+          "query": "",
+          "location": [],
+          "department": [],
+          "worktype": [],
+          "remote": []
+        },
+        "filtre_url_offre": null,
+        "rendu_javascript": false,
+        "filtre_pays_requis": true,
+        "robots_txt": "AUTORISE",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": "JSON public du portail, non documenté pour les tiers. Pagination par jeton."
+      },
+      "commentaire": "Quelques postes sont basés hors du Canada : filtrer sur le pays."
+    },
+    {
+      "id": "ca-fac-carrieres",
+      "numero_repertoire": 41,
+      "nom": "FAC – Carrières",
+      "organisation": "Financement agricole Canada",
+      "pays_code": "CA",
+      "portee": "Fédéral",
+      "province_code": null,
+      "categorie_code": "ENTREPRISE_PUBLIQUE",
+      "categorie": "Entreprises publiques et parapubliques",
+      "secteurs": [
+        "Agriculture",
+        "finance"
+      ],
+      "types_postes": [
+        "Comptes",
+        "analystes",
+        "TI"
+      ],
+      "type_publication": "DIRECT",
+      "url_officielle": "https://www.fcc-fac.ca/fr",
+      "url_recrutement": "https://fccfac.wd3.myworkdayjobs.com/en-US/careers-carrieres",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-23",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": 26,
+        "url_preuve": "https://fccfac.wd3.myworkdayjobs.com/en-US/careers-carrieres"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "API",
+        "plateforme": "WORKDAY_CXS",
+        "url": "https://fccfac.wd3.myworkdayjobs.com/wday/cxs/fccfac/careers-carrieres/jobs",
+        "methode_http": "POST",
+        "corps_requete": {
+          "appliedFacets": {},
+          "limit": 20,
+          "offset": 0,
+          "searchText": ""
+        },
+        "filtre_url_offre": null,
+        "rendu_javascript": false,
+        "filtre_pays_requis": false,
+        "robots_txt": "AUTORISE",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": "JSON public du portail, non documenté pour les tiers. Pagination par offset, 20 offres par page."
+      },
+      "commentaire": "Données JSON publiques de Workday."
+    },
+    {
+      "id": "ca-schl-carrieres",
+      "numero_repertoire": 42,
+      "nom": "SCHL – Carrières",
+      "organisation": "Société canadienne d'hypothèques et de logement",
+      "pays_code": "CA",
+      "portee": "Fédéral",
+      "province_code": null,
+      "categorie_code": "ENTREPRISE_PUBLIQUE",
+      "categorie": "Entreprises publiques et parapubliques",
+      "secteurs": [
+        "Logement",
+        "finance"
+      ],
+      "types_postes": [
+        "Analystes",
+        "TI",
+        "conseillers"
+      ],
+      "type_publication": "DIRECT",
+      "url_officielle": "https://www.cmhc-schl.gc.ca/",
+      "url_recrutement": "https://careers.cmhc-schl.gc.ca/search/?q=&sortColumn=referencedate&sortDirection=desc",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-30",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": 45,
+        "url_preuve": "https://careers.cmhc-schl.gc.ca/search/?q=&sortColumn=referencedate&sortDirection=desc"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "HTML",
+        "plateforme": "SUCCESSFACTORS",
+        "url": "https://careers.cmhc-schl.gc.ca/search/?q=&sortColumn=referencedate&sortDirection=desc",
+        "methode_http": "GET",
+        "corps_requete": null,
+        "filtre_url_offre": null,
+        "rendu_javascript": false,
+        "filtre_pays_requis": false,
+        "robots_txt": "AUTORISE",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": "Liste triée par date, la plus récente en premier."
+      },
+      "commentaire": "Triable par date."
+    },
+    {
+      "id": "ca-saq-emplois",
+      "numero_repertoire": 45,
+      "nom": "SAQ – Emplois",
+      "organisation": "Société des alcools du Québec",
+      "pays_code": "CA",
+      "portee": "Québec",
+      "province_code": "CA-QC",
+      "categorie_code": "ENTREPRISE_PUBLIQUE",
+      "categorie": "Entreprises publiques et parapubliques",
+      "secteurs": [
+        "Commerce de détail"
+      ],
+      "types_postes": [
+        "Succursales",
+        "logistique",
+        "corporatif"
+      ],
+      "type_publication": "DIRECT",
+      "url_officielle": "https://www.saq.com/fr/contenu/a-propos/carriere",
+      "url_recrutement": "https://emploi.saq.com/search/?q=&sortColumn=referencedate&sortDirection=desc",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-30",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": 9,
+        "url_preuve": "https://emploi.saq.com/search/?q=&sortColumn=referencedate&sortDirection=desc"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "HTML",
+        "plateforme": "SUCCESSFACTORS",
+        "url": "https://emploi.saq.com/search/?q=&sortColumn=referencedate&sortDirection=desc",
+        "methode_http": "GET",
+        "corps_requete": null,
+        "filtre_url_offre": null,
+        "rendu_javascript": false,
+        "filtre_pays_requis": false,
+        "robots_txt": "AUTORISE",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": "Liste triée par date, la plus récente en premier."
+      },
+      "commentaire": "Portail en français, triable par date."
+    },
+    {
+      "id": "ca-university-of-toronto-careers",
+      "numero_repertoire": 46,
+      "nom": "University of Toronto – Careers",
+      "organisation": "Université de Toronto",
+      "pays_code": "CA",
+      "portee": "Ontario",
+      "province_code": "CA-ON",
+      "categorie_code": "UNIVERSITE",
+      "categorie": "Universités et institutions académiques",
+      "secteurs": [
+        "Enseignement supérieur"
+      ],
+      "types_postes": [
+        "Professeurs",
+        "recherche",
+        "administration"
+      ],
+      "type_publication": "DIRECT",
+      "url_officielle": "https://www.utoronto.ca/",
+      "url_recrutement": "https://jobs.utoronto.ca/search/?q=&sortColumn=referencedate&sortDirection=desc",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-30",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": 140,
+        "url_preuve": "https://jobs.utoronto.ca/search/?q=&sortColumn=referencedate&sortDirection=desc"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "HTML",
+        "plateforme": "SUCCESSFACTORS",
+        "url": "https://jobs.utoronto.ca/search/?q=&sortColumn=referencedate&sortDirection=desc",
+        "methode_http": "GET",
+        "corps_requete": null,
+        "filtre_url_offre": null,
+        "rendu_javascript": false,
+        "filtre_pays_requis": false,
+        "robots_txt": "AUTORISE",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": "Liste triée par date, la plus récente en premier."
+      },
+      "commentaire": "Triable par date."
+    },
+    {
+      "id": "ca-ubc-careers",
+      "numero_repertoire": 47,
+      "nom": "UBC – Careers",
+      "organisation": "Université de la Colombie-Britannique",
+      "pays_code": "CA",
+      "portee": "Colombie-Britannique",
+      "province_code": "CA-BC",
+      "categorie_code": "UNIVERSITE",
+      "categorie": "Universités et institutions académiques",
+      "secteurs": [
+        "Enseignement supérieur"
+      ],
+      "types_postes": [
+        "Personnel",
+        "recherche"
+      ],
+      "type_publication": "DIRECT",
+      "url_officielle": "https://www.ubc.ca/",
+      "url_recrutement": "https://ubc.wd10.myworkdayjobs.com/ubcstaffjobs",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-24",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": 101,
+        "url_preuve": "https://ubc.wd10.myworkdayjobs.com/ubcstaffjobs"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "API",
+        "plateforme": "WORKDAY_CXS",
+        "url": "https://ubc.wd10.myworkdayjobs.com/wday/cxs/ubc/ubcstaffjobs/jobs",
+        "methode_http": "POST",
+        "corps_requete": {
+          "appliedFacets": {},
+          "limit": 20,
+          "offset": 0,
+          "searchText": ""
+        },
+        "filtre_url_offre": null,
+        "rendu_javascript": false,
+        "filtre_pays_requis": false,
+        "robots_txt": "AUTORISE",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": "JSON public du portail, non documenté pour les tiers. Pagination par offset, 20 offres par page."
+      },
+      "commentaire": "Second portail pour le corps professoral : /ubcfacultyjobs (40 offres)."
+    },
+    {
+      "id": "ca-mcgill-careers",
+      "numero_repertoire": 48,
+      "nom": "McGill – Careers",
+      "organisation": "Université McGill",
+      "pays_code": "CA",
+      "portee": "Québec",
+      "province_code": "CA-QC",
+      "categorie_code": "UNIVERSITE",
+      "categorie": "Universités et institutions académiques",
+      "secteurs": [
+        "Enseignement supérieur"
+      ],
+      "types_postes": [
+        "Recherche",
+        "administration",
+        "enseignement"
+      ],
+      "type_publication": "DIRECT",
+      "url_officielle": "https://www.mcgill.ca/",
+      "url_recrutement": "https://mcgill.wd3.myworkdayjobs.com/McGill_Careers",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-23",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": 168,
+        "url_preuve": "https://mcgill.wd3.myworkdayjobs.com/McGill_Careers"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "API",
+        "plateforme": "WORKDAY_CXS",
+        "url": "https://mcgill.wd3.myworkdayjobs.com/wday/cxs/mcgill/McGill_Careers/jobs",
+        "methode_http": "POST",
+        "corps_requete": {
+          "appliedFacets": {},
+          "limit": 20,
+          "offset": 0,
+          "searchText": ""
+        },
+        "filtre_url_offre": null,
+        "rendu_javascript": false,
+        "filtre_pays_requis": false,
+        "robots_txt": "AUTORISE",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": "JSON public du portail, non documenté pour les tiers. Pagination par offset, 20 offres par page."
+      },
+      "commentaire": "Données JSON publiques de Workday, sitemap disponible."
+    },
+    {
+      "id": "ca-universite-laval-emplois-disponibles",
+      "numero_repertoire": 50,
+      "nom": "Université Laval – Emplois disponibles",
+      "organisation": "Université Laval",
+      "pays_code": "CA",
+      "portee": "Québec",
+      "province_code": "CA-QC",
+      "categorie_code": "UNIVERSITE",
+      "categorie": "Universités et institutions académiques",
+      "secteurs": [
+        "Enseignement supérieur"
+      ],
+      "types_postes": [
+        "Cadres",
+        "bureau",
+        "métiers",
+        "professeurs",
+        "étudiants"
+      ],
+      "type_publication": "DIRECT",
+      "url_officielle": "https://www.ulaval.ca/",
+      "url_recrutement": "https://www.rh.ulaval.ca/emplois-disponibles",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-19",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": null,
+        "url_preuve": "https://www.rh.ulaval.ca/emplois-disponibles/personnel-administratif/cadres-et-gestionnaires"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "HTML",
+        "plateforme": "HTML",
+        "url": "https://www.rh.ulaval.ca/emplois-disponibles",
+        "methode_http": "GET",
+        "corps_requete": null,
+        "filtre_url_offre": null,
+        "rendu_javascript": false,
+        "filtre_pays_requis": false,
+        "robots_txt": "AUTORISE",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": "Page sommaire : les offres sont dans les sous-pages par catégorie de personnel."
+      },
+      "commentaire": "Une page par catégorie de personnel, avec période d'affichage."
+    },
+    {
+      "id": "ca-uottawa-carrieres",
+      "numero_repertoire": 51,
+      "nom": "uOttawa – Carrières",
+      "organisation": "Université d'Ottawa",
+      "pays_code": "CA",
+      "portee": "Ontario",
+      "province_code": "CA-ON",
+      "categorie_code": "UNIVERSITE",
+      "categorie": "Universités et institutions académiques",
+      "secteurs": [
+        "Enseignement supérieur"
+      ],
+      "types_postes": [
+        "Professeurs",
+        "assistants",
+        "administration"
+      ],
+      "type_publication": "DIRECT",
+      "url_officielle": "https://www.uottawa.ca/fr",
+      "url_recrutement": "https://uottawa.wd3.myworkdayjobs.com/uOttawa_External_Career_Site",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-22",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": 169,
+        "url_preuve": "https://uottawa.wd3.myworkdayjobs.com/uOttawa_External_Career_Site"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "API",
+        "plateforme": "WORKDAY_CXS",
+        "url": "https://uottawa.wd3.myworkdayjobs.com/wday/cxs/uottawa/uOttawa_External_Career_Site/jobs",
+        "methode_http": "POST",
+        "corps_requete": {
+          "appliedFacets": {},
+          "limit": 20,
+          "offset": 0,
+          "searchText": ""
+        },
+        "filtre_url_offre": null,
+        "rendu_javascript": false,
+        "filtre_pays_requis": false,
+        "robots_txt": "AUTORISE",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": "JSON public du portail, non documenté pour les tiers. Pagination par offset, 20 offres par page."
+      },
+      "commentaire": "Établissement bilingue : offres en français et en anglais."
+    },
+    {
+      "id": "ca-university-of-alberta-careers",
+      "numero_repertoire": 52,
+      "nom": "University of Alberta – Careers",
+      "organisation": "Université de l'Alberta",
+      "pays_code": "CA",
+      "portee": "Alberta",
+      "province_code": "CA-AB",
+      "categorie_code": "UNIVERSITE",
+      "categorie": "Universités et institutions académiques",
+      "secteurs": [
+        "Enseignement supérieur"
+      ],
+      "types_postes": [
+        "Personnel",
+        "recherche",
+        "enseignement"
+      ],
+      "type_publication": "DIRECT",
+      "url_officielle": "https://www.ualberta.ca/en/careers.html",
+      "url_recrutement": "https://iaejup.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/UOA-Careers",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-23",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": 93,
+        "url_preuve": "https://iaejup.fa.ocs.oraclecloud.com/hcmUI/CandidateExperience/en/sites/UOA-Careers"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "API",
+        "plateforme": "ORACLE_RECRUITING",
+        "url": "https://iaejup.fa.ocs.oraclecloud.com/hcmRestApi/resources/latest/recruitingCEJobRequisitions?onlyData=true&expand=requisitionList&finder=findReqs;siteNumber=UOA-Careers,limit=25,sortBy=POSTING_DATES_DESC",
+        "methode_http": "GET",
+        "corps_requete": null,
+        "filtre_url_offre": null,
+        "rendu_javascript": false,
+        "filtre_pays_requis": false,
+        "robots_txt": "ABSENT",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": "JSON public du portail, non documenté pour les tiers. Pagination par offset dans l'URL."
+      },
+      "commentaire": "Données JSON publiques d'Oracle Recruiting. Ancienne adresse careers.ualberta.ca abandonnée."
+    },
+    {
+      "id": "ca-uqam-offres-d-emploi",
+      "numero_repertoire": 53,
+      "nom": "UQAM – Offres d'emploi",
+      "organisation": "Université du Québec à Montréal",
+      "pays_code": "CA",
+      "portee": "Québec",
+      "province_code": "CA-QC",
+      "categorie_code": "UNIVERSITE",
+      "categorie": "Universités et institutions académiques",
+      "secteurs": [
+        "Enseignement supérieur"
+      ],
+      "types_postes": [
+        "Bureau",
+        "cadres",
+        "métiers",
+        "professionnels"
+      ],
+      "type_publication": "DIRECT",
+      "url_officielle": "https://uqam.ca/",
+      "url_recrutement": "https://rh.uqam.ca/emplois/",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2027-01-14",
+        "nature_date": "CLOTURE",
+        "offres_affichees": null,
+        "url_preuve": "https://rh.uqam.ca/emplois/"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "HTML",
+        "plateforme": "HTML",
+        "url": "https://rh.uqam.ca/emplois/",
+        "methode_http": "GET",
+        "corps_requete": null,
+        "filtre_url_offre": null,
+        "rendu_javascript": false,
+        "filtre_pays_requis": false,
+        "robots_txt": "AUTORISE",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": null
+      },
+      "commentaire": "Affichages externes en français avec date de fin."
+    },
+    {
+      "id": "ca-isarta-emplois",
+      "numero_repertoire": 58,
+      "nom": "Isarta Emplois",
+      "organisation": "Isarta",
+      "pays_code": "CA",
+      "portee": "Québec / Canada",
+      "province_code": null,
+      "categorie_code": "JOB_BOARD_LOCAL",
+      "categorie": "Job boards et plateformes locales",
+      "secteurs": [
+        "Marketing",
+        "communication",
+        "vente",
+        "numérique"
+      ],
+      "types_postes": [
+        "Permanents",
+        "contractuels"
+      ],
+      "type_publication": "RELAY",
+      "url_officielle": "https://isarta.com/",
+      "url_recrutement": "https://isarta.com/emplois/",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-30",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": null,
+        "url_preuve": "https://isarta.com/sitemap.xml"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "SITEMAP",
+        "plateforme": "SITEMAP",
+        "url": "https://isarta.com/sitemap.xml",
+        "methode_http": "GET",
+        "corps_requete": null,
+        "filtre_url_offre": "action=display&login=",
+        "rendu_javascript": false,
+        "filtre_pays_requis": false,
+        "robots_txt": "AUTORISE",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": "Chaque offre existe en français et en anglais (lang=fr / lang=en)."
+      },
+      "commentaire": "Date de publication sur la liste. Sitemap déclaré."
+    },
+    {
+      "id": "ca-espresso-jobs",
+      "numero_repertoire": 59,
+      "nom": "Espresso-jobs",
+      "organisation": "Espresso-jobs",
+      "pays_code": "CA",
+      "portee": "Québec",
+      "province_code": "CA-QC",
+      "categorie_code": "JOB_BOARD_LOCAL",
+      "categorie": "Job boards et plateformes locales",
+      "secteurs": [
+        "Technologies de l'information"
+      ],
+      "types_postes": [
+        "Permanents",
+        "contractuels",
+        "temporaires"
+      ],
+      "type_publication": "RELAY",
+      "url_officielle": "https://www.espresso-jobs.com/",
+      "url_recrutement": "https://www.espresso-jobs.com/emploi",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-21",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": 3437,
+        "url_preuve": "https://www.espresso-jobs.com/emploi"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "SITEMAP",
+        "plateforme": "SITEMAP",
+        "url": "https://www.espresso-jobs.com/sitemap_job.xml.gz",
+        "methode_http": "GET",
+        "corps_requete": null,
+        "filtre_url_offre": "/emploi/",
+        "rendu_javascript": false,
+        "filtre_pays_requis": false,
+        "robots_txt": "AUTORISE",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": "espresso-secretaire-droit",
+        "note": "Fichier compressé (gzip)."
+      },
+      "commentaire": "Fiches avec données structurées JobPosting. Reprend aussi des offres externes. Même plateforme que Secrétaire-inc et Droit-inc : dédupliquer."
+    },
+    {
+      "id": "ca-charityvillage",
+      "numero_repertoire": 60,
+      "nom": "CharityVillage",
+      "organisation": "CharityVillage",
+      "pays_code": "CA",
+      "portee": "Canada",
+      "province_code": null,
+      "categorie_code": "JOB_BOARD_LOCAL",
+      "categorie": "Job boards et plateformes locales",
+      "secteurs": [
+        "Secteur associatif"
+      ],
+      "types_postes": [
+        "Permanents",
+        "contrats",
+        "bénévolat"
+      ],
+      "type_publication": "RELAY",
+      "url_officielle": "https://www.charityvillage.com/",
+      "url_recrutement": "https://www.charityvillage.com/jobs",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-30",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": null,
+        "url_preuve": "https://www.charityvillage.com/jobs"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "SITEMAP",
+        "plateforme": "SITEMAP_INDEX",
+        "url": "https://www.charityvillage.com/sitemap.xml",
+        "methode_http": "GET",
+        "corps_requete": null,
+        "filtre_url_offre": "/job/",
+        "rendu_javascript": false,
+        "filtre_pays_requis": false,
+        "robots_txt": "AUTORISE",
+        "delai_robots_secondes": 10,
+        "groupe_dedoublonnage": null,
+        "note": "Index de 8 pages mêlant offres et organisations : garder les URL contenant /job/."
+      },
+      "commentaire": "Fiches avec données structurées. robots.txt autorise l'accès avec un délai de 10 secondes entre deux requêtes."
+    },
+    {
+      "id": "ca-goodwork-ca",
+      "numero_repertoire": 61,
+      "nom": "GoodWork.ca",
+      "organisation": "GoodWork Canada",
+      "pays_code": "CA",
+      "portee": "Canada",
+      "province_code": null,
+      "categorie_code": "JOB_BOARD_LOCAL",
+      "categorie": "Job boards et plateformes locales",
+      "secteurs": [
+        "Environnement",
+        "énergie verte"
+      ],
+      "types_postes": [
+        "Permanents",
+        "stages",
+        "bénévolat"
+      ],
+      "type_publication": "RELAY",
+      "url_officielle": "https://www.goodwork.ca/",
+      "url_recrutement": "https://www.goodwork.ca/jobs",
+      "priorite": "B",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-21",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": null,
+        "url_preuve": "https://www.goodwork.ca/jobs"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": true,
+        "methode": "MANUEL",
+        "plateforme": "HTML",
+        "url": null,
+        "methode_http": null,
+        "corps_requete": null,
+        "filtre_url_offre": null,
+        "rendu_javascript": false,
+        "filtre_pays_requis": false,
+        "robots_txt": "REFUS_EXPLICITE",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": "Collecte automatisée non autorisée par l'éditeur : ne rien activer sans accord écrit."
+      },
+      "commentaire": "Offres environnementales pour tout le pays. Son robots.txt précise que l'agrégation automatisée d'offres n'est pas autorisée : demander un accord écrit."
+    },
+    {
+      "id": "ca-affaires-universitaires-emplois",
+      "numero_repertoire": 62,
+      "nom": "Affaires universitaires – Emplois",
+      "organisation": "Universités Canada",
+      "pays_code": "CA",
+      "portee": "Canada",
+      "province_code": null,
+      "categorie_code": "JOB_BOARD_LOCAL",
+      "categorie": "Job boards et plateformes locales",
+      "secteurs": [
+        "Enseignement supérieur",
+        "recherche"
+      ],
+      "types_postes": [
+        "Professeurs",
+        "chaires",
+        "direction"
+      ],
+      "type_publication": "RELAY",
+      "url_officielle": "https://universityaffairs.ca/",
+      "url_recrutement": "https://universityaffairs.ca/search-jobs/",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-26",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": 543,
+        "url_preuve": "https://universityaffairs.ca/search-jobs/"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "HTML",
+        "plateforme": "HTML",
+        "url": "https://universityaffairs.ca/search-jobs/",
+        "methode_http": "GET",
+        "corps_requete": null,
+        "filtre_url_offre": null,
+        "rendu_javascript": false,
+        "filtre_pays_requis": false,
+        "robots_txt": "AUTORISE",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": null
+      },
+      "commentaire": "Doublons probables avec les portails des universités. Version française : affairesuniversitaires.ca."
+    },
+    {
+      "id": "ca-bcjobs-ca",
+      "numero_repertoire": 63,
+      "nom": "BCjobs.ca",
+      "organisation": "BCjobs",
+      "pays_code": "CA",
+      "portee": "Colombie-Britannique",
+      "province_code": "CA-BC",
+      "categorie_code": "JOB_BOARD_LOCAL",
+      "categorie": "Job boards et plateformes locales",
+      "secteurs": [
+        "Tous secteurs"
+      ],
+      "types_postes": [
+        "Permanents",
+        "contractuels"
+      ],
+      "type_publication": "RELAY",
+      "url_officielle": "https://www.bcjobs.ca/",
+      "url_recrutement": "https://www.bcjobs.ca/search-jobs",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-30",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": null,
+        "url_preuve": "https://www.bcjobs.ca/search-jobs"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "SITEMAP",
+        "plateforme": "SITEMAP_INDEX",
+        "url": "https://www.bcjobs.ca/sitemap.xml",
+        "methode_http": "GET",
+        "corps_requete": null,
+        "filtre_url_offre": "/jobs/",
+        "rendu_javascript": false,
+        "filtre_pays_requis": false,
+        "robots_txt": "AUTORISE",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": "Offres dans les fichiers job-listings-*.xml."
+      },
+      "commentaire": "Fiches avec données structurées. Même réseau qu'AlbertaJobCentre.ca : ne pas intégrer les deux sans déduplication."
+    },
+    {
+      "id": "ca-secretaire-inc",
+      "numero_repertoire": 64,
+      "nom": "Secrétaire-inc",
+      "organisation": "Secrétaire-inc",
+      "pays_code": "CA",
+      "portee": "Québec",
+      "province_code": "CA-QC",
+      "categorie_code": "JOB_BOARD_LOCAL",
+      "categorie": "Job boards et plateformes locales",
+      "secteurs": [
+        "Administration",
+        "secrétariat"
+      ],
+      "types_postes": [
+        "Permanents",
+        "temporaires"
+      ],
+      "type_publication": "RELAY",
+      "url_officielle": "https://www.secretaire-inc.com/",
+      "url_recrutement": "https://www.secretaire-inc.com/emploi",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-23",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": 458,
+        "url_preuve": "https://www.secretaire-inc.com/emploi"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "SITEMAP",
+        "plateforme": "SITEMAP",
+        "url": "https://www.secretaire-inc.com/sitemap_job.xml.gz",
+        "methode_http": "GET",
+        "corps_requete": null,
+        "filtre_url_offre": "/emploi/",
+        "rendu_javascript": false,
+        "filtre_pays_requis": false,
+        "robots_txt": "AUTORISE",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": "espresso-secretaire-droit",
+        "note": "Fichier compressé (gzip)."
+      },
+      "commentaire": "Fiches avec données structurées. Même plateforme qu'Espresso-jobs."
+    },
+    {
+      "id": "ca-droit-inc-emplois",
+      "numero_repertoire": 65,
+      "nom": "Droit-inc – Emplois",
+      "organisation": "Droit-inc",
+      "pays_code": "CA",
+      "portee": "Québec",
+      "province_code": "CA-QC",
+      "categorie_code": "JOB_BOARD_LOCAL",
+      "categorie": "Job boards et plateformes locales",
+      "secteurs": [
+        "Droit"
+      ],
+      "types_postes": [
+        "Avocats",
+        "parajuristes",
+        "adjoints"
+      ],
+      "type_publication": "RELAY",
+      "url_officielle": "https://droit-inc.com/",
+      "url_recrutement": "https://droit-inc.com/emploi",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-23",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": null,
+        "url_preuve": "https://droit-inc.com/emploi"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "SITEMAP",
+        "plateforme": "SITEMAP",
+        "url": "https://droit-inc.com/sitemap_job.xml.gz",
+        "methode_http": "GET",
+        "corps_requete": null,
+        "filtre_url_offre": "/emploi/",
+        "rendu_javascript": false,
+        "filtre_pays_requis": false,
+        "robots_txt": "AUTORISE",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": "espresso-secretaire-droit",
+        "note": "Fichier compressé (gzip)."
+      },
+      "commentaire": "Fiches avec données structurées, contenu en français."
+    },
+    {
+      "id": "ca-work-in-culture",
+      "numero_repertoire": 66,
+      "nom": "Work in Culture",
+      "organisation": "WorkInCulture",
+      "pays_code": "CA",
+      "portee": "Ontario / Canada",
+      "province_code": null,
+      "categorie_code": "JOB_BOARD_LOCAL",
+      "categorie": "Job boards et plateformes locales",
+      "secteurs": [
+        "Arts",
+        "culture",
+        "patrimoine"
+      ],
+      "types_postes": [
+        "Permanents",
+        "contrats",
+        "temps partiel"
+      ],
+      "type_publication": "RELAY",
+      "url_officielle": "https://workinculture.ca/",
+      "url_recrutement": "https://workinculture.ca/job-search/",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2027-01-06",
+        "nature_date": "CLOTURE",
+        "offres_affichees": 78,
+        "url_preuve": "https://workinculture.ca/job-search/"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "HTML",
+        "plateforme": "HTML",
+        "url": "https://workinculture.ca/job-search/",
+        "methode_http": "GET",
+        "corps_requete": null,
+        "filtre_url_offre": null,
+        "rendu_javascript": true,
+        "filtre_pays_requis": false,
+        "robots_txt": "AUTORISE",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": "Les offres ne sont pas dans le HTML brut : navigateur sans interface nécessaire."
+      },
+      "commentaire": "Liste chargée en JavaScript. Une version simplifiée existe : /job-search/jobs/."
+    },
+    {
+      "id": "ca-randstad-canada",
+      "numero_repertoire": 68,
+      "nom": "Randstad Canada",
+      "organisation": "Randstad",
+      "pays_code": "CA",
+      "portee": "Canada",
+      "province_code": null,
+      "categorie_code": "JOB_BOARD_LOCAL",
+      "categorie": "Job boards et plateformes locales",
+      "secteurs": [
+        "Tous secteurs"
+      ],
+      "types_postes": [
+        "Intérim",
+        "permanents",
+        "contrats"
+      ],
+      "type_publication": "RELAY",
+      "url_officielle": "https://www.randstad.ca/",
+      "url_recrutement": "https://www.randstad.ca/jobs/",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-29",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": 3278,
+        "url_preuve": "https://www.randstad.ca/jobs/"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "SITEMAP",
+        "plateforme": "SITEMAP",
+        "url": "https://www.randstad.ca/sitemaps/jobs/fr/sitemap-jobdetails.xml",
+        "methode_http": "GET",
+        "corps_requete": null,
+        "filtre_url_offre": "/fr/jobs/",
+        "rendu_javascript": false,
+        "filtre_pays_requis": false,
+        "robots_txt": "AUTORISE",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": "Le sitemap contient plus d'URL que d'offres annoncées : contrôler la date de validité sur la fiche."
+      },
+      "commentaire": "Agence de recrutement : l'employeur final n'est pas toujours nommé. Données structurées sur les fiches."
+    },
+    {
+      "id": "ca-armee-du-salut-canada-careers",
+      "numero_repertoire": 71,
+      "nom": "Armée du Salut Canada – Careers",
+      "organisation": "Armée du Salut",
+      "pays_code": "CA",
+      "portee": "Canada",
+      "province_code": null,
+      "categorie_code": "ONG_OI",
+      "categorie": "ONG et organisations internationales",
+      "secteurs": [
+        "Action sociale"
+      ],
+      "types_postes": [
+        "Intervention",
+        "magasins",
+        "cuisine",
+        "soutien"
+      ],
+      "type_publication": "DIRECT",
+      "url_officielle": "https://salvationarmy.ca/",
+      "url_recrutement": "https://salvationarmyca.wd3.myworkdayjobs.com/tsacb",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-30",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": 113,
+        "url_preuve": "https://salvationarmyca.wd3.myworkdayjobs.com/tsacb"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "API",
+        "plateforme": "WORKDAY_CXS",
+        "url": "https://salvationarmyca.wd3.myworkdayjobs.com/wday/cxs/salvationarmyca/tsacb/jobs",
+        "methode_http": "POST",
+        "corps_requete": {
+          "appliedFacets": {},
+          "limit": 20,
+          "offset": 0,
+          "searchText": ""
+        },
+        "filtre_url_offre": null,
+        "rendu_javascript": false,
+        "filtre_pays_requis": false,
+        "robots_txt": "AUTORISE",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": "JSON public du portail, non documenté pour les tiers. Pagination par offset, 20 offres par page."
+      },
+      "commentaire": "Données JSON publiques de Workday."
+    },
+    {
+      "id": "ca-les-ymca-du-quebec-emplois",
+      "numero_repertoire": 72,
+      "nom": "Les YMCA du Québec – Emplois",
+      "organisation": "Les YMCA du Québec",
+      "pays_code": "CA",
+      "portee": "Québec",
+      "province_code": "CA-QC",
+      "categorie_code": "ONG_OI",
+      "categorie": "ONG et organisations internationales",
+      "secteurs": [
+        "Communautaire",
+        "sport",
+        "jeunesse"
+      ],
+      "types_postes": [
+        "Temps partiel",
+        "animation",
+        "corporatif"
+      ],
+      "type_publication": "DIRECT",
+      "url_officielle": "https://www.ymcaquebec.org/fr/a-propos/emplois-et-benevolats",
+      "url_recrutement": "https://jobs.dayforcehcm.com/fr-CA/lesymcaquebec/CANDIDATEPORTAL",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-29",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": null,
+        "url_preuve": "https://jobs.dayforcehcm.com/fr-CA/lesymcaquebec/CANDIDATEPORTAL"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "HTML",
+        "plateforme": "DAYFORCE",
+        "url": "https://jobs.dayforcehcm.com/fr-CA/lesymcaquebec/CANDIDATEPORTAL",
+        "methode_http": "GET",
+        "corps_requete": null,
+        "filtre_url_offre": null,
+        "rendu_javascript": true,
+        "filtre_pays_requis": false,
+        "robots_txt": "ABSENT",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": "Les offres ne sont pas dans le HTML brut : navigateur sans interface nécessaire."
+      },
+      "commentaire": "Portail Dayforce en français, rendu JavaScript nécessaire."
+    },
+    {
+      "id": "ca-medecins-sans-frontieres-canada",
+      "numero_repertoire": 73,
+      "nom": "Médecins Sans Frontières Canada",
+      "organisation": "MSF Canada",
+      "pays_code": "CA",
+      "portee": "Canada",
+      "province_code": null,
+      "categorie_code": "ONG_OI",
+      "categorie": "ONG et organisations internationales",
+      "secteurs": [
+        "Humanitaire",
+        "santé"
+      ],
+      "types_postes": [
+        "Siège",
+        "terrain",
+        "bénévolat médical"
+      ],
+      "type_publication": "DIRECT",
+      "url_officielle": "https://www.doctorswithoutborders.ca/working-with-msf/work-in-canada/",
+      "url_recrutement": "https://work.doctorswithoutborders.ca/pages/work-in-canada",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-29",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": 48,
+        "url_preuve": "https://work.doctorswithoutborders.ca/jobs.rss"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "RSS",
+        "plateforme": "RSS",
+        "url": "https://work.doctorswithoutborders.ca/jobs.rss",
+        "methode_http": "GET",
+        "corps_requete": null,
+        "filtre_url_offre": null,
+        "rendu_javascript": false,
+        "filtre_pays_requis": true,
+        "robots_txt": "AUTORISE",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": null
+      },
+      "commentaire": "Flux RSS public. Distinguer les postes au Canada des missions à l'étranger."
+    },
+    {
+      "id": "ca-vision-mondiale-canada",
+      "numero_repertoire": 74,
+      "nom": "Vision mondiale Canada",
+      "organisation": "World Vision Canada",
+      "pays_code": "CA",
+      "portee": "Ontario / Canada",
+      "province_code": null,
+      "categorie_code": "ONG_OI",
+      "categorie": "ONG et organisations internationales",
+      "secteurs": [
+        "Humanitaire"
+      ],
+      "types_postes": [
+        "Gestion de projets",
+        "marketing",
+        "TI"
+      ],
+      "type_publication": "DIRECT",
+      "url_officielle": "https://www.worldvision.ca/en/learn/about/careers-and-volunteers",
+      "url_recrutement": "https://jobs.dayforcehcm.com/en-US/wvc/CANDIDATEPORTAL",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-23",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": null,
+        "url_preuve": "https://jobs.dayforcehcm.com/en-US/wvc/CANDIDATEPORTAL"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "HTML",
+        "plateforme": "DAYFORCE",
+        "url": "https://jobs.dayforcehcm.com/en-US/wvc/CANDIDATEPORTAL",
+        "methode_http": "GET",
+        "corps_requete": null,
+        "filtre_url_offre": null,
+        "rendu_javascript": true,
+        "filtre_pays_requis": false,
+        "robots_txt": "ABSENT",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": "Les offres ne sont pas dans le HTML brut : navigateur sans interface nécessaire."
+      },
+      "commentaire": "Portail Dayforce, rendu JavaScript nécessaire."
+    },
+    {
+      "id": "ca-care-canada-careers",
+      "numero_repertoire": 77,
+      "nom": "CARE Canada – Careers",
+      "organisation": "CARE Canada",
+      "pays_code": "CA",
+      "portee": "Ontario / Canada",
+      "province_code": null,
+      "categorie_code": "ONG_OI",
+      "categorie": "ONG et organisations internationales",
+      "secteurs": [
+        "Humanitaire"
+      ],
+      "types_postes": [
+        "Collecte de fonds",
+        "programmes"
+      ],
+      "type_publication": "DIRECT",
+      "url_officielle": "https://care.ca/careers/",
+      "url_recrutement": "https://jobs.dayforcehcm.com/carecanada/CANDIDATEPORTAL",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-17",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": null,
+        "url_preuve": "https://jobs.dayforcehcm.com/carecanada/CANDIDATEPORTAL"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "HTML",
+        "plateforme": "DAYFORCE",
+        "url": "https://jobs.dayforcehcm.com/carecanada/CANDIDATEPORTAL",
+        "methode_http": "GET",
+        "corps_requete": null,
+        "filtre_url_offre": null,
+        "rendu_javascript": true,
+        "filtre_pays_requis": false,
+        "robots_txt": "ABSENT",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": "Les offres ne sont pas dans le HTML brut : navigateur sans interface nécessaire."
+      },
+      "commentaire": "Publication et expiration affichées."
+    },
+    {
+      "id": "ca-oaci-careers",
+      "numero_repertoire": 78,
+      "nom": "OACI – Careers",
+      "organisation": "Organisation de l'aviation civile internationale",
+      "pays_code": "CA",
+      "portee": "Québec (Montréal)",
+      "province_code": "CA-QC",
+      "categorie_code": "ONG_OI",
+      "categorie": "ONG et organisations internationales",
+      "secteurs": [
+        "Aviation",
+        "ONU"
+      ],
+      "types_postes": [
+        "Services généraux",
+        "professionnels",
+        "consultants"
+      ],
+      "type_publication": "DIRECT",
+      "url_officielle": "https://www.icao.int/",
+      "url_recrutement": "https://icaocareers.icao.int/careers",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2027-01-15",
+        "nature_date": "CLOTURE",
+        "offres_affichees": null,
+        "url_preuve": "https://icaocareers.icao.int/careers"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "HTML",
+        "plateforme": "HTML",
+        "url": "https://icaocareers.icao.int/careers",
+        "methode_http": "GET",
+        "corps_requete": null,
+        "filtre_url_offre": null,
+        "rendu_javascript": false,
+        "filtre_pays_requis": true,
+        "robots_txt": "ABSENT",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": null
+      },
+      "commentaire": "Siège à Montréal. Filtrer sur « Montreal » : la page couvre aussi d'autres bureaux."
+    },
+    {
+      "id": "ca-iata-careers",
+      "numero_repertoire": 79,
+      "nom": "IATA – Careers",
+      "organisation": "Association du transport aérien international",
+      "pays_code": "CA",
+      "portee": "Québec (Montréal)",
+      "province_code": "CA-QC",
+      "categorie_code": "ONG_OI",
+      "categorie": "ONG et organisations internationales",
+      "secteurs": [
+        "Transport aérien"
+      ],
+      "types_postes": [
+        "Stages",
+        "professionnels"
+      ],
+      "type_publication": "DIRECT",
+      "url_officielle": "https://www.iata.org/en/about/careers/",
+      "url_recrutement": "https://iata.csod.com/ux/ats/careersite/1/home?c=iata",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-23",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": 12,
+        "url_preuve": "https://iata.csod.com/ux/ats/careersite/1/home?c=iata"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "HTML",
+        "plateforme": "HTML",
+        "url": "https://iata.csod.com/ux/ats/careersite/1/home?c=iata",
+        "methode_http": "GET",
+        "corps_requete": null,
+        "filtre_url_offre": null,
+        "rendu_javascript": true,
+        "filtre_pays_requis": false,
+        "robots_txt": "AUTORISE",
+        "delai_robots_secondes": 10,
+        "groupe_dedoublonnage": null,
+        "note": "Les offres ne sont pas dans le HTML brut : navigateur sans interface nécessaire."
+      },
+      "commentaire": "Le volume indiqué correspond au filtre Canada. Rendu JavaScript nécessaire."
+    },
+    {
+      "id": "ca-aqoci-offres-d-emploi",
+      "numero_repertoire": 80,
+      "nom": "AQOCI – Offres d'emploi",
+      "organisation": "Association québécoise des organismes de coopération internationale",
+      "pays_code": "CA",
+      "portee": "Québec / Canada",
+      "province_code": null,
+      "categorie_code": "ONG_OI",
+      "categorie": "ONG et organisations internationales",
+      "secteurs": [
+        "Coopération internationale"
+      ],
+      "types_postes": [
+        "Emplois",
+        "stages",
+        "volontariat"
+      ],
+      "type_publication": "RELAY",
+      "url_officielle": "https://aqoci.qc.ca/",
+      "url_recrutement": "https://aqoci.qc.ca/pays_emploi/canada/",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-15",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": null,
+        "url_preuve": "https://aqoci.qc.ca/pays_emploi/canada/"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "HTML",
+        "plateforme": "HTML",
+        "url": "https://aqoci.qc.ca/pays_emploi/canada/",
+        "methode_http": "GET",
+        "corps_requete": null,
+        "filtre_url_offre": null,
+        "rendu_javascript": false,
+        "filtre_pays_requis": false,
+        "robots_txt": "AUTORISE",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": null
+      },
+      "commentaire": "Relaie en français les offres de SUCO, Inter Pares, Médecins du Monde, etc. Filtre par pays."
+    },
+    {
+      "id": "ca-rbc-emplois",
+      "numero_repertoire": 81,
+      "nom": "RBC – Emplois",
+      "organisation": "Banque Royale du Canada",
+      "pays_code": "CA",
+      "portee": "Canada",
+      "province_code": null,
+      "categorie_code": "ENTREPRISE_PRIVEE",
+      "categorie": "Entreprises privées et portails carrières",
+      "secteurs": [
+        "Banque"
+      ],
+      "types_postes": [
+        "Conseillers",
+        "TI",
+        "analystes",
+        "stages"
+      ],
+      "type_publication": "DIRECT",
+      "url_officielle": "https://www.rbc.com/",
+      "url_recrutement": "https://jobs.rbc.com/ca/en",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-30",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": 856,
+        "url_preuve": "https://rbc.wd3.myworkdayjobs.com/RBCGLOBAL1"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "API",
+        "plateforme": "WORKDAY_CXS",
+        "url": "https://rbc.wd3.myworkdayjobs.com/wday/cxs/rbc/RBCGLOBAL1/jobs",
+        "methode_http": "POST",
+        "corps_requete": {
+          "appliedFacets": {},
+          "limit": 20,
+          "offset": 0,
+          "searchText": ""
+        },
+        "filtre_url_offre": null,
+        "rendu_javascript": false,
+        "filtre_pays_requis": true,
+        "robots_txt": "AUTORISE",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": "JSON public du portail, non documenté pour les tiers. Pagination par offset, 20 offres par page."
+      },
+      "commentaire": "Le portail s'appuie sur Workday (données JSON publiques). Volume mondial : filtrer Canada."
+    },
+    {
+      "id": "ca-groupe-banque-td-carrieres",
+      "numero_repertoire": 82,
+      "nom": "Groupe Banque TD – Carrières",
+      "organisation": "Banque Toronto-Dominion",
+      "pays_code": "CA",
+      "portee": "Canada",
+      "province_code": null,
+      "categorie_code": "ENTREPRISE_PRIVEE",
+      "categorie": "Entreprises privées et portails carrières",
+      "secteurs": [
+        "Banque"
+      ],
+      "types_postes": [
+        "Conseillers",
+        "risque",
+        "TI"
+      ],
+      "type_publication": "DIRECT",
+      "url_officielle": "https://www.td.com/ca/fr",
+      "url_recrutement": "https://careers.td.com/",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-29",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": 1706,
+        "url_preuve": "https://td.wd3.myworkdayjobs.com/TD_Bank_Careers"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "API",
+        "plateforme": "WORKDAY_CXS",
+        "url": "https://td.wd3.myworkdayjobs.com/wday/cxs/td/TD_Bank_Careers/jobs",
+        "methode_http": "POST",
+        "corps_requete": {
+          "appliedFacets": {},
+          "limit": 20,
+          "offset": 0,
+          "searchText": ""
+        },
+        "filtre_url_offre": null,
+        "rendu_javascript": false,
+        "filtre_pays_requis": true,
+        "robots_txt": "AUTORISE",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": "JSON public du portail, non documenté pour les tiers. Pagination par offset, 20 offres par page."
+      },
+      "commentaire": "Volume incluant les États-Unis : filtrer Canada."
+    },
+    {
+      "id": "ca-bmo-carrieres",
+      "numero_repertoire": 83,
+      "nom": "BMO – Carrières",
+      "organisation": "Banque de Montréal",
+      "pays_code": "CA",
+      "portee": "Canada",
+      "province_code": null,
+      "categorie_code": "ENTREPRISE_PRIVEE",
+      "categorie": "Entreprises privées et portails carrières",
+      "secteurs": [
+        "Banque"
+      ],
+      "types_postes": [
+        "Banquiers",
+        "conformité",
+        "TI"
+      ],
+      "type_publication": "DIRECT",
+      "url_officielle": "https://www.bmo.com/",
+      "url_recrutement": "https://jobs.bmo.com/ca/en",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-30",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": 1001,
+        "url_preuve": "https://bmo.wd3.myworkdayjobs.com/External"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "API",
+        "plateforme": "WORKDAY_CXS",
+        "url": "https://bmo.wd3.myworkdayjobs.com/wday/cxs/bmo/External/jobs",
+        "methode_http": "POST",
+        "corps_requete": {
+          "appliedFacets": {},
+          "limit": 20,
+          "offset": 0,
+          "searchText": ""
+        },
+        "filtre_url_offre": null,
+        "rendu_javascript": false,
+        "filtre_pays_requis": true,
+        "robots_txt": "AUTORISE",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": "JSON public du portail, non documenté pour les tiers. Pagination par offset, 20 offres par page."
+      },
+      "commentaire": "Volume incluant les États-Unis : filtrer Canada."
+    },
+    {
+      "id": "ca-banque-scotia-emplois",
+      "numero_repertoire": 84,
+      "nom": "Banque Scotia – Emplois",
+      "organisation": "Banque de Nouvelle-Écosse",
+      "pays_code": "CA",
+      "portee": "Canada",
+      "province_code": null,
+      "categorie_code": "ENTREPRISE_PRIVEE",
+      "categorie": "Entreprises privées et portails carrières",
+      "secteurs": [
+        "Banque"
+      ],
+      "types_postes": [
+        "Conseillers",
+        "TI",
+        "analystes"
+      ],
+      "type_publication": "DIRECT",
+      "url_officielle": "https://www.scotiabank.com/",
+      "url_recrutement": "https://jobs.scotiabank.com/search/?q=&sortColumn=referencedate&sortDirection=desc",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-30",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": 1317,
+        "url_preuve": "https://jobs.scotiabank.com/search/?q=&sortColumn=referencedate&sortDirection=desc"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "HTML",
+        "plateforme": "SUCCESSFACTORS",
+        "url": "https://jobs.scotiabank.com/search/?q=&sortColumn=referencedate&sortDirection=desc",
+        "methode_http": "GET",
+        "corps_requete": null,
+        "filtre_url_offre": null,
+        "rendu_javascript": false,
+        "filtre_pays_requis": true,
+        "robots_txt": "AUTORISE",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": "Liste triée par date, la plus récente en premier."
+      },
+      "commentaire": "Couvre aussi les États-Unis et la Colombie : filtrer Canada."
+    },
+    {
+      "id": "ca-banque-nationale-emplois",
+      "numero_repertoire": 85,
+      "nom": "Banque Nationale – Emplois",
+      "organisation": "Banque Nationale du Canada",
+      "pays_code": "CA",
+      "portee": "Québec / Canada",
+      "province_code": null,
+      "categorie_code": "ENTREPRISE_PRIVEE",
+      "categorie": "Entreprises privées et portails carrières",
+      "secteurs": [
+        "Banque"
+      ],
+      "types_postes": [
+        "Conseillers",
+        "soutien",
+        "TI"
+      ],
+      "type_publication": "DIRECT",
+      "url_officielle": "https://www.bnc.ca/",
+      "url_recrutement": "https://emplois.bnc.ca/fr_CA/careers/SearchJobs",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-30",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": null,
+        "url_preuve": "https://emplois.bnc.ca/fr_CA/careers/JobDetail/A3V80-ADJOINT/37663"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "HTML",
+        "plateforme": "HTML",
+        "url": "https://emplois.bnc.ca/fr_CA/careers/SearchJobs",
+        "methode_http": "GET",
+        "corps_requete": null,
+        "filtre_url_offre": "/careers/JobDetail/",
+        "rendu_javascript": false,
+        "filtre_pays_requis": false,
+        "robots_txt": "AUTORISE",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": "Sitemap déclaré mais vide."
+      },
+      "commentaire": "Portail en français, date de publication sur chaque fiche. Le sitemap déclaré est vide : passer par la liste des offres."
+    },
+    {
+      "id": "ca-desjardins-carriere",
+      "numero_repertoire": 86,
+      "nom": "Desjardins – Carrière",
+      "organisation": "Mouvement Desjardins",
+      "pays_code": "CA",
+      "portee": "Québec / Canada",
+      "province_code": null,
+      "categorie_code": "ENTREPRISE_PRIVEE",
+      "categorie": "Entreprises privées et portails carrières",
+      "secteurs": [
+        "Coopérative financière",
+        "assurance"
+      ],
+      "types_postes": [
+        "Conseillers",
+        "sinistres",
+        "TI"
+      ],
+      "type_publication": "DIRECT",
+      "url_officielle": "https://www.desjardins.com/fr/carriere.html",
+      "url_recrutement": "https://desjardins.wd10.myworkdayjobs.com/Desjardins",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-30",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": 199,
+        "url_preuve": "https://desjardins.wd10.myworkdayjobs.com/Desjardins"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "API",
+        "plateforme": "WORKDAY_CXS",
+        "url": "https://desjardins.wd10.myworkdayjobs.com/wday/cxs/desjardins/Desjardins/jobs",
+        "methode_http": "POST",
+        "corps_requete": {
+          "appliedFacets": {},
+          "limit": 20,
+          "offset": 0,
+          "searchText": ""
+        },
+        "filtre_url_offre": null,
+        "rendu_javascript": false,
+        "filtre_pays_requis": false,
+        "robots_txt": "AUTORISE",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": "JSON public du portail, non documenté pour les tiers. Pagination par offset, 20 offres par page."
+      },
+      "commentaire": "Offres en français, données JSON publiques de Workday."
+    },
+    {
+      "id": "ca-sun-life-careers",
+      "numero_repertoire": 87,
+      "nom": "Sun Life – Careers",
+      "organisation": "Financière Sun Life",
+      "pays_code": "CA",
+      "portee": "Canada",
+      "province_code": null,
+      "categorie_code": "ENTREPRISE_PRIVEE",
+      "categorie": "Entreprises privées et portails carrières",
+      "secteurs": [
+        "Assurance"
+      ],
+      "types_postes": [
+        "TI",
+        "actuariat",
+        "service"
+      ],
+      "type_publication": "DIRECT",
+      "url_officielle": "https://www.sunlife.ca/fr/",
+      "url_recrutement": "https://sunlife.wd3.myworkdayjobs.com/Experienced-Jobs",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-30",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": 255,
+        "url_preuve": "https://sunlife.wd3.myworkdayjobs.com/Experienced-Jobs"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "API",
+        "plateforme": "WORKDAY_CXS",
+        "url": "https://sunlife.wd3.myworkdayjobs.com/wday/cxs/sunlife/Experienced-Jobs/jobs",
+        "methode_http": "POST",
+        "corps_requete": {
+          "appliedFacets": {},
+          "limit": 20,
+          "offset": 0,
+          "searchText": ""
+        },
+        "filtre_url_offre": null,
+        "rendu_javascript": false,
+        "filtre_pays_requis": true,
+        "robots_txt": "AUTORISE",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": "JSON public du portail, non documenté pour les tiers. Pagination par offset, 20 offres par page."
+      },
+      "commentaire": "Volume mondial (Asie comprise) : filtrer Canada."
+    },
+    {
+      "id": "ca-intact-carrieres",
+      "numero_repertoire": 88,
+      "nom": "Intact – Carrières",
+      "organisation": "Intact Corporation financière",
+      "pays_code": "CA",
+      "portee": "Canada",
+      "province_code": null,
+      "categorie_code": "ENTREPRISE_PRIVEE",
+      "categorie": "Entreprises privées et portails carrières",
+      "secteurs": [
+        "Assurance de dommages"
+      ],
+      "types_postes": [
+        "Sinistres",
+        "TI",
+        "opérations"
+      ],
+      "type_publication": "DIRECT",
+      "url_officielle": "https://www.intactfc.com/",
+      "url_recrutement": "https://intactfc.wd3.myworkdayjobs.com/intactfc",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-29",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": 142,
+        "url_preuve": "https://intactfc.wd3.myworkdayjobs.com/intactfc"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "API",
+        "plateforme": "WORKDAY_CXS",
+        "url": "https://intactfc.wd3.myworkdayjobs.com/wday/cxs/intactfc/intactfc/jobs",
+        "methode_http": "POST",
+        "corps_requete": {
+          "appliedFacets": {},
+          "limit": 20,
+          "offset": 0,
+          "searchText": ""
+        },
+        "filtre_url_offre": null,
+        "rendu_javascript": false,
+        "filtre_pays_requis": false,
+        "robots_txt": "AUTORISE",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": "JSON public du portail, non documenté pour les tiers. Pagination par offset, 20 offres par page."
+      },
+      "commentaire": "Page de présentation : careers.intactfc.com/fr-ca/."
+    },
+    {
+      "id": "ca-rogers-emplois",
+      "numero_repertoire": 89,
+      "nom": "Rogers – Emplois",
+      "organisation": "Rogers Communications",
+      "pays_code": "CA",
+      "portee": "Canada",
+      "province_code": null,
+      "categorie_code": "ENTREPRISE_PRIVEE",
+      "categorie": "Entreprises privées et portails carrières",
+      "secteurs": [
+        "Télécommunications",
+        "médias"
+      ],
+      "types_postes": [
+        "Vente",
+        "technique",
+        "corporatif"
+      ],
+      "type_publication": "DIRECT",
+      "url_officielle": "https://www.rogers.com/",
+      "url_recrutement": "https://jobs.rogers.com/search/?q=&sortColumn=referencedate&sortDirection=desc",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-30",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": 181,
+        "url_preuve": "https://jobs.rogers.com/search/?q=&sortColumn=referencedate&sortDirection=desc"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "HTML",
+        "plateforme": "SUCCESSFACTORS",
+        "url": "https://jobs.rogers.com/search/?q=&sortColumn=referencedate&sortDirection=desc",
+        "methode_http": "GET",
+        "corps_requete": null,
+        "filtre_url_offre": null,
+        "rendu_javascript": false,
+        "filtre_pays_requis": false,
+        "robots_txt": "AUTORISE",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": "Liste triée par date, la plus récente en premier."
+      },
+      "commentaire": "Triable par date."
+    },
+    {
+      "id": "ca-telus-careers",
+      "numero_repertoire": 90,
+      "nom": "TELUS – Careers",
+      "organisation": "TELUS",
+      "pays_code": "CA",
+      "portee": "Canada",
+      "province_code": null,
+      "categorie_code": "ENTREPRISE_PRIVEE",
+      "categorie": "Entreprises privées et portails carrières",
+      "secteurs": [
+        "Télécommunications",
+        "santé numérique"
+      ],
+      "types_postes": [
+        "Vente",
+        "technique",
+        "TI"
+      ],
+      "type_publication": "DIRECT",
+      "url_officielle": "https://www.telus.com/",
+      "url_recrutement": "https://careers.telus.com/search/?q=&sortColumn=referencedate&sortDirection=desc",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-30",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": 110,
+        "url_preuve": "https://careers.telus.com/search/?q=&sortColumn=referencedate&sortDirection=desc"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "HTML",
+        "plateforme": "SUCCESSFACTORS",
+        "url": "https://careers.telus.com/search/?q=&sortColumn=referencedate&sortDirection=desc",
+        "methode_http": "GET",
+        "corps_requete": null,
+        "filtre_url_offre": null,
+        "rendu_javascript": false,
+        "filtre_pays_requis": false,
+        "robots_txt": "AUTORISE",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": "Liste triée par date, la plus récente en premier."
+      },
+      "commentaire": "Le site principal refuse les robots (403), pas le portail d'emploi."
+    },
+    {
+      "id": "ca-canadian-tire-careers",
+      "numero_repertoire": 91,
+      "nom": "Canadian Tire – Careers",
+      "organisation": "Société Canadian Tire",
+      "pays_code": "CA",
+      "portee": "Canada",
+      "province_code": null,
+      "categorie_code": "ENTREPRISE_PRIVEE",
+      "categorie": "Entreprises privées et portails carrières",
+      "secteurs": [
+        "Commerce de détail",
+        "services financiers"
+      ],
+      "types_postes": [
+        "Corporatif",
+        "service à la clientèle",
+        "étudiants"
+      ],
+      "type_publication": "DIRECT",
+      "url_officielle": "https://corp.canadiantire.ca/",
+      "url_recrutement": "https://canadiantirecorporation.wd3.myworkdayjobs.com/Enterprise_External_Careers_Site",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-28",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": 78,
+        "url_preuve": "https://canadiantirecorporation.wd3.myworkdayjobs.com/Enterprise_External_Careers_Site"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "API",
+        "plateforme": "WORKDAY_CXS",
+        "url": "https://canadiantirecorporation.wd3.myworkdayjobs.com/wday/cxs/canadiantirecorporation/Enterprise_External_Careers_Site/jobs",
+        "methode_http": "POST",
+        "corps_requete": {
+          "appliedFacets": {},
+          "limit": 20,
+          "offset": 0,
+          "searchText": ""
+        },
+        "filtre_url_offre": null,
+        "rendu_javascript": false,
+        "filtre_pays_requis": false,
+        "robots_txt": "AUTORISE",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": "JSON public du portail, non documenté pour les tiers. Pagination par offset, 20 offres par page."
+      },
+      "commentaire": "Les magasins franchisés recrutent aussi séparément."
+    },
+    {
+      "id": "ca-suncor-careers",
+      "numero_repertoire": 92,
+      "nom": "Suncor – Careers",
+      "organisation": "Suncor Énergie",
+      "pays_code": "CA",
+      "portee": "Alberta / Canada",
+      "province_code": null,
+      "categorie_code": "ENTREPRISE_PRIVEE",
+      "categorie": "Entreprises privées et portails carrières",
+      "secteurs": [
+        "Énergie",
+        "pétrole"
+      ],
+      "types_postes": [
+        "Techniciens",
+        "opérateurs",
+        "analystes"
+      ],
+      "type_publication": "DIRECT",
+      "url_officielle": "https://www.suncor.com/",
+      "url_recrutement": "https://suncor.wd1.myworkdayjobs.com/Suncor_External",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-24",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": 28,
+        "url_preuve": "https://suncor.wd1.myworkdayjobs.com/Suncor_External"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "API",
+        "plateforme": "WORKDAY_CXS",
+        "url": "https://suncor.wd1.myworkdayjobs.com/wday/cxs/suncor/Suncor_External/jobs",
+        "methode_http": "POST",
+        "corps_requete": {
+          "appliedFacets": {},
+          "limit": 20,
+          "offset": 0,
+          "searchText": ""
+        },
+        "filtre_url_offre": null,
+        "rendu_javascript": false,
+        "filtre_pays_requis": false,
+        "robots_txt": "AUTORISE",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": "JSON public du portail, non documenté pour les tiers. Pagination par offset, 20 offres par page."
+      },
+      "commentaire": "Le site principal bloque les robots (Cloudflare), le portail Workday reste public."
+    },
+    {
+      "id": "ca-enbridge-careers",
+      "numero_repertoire": 93,
+      "nom": "Enbridge – Careers",
+      "organisation": "Enbridge",
+      "pays_code": "CA",
+      "portee": "Alberta / Canada",
+      "province_code": null,
+      "categorie_code": "ENTREPRISE_PRIVEE",
+      "categorie": "Entreprises privées et portails carrières",
+      "secteurs": [
+        "Énergie",
+        "pipelines"
+      ],
+      "types_postes": [
+        "Techniciens",
+        "ingénieurs",
+        "finance"
+      ],
+      "type_publication": "DIRECT",
+      "url_officielle": "https://www.enbridge.com/",
+      "url_recrutement": "https://enbridge.wd3.myworkdayjobs.com/enbridge_careers",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-29",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": 39,
+        "url_preuve": "https://enbridge.wd3.myworkdayjobs.com/enbridge_careers"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "API",
+        "plateforme": "WORKDAY_CXS",
+        "url": "https://enbridge.wd3.myworkdayjobs.com/wday/cxs/enbridge/enbridge_careers/jobs",
+        "methode_http": "POST",
+        "corps_requete": {
+          "appliedFacets": {},
+          "limit": 20,
+          "offset": 0,
+          "searchText": ""
+        },
+        "filtre_url_offre": null,
+        "rendu_javascript": false,
+        "filtre_pays_requis": true,
+        "robots_txt": "AUTORISE",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": "JSON public du portail, non documenté pour les tiers. Pagination par offset, 20 offres par page."
+      },
+      "commentaire": "Volume incluant les États-Unis : filtrer Canada."
+    },
+    {
+      "id": "ca-cae-carrieres",
+      "numero_repertoire": 94,
+      "nom": "CAE – Carrières",
+      "organisation": "CAE inc.",
+      "pays_code": "CA",
+      "portee": "Québec / Canada",
+      "province_code": null,
+      "categorie_code": "ENTREPRISE_PRIVEE",
+      "categorie": "Entreprises privées et portails carrières",
+      "secteurs": [
+        "Aéronautique",
+        "simulation"
+      ],
+      "types_postes": [
+        "Ingénieurs",
+        "techniciens",
+        "instructeurs"
+      ],
+      "type_publication": "DIRECT",
+      "url_officielle": "https://www.cae.com/",
+      "url_recrutement": "https://cae.wd3.myworkdayjobs.com/career",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-22",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": 310,
+        "url_preuve": "https://cae.wd3.myworkdayjobs.com/career"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "API",
+        "plateforme": "WORKDAY_CXS",
+        "url": "https://cae.wd3.myworkdayjobs.com/wday/cxs/cae/career/jobs",
+        "methode_http": "POST",
+        "corps_requete": {
+          "appliedFacets": {},
+          "limit": 20,
+          "offset": 0,
+          "searchText": ""
+        },
+        "filtre_url_offre": null,
+        "rendu_javascript": false,
+        "filtre_pays_requis": true,
+        "robots_txt": "AUTORISE",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": "JSON public du portail, non documenté pour les tiers. Pagination par offset, 20 offres par page."
+      },
+      "commentaire": "Date relevée sur une offre à Montréal. Volume mondial : filtrer Canada."
+    },
+    {
+      "id": "ca-air-canada-carrieres",
+      "numero_repertoire": 95,
+      "nom": "Air Canada – Carrières",
+      "organisation": "Air Canada",
+      "pays_code": "CA",
+      "portee": "Canada",
+      "province_code": null,
+      "categorie_code": "ENTREPRISE_PRIVEE",
+      "categorie": "Entreprises privées et portails carrières",
+      "secteurs": [
+        "Transport aérien"
+      ],
+      "types_postes": [
+        "Exploitation",
+        "finance",
+        "corporatif"
+      ],
+      "type_publication": "DIRECT",
+      "url_officielle": "https://www.aircanada.com/",
+      "url_recrutement": "https://careers.aircanada.com/ca/en/search-results",
+      "priorite": "A",
+      "verification": {
+        "statut": "VERIFIEE_ACTIVE",
+        "date_controle": "2026-12-30",
+        "date_offre": "2026-12-22",
+        "nature_date": "PUBLICATION",
+        "offres_affichees": 41,
+        "url_preuve": "https://careers.aircanada.com/ca/en/sitemap.xml"
+      },
+      "collecte": {
+        "active": false,
+        "autorisation_requise": false,
+        "methode": "SITEMAP",
+        "plateforme": "SITEMAP",
+        "url": "https://careers.aircanada.com/ca/en/sitemap.xml",
+        "methode_http": "GET",
+        "corps_requete": null,
+        "filtre_url_offre": "/ca/en/job/",
+        "rendu_javascript": false,
+        "filtre_pays_requis": false,
+        "robots_txt": "AUTORISE",
+        "delai_robots_secondes": null,
+        "groupe_dedoublonnage": null,
+        "note": null
+      },
+      "commentaire": "Sitemap des offres disponible."
+    }
+  ]
+}

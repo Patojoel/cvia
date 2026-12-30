@@ -1,4 +1,5 @@
 import {
+  Fragment,
   useCallback,
   useMemo,
   useRef,
@@ -17,6 +18,7 @@ import {
   paperContent,
   paperTheme,
   type PaperEntry,
+  type PaperLink,
   type PaperSection,
   type PaperTheme,
 } from "../../../models/CvPaper";
@@ -154,7 +156,9 @@ export function CvSheet({
                     {photo}
                   </div>
                 )}
-                {(content.contact.length > 0 || pending) && (
+                {(content.contact.length > 0 ||
+                  content.links.length > 0 ||
+                  pending) && (
                   <div
                     data-section="contact"
                     className="flex flex-col"
@@ -165,7 +169,17 @@ export function CvSheet({
                         {line}
                       </span>
                     ))}
-                    {content.contact.length === 0 && <EmptyLines count={2} />}
+                    {content.contact.length === 0 && pending && (
+                      <EmptyLines count={2} />
+                    )}
+                    {content.links.map((link) => (
+                      <span
+                        key={link.href}
+                        className={cn(NEW_LINE, "wrap-anywhere")}
+                      >
+                        <LinkText link={link} isReadable={fullLength} />
+                      </span>
+                    ))}
                   </div>
                 )}
                 <Sections
@@ -234,6 +248,19 @@ export function CvSheet({
                       {content.contact.join("  |  ")}
                     </span>
                   )}
+                  {content.links.length > 0 && (
+                    <span
+                      className="wrap-anywhere"
+                      style={{ color: theme.muted }}
+                    >
+                      {content.links.map((link, index) => (
+                        <Fragment key={link.href}>
+                          {index > 0 && "  |  "}
+                          <LinkText link={link} isReadable={fullLength} />
+                        </Fragment>
+                      ))}
+                    </span>
+                  )}
                 </div>
                 {photo && !theme.centered && (
                   <div className="shrink-0" style={{ width: 84, height: 84 }}>
@@ -251,6 +278,27 @@ export function CvSheet({
         </div>
       )}
     </div>
+  );
+}
+
+/** UC-108 R7 : un lien s'ouvre quand le CV se lit en entier ; dans un aperçu en image, c'est du texte. */
+function LinkText({
+  link,
+  isReadable,
+}: {
+  link: PaperLink;
+  isReadable: boolean;
+}) {
+  if (!isReadable) return link.text;
+  return (
+    <a
+      href={link.href}
+      target="_blank"
+      rel="noopener noreferrer nofollow"
+      className="underline underline-offset-2"
+    >
+      {link.text}
+    </a>
   );
 }
 

@@ -119,12 +119,6 @@ export const groupApplications = (
   others: cards.filter((card) => !isInterviewAhead(card, now)),
 });
 
-/** Les entretiens décrochés, acceptées comprises. */
-export const interviewCount = (cards: readonly ApplicationCard[]): number =>
-  cards.filter(
-    (card) => card.stage === "interview" || card.stage === "accepted",
-  ).length;
-
 /** Où en est la candidature, sur trois étapes : envoyée, entretien, réponse. */
 export const STAGE_STEPS = 3;
 export const stageStep = (stage: ApplicationStage): number =>

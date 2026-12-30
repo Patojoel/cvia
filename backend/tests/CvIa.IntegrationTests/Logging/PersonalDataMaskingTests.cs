@@ -30,6 +30,10 @@ public sealed class PersonalDataMaskingTests
     [InlineData("/api/v1/public/Ab3dEf6hIj9kLm2nOp5q_-", "/api/v1/public/***")]
     [InlineData("/api/v1/public/Ab3dEf6hIj9kLm2nOp5q_-/photo", "/api/v1/public/***/photo")]
     [InlineData("https://exemple.test/p/Ab3dEf6hIj9kLm2nOp5q_-", "https://exemple.test/p/***")]
+    [InlineData("/api/v1/public/portfolios/mireille-etoa", "/api/v1/public/portfolios/***")]
+    [InlineData("/api/v1/public/portfolios/mireille-etoa/photo", "/api/v1/public/portfolios/***/photo")]
+    [InlineData("/api/v1/me/portfolio/addresses/Mireille%20Étoa", "/api/v1/me/portfolio/addresses/***")]
+    [InlineData("/api/v1/me/portfolio/projects", "/api/v1/me/portfolio/projects")]
     public void Hides_the_token_of_a_public_page_in_an_address(string path, string masked) =>
         Assert.Equal($"GET \"{masked}\"", Log("GET {RequestPath}", path));
 

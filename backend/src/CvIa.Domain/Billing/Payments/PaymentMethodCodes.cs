@@ -5,27 +5,36 @@ public static class PaymentMethodCodes
 {
     public const string MtnMomo = "mtn_momo";
     public const string OrangeMoney = "orange_money";
+    public const string MoovMoney = "moov_money";
+    public const string Wave = "wave";
+    public const string FreeMoney = "free_money";
 
-    public static string Of(PaymentMethod method) => method switch
+    private static readonly Dictionary<PaymentMethod, string> Codes = new()
     {
-        PaymentMethod.MtnMomo => MtnMomo,
-        PaymentMethod.OrangeMoney => OrangeMoney,
-        _ => throw new ArgumentOutOfRangeException(nameof(method), method, null),
+        [PaymentMethod.MtnMomo] = MtnMomo,
+        [PaymentMethod.OrangeMoney] = OrangeMoney,
+        [PaymentMethod.MoovMoney] = MoovMoney,
+        [PaymentMethod.Wave] = Wave,
+        [PaymentMethod.FreeMoney] = FreeMoney,
     };
+
+    public static IReadOnlyCollection<string> All => Codes.Values;
+
+    public static string Of(PaymentMethod method) =>
+        Codes.TryGetValue(method, out var code) ? code : throw new ArgumentOutOfRangeException(nameof(method), method, null);
 
     public static bool TryParse(string? code, out PaymentMethod method)
     {
-        switch (code)
+        foreach (var (known, itsCode) in Codes)
         {
-            case MtnMomo:
-                method = PaymentMethod.MtnMomo;
+            if (itsCode == code)
+            {
+                method = known;
                 return true;
-            case OrangeMoney:
-                method = PaymentMethod.OrangeMoney;
-                return true;
-            default:
-                method = default;
-                return false;
+            }
         }
+
+        method = default;
+        return false;
     }
 }

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useAppDispatch } from "@/app/store/hooks";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { useGetMyCreditsQuery } from "@/modules/candidate/credits/infra/api/creditsApi";
+import { canRetry } from "@/shared/errors/canRetry";
 import type { ErrorState } from "@/shared/errors/getErrorState";
 import { generateUuid } from "@/shared/utils/generateUuid";
 
@@ -13,6 +14,7 @@ import {
   applyImprovement,
   canAffordImprovement,
   improvementCost,
+  improvementFailure,
   improvementPhase,
   improvementRows,
   improvementSubject,
@@ -115,7 +117,7 @@ export function useCvImprove({
   };
   const close = () => setSections(null);
 
-  const start = async () => {
+  const start = async (key = idempotencyKey) => {
     if (!sections) return;
     setPending(true);
     setError(null);
@@ -125,7 +127,7 @@ export function useCvImprove({
         tone,
         instruction,
         language,
-        idempotencyKey,
+        idempotencyKey: key,
         tailoredCvId,
       }),
     );
@@ -135,6 +137,14 @@ export function useCvImprove({
     } else {
       setError(result.payload ?? { kind: "unknown" });
     }
+  };
+
+  /** La tâche a échoué (crédits rendus) : une nouvelle demande, une nouvelle clé. */
+  const startAgain = () => {
+    const key = generateUuid();
+    setIdempotencyKey(key);
+    setJobId(null);
+    void start(key);
   };
 
   // 7. Contrat rendu à la vue
@@ -166,6 +176,11 @@ export function useCvImprove({
         ? failedJobMessage(job?.errorCode ?? null, formatMessage)
         : null,
     start: () => void start(),
+    retryAction: error && canRetry(error) ? () => void start() : undefined,
+    failure: improvementFailure(job?.status, improvementQuery.isError),
+    startAgain,
+    reread: () => void improvementQuery.refetch(),
+    isRereading: improvementQuery.isFetching,
     rows,
     toggle: (section: ImprovableSection) =>
       setDropped((current) => toggleSection(current, section)),

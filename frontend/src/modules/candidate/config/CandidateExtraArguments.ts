@@ -11,6 +11,7 @@ import { HttpTailoredCvsReadGateway } from "../cvs/infra/repo/read/HttpTailoredC
 import { HttpTailoredCvsWriteGateway } from "../cvs/infra/repo/write/HttpTailoredCvsWriteGateway";
 import { HttpDocumentsReadGateway } from "../documents/infra/repo/read/HttpDocumentsReadGateway";
 import { HttpDocumentsWriteGateway } from "../documents/infra/repo/write/HttpDocumentsWriteGateway";
+import { HttpCitiesReadGateway } from "../job-searches/infra/repo/read/HttpCitiesReadGateway";
 import { HttpJobSearchesReadGateway } from "../job-searches/infra/repo/read/HttpJobSearchesReadGateway";
 import { HttpJobSearchesWriteGateway } from "../job-searches/infra/repo/write/HttpJobSearchesWriteGateway";
 import { HttpOffersReadGateway } from "../offers/infra/repo/read/HttpOffersReadGateway";
@@ -56,6 +57,7 @@ export const candidateExtraArgument: CandidateDependencies = {
     documentsWriteGateway: new HttpDocumentsWriteGateway(),
   },
   jobSearches: {
+    citiesReadGateway: new HttpCitiesReadGateway(),
     jobSearchesReadGateway: new HttpJobSearchesReadGateway(),
     jobSearchesWriteGateway: new HttpJobSearchesWriteGateway(),
   },

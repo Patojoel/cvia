@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 
 import { useAppDispatch } from "@/app/store/hooks";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
+import { canRetry } from "@/shared/errors/canRetry";
 import type { ErrorState } from "@/shared/errors/getErrorState";
 
 import { useGetMyGlobalCvQuery } from "@/modules/candidate/cvs/infra/api/cvsApi";
@@ -70,6 +71,10 @@ export function useRetouchResultPage() {
     pending,
     errorMessage: error ? documentsErrorMessage(error, formatMessage) : null,
     keepShown: () => void choose(shown === "retouched"),
+    retryAction:
+      error && canRetry(error)
+        ? () => void choose(shown === "retouched")
+        : undefined,
   };
 }
 

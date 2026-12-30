@@ -1,5 +1,6 @@
 import { useEffect, useRef, type PointerEvent } from "react";
 
+import { Slider } from "@/components/ui/slider";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
 import { cropRect, MAX_ZOOM, type PhotoCrop } from "../../../../models/CvPhoto";
@@ -74,20 +75,20 @@ export function PhotoCropper({
       <p className="text-center text-sm text-muted-foreground">
         {formatMessage({ id: "documents.photo.dragHint" })}
       </p>
-      <label className="flex min-h-11 items-center gap-3">
-        <span className="text-sm font-medium">
+      <div className="flex min-h-11 items-center gap-3">
+        <span aria-hidden="true" className="text-sm font-medium">
           {formatMessage({ id: "documents.photo.zoom" })}
         </span>
-        <input
-          type="range"
+        <Slider
+          aria-label={formatMessage({ id: "documents.photo.zoom" })}
           min={1}
           max={MAX_ZOOM}
           step={0.05}
           value={crop.zoom}
-          onChange={(event) => onZoom(Number(event.target.value))}
-          className="h-11 flex-1 accent-primary"
+          onChange={onZoom}
+          className="flex-1"
         />
-      </label>
+      </div>
     </div>
   );
 }

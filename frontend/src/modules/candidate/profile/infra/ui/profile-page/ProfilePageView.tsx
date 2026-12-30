@@ -18,6 +18,7 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
 } from "@/components/ui/dropdown-menu";
+import { ActionError } from "@/components/feedback/ActionError";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { LANGUAGE_OPTIONS } from "@/components/ui/language-toggle";
 import {
@@ -53,15 +54,17 @@ export function ProfilePageView() {
 
   return (
     <section className="mx-auto w-full max-w-2xl space-y-3">
-      {page.notice && (
-        <Alert
-          variant={page.notice.tone === "error" ? "destructive" : "default"}
-          role={page.notice.tone === "error" ? "alert" : "status"}
-        >
+      <ActionError
+        message={
+          page.notice?.tone === "error" &&
+          authErrorMessage(page.notice.error, formatMessage)
+        }
+        onRetry={page.retry}
+      />
+      {page.notice?.tone === "success" && (
+        <Alert role="status">
           <AlertDescription>
-            {page.notice.tone === "error"
-              ? authErrorMessage(page.notice.error, formatMessage)
-              : formatMessage({ id: page.notice.id })}
+            {formatMessage({ id: page.notice.id })}
           </AlertDescription>
         </Alert>
       )}

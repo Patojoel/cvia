@@ -149,7 +149,7 @@ describe("Alertes : Factory", () => {
         foundAt: "2026-12-25T00:00:00Z",
         isOpened: false,
       }),
-    ).toMatchObject({ url: null, level: "very_close" });
+    ).toMatchObject({ id: "o1", level: "very_close" });
   });
 
   it("préremplit une nouvelle alerte avec la recherche en cours", () => {

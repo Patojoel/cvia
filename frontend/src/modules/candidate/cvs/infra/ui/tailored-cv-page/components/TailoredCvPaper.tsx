@@ -4,8 +4,14 @@ import { CvPaper } from "@/modules/candidate/documents/infra/ui/components/CvPap
 
 import type { TailoredCvPageBehavior } from "../useTailoredCvPage";
 
-/** La première page du CV adapté, dans sa langue et sa mise en page. */
-export function TailoredCvPaper({ page }: { page: TailoredCvPageBehavior }) {
+/** Le CV adapté, dans sa langue et sa mise en page : sa première page, ou tout avec `fullLength`. */
+export function TailoredCvPaper({
+  page,
+  fullLength = false,
+}: {
+  page: TailoredCvPageBehavior;
+  fullLength?: boolean;
+}) {
   const { formatMessage } = useI18n();
   if (!page.document || !page.paper.options) return <PaperLoader />;
   return (
@@ -14,6 +20,7 @@ export function TailoredCvPaper({ page }: { page: TailoredCvPageBehavior }) {
       options={page.paper.options}
       style={page.paper.style}
       photoVersion={page.paper.photoVersion}
+      fullLength={fullLength}
       label={formatMessage({ id: "cvs.tailored.previewLabel" })}
     />
   );

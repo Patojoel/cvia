@@ -1,11 +1,11 @@
 import { DownloadIcon, HouseIcon, PencilIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 
+import { ActionError } from "@/components/feedback/ActionError";
 import { Mascot } from "@/components/mascot";
 import { PageLoader } from "@/components/feedback/Loaders";
 import { FocusActions } from "@/components/focus-shell";
 import { TailorCvIllustration } from "@/components/illustrations";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { QueryError } from "@/components/ui/query-error";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
@@ -68,20 +68,10 @@ export function CvReadyPageView() {
             ? "firstCv.ready.backToOfferHint"
             : "firstCv.ready.offerHint",
         })}
-        price={{
-          label: formatMessage({
-            id: "cvs.cost",
-            values: { count: tailorCost(false) },
-          }),
-          isFree: false,
-        }}
+        cost={tailorCost(false)}
         render={<Link to={page.offerHref} />}
       />
-      {page.errorMessage && (
-        <Alert variant="destructive">
-          <AlertDescription>{page.errorMessage}</AlertDescription>
-        </Alert>
-      )}
+      <ActionError message={page.errorMessage} onRetry={page.retryAction} />
     </FirstCvScreen>
   );
 }

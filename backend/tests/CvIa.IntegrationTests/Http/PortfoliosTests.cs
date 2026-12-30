@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text;
+using System.Text.Json;
 
 using CvIa.Application.Cv.Ports;
 using CvIa.IntegrationTests.Infrastructure;
@@ -12,12 +13,11 @@ using QuestPDF.Infrastructure;
 
 namespace CvIa.IntegrationTests.Http;
 
-/// <summary>UC-101 et UC-102 en E2E : le portfolio, ses projets et leurs images, sa page publique, la description écrite pour 1 crédit.</summary>
+/// <summary>UC-101 et UC-102 en E2E : le portfolio, son allure, ses projets et leurs images, la description écrite pour 1 crédit.</summary>
 public sealed class PortfoliosTests(PostgresFixture postgres) : IAsyncLifetime
 {
     private const string Portfolio = "/api/v1/me/portfolio";
 
-    private static readonly string[] NoLinks = [];
     private static readonly string[] SalonLinks = ["https://exemple.test/salon"];
 
     private CandidateApi _api = null!;
@@ -32,16 +32,26 @@ public sealed class PortfoliosTests(PostgresFixture postgres) : IAsyncLifetime
     {
         var access = await _api.SignUpWithGlobalCv();
         var empty = await _api.Read(access, Portfolio);
-        Assert.Equal(("general", false, 0), (empty.GetProperty("template").GetString(), empty.GetProperty("isSaved").GetBoolean(), empty.GetProperty("projects").GetArrayLength()));
+        Assert.Equal(("mosaique", "lagune", false, 0), (
+            empty.GetProperty("template").GetString(), empty.GetProperty("palette").GetString(),
+            empty.GetProperty("isSaved").GetBoolean(), empty.GetProperty("projects").GetArrayLength()));
+        Assert.Equal(("awa-ngono", JsonValueKind.Null), (empty.GetProperty("suggestedAddress").GetString(), empty.GetProperty("site").ValueKind));
 
-        await _api.Expect(HttpStatusCode.OK, access, HttpMethod.Put, Portfolio, new { template = "designer", intro = "Je dessine des sites." });
         var (first, second) = (await Project(access, "Site du salon"), await Project(access, "Affiche du marché"));
+        // Ajouter un projet n'est pas choisir son allure.
+        Assert.False((await _api.Read(access, Portfolio)).GetProperty("isSaved").GetBoolean());
+        await _api.Expect(HttpStatusCode.OK, access, HttpMethod.Put, Portfolio,
+            Appearance("studio", "nuit", ["links", "about", "links"], "Je dessine.", "Je dessine des sites."));
         await _api.Expect(HttpStatusCode.OK, access, HttpMethod.Put, $"{Portfolio}/projects/{first}",
-            new { title = "Site du salon de coiffure", role = "Designer", description = "Écrans et logo.", links = SalonLinks });
+            ProjectBody("Site du salon de coiffure", "Designer", "2024 à 2026", "Salon Awa", "Écrans et logo.", SalonLinks));
 
         var filled = await _api.Read(access, Portfolio);
-        Assert.Equal(("designer", "Je dessine des sites.", true), (
-            filled.GetProperty("template").GetString(), filled.GetProperty("intro").GetString(), filled.GetProperty("isSaved").GetBoolean()));
+        Assert.Equal(("studio", "nuit", "Je dessine.", "Je dessine des sites.", true), (
+            filled.GetProperty("template").GetString(), filled.GetProperty("palette").GetString(),
+            filled.GetProperty("headline").GetString(), filled.GetProperty("intro").GetString(), filled.GetProperty("isSaved").GetBoolean()));
+        Assert.Equal(["about", "links"], filled.GetProperty("hiddenSections").EnumerateArray().Select(h => h.GetString()));
+        var saved = filled.GetProperty("projects")[0];
+        Assert.Equal(("2024 à 2026", "Salon Awa"), (saved.GetProperty("year").GetString(), saved.GetProperty("place").GetString()));
         Assert.Equal(["Site du salon de coiffure", "Affiche du marché"], filled.GetProperty("projects").EnumerateArray().Select(p => p.GetProperty("title").GetString()));
 
         await _api.Expect(HttpStatusCode.NoContent, access, HttpMethod.Delete, $"{Portfolio}/projects/{second}");
@@ -52,16 +62,28 @@ public sealed class PortfoliosTests(PostgresFixture postgres) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task UC101_R4_R5_wrong_links_templates_and_images_are_refused()
+    public async Task UC101_R4_R5_UC109_wrong_links_choices_and_images_are_refused()
     {
         var access = await _api.SignUpWithGlobalCv();
         var id = await Project(access, "Site du salon");
 
-        await _api.Refused(HttpStatusCode.UnprocessableEntity, "PORTFOLIO_TEMPLATE_UNKNOWN", access, HttpMethod.Put, Portfolio, new { template = "fancy", intro = "" });
+        foreach (var (code, body) in new (string, object)[]
+        {
+            ("PORTFOLIO_TEMPLATE_UNKNOWN", Appearance("atelier", "soleil", [], "", "")),
+            ("PORTFOLIO_PALETTE_UNKNOWN", Appearance("kiosque", "terre", [], "", "")),
+            ("PORTFOLIO_SECTION_UNKNOWN", Appearance("kiosque", "soleil", ["contact"], "", "")),
+        })
+        {
+            await _api.Refused(HttpStatusCode.UnprocessableEntity, code, access, HttpMethod.Put, Portfolio, body);
+        }
+
+        await _api.Expect(HttpStatusCode.BadRequest, access, HttpMethod.Put, Portfolio, Appearance("kiosque", "soleil", [], new string('a', 101), ""));
+        await _api.Expect(HttpStatusCode.BadRequest, access, HttpMethod.Put, $"{Portfolio}/projects/{id}", ProjectBody("Site", year: new string('a', 21)));
+        await _api.Expect(HttpStatusCode.BadRequest, access, HttpMethod.Put, $"{Portfolio}/projects/{id}", ProjectBody("Site", place: new string('a', 81)));
         foreach (var link in new[] { "javascript:alert(1)", "http://exemple.test", "https://127.0.0.1/", "https://moi:secret@exemple.test" })
         {
             await _api.Refused(HttpStatusCode.UnprocessableEntity, "PORTFOLIO_LINK_INVALID", access, HttpMethod.Put, $"{Portfolio}/projects/{id}",
-                new { title = "Site", role = "", description = "", links = new[] { link } });
+                ProjectBody("Site", links: [link]));
         }
 
         foreach (var file in new[] { [], Encoding.UTF8.GetBytes("<svg onload=alert(1)>"), Huge() })
@@ -90,61 +112,10 @@ public sealed class PortfoliosTests(PostgresFixture postgres) : IAsyncLifetime
         Assert.Equal("WEBP", Encoding.ASCII.GetString(image[8..12]));
         Assert.DoesNotContain("GPS", Encoding.Latin1.GetString(image), StringComparison.Ordinal);
         Assert.Equal(1, await _api.Db(db => db.PortfolioImages.CountAsync(TestContext.Current.CancellationToken)));
-    }
-
-    [Fact]
-    public async Task UC100_UC101_the_public_portfolio_shows_its_images_and_no_others()
-    {
-        var access = await _api.SignUpWithGlobalCv();
-        var (projectId, imageId) = (await Project(access, "Site du salon"), Guid.CreateVersion7());
-        using var added = await _api.Upload(access, Image(projectId, imageId), "image", Photo());
-        var token = await Open(access, "portfolio");
-        var cvToken = await Open(access, "cv");
-
-        var page = await _api.Read(null, $"/api/v1/public/{token}");
-        Assert.Equal("portfolio", page.GetProperty("kind").GetString());
-        var portfolio = page.GetProperty("portfolio");
-        Assert.Equal(("Awa Ngono", "Aide-comptable depuis 2021."), (
-            portfolio.GetProperty("identity").GetProperty("fullName").GetString(), portfolio.GetProperty("intro").GetString()));
-        Assert.DoesNotContain("1998", page.GetRawText(), StringComparison.Ordinal);
-        Assert.Equal(imageId, portfolio.GetProperty("projects")[0].GetProperty("imageIds")[0].GetGuid());
-        await _api.Download(null, $"/api/v1/public/{token}/images/{imageId}", "image/webp");
-
-        // Le lien du CV n'ouvre pas les images du portfolio, et celui d'un autre candidat non plus.
-        await _api.Expect(HttpStatusCode.NotFound, null, HttpMethod.Get, $"/api/v1/public/{cvToken}/images/{imageId}");
-        var other = await _api.SignUpWithGlobalCv("698765432");
-        await Project(other, "Autre site");
-        await _api.Expect(HttpStatusCode.NotFound, null, HttpMethod.Get, $"/api/v1/public/{await Open(other, "portfolio")}/images/{imageId}");
-
-        // Un portfolio n'a pas de PDF ; vidé de ses projets, il n'a plus de page.
-        await _api.Expect(HttpStatusCode.NotFound, null, HttpMethod.Get, $"/api/v1/public/{token}/document.pdf");
-        await _api.Expect(HttpStatusCode.NoContent, access, HttpMethod.Delete, $"{Portfolio}/projects/{projectId}");
-        await _api.Refused(HttpStatusCode.NotFound, "PUBLIC_LINK_NOT_FOUND", null, HttpMethod.Get, $"/api/v1/public/{token}");
-    }
-
-    [Fact]
-    public async Task UC100_UC101_an_erased_portfolio_closes_its_page_its_photo_and_its_link()
-    {
-        var access = await _api.SignUpWithGlobalCv();
-        var (projectId, imageId) = (await Project(access, "Site du salon"), Guid.CreateVersion7());
-        using var added = await _api.Upload(access, Image(projectId, imageId), "image", Photo());
-        using var photo = await _api.Upload(access, "/api/v1/me/cv/photo", "photo", Photo());
-        Assert.Equal(HttpStatusCode.OK, photo.StatusCode);
-        await _api.Expect(HttpStatusCode.OK, access, HttpMethod.Put, "/api/v1/me/cv/layout", new { template = "classic", format = "france", showPhoto = true });
-        await Describe(access, Guid.CreateVersion7());
-        var page = $"/api/v1/public/{await Open(access, "portfolio")}";
-        await _api.Download(null, $"{page}/photo", "image/jpeg");
-
-        await _api.Expect(HttpStatusCode.NoContent, access, HttpMethod.Delete, Portfolio);
-
-        foreach (var path in new[] { page, $"{page}/photo", $"{page}/images/{imageId}" })
-        {
-            await _api.Refused(HttpStatusCode.NotFound, "PUBLIC_LINK_NOT_FOUND", null, HttpMethod.Get, path);
-        }
-
-        await _api.Relay();
-        Assert.Equal(0, await _api.Db(db => db.PublicLinks.CountAsync(TestContext.Current.CancellationToken)));
-        Assert.Equal(0, await _api.Db(db => db.ProjectDescriptions.CountAsync(TestContext.Current.CancellationToken)));
+        // UC-118 R4 : sa taille, pour lui réserver sa place dans la page.
+        var described = Assert.Single((await _api.Read(access, Portfolio)).GetProperty("projects")[0].GetProperty("images").EnumerateArray());
+        Assert.Equal((imageId, 400, 300), (
+            described.GetProperty("id").GetGuid(), described.GetProperty("width").GetInt32(), described.GetProperty("height").GetInt32()));
     }
 
     [Fact]
@@ -162,7 +133,7 @@ public sealed class PortfoliosTests(PostgresFixture postgres) : IAsyncLifetime
         using var intruder = await _api.Upload(stranger, Image(projectId, Guid.CreateVersion7()), "image", Photo());
         Assert.Equal(HttpStatusCode.NotFound, intruder.StatusCode);
         await _api.Expect(HttpStatusCode.Conflict, stranger, HttpMethod.Put, $"{Portfolio}/projects/{projectId}",
-            new { title = "Volé", role = "", description = "", links = NoLinks });
+            ProjectBody("Volé"));
 
         var kept = Assert.Single((await _api.Read(owner, Portfolio)).GetProperty("projects").EnumerateArray().ToList());
         Assert.Equal("Site du salon", kept.GetProperty("title").GetString());
@@ -205,7 +176,7 @@ public sealed class PortfoliosTests(PostgresFixture postgres) : IAsyncLifetime
         Assert.Equal(balance, await _api.Balance(access));
     }
 
-    private Task<System.Text.Json.JsonElement> Describe(string access, Guid id) => _api.Expect(
+    private Task<JsonElement> Describe(string access, Guid id) => _api.Expect(
         HttpStatusCode.Accepted, access, HttpMethod.Post, $"{Portfolio}/descriptions",
         new
         {
@@ -220,13 +191,16 @@ public sealed class PortfoliosTests(PostgresFixture postgres) : IAsyncLifetime
     private async Task<Guid> Project(string access, string title)
     {
         var id = Guid.CreateVersion7();
-        await _api.Expect(HttpStatusCode.OK, access, HttpMethod.Put, $"{Portfolio}/projects/{id}", new { title, role = "", description = "", links = NoLinks });
+        await _api.Expect(HttpStatusCode.OK, access, HttpMethod.Put, $"{Portfolio}/projects/{id}", ProjectBody(title));
         return id;
     }
 
-    private async Task<string> Open(string access, string kind) => (await _api.Expect(
-        HttpStatusCode.OK, access, HttpMethod.Put, $"/api/v1/me/public-links/{Guid.CreateVersion7()}", new { kind, showsPhone = false }))
-        .GetProperty("token").GetString()!;
+    private static object Appearance(string template, string palette, string[] hiddenSections, string headline, string intro) =>
+        new { template, palette, hiddenSections, headline, intro };
+
+    private static object ProjectBody(
+        string title, string role = "", string year = "", string place = "", string description = "", string[]? links = null) =>
+        new { title, role, year, place, description, links = links ?? [] };
 
     private static string Image(Guid projectId, Guid imageId) => $"{Portfolio}/projects/{projectId}/images/{imageId}";
 

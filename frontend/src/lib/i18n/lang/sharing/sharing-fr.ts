@@ -25,10 +25,7 @@ export const sharingFrLang = {
   "sharing.close.confirm": "Oui, fermer le lien",
   "sharing.close.keep": "Garder le lien",
   "sharing.message.cv": "Voici mon CV :",
-  "sharing.message.portfolio": "Voici mon portfolio :",
   "sharing.errors.PUBLIC_LINK_NOT_FOUND": "Ce lien est déjà fermé.",
-  "sharing.errors.PORTFOLIO_NOT_FOUND":
-    "Ajoutez d'abord un projet à votre portfolio.",
   "sharing.errors.GLOBAL_CV_NOT_FOUND": "Créez d'abord votre CV global.",
   "sharing.errors.TAILORED_CV_NOT_FOUND": "Ce CV n'existe plus.",
   "sharing.errors.TAILORED_CV_NOT_READY":

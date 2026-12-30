@@ -75,6 +75,7 @@ export const CvsFactory = {
     volunteering: dto.volunteering.map((v) => ({ ...v })),
     interests: [...dto.interests],
     referees: (dto.referees ?? []).map((r) => ({ ...r })),
+    links: (dto.links ?? []).map((l) => ({ ...l })),
   }),
 
   toDocumentApi: (document: CvDocument): CvDocumentApiDto =>

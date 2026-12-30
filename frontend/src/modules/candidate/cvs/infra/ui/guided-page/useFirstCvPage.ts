@@ -6,6 +6,7 @@ import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { useCvPaperSettings } from "@/modules/candidate/documents/infra/ui/components/useCvPaperSettings";
 import type { CvTemplate } from "@/modules/candidate/documents/models/CvLayout";
 import { saveCvLayoutAsync } from "@/modules/candidate/documents/usecases/save-cv-layout/SaveCvLayoutAsync";
+import { canRetry } from "@/shared/errors/canRetry";
 import type { ErrorState } from "@/shared/errors/getErrorState";
 import { generateUuid } from "@/shared/utils/generateUuid";
 
@@ -203,6 +204,7 @@ export function useFirstCvPage() {
       : null,
     isCreating,
     errorMessage: error ? cvsErrorMessage(error, formatMessage) : null,
+    retryAction: error && canRetry(error) ? () => void finish() : undefined,
     next,
     back:
       previous && document

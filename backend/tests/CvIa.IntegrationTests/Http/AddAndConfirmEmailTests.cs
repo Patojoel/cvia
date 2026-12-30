@@ -365,7 +365,7 @@ public sealed class AddAndConfirmEmailTests(PostgresFixture postgres) : IAsyncLi
     private async Task<(string Access, string Refresh)> SignIn()
     {
         var number = $"6{++_numbers:D8}";
-        var body = $$"""{"countryCode":"CM","nationalNumber":"{{number}}","channel":"sms","uiLanguage":"fr","termsVersion":"{{CvIaApiFactory.TermsVersion}}"}""";
+        var body = $$"""{"countryCode":"CM","nationalNumber":"{{number}}","channel":"whatsapp","uiLanguage":"fr","termsVersion":"{{CvIaApiFactory.TermsVersion}}"}""";
         var requested = await Send(HttpMethod.Post, "/api/v1/auth/otp/request", cookie: null, csrf: true, body);
         Assert.Equal(HttpStatusCode.OK, requested.Status);
         var device = "cvia_device=" + CookieValue(requested, "cvia_device=");

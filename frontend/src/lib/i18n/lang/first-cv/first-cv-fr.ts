@@ -74,6 +74,7 @@ export const firstCvFrLang = {
   "firstCv.next.yesHint": "Photo ou fichier : nous le lisons pour vous",
   "firstCv.next.later": "Plus tard",
   "firstCv.free": "Gratuit",
+  "firstCv.freeNote": "Créer votre CV est gratuit, avec ou sans crédits.",
 
   "firstCv.work.any.title": "Avez-vous déjà travaillé ?",
   "firstCv.work.any.hint": "Un stage ou un petit commerce compte aussi.",

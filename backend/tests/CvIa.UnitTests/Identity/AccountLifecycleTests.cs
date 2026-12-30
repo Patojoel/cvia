@@ -253,9 +253,7 @@ public sealed class AccountLifecycleTests
     }
 
     private Task<RequestAccountDeletionCodeResponse> RequestDeletionCode(Guid userId) =>
-        new RequestAccountDeletionCodeHandler(
-            _users, _countries, _codes, _hasher, new FixedOneTimeCodeGenerator(), _sender, _ids, _time, AnOtpPolicy.Default(), new ConsentPolicy("2026-12-20"))
-            .Handle(new RequestAccountDeletionCodeCommand(userId, OtpChannel.Sms, Device), Ct);
+        new OtpRequests(_countries, _codes, _users, _sender, _ids, _time).Handle(new RequestAccountDeletionCodeCommand(userId, OtpChannel.Sms, Device));
 
     private Task<DeleteAccountResponse> DeleteWithCode(string code) =>
         new DeleteAccountHandler(_codes, _users, _hasher, _ids, _time, AnOtpPolicy.Default())

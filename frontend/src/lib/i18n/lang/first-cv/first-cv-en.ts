@@ -76,6 +76,7 @@ export const firstCvEnLang: Record<keyof typeof firstCvFrLang, string> = {
   "firstCv.next.yesHint": "Photo or file: we read it for you",
   "firstCv.next.later": "Later",
   "firstCv.free": "Free",
+  "firstCv.freeNote": "Creating your CV is free, with or without credits.",
 
   "firstCv.work.any.title": "Have you worked before?",
   "firstCv.work.any.hint": "An internship or a small business counts too.",

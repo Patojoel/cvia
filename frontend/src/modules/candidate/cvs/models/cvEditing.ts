@@ -1,4 +1,4 @@
-import type { CvDocument } from "./CvDocument";
+import { emptyCvDocument, type CvDocument } from "./CvDocument";
 import { CV_SECTIONS, type CvSection } from "./CvSections";
 import { IMPROVABLE_SECTIONS, type ImprovableSection } from "./cvImprovement";
 
@@ -42,6 +42,7 @@ export const changedSection = (
       ? "personalDetails"
       : "header";
   }
+  if (previous.links !== next.links) return "header";
   return LISTS.find((key) => previous[key] !== next[key]) ?? null;
 };
 
@@ -53,13 +54,16 @@ export interface UnsavedCv {
 
 /**
  * La copie locale ne se reprend que si elle part de la version enregistrée :
- * sinon le CV a changé ailleurs et la copie est dépassée.
+ * sinon le CV a changé ailleurs et la copie est dépassée. Une copie faite par
+ * une version plus ancienne de l'application reçoit les rubriques nées depuis.
  */
 export const usableUnsavedCv = (
   stored: UnsavedCv | null,
   serverVersion: number,
 ): CvDocument | null =>
-  stored && stored.version === serverVersion ? stored.document : null;
+  stored && stored.version === serverVersion
+    ? { ...emptyCvDocument(), ...stored.document }
+    : null;
 
 /**
  * Ce que l'éditeur fait en arrivant (état de navigation) : ouvrir une

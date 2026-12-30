@@ -1,8 +1,8 @@
 import { BlockLoader, PaperLoader } from "@/components/feedback/Loaders";
+import { Choice, ChoiceGroup } from "@/components/ui/choice-group";
 import { Progress } from "@/components/ui/progress";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { CvPaper } from "@/modules/candidate/documents/infra/ui/components/CvPaper";
-import { cn } from "@/shared/lib/utils";
 
 import { TextField } from "../../cv-editor/fields";
 import { AddOwnAnswer } from "../../first-cv/components/AddOwnAnswer";
@@ -148,12 +148,7 @@ export function LanguagesQuestion({ page }: QuestionProps) {
       hint={formatMessage({ id: "firstCv.languages.hint" })}
     >
       {languages.rows.map(({ name, level }) => (
-        <div
-          key={name}
-          role="group"
-          aria-label={name}
-          className="surface flex flex-col gap-2 p-3"
-        >
+        <div key={name} className="surface flex flex-col gap-2 p-3">
           <p className="flex justify-between gap-2 font-semibold">
             {name}
             {level && !languages.levels.includes(level) && (
@@ -162,24 +157,22 @@ export function LanguagesQuestion({ page }: QuestionProps) {
               </span>
             )}
           </p>
-          <div className="grid grid-cols-3 gap-1.5">
+          <ChoiceGroup
+            aria-label={name}
+            value={level || null}
+            onChange={(option) => languages.choose(name, option)}
+            className="grid grid-cols-3 gap-1.5"
+          >
             {languages.levels.map((option) => (
-              <button
+              <Choice
                 key={option}
-                type="button"
-                aria-pressed={level === option}
-                onClick={() => languages.choose(name, option)}
-                className={cn(
-                  "min-h-11 rounded-xl px-1 text-sm font-medium outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/40",
-                  level === option
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-muted",
-                )}
+                value={option}
+                className="min-h-11 rounded-xl bg-muted px-1 text-sm font-medium outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/40 data-pressed:bg-primary data-pressed:text-primary-foreground"
               >
                 {option}
-              </button>
+              </Choice>
             ))}
-          </div>
+          </ChoiceGroup>
         </div>
       ))}
       <AddOwnAnswer
@@ -202,26 +195,21 @@ export function TemplateQuestion({ page }: QuestionProps) {
       title={formatMessage({ id: "firstCv.layout.title" })}
       hint={formatMessage({ id: "firstCv.layout.hint" })}
     >
-      <div
-        role="group"
+      <ChoiceGroup
         aria-label={formatMessage({ id: "firstCv.layout.title" })}
+        value={template}
+        onChange={choose}
         className="grid grid-cols-2 gap-3 md:grid-cols-4"
       >
         {!paper.options && <PaperLoader />}
         {paper.options &&
           templates.map((option) => {
             const name = formatMessage({ id: `documents.templates.${option}` });
-            const isChosen = option === template;
             return (
-              <button
+              <Choice
                 key={option}
-                type="button"
-                aria-pressed={isChosen}
-                onClick={() => choose(option)}
-                className={cn(
-                  "surface flex flex-col gap-2 p-2 text-center text-sm font-semibold ring-inset outline-none focus-visible:ring-3 focus-visible:ring-ring/40",
-                  isChosen && "ring-3 ring-primary",
-                )}
+                value={option}
+                className="surface flex flex-col gap-2 p-2 text-center text-sm font-semibold ring-inset outline-none focus-visible:ring-3 focus-visible:ring-ring/40 data-pressed:ring-3 data-pressed:ring-primary"
               >
                 <CvPaper
                   document={page.document!}
@@ -232,10 +220,10 @@ export function TemplateQuestion({ page }: QuestionProps) {
                   className="rounded-lg"
                 />
                 {name}
-              </button>
+              </Choice>
             );
           })}
-      </div>
+      </ChoiceGroup>
     </QuestionFrame>
   );
 }

@@ -33,6 +33,49 @@ public sealed class RateLimitingTests
     }
 
     [Fact]
+    public async Task UC111_R8_when_the_day_is_used_up_the_answer_says_to_wait_24_hours()
+    {
+        await using var app = await StartApp(("RateLimiting:OtpRequestsPerIpPerDay", "1"));
+        await Get(app, "/otp");
+
+        var refused = await Get(app, "/otp");
+
+        Assert.Equal((HttpStatusCode.TooManyRequests, 86400, 86400), (refused.Status, refused.RetryAfterSeconds, refused.BodyRetryAfterSeconds));
+    }
+
+    [Fact]
+    public async Task UC111_R8_a_call_refused_by_the_hour_does_not_count_in_the_day()
+    {
+        await using var app = await StartApp(("RateLimiting:OtpRequestsPerIpPerHour", "2"), ("RateLimiting:OtpRequestsPerIpPerDay", "3"));
+        await Get(app, "/otp");
+        await Get(app, "/otp");
+
+        var refusals = new List<int?>();
+        for (var call = 0; call < 3; call++)
+        {
+            refusals.Add((await Get(app, "/otp")).RetryAfterSeconds);
+        }
+
+        // Une journée épuisée répondrait 86 400 : elle garde donc son dernier passage.
+        Assert.Equal([3600, 3600, 3600], refusals);
+    }
+
+    [Fact]
+    public async Task Every_refusal_of_the_limiter_carries_its_delay_in_the_body_too()
+    {
+        await using var app = await StartApp(("RateLimiting:AuthRequestsPerIpPerMinute", "1"));
+        await Get(app, "/auth");
+
+        var refused = await Get(app, "/auth");
+
+        Assert.Equal((60, 60), (refused.RetryAfterSeconds, refused.BodyRetryAfterSeconds));
+    }
+
+    [Fact]
+    public void UC111_R8_an_address_gets_300_code_requests_a_day_by_default() =>
+        Assert.Equal(300, new RateLimitingOptions().OtpRequestsPerIpPerDay);
+
+    [Fact]
     public async Task The_auth_policy_refuses_the_call_after_the_per_minute_limit()
     {
         await using var app = await StartApp(("RateLimiting:AuthRequestsPerIpPerMinute", "1"));
@@ -54,6 +97,17 @@ public sealed class RateLimitingTests
         var auth = await Get(app, "/auth");
 
         Assert.Equal(HttpStatusCode.OK, auth.Status);
+    }
+
+    [Fact]
+    public async Task The_code_requests_and_the_session_routes_of_an_address_count_apart()
+    {
+        await using var app = await StartApp(("RateLimiting:OtpRequestsPerIpPerHour", "1"));
+        await Get(app, "/otp");
+
+        var session = await Get(app, "/session");
+
+        Assert.Equal(HttpStatusCode.OK, session.Status);
     }
 
     [Fact]
@@ -142,15 +196,17 @@ public sealed class RateLimitingTests
         using var response = await app.GetTestClient().SendAsync(request, TestContext.Current.CancellationToken);
         var body = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
         string? code = null;
+        int? bodyRetryAfter = null;
         if (response.Content.Headers.ContentType?.MediaType == "application/problem+json")
         {
             using var json = JsonDocument.Parse(body);
             code = json.RootElement.GetProperty("code").GetString();
+            bodyRetryAfter = json.RootElement.TryGetProperty("retryAfterSeconds", out var seconds) ? seconds.GetInt32() : null;
         }
 
         int? retryAfter = response.Headers.RetryAfter?.Delta is { } delta ? (int)delta.TotalSeconds : null;
-        return new Answer(response.StatusCode, code, retryAfter);
+        return new Answer(response.StatusCode, code, retryAfter, bodyRetryAfter);
     }
 
-    private sealed record Answer(HttpStatusCode Status, string? Code, int? RetryAfterSeconds);
+    private sealed record Answer(HttpStatusCode Status, string? Code, int? RetryAfterSeconds, int? BodyRetryAfterSeconds);
 }

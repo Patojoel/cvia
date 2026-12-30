@@ -1,12 +1,7 @@
-import { useEffect, useRef } from "react";
-
 import { useGetMeQuery } from "@/modules/auth/infra/api/authApi";
 
 import { useGetMyCreditsQuery } from "../../../../../credits/infra/api/creditsApi";
-import { shouldRecheckSoon } from "../../../../../credits/models/MyCredits";
-
-/** UC-020 R7 : délai avant de relire le solde d'un numéro tout juste vérifié. */
-const RECHECK_DELAY_MS = 3000;
+import { useCreditsRecheck } from "../../../../../credits/infra/ui/waiting-credits/useCreditsRecheck";
 
 /**
  * Accueil (PRD E04, UC-021 R10) : le solde. Si le numéro vient d'être
@@ -18,17 +13,8 @@ export function useHomeCredits() {
   const creditsQuery = useGetMyCreditsQuery(undefined, {
     refetchOnMountOrArgChange: true,
   });
-  const { refetch } = creditsQuery;
   const credits = creditsQuery.isError ? undefined : creditsQuery.data;
-  const rechecked = useRef(false);
-
-  useEffect(() => {
-    if (!credits || !me || rechecked.current) return;
-    if (!shouldRecheckSoon(credits, me.phoneNumber)) return;
-    rechecked.current = true;
-    const timer = setTimeout(() => void refetch(), RECHECK_DELAY_MS);
-    return () => clearTimeout(timer);
-  }, [credits, me, refetch]);
+  useCreditsRecheck(credits, me?.phoneNumber, creditsQuery.refetch);
 
   return {
     userId: me?.id,

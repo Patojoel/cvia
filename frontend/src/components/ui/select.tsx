@@ -152,12 +152,53 @@ function SelectSeparator({
   );
 }
 
+/**
+ * Un choix dans une liste simple : `SelectOptions` monte le bouton, la fenêtre
+ * et ses lignes. Une valeur vide (« Tous les pays ») est un choix comme un autre.
+ */
+function SelectOptions<T extends string>({
+  options,
+  value,
+  onChange,
+  disabled,
+  ...trigger
+}: {
+  options: readonly { value: T; label: string }[];
+  value: T;
+  onChange: (value: T) => void;
+  disabled?: boolean;
+} & Pick<
+  SelectPrimitive.Trigger.Props,
+  "id" | "className" | "aria-label" | "aria-describedby" | "aria-invalid"
+>) {
+  return (
+    <SelectPrimitive.Root<T>
+      items={options}
+      value={value}
+      disabled={disabled}
+      onValueChange={(picked) => picked !== null && onChange(picked)}
+    >
+      <SelectTrigger {...trigger}>
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        {options.map((option) => (
+          <SelectItem key={option.value} value={option.value}>
+            {option.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </SelectPrimitive.Root>
+  );
+}
+
 export {
   Select,
   SelectContent,
   SelectGroup,
   SelectItem,
   SelectLabel,
+  SelectOptions,
   SelectSeparator,
   SelectTrigger,
   SelectValue,

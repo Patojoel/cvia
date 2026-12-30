@@ -22,6 +22,13 @@ export const jobSearchesApi = api.injectEndpoints({
         { type: "TailoredCvs", id: "LIST" },
       ],
     }),
+    listCities: build.query<string[], string>({
+      queryFn: gatewayQuery(({ candidate }, countryCode, signal) =>
+        candidate.jobSearches.citiesReadGateway.listCities(countryCode, signal),
+      ),
+      // Des données de référence : inutile de les relire.
+      keepUnusedDataFor: 3600,
+    }),
     getMyJobSearch: build.query<JobSearch, string>({
       queryFn: gatewayQuery(({ candidate }, searchId, signal) =>
         candidate.jobSearches.jobSearchesReadGateway.getMyJobSearch(
@@ -45,5 +52,6 @@ export const jobSearchesApi = api.injectEndpoints({
 export const {
   useGetJobSearchOptionsQuery,
   useGetMyJobSearchQuery,
+  useListCitiesQuery,
   useListMyJobSearchesQuery,
 } = jobSearchesApi;

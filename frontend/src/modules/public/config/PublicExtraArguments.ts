@@ -1,6 +1,7 @@
 import { lazyGateway } from "@/shared/utils/lazyGateway";
 
 import type { PublicPagesReadGateway } from "../pages/gateway/read/PublicPagesReadGateway";
+import type { PortfolioSiteReadGateway } from "../portfolio-site/gateway/read/PortfolioSiteReadGateway";
 import type { PublicDependencies } from "./PublicDependencies";
 
 export const publicExtraArgument: PublicDependencies = {
@@ -10,6 +11,14 @@ export const publicExtraArgument: PublicDependencies = {
         new (
           await import("../pages/infra/repo/read/HttpPublicPagesReadGateway")
         ).HttpPublicPagesReadGateway(),
+    ),
+  },
+  portfolioSite: {
+    portfolioSiteReadGateway: lazyGateway<PortfolioSiteReadGateway>(
+      async () =>
+        new (
+          await import("../portfolio-site/infra/repo/read/HttpPortfolioSiteReadGateway")
+        ).HttpPortfolioSiteReadGateway(),
     ),
   },
 };

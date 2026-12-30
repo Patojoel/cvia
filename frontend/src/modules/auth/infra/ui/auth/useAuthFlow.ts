@@ -12,7 +12,7 @@ import {
   type AuthStep,
 } from "../../../models/authStep";
 import { TERMS_VERSION } from "../../../models/consent";
-import type { OtpChannel } from "../../../models/OtpChannel";
+import { toOtpChannel } from "../../../models/OtpChannel";
 import { toE164 } from "../../../models/phoneNumber";
 import { fromUiLanguage, toUiLanguage } from "../../../models/UiLanguage";
 import { requestOtpAsync } from "../../../usecases/request-otp/RequestOtpAsync";
@@ -54,8 +54,7 @@ export function useAuthFlow() {
   const country =
     countries.find((c) => c.code === params.get("country")) ?? countries[0];
   const phone = params.get("phone") ?? "";
-  const channel: OtpChannel =
-    params.get("channel") === "whatsapp" ? "whatsapp" : "sms";
+  const channel = toOtpChannel(params.get("channel"));
   const resendAfterSeconds =
     Number(params.get("resendAfter")) || DEFAULT_RESEND_SECONDS;
   const goTo = (next: AuthStep, extra: Record<string, string> = {}) => {

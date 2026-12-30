@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { profileNoticeFrom } from "../../models/profileNotice";
+import { actionToRetry, profileNoticeFrom } from "../../models/profileNotice";
 
 describe("Retour de Google sur le profil (UC-013, UC-010)", () => {
   it("un lien réussi", () => {
@@ -21,5 +21,28 @@ describe("Retour de Google sur le profil (UC-013, UC-010)", () => {
 
   it("rien sinon", () => {
     expect(profileNoticeFrom(new URLSearchParams(""))).toBeNull();
+  });
+});
+
+describe("Relancer une action du profil", () => {
+  const action = { kind: "country", code: "CI" } as const;
+
+  it("après une panne, la même action", () => {
+    expect(
+      actionToRetry({ tone: "error", error: { kind: "network" }, action }),
+    ).toEqual(action);
+  });
+
+  it("rien après un refus, un retour de Google ou un succès", () => {
+    expect(
+      actionToRetry({ tone: "error", error: { kind: "business" }, action }),
+    ).toBeNull();
+    expect(
+      actionToRetry(profileNoticeFrom(new URLSearchParams("error=X"))),
+    ).toBeNull();
+    expect(
+      actionToRetry({ tone: "success", id: "pages.profile.exportDone" }),
+    ).toBeNull();
+    expect(actionToRetry(null)).toBeNull();
   });
 });

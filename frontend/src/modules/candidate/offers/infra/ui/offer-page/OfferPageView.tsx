@@ -1,10 +1,10 @@
 import { CameraIcon, LinkIcon, TextIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 
+import { ActionError } from "@/components/feedback/ActionError";
 import { Mascot } from "@/components/mascot";
 import { PageLoader, TaskLoader } from "@/components/feedback/Loaders";
 import { AppShellActionBar, AppShellHeaderTitle } from "@/components/app-shell";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
 import { QueryError } from "@/components/ui/query-error";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
@@ -56,9 +56,11 @@ export function OfferPageView() {
         <h2 className="text-center text-xl">
           {formatMessage({ id: "offers.failed.title" })}
         </h2>
-        <Alert variant="destructive">
-          <AlertDescription>{page.failure}</AlertDescription>
-        </Alert>
+        <ActionError
+          message={page.resendMessage ?? page.failure}
+          onRetry={page.retryReading}
+          isRetrying={page.isResending}
+        />
         <AppShellActionBar>
           <div className="flex w-full flex-col gap-2 md:flex-row md:justify-end">
             {page.otherWays.map(({ source, href }) => {

@@ -4,10 +4,7 @@ import {
   FieldError,
   FieldLabel,
 } from "@/components/ui/field";
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@/components/ui/native-select";
+import { SelectOptions } from "@/components/ui/select";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
 import { useSupportLabels } from "../../components/useSupportLabels";
@@ -57,25 +54,26 @@ export function SourceField({
       <FieldLabel htmlFor="correction-source">
         {formatMessage({ id: `admin.correction.source.${sources.kind}` })}
       </FieldLabel>
-      <NativeSelect
+      <SelectOptions
         id="correction-source"
         value={value}
         disabled={choices.length === 0}
-        onChange={(event) => onChange(event.target.value)}
+        onChange={onChange}
         aria-invalid={invalid || undefined}
         aria-describedby="correction-source-help"
-      >
-        <NativeSelectOption value="">
-          {formatMessage({
-            id: `admin.correction.source.${sources.kind}.choose`,
-          })}
-        </NativeSelectOption>
-        {choices.map((choice) => (
-          <NativeSelectOption key={choice.id} value={choice.id}>
-            {choice.text}
-          </NativeSelectOption>
-        ))}
-      </NativeSelect>
+        options={[
+          {
+            value: "",
+            label: formatMessage({
+              id: `admin.correction.source.${sources.kind}.choose`,
+            }),
+          },
+          ...choices.map((choice) => ({
+            value: choice.id,
+            label: choice.text,
+          })),
+        ]}
+      />
       <FieldDescription id="correction-source-help">
         {formatMessage({
           id:

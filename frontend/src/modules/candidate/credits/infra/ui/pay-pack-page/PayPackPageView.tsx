@@ -1,7 +1,8 @@
-import { ChevronLeftIcon, SmartphoneIcon, WalletIcon } from "lucide-react";
+import { ChevronLeftIcon, WalletIcon } from "lucide-react";
 import { useId } from "react";
 import { Link } from "react-router-dom";
 
+import { ActionError } from "@/components/feedback/ActionError";
 import { PageLoader } from "@/components/feedback/Loaders";
 import {
   AppShellActionBar,
@@ -9,7 +10,7 @@ import {
   AppShellHero,
 } from "@/components/app-shell";
 import { TopUpIllustration } from "@/components/illustrations";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Choice, ChoiceGroup } from "@/components/ui/choice-group";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Field,
@@ -26,11 +27,11 @@ import {
   InputGroupInput,
 } from "@/components/ui/input-group";
 import { QueryError } from "@/components/ui/query-error";
-import { Tile } from "@/components/ui/tile-grid";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
 import { candidatePaths } from "../../../../routes/candidateRoutes";
 import { creditsErrorMessage } from "../creditsErrorMessage";
+import { PaymentMethodLogo } from "../payment-method-logo/PaymentMethodLogo";
 import { usePayPackPage } from "./usePayPackPage";
 
 const FORM_ID = "pay-pack-form";
@@ -144,34 +145,35 @@ export function PayPackPageView() {
         onSubmit={page.submit}
         className="flex flex-col gap-3"
       >
-        {page.error && (
-          <Alert variant="destructive">
-            <AlertDescription>
-              {creditsErrorMessage(page.error, formatMessage)}
-            </AlertDescription>
-          </Alert>
-        )}
+        <ActionError
+          message={page.error && creditsErrorMessage(page.error, formatMessage)}
+          onRetry={page.retryPayment}
+        />
 
         <FieldGroup className="gap-3">
           <FieldSet>
             <FieldLegend>
               {formatMessage({ id: "pages.credits.payment.method" })}
             </FieldLegend>
-            <div className="grid grid-cols-2 gap-3">
-              {page.methods.map((method, index) => (
-                <Tile
+            <ChoiceGroup
+              aria-label={formatMessage({ id: "pages.credits.payment.method" })}
+              value={page.method}
+              onChange={page.selectMethod}
+              className="grid grid-cols-2 gap-3"
+            >
+              {page.methods.map((method) => (
+                <Choice
                   key={method}
-                  icon={SmartphoneIcon}
-                  tone={index === 0 ? "gold" : "orange"}
-                  label={formatMessage({
+                  value={method}
+                  className="surface flex min-h-24 min-w-0 flex-col items-center justify-center gap-2 border-2 border-transparent p-2 text-sm font-semibold outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/40 data-pressed:border-primary data-pressed:bg-card"
+                >
+                  <PaymentMethodLogo method={method} className="h-11" />
+                  {formatMessage({
                     id: `pages.credits.payment.methods.${method}`,
                   })}
-                  aria-pressed={method === page.method}
-                  onClick={() => page.selectMethod(method)}
-                  className="surface min-h-24 border-2 border-transparent aria-pressed:border-primary aria-pressed:bg-card"
-                />
+                </Choice>
               ))}
-            </div>
+            </ChoiceGroup>
           </FieldSet>
 
           <Field invalid={page.payerInvalid} className="surface p-3">

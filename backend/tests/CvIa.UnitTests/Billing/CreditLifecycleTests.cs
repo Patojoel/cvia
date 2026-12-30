@@ -124,6 +124,57 @@ public sealed class CreditLifecycleTests
         Assert.Equal(new CreditReservationCompletion(CreditReservationOutcome.Debited, Now.AddMinutes(1)), Assert.Single(account.CompletedReservations).Completion);
     }
 
+    /// <summary>Huit crédits réservés, dont cinq offerts : ceux-ci sont dépensés d'abord, ce qui revient est donc pris sur les crédits achetés.</summary>
+    [Theory]
+    [InlineData(6, 29, 0)]
+    [InlineData(3, 32, 2)]
+    [InlineData(1, 34, 4)]
+    public void UC112_R2_a_success_for_less_debits_its_price_and_gives_the_rest_back(int price, int available, int offered)
+    {
+        var account = CreditAccount.Restore(UserId, available: 27, version: 4, offered: 0);
+
+        Assert.True(account.Debit(Reserved(), price, EntryId, SecondEntryId, offeredCapacity: 5, Now.AddMinutes(1)));
+
+        Assert.Equal((available, offered), (account.Available, account.Offered));
+        Assert.Equal(
+            new CreditEntry(EntryId, UserId, CreditEntryKind.Refund, 8 - price, Now.AddMinutes(1), ExpiresAt: null, SourceId: ReservationId),
+            Assert.Single(account.NewEntries));
+        Assert.Equal(CreditReservationOutcome.Debited, Assert.Single(account.CompletedReservations).Completion!.Outcome);
+    }
+
+    [Fact]
+    public void UC112_R2_offered_credits_that_come_back_after_their_due_date_expire()
+    {
+        var account = CreditAccount.Restore(UserId, available: 27, version: 4, offered: 0);
+
+        account.Debit(Reserved(), price: 3, EntryId, SecondEntryId, offeredCapacity: 0, Now.AddMinutes(1));
+
+        Assert.Equal((30, 0), (account.Available, account.Offered));
+        Assert.Equal([(CreditEntryKind.Refund, 5), (CreditEntryKind.Expiry, -2)], account.NewEntries.Select(e => (e.Kind, e.Amount)));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(9)]
+    public void UC112_R2_a_final_price_stays_between_one_credit_and_the_reserved_ones(int price)
+    {
+        var account = CreditAccount.Restore(UserId, available: 27, version: 4, offered: 0);
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => account.Debit(Reserved(), price, EntryId, SecondEntryId, offeredCapacity: 5, Now));
+        Assert.Empty(account.NewEntries);
+    }
+
+    [Fact]
+    public void UC112_R2_the_full_price_gives_nothing_back()
+    {
+        var account = CreditAccount.Restore(UserId, available: 27, version: 4, offered: 0);
+
+        Assert.True(account.Debit(Reserved(), price: 8, EntryId, SecondEntryId, offeredCapacity: 5, Now));
+
+        Assert.Equal(27, account.Available);
+        Assert.Empty(account.NewEntries);
+    }
+
     [Fact]
     public void UC025_R4_a_failure_gives_the_credits_back_and_the_offered_part_stays_offered()
     {

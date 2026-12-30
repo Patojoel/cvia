@@ -3,6 +3,7 @@ import { HttpProvider } from "@/infrastructure/http/HttpProvider";
 import type { ApplicationsReadGateway } from "../../../gateway/read/ApplicationsReadGateway";
 import type { Application, MyApplications } from "../../../models/Application";
 import type { ApplicationDraft } from "../../../models/ApplicationMessage";
+import type { MyOffer } from "../../../models/MyOffer";
 import type { WrittenMessage } from "../../../models/WrittenMessage";
 import { applicationsApiRoutes } from "../api-routes/applications-api-routes";
 import {
@@ -10,6 +11,7 @@ import {
   type ApplicationApiDto,
   type ApplicationDraftApiDto,
   type MyApplicationsApiDto,
+  type MyOfferApiDto,
   type WrittenMessageApiDto,
 } from "../factory/ApplicationsFactory";
 
@@ -17,6 +19,14 @@ export class HttpApplicationsReadGateway
   extends HttpProvider
   implements ApplicationsReadGateway
 {
+  async listMyOffers(signal?: AbortSignal): Promise<MyOffer[]> {
+    const body = await this.getWithResult<MyOfferApiDto[]>({
+      url: applicationsApiRoutes.offers,
+      signal,
+    });
+    return body.map(ApplicationsFactory.offerFromApi);
+  }
+
   async listMyApplications(signal?: AbortSignal): Promise<MyApplications> {
     const body = await this.getWithResult<MyApplicationsApiDto>({
       url: applicationsApiRoutes.mine,

@@ -25,7 +25,6 @@ export const adminEnLang: Record<AdminMessage, string> = {
   "admin.language.fr": "French",
   "admin.language.en": "English",
   "admin.save": "Save",
-  "admin.saved": "Saved.",
   "admin.closeTopUp": "Close top-up",
   "admin.loading.search": "Looking for the account",
   "admin.loading.account": "Opening the account",
@@ -128,7 +127,6 @@ export const adminEnLang: Record<AdminMessage, string> = {
   "admin.correction.after": "Balance after",
   "admin.correction.unknown": "To be worked out",
   "admin.correction.save": "Save the correction",
-  "admin.correction.done": "The correction is saved.",
   "admin.correction.ownAccount":
     "This is your account: another admin has to correct it.",
   "admin.correction.deletion":
@@ -264,6 +262,8 @@ export const adminEnLang: Record<AdminMessage, string> = {
     "This price is too low for these credits, or too high. Check it.",
   "admin.errors.PAYMENT_METHOD_NOT_FOUND":
     "This payment method does not exist in this country.",
+  "admin.errors.PAYMENT_METHOD_NOT_ACTIVATED":
+    "Notch Pay has not activated this operator yet. Ask them to activate it on your account, then try again.",
   "admin.errors.WELCOME_BONUS_OUT_OF_RANGE":
     "Enter a whole number from 0 to 20.",
   "admin.errors.USD_RATE_OUT_OF_RANGE": "Enter a rate above zero.",

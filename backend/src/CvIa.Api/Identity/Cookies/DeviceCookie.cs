@@ -16,6 +16,10 @@ namespace CvIa.Api.Identity.Cookies;
 internal sealed class DeviceCookie(IOptions<IdentitySecretsOptions> secrets, IOptions<IdentityCookiesOptions> cookies)
 {
     public const string Name = "cvia_device";
+
+    /// <summary>Toute l'API : les codes se demandent sous <c>/auth</c> et sous <c>/me</c> (ajout d'un numéro, suppression du compte).</summary>
+    public const string CookiePath = "/api/v1";
+
     private static readonly TimeSpan Lifetime = TimeSpan.FromDays(400);
 
     private readonly byte[] _key = HKDF.DeriveKey(
@@ -58,7 +62,7 @@ internal sealed class DeviceCookie(IOptions<IdentitySecretsOptions> secrets, IOp
             HttpOnly = true,
             Secure = cookies.Value.Secure,
             SameSite = SameSiteMode.Strict,
-            Path = "/api/v1/auth",
+            Path = CookiePath,
             MaxAge = Lifetime,
             IsEssential = true,
         });

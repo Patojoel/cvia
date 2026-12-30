@@ -37,6 +37,9 @@ const KNOWN_KINDS: readonly CreditEntryKind[] = [
 const KNOWN_METHODS: readonly PaymentMethodCode[] = [
   "mtn_momo",
   "orange_money",
+  "moov_money",
+  "wave",
+  "free_money",
 ];
 
 const KNOWN_STATUSES: readonly PaymentStatus[] = [
@@ -73,6 +76,7 @@ export class CreditsFactory {
       balance: dto.balance,
       offered: dto.offered,
       entries: dto.entries.map(CreditsFactory.fromEntryApi),
+      pendingWelcomeBonus: dto.pendingWelcomeBonus,
     };
   }
 

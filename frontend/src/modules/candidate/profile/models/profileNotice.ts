@@ -1,4 +1,9 @@
+import { canRetry } from "@/shared/errors/canRetry";
 import type { ErrorState } from "@/shared/errors/getErrorState";
+
+/** Ce que l'écran du profil peut refaire après un échec. */
+export type ProfileAction =
+  { kind: "country"; code: string } | { kind: "export" };
 
 /** Message en tête du profil : le résultat d'une action, ou son refus. */
 export type ProfileNotice =
@@ -9,7 +14,19 @@ export type ProfileNotice =
         | "pages.profile.countryChanged"
         | "pages.profile.exportDone";
     }
-  | { tone: "error"; error: Pick<ErrorState, "kind" | "code"> };
+  | {
+      tone: "error";
+      error: Pick<ErrorState, "kind" | "code">;
+      /** Absente au retour de Google : rien à refaire d'ici. */
+      action?: ProfileAction;
+    };
+
+export const actionToRetry = (
+  notice: ProfileNotice | null,
+): ProfileAction | null =>
+  notice?.tone === "error" && notice.action && canRetry(notice.error)
+    ? notice.action
+    : null;
 
 /**
  * UC-013, UC-010 : au retour de Google, l'API revient sur le profil avec

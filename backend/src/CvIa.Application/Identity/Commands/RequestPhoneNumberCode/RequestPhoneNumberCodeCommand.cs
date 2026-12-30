@@ -14,4 +14,8 @@ public sealed record RequestPhoneNumberCodeCommand(
     string CountryCode,
     string NationalNumber,
     OtpChannel Channel,
-    Guid? DeviceId) : ICommand<RequestPhoneNumberCodeResponse>;
+    Guid? DeviceId) : ICommand<RequestPhoneNumberCodeResponse>, ICommandInSteps
+{
+    // Le numéro est une donnée personnelle : il ne sort pas dans un journal.
+    public override string ToString() => nameof(RequestPhoneNumberCodeCommand);
+}

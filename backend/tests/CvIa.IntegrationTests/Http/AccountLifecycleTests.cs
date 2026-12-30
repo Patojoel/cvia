@@ -57,7 +57,7 @@ public sealed class AccountLifecycleTests(PostgresFixture postgres) : IAsyncLife
         var session = await SignInWithNumber();
         _time.Advance(TimeSpan.FromMinutes(2));
 
-        var requested = await Send(HttpMethod.Post, "/api/v1/me/deletion/code", session.Cookies, """{"channel":"sms"}""");
+        var requested = await Send(HttpMethod.Post, "/api/v1/me/deletion/code", session.Cookies, """{"channel":"whatsapp"}""");
         Assert.Equal(HttpStatusCode.OK, requested.Status);
         var message = _otp.Sent[^1];
         Assert.Equal(E164, message.Phone.Value);
@@ -112,7 +112,7 @@ public sealed class AccountLifecycleTests(PostgresFixture postgres) : IAsyncLife
     {
         var (_, access) = await AGoogleAccount("google-sub-1");
 
-        var requested = await Send(HttpMethod.Post, "/api/v1/me/deletion/code", $"cvia_at={access}", """{"channel":"sms"}""");
+        var requested = await Send(HttpMethod.Post, "/api/v1/me/deletion/code", $"cvia_at={access}", """{"channel":"whatsapp"}""");
 
         Assert.Equal((HttpStatusCode.UnprocessableEntity, "DELETION_REQUIRES_GOOGLE"), (requested.Status, requested.Code));
         Assert.Empty(_otp.Sent);
@@ -298,7 +298,7 @@ public sealed class AccountLifecycleTests(PostgresFixture postgres) : IAsyncLife
     private async Task DeleteBySms(Session session)
     {
         _time.Advance(TimeSpan.FromMinutes(2));
-        var requested = await Send(HttpMethod.Post, "/api/v1/me/deletion/code", session.Cookies, """{"channel":"sms"}""");
+        var requested = await Send(HttpMethod.Post, "/api/v1/me/deletion/code", session.Cookies, """{"channel":"whatsapp"}""");
         Assert.Equal(HttpStatusCode.OK, requested.Status);
         var deleted = await Send(HttpMethod.Post, "/api/v1/me/deletion", session.Cookies, $$"""{"code":"{{_otp.Sent[^1].Code}}"}""");
         Assert.Equal(HttpStatusCode.OK, deleted.Status);
@@ -335,7 +335,7 @@ public sealed class AccountLifecycleTests(PostgresFixture postgres) : IAsyncLife
     }
 
     private static string SignInRequestBody() =>
-        $$"""{"countryCode":"CM","nationalNumber":"{{Number}}","channel":"sms","uiLanguage":"fr","termsVersion":"{{CvIaApiFactory.TermsVersion}}"}""";
+        $$"""{"countryCode":"CM","nationalNumber":"{{Number}}","channel":"whatsapp","uiLanguage":"fr","termsVersion":"{{CvIaApiFactory.TermsVersion}}"}""";
 
     private static string CookieValue(Answer answer, string name)
     {

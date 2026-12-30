@@ -44,6 +44,22 @@ public sealed class CreditLifecycleHandlersTests
     }
 
     [Fact]
+    public async Task UC112_R2_a_task_done_for_less_gives_the_rest_back_once()
+    {
+        _accounts.Seed(UserId, available: 5, offered: 5);
+        GrantLot(FirstLot, 5, Now.AddDays(1));
+        var reserved = await Handle(new ReserveCreditsHandler(_accounts, _ids, _time), new ReserveCreditsCommand(UserId, JobId, 5));
+
+        var command = new DebitReservedCreditsCommand(UserId, reserved.ReservationId, Price: 3);
+        var first = await Handle(new DebitReservedCreditsHandler(_accounts, _ids, _time), command);
+        var again = await Handle(new DebitReservedCreditsHandler(_accounts, _ids, _time), command);
+
+        Assert.Equal((true, false), (first.IsDebited, again.IsDebited));
+        Assert.Equal(2, _accounts.BalanceOf(UserId));
+        Assert.Equal(2, Assert.Single(_accounts.Entries, e => e.Kind == CreditEntryKind.Refund).Amount);
+    }
+
+    [Fact]
     public async Task UC024_S2_a_lot_not_yet_due_is_left_alone()
     {
         _accounts.Seed(UserId, available: 5, offered: 5);
@@ -98,8 +114,8 @@ public sealed class CreditLifecycleHandlersTests
         _accounts.Seed(UserId, available: 10);
         var reserved = await Reserve(4);
 
-        var first = await Handle(new DebitReservedCreditsHandler(_accounts, _time), new DebitReservedCreditsCommand(UserId, reserved.ReservationId));
-        var again = await Handle(new DebitReservedCreditsHandler(_accounts, _time), new DebitReservedCreditsCommand(UserId, reserved.ReservationId));
+        var first = await Handle(new DebitReservedCreditsHandler(_accounts, _ids, _time), new DebitReservedCreditsCommand(UserId, reserved.ReservationId));
+        var again = await Handle(new DebitReservedCreditsHandler(_accounts, _ids, _time), new DebitReservedCreditsCommand(UserId, reserved.ReservationId));
 
         Assert.True(first.IsDebited);
         Assert.False(again.IsDebited);
@@ -140,7 +156,7 @@ public sealed class CreditLifecycleHandlersTests
     {
         _accounts.Seed(UserId, available: 10);
         var reserved = await Reserve(4);
-        await Handle(new DebitReservedCreditsHandler(_accounts, _time), new DebitReservedCreditsCommand(UserId, reserved.ReservationId));
+        await Handle(new DebitReservedCreditsHandler(_accounts, _ids, _time), new DebitReservedCreditsCommand(UserId, reserved.ReservationId));
 
         await Assert.ThrowsAsync<CreditReservationAlreadyCompleted>(() => Refund(reserved.ReservationId));
         Assert.Equal(6, _accounts.BalanceOf(UserId));

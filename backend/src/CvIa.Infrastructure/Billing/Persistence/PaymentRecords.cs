@@ -54,6 +54,15 @@ internal sealed class PaymentCollectionRecord
     public string IdempotencyKey { get; set; } = "";
 }
 
+/// <summary>UC-023 R15 : ce paiement a sollicité ce numéro, connu par son empreinte seule. Effacé au bout d'une heure.</summary>
+internal sealed class PayerRequestRecord
+{
+    public Guid PaymentId { get; set; }
+    public Guid UserId { get; set; }
+    public byte[] PayerFingerprint { get; set; } = [];
+    public DateTimeOffset RequestedAt { get; set; }
+}
+
 /// <summary>Le lancement chez le fournisseur : sa référence, insérée une fois, après l'enregistrement du paiement (UC-023 I1).</summary>
 internal sealed class PaymentLaunchRecord
 {

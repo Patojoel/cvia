@@ -1,4 +1,7 @@
 @baseUrl = http://localhost:5180
+# Demandes de code : avec l'envoi WhatsApp, chacune envoie un vrai message facturé. Remplacer par VOTRE numéro, sans indicatif.
+# Laissé tel quel, l'API répond 400.
+@myPhoneNumber = NUMERO_A_REMPLIR
 
 ### Santé de l'API
 GET {{baseUrl}}/health
@@ -20,8 +23,8 @@ X-CvIa-Request: 1
 
 {
   "countryCode": "CM",
-  "nationalNumber": "612345678",
-  "channel": "sms",
+  "nationalNumber": "{{myPhoneNumber}}",
+  "channel": "whatsapp",
   "uiLanguage": "fr",
   "termsVersion": "2026-12-20"
 }
@@ -34,7 +37,7 @@ Content-Type: application/json
 X-CvIa-Request: 1
 
 {
-  "phoneNumber": "+237612345678",
+  "phoneNumber": "+237{{myPhoneNumber}}",
   "code": "123456"
 }
 
@@ -107,8 +110,8 @@ Cookie: cvia_at=COLLER_LE_COOKIE; cvia_device=COLLER_LE_COOKIE
 
 {
   "countryCode": "CM",
-  "nationalNumber": "612345678",
-  "channel": "sms"
+  "nationalNumber": "{{myPhoneNumber}}",
+  "channel": "whatsapp"
 }
 
 
@@ -119,7 +122,7 @@ X-CvIa-Request: 1
 Cookie: cvia_at=COLLER_LE_COOKIE; cvia_device=COLLER_LE_COOKIE
 
 {
-  "phoneNumber": "+237612345678",
+  "phoneNumber": "+237{{myPhoneNumber}}",
   "code": "123456"
 }
 
@@ -134,7 +137,7 @@ X-CvIa-Request: 1
 Cookie: cvia_at=COLLER_LE_COOKIE; cvia_device=COLLER_LE_COOKIE
 
 {
-  "channel": "sms"
+  "channel": "whatsapp"
 }
 
 ### UC-010 : confirmer la suppression ; { purgeAfter }, cookies de session effacés, compte bloqué tout de suite
@@ -186,6 +189,13 @@ Cookie: cvia_at=COLLER_LE_COOKIE
   "payerNationalNumber": "699887766"
 }
 
+### UC-023 : webhook Notch Pay ; 204. La signature est le HMAC-SHA256 hexadécimal du corps avec la clé de hachage
+POST {{baseUrl}}/api/v1/webhooks/payments/notchpay
+Content-Type: application/json
+x-notch-signature: COLLER_LA_SIGNATURE
+
+{ "type": "payment.complete", "data": { "reference": "trx.test_COLLER" } }
+
 ### UC-023 : le statut du paiement (pending, puis confirmed quelques secondes plus tard en local)
 GET {{baseUrl}}/api/v1/me/payments/COLLER_L_ID
 Cookie: cvia_at=COLLER_LE_COOKIE
@@ -208,7 +218,7 @@ Cookie: cvia_at=COLLER_LE_COOKIE
 {
   "id": "0193f2c0-1111-7000-8000-000000000001",
   "document": {
-    "identity": { "fullName": "Awa Ngono", "headline": "Comptable", "city": "Douala", "phone": "+237612345678", "email": "" },
+    "identity": { "fullName": "Awa Ngono", "headline": "Comptable", "city": "Douala", "phone": "+237{{myPhoneNumber}}", "email": "" },
     "summary": "",
     "experiences": [
       { "title": "Comptable", "company": "Cabinet Mbarga", "city": "", "start": "2022", "end": "", "missions": ["Saisir les factures"] }
@@ -218,9 +228,15 @@ Cookie: cvia_at=COLLER_LE_COOKIE
     "languages": [{ "name": "Français", "level": "Courant" }],
     "projects": [],
     "volunteering": [],
-    "interests": []
+    "interests": [],
+    "links": [
+      { "url": "https://www.linkedin.com/in/awa-ngono-exemple", "onCv": true },
+      { "url": "https://awa.exemple.cm", "onCv": false }
+    ]
   }
 }
+
+### UC-108 : "links" (8 au plus, https) est facultatif à l'écriture : absent, les liens restent ; [] les retire
 
 ### UC-031 : le brouillon du parcours guidé (vide s'il n'a pas commencé)
 GET {{baseUrl}}/api/v1/me/cv/draft
@@ -712,25 +728,37 @@ DELETE {{baseUrl}}/api/v1/me/applications/0194f000-0000-7000-8000-000000000090
 X-CvIa-Request: 1
 Cookie: cvia_at=COLLER_LE_COOKIE
 
-### --- Trouver des offres (UC-096) ---
+### --- Mes offres (UC-113) ---
+### Toutes ses offres, de l'annonce à la réponse
+GET {{baseUrl}}/api/v1/me/offers
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### Retirer une offre du tableau (son CV et sa candidature restent)
+DELETE {{baseUrl}}/api/v1/me/offers/0194f000-0000-7000-8000-000000000097
+X-CvIa-Request: 1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### --- Trouver des offres (UC-096, UC-112) ---
 ### Ce qu'on propose de chercher, d'après le CV (ajouter &tailoredCvId=... pour partir d'un CV adapté)
 GET {{baseUrl}}/api/v1/me/job-searches/options?language=fr
 Cookie: cvia_at=COLLER_LE_COOKIE
 
-### Chercher des offres (2 crédits, rendus si rien n'est trouvé) ; la même recherche de moins de 24 h répond 200, sans crédit
+### Chercher des offres : "offers" 10 (5 crédits) ou 20 (10 crédits) ; 1 crédit pour 2 offres trouvées, le reste est rendu.
+### "town" vide : tout le pays. "countryCode" vide : partout, avec "isRemote" seulement. "from" et "to" : 60 jours au plus, ou null.
+### La même recherche de moins de 24 h répond 200, sans crédit
 POST {{baseUrl}}/api/v1/me/job-searches
 Content-Type: application/json
 X-CvIa-Request: 1
 Idempotency-Key: recherche-1
 Cookie: cvia_at=COLLER_LE_COOKIE
 
-{ "id": "0194f000-0000-7000-8000-000000000096", "job": "Aide-comptable", "town": "Douala", "language": "fr", "tailoredCvId": null }
+{ "id": "0194f000-0000-7000-8000-000000000096", "job": "Aide-comptable", "town": "Douala", "countryCode": "CM", "offers": 10, "isRemote": false, "from": null, "to": null, "language": "fr", "tailoredCvId": null }
 
 ### Lire la recherche : searching, ready ou failed
 GET {{baseUrl}}/api/v1/me/job-searches/0194f000-0000-7000-8000-000000000096
 Cookie: cvia_at=COLLER_LE_COOKIE
 
-### Ses recherches des 30 derniers jours
+### Ses recherches des 60 derniers jours
 GET {{baseUrl}}/api/v1/me/job-searches
 Cookie: cvia_at=COLLER_LE_COOKIE
 
@@ -763,8 +791,8 @@ Cookie: cvia_at=COLLER_LE_COOKIE
 GET {{baseUrl}}/api/v1/me/written-messages/0194f000-0000-7000-8000-000000000102
 Cookie: cvia_at=COLLER_LE_COOKIE
 
-### --- Page publique d'un CV ou du portfolio (UC-100) ---
-### "kind" : cv ou portfolio ; "tailoredCvId" : un CV adapté, sinon le CV global. La réponse donne le "token" de l'adresse /p/{token}
+### --- Page publique d'un CV (UC-100) ; le portfolio a son site (UC-110, plus bas) ---
+### "kind" : cv ; "tailoredCvId" : un CV adapté, sinon le CV global. La réponse donne le "token" de l'adresse /p/{token}
 PUT {{baseUrl}}/api/v1/me/public-links/0194f000-0000-7000-8000-000000000103
 Content-Type: application/json
 X-CvIa-Request: 1
@@ -781,20 +809,21 @@ DELETE {{baseUrl}}/api/v1/me/public-links/0194f000-0000-7000-8000-000000000103
 X-CvIa-Request: 1
 Cookie: cvia_at=COLLER_LE_COOKIE
 
-### La page publique, sans compte (22 caractères) ; aussi /photo, /document.pdf et /images/{id}
+### La page publique, sans compte (22 caractères) ; aussi /photo et /document.pdf
 GET {{baseUrl}}/api/v1/public/COLLER_LE_JETON_ICI_22
 
 ### --- Portfolio (UC-101) ---
 GET {{baseUrl}}/api/v1/me/portfolio
 Cookie: cvia_at=COLLER_LE_COOKIE
 
-### "template" : developer, designer, communication, architecture, photo_video ou general
+### "template" : kiosque, mosaique, defile, sommaire, studio ou fil ; "palette" : soleil, lagune, hibiscus, craie, nuit ou foret
+### "hiddenSections" : about, path, skills, links
 PUT {{baseUrl}}/api/v1/me/portfolio
 Content-Type: application/json
 X-CvIa-Request: 1
 Cookie: cvia_at=COLLER_LE_COOKIE
 
-{ "template": "designer", "intro": "Je dessine des sites pour les petits commerces." }
+{ "template": "mosaique", "palette": "lagune", "hiddenSections": [], "headline": "Des sites pour les petits commerces", "intro": "Je dessine des sites pour les petits commerces." }
 
 ### Ajouter ou modifier un projet (12 au plus)
 PUT {{baseUrl}}/api/v1/me/portfolio/projects/0194f000-0000-7000-8000-000000000104
@@ -802,7 +831,7 @@ Content-Type: application/json
 X-CvIa-Request: 1
 Cookie: cvia_at=COLLER_LE_COOKIE
 
-{ "title": "Site d'un salon de coiffure", "role": "Designer", "description": "", "links": ["https://exemple.test/salon"] }
+{ "title": "Site d'un salon de coiffure", "role": "Designer", "year": "2024 à 2026", "place": "Salon Exemple, Douala", "description": "", "links": ["https://exemple.test/salon"] }
 
 ### Ajouter une image au projet (JPEG, PNG ou WebP, 2 Mo au plus, 5 par projet)
 PUT {{baseUrl}}/api/v1/me/portfolio/projects/0194f000-0000-7000-8000-000000000104/images/0194f000-0000-7000-8000-000000000105
@@ -816,6 +845,27 @@ Content-Type: image/png
 
 < ./ecran.png
 --cvia--
+
+### --- Son site (UC-110) ---
+### L'adresse est-elle libre ? Sinon, la réponse en propose une
+GET {{baseUrl}}/api/v1/me/portfolio/addresses/mireille-exemple
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### Mettre en ligne ou changer les réglages (CV global et un projet requis)
+PUT {{baseUrl}}/api/v1/me/portfolio/site
+Content-Type: application/json
+X-CvIa-Request: 1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+{ "address": "mireille-exemple", "showsPhone": false, "isListed": false }
+
+### Retirer le site du web ; l'adresse reste au compte
+DELETE {{baseUrl}}/api/v1/me/portfolio/site
+X-CvIa-Request: 1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### Le site, sans compte ; aussi /photo et /images/{imageId}
+GET {{baseUrl}}/api/v1/public/portfolios/mireille-exemple
 
 ### --- Faire écrire la description d'un projet (UC-102) ---
 ### 1 crédit ; le texte est proposé, jamais enregistré à la place du candidat

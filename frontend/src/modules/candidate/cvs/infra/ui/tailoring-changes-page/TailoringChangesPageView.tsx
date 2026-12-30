@@ -1,9 +1,10 @@
 import { Link } from "react-router-dom";
 
+import { ActionError } from "@/components/feedback/ActionError";
 import { PageLoader, PaperLoader } from "@/components/feedback/Loaders";
 import { AppShellActionBar, AppShellHero } from "@/components/app-shell";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Choice } from "@/components/ui/choice-group";
 import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { QueryError } from "@/components/ui/query-error";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -104,11 +105,7 @@ export function TailoringChangesPageView() {
               ))}
             </div>
           ))}
-          {page.errorMessage && (
-            <Alert variant="destructive">
-              <AlertDescription>{page.errorMessage}</AlertDescription>
-            </Alert>
-          )}
+          <ActionError message={page.errorMessage} onRetry={page.retryAction} />
         </div>
       </div>
 
@@ -186,10 +183,10 @@ function ChangeCard({ line }: { line: ChangeLine }) {
         <p className="min-w-0 text-[0.8125rem] text-muted-foreground">
           <Reason line={line} />
         </p>
-        <Button
-          variant="secondary"
-          aria-pressed={isRefused}
-          onClick={line.toggle}
+        <Choice
+          pressed={isRefused}
+          onPressedChange={line.toggle}
+          className={buttonVariants({ variant: "secondary" })}
         >
           {formatMessage({
             id: isRefused
@@ -198,7 +195,7 @@ function ChangeCard({ line }: { line: ChangeLine }) {
                 ? "tailoring.changes.remove"
                 : "tailoring.changes.keep",
           })}
-        </Button>
+        </Choice>
       </div>
     </article>
   );

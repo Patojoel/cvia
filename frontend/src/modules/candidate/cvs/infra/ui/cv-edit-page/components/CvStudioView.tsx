@@ -1,10 +1,7 @@
-import {
-  CheckIcon,
-  RefreshCwIcon,
-  RotateCwIcon,
-  Trash2Icon,
-} from "lucide-react";
+import { CheckIcon, RefreshCwIcon, Trash2Icon } from "lucide-react";
+import { useRef } from "react";
 
+import { ActionError } from "@/components/feedback/ActionError";
 import { PaperLoader } from "@/components/feedback/Loaders";
 import {
   AppShellActionBar,
@@ -20,9 +17,12 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ResumeApplyLink } from "@/modules/candidate/applications/infra/ui/components/ResumeApplyLink";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { CvPaper } from "@/modules/candidate/documents/infra/ui/components/CvPaper";
+import { useScrollToSection } from "@/modules/candidate/documents/infra/ui/components/useScrollToSection";
 import { cn } from "@/shared/lib/utils";
 
 import { CvDocumentEditor } from "../../cv-editor/CvDocumentEditor";
@@ -44,6 +44,8 @@ const tabClassName =
 export function CvStudioView({ target }: { target: StudioTarget }) {
   const { formatMessage } = useI18n();
   const studio = useCvStudio(target);
+  const paper = useRef<HTMLDivElement>(null);
+  useScrollToSection(paper, studio.highlight);
 
   return (
     <section className="flex flex-1 flex-col gap-3">
@@ -68,6 +70,8 @@ export function CvStudioView({ target }: { target: StudioTarget }) {
         </Tabs>
       </AppShellHero>
 
+      <ResumeApplyLink />
+
       <p className="text-[0.8125rem] text-muted-foreground">
         {formatMessage({
           id: studio.isTailored ? "cvs.edit.tailoredIntro" : "cvs.edit.intro",
@@ -90,6 +94,7 @@ export function CvStudioView({ target }: { target: StudioTarget }) {
             onChange={studio.change}
             onImprove={studio.improveSection}
             defaultOpen={studio.openSections}
+            flagged={studio.linksToFix ? ["identity"] : []}
           />
         </div>
         <div
@@ -98,7 +103,13 @@ export function CvStudioView({ target }: { target: StudioTarget }) {
             studio.tab === "edit" && "max-lg:hidden",
           )}
         >
-          <Paper studio={studio} highlight />
+          <ScrollArea
+            viewportRef={paper}
+            aria-label={formatMessage({ id: "cvs.edit.previewLabel" })}
+            className="rounded-2xl lg:max-h-[calc(100dvh-12rem)]"
+          >
+            <Paper studio={studio} />
+          </ScrollArea>
           <p className="text-xs text-muted-foreground">
             {formatMessage({ id: "cvs.edit.previewNote" })}
           </p>
@@ -140,13 +151,8 @@ export function CvStudioView({ target }: { target: StudioTarget }) {
   );
 }
 
-function Paper({
-  studio,
-  highlight = false,
-}: {
-  studio: CvStudioBehavior;
-  highlight?: boolean;
-}) {
+/** Tout le CV, la section en cours de saisie encadrée. */
+function Paper({ studio }: { studio: CvStudioBehavior }) {
   const { formatMessage } = useI18n();
   if (!studio.paper.options) return <PaperLoader />;
   return (
@@ -155,7 +161,8 @@ function Paper({
       options={{ ...studio.paper.options, language: studio.cvLanguage }}
       style={studio.paper.style}
       photoVersion={studio.paper.photoVersion}
-      highlight={highlight ? studio.highlight : null}
+      highlight={studio.highlight}
+      fullLength
       label={formatMessage({ id: "cvs.edit.previewLabel" })}
     />
   );
@@ -163,27 +170,24 @@ function Paper({
 
 function SaveAlerts({ studio }: { studio: CvStudioBehavior }) {
   const { formatMessage } = useI18n();
-  if (studio.saveState !== "conflict" && studio.saveState !== "error")
-    return null;
+  if (studio.linksToFix) return <ActionError message={studio.errorMessage} />;
+  if (studio.saveState === "error")
+    return (
+      <ActionError message={studio.errorMessage} onRetry={studio.retryAction} />
+    );
+  if (studio.saveState !== "conflict") return null;
   return (
     <Alert variant="destructive">
       <AlertDescription className="flex flex-col gap-3">
         {studio.errorMessage}
-        {studio.saveState === "conflict" ? (
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => void studio.reload()}
-          >
-            <RefreshCwIcon aria-hidden="true" />
-            {formatMessage({ id: "cvs.global.reload" })}
-          </Button>
-        ) : (
-          <Button type="button" variant="outline" onClick={studio.save}>
-            <RotateCwIcon aria-hidden="true" />
-            {formatMessage({ id: "common.retry" })}
-          </Button>
-        )}
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => void studio.reload()}
+        >
+          <RefreshCwIcon aria-hidden="true" />
+          {formatMessage({ id: "cvs.global.reload" })}
+        </Button>
       </AlertDescription>
     </Alert>
   );

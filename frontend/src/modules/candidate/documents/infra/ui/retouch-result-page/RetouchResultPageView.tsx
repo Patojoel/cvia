@@ -1,9 +1,9 @@
 import { CameraIcon, CheckIcon } from "lucide-react";
 
+import { ActionError } from "@/components/feedback/ActionError";
 import { PageLoader, PaperLoader } from "@/components/feedback/Loaders";
 import { AppShellActionBar } from "@/components/app-shell";
 import { RetouchPhotoIllustration } from "@/components/illustrations";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { QueryError } from "@/components/ui/query-error";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -100,11 +100,7 @@ export function RetouchResultPageView() {
         </div>
       </div>
 
-      {page.errorMessage && (
-        <Alert variant="destructive">
-          <AlertDescription>{page.errorMessage}</AlertDescription>
-        </Alert>
-      )}
+      <ActionError message={page.errorMessage} onRetry={page.retryAction} />
 
       <AppShellActionBar>
         <Button

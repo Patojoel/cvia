@@ -8,6 +8,7 @@ import {
   XIcon,
 } from "lucide-react";
 
+import { ActionError } from "@/components/feedback/ActionError";
 import { Button } from "@/components/ui/button";
 import { Progress, ProgressLabel } from "@/components/ui/progress";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
@@ -111,11 +112,7 @@ export function AssistedTextView(props: {
           {formatMessage({ id: "cvs.voice.denied" })}
         </p>
       )}
-      {assist.error && (
-        <p role="alert" className="text-sm text-destructive">
-          {assist.error}
-        </p>
-      )}
+      <ActionError message={assist.error} onRetry={assist.retryAction} />
 
       {assist.proposal && (
         <section

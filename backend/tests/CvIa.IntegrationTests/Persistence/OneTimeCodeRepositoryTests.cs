@@ -190,6 +190,80 @@ public sealed class OneTimeCodeRepositoryTests(PostgresFixture postgres) : IAsyn
     }
 
     [Fact]
+    public async Task UC111_the_history_names_the_devices_that_entered_a_right_code_for_this_number()
+    {
+        var confirmed = Guid.CreateVersion7();
+        await Save(Code(confirmed, Phone, DeviceA, T10));
+        await Save(Code(Guid.CreateVersion7(), Phone, DeviceB, T10.AddMinutes(2)));
+        var rightCode = await InsertState(confirmed);
+        await Execute($"INSERT INTO one_time_code_completed_steps VALUES ('{rightCode}', '{confirmed}', 'verified', 'confirmed', now())");
+
+        var history = await LoadHistory(Phone, DeviceB, T10.AddHours(-24));
+        var other = await LoadHistory(OtherPhone, DeviceA, T10.AddHours(-24));
+
+        Assert.Equal([DeviceA], history.ConfirmedDevices!.Select(c => c.Device));
+        Assert.Empty(other.ConfirmedDevices!);
+    }
+
+    [Fact]
+    public async Task UC111_a_code_that_never_left_is_removed_with_its_context()
+    {
+        var id = Guid.CreateVersion7();
+        await Save(Code(id, Phone, DeviceA, T10));
+        await using var scope = _services.CreateAsyncScope();
+
+        await scope.ServiceProvider.GetRequiredService<IOneTimeCodeRepository>().Withdraw(id, TestContext.Current.CancellationToken);
+
+        await using var connection = await Open();
+        Assert.Equal([0L, 0L], await ReadOne(connection,
+            $"SELECT (SELECT count(*) FROM one_time_codes WHERE id = '{id}'), (SELECT count(*) FROM one_time_code_contexts WHERE one_time_code_id = '{id}')"));
+    }
+
+    [Theory]
+    [InlineData("rejected")]
+    [InlineData("confirmed")]
+    public async Task UC111_R3_a_code_somebody_already_tried_is_not_removed(string outcome)
+    {
+        var id = Guid.CreateVersion7();
+        await Save(Code(id, Phone, DeviceA, T10));
+        var state = await InsertState(id);
+        await InsertCompletedStep(state, id, outcome, T10.AddSeconds(2));
+        await using var scope = _services.CreateAsyncScope();
+
+        await scope.ServiceProvider.GetRequiredService<IOneTimeCodeRepository>().Withdraw(id, TestContext.Current.CancellationToken);
+
+        await using var connection = await Open();
+        Assert.Equal([1L, 1L], await ReadOne(connection,
+            $"SELECT (SELECT count(*) FROM one_time_codes WHERE id = '{id}'), (SELECT count(*) FROM one_time_code_completed_steps WHERE one_time_code_id = '{id}')"));
+    }
+
+    [Fact]
+    public async Task UC111_R4_the_budget_counts_the_codes_of_one_country_since_a_date()
+    {
+        await Save(Code(Guid.CreateVersion7(), Phone, DeviceA, T10));
+        await Save(Code(Guid.CreateVersion7(), OtherPhone, DeviceB, T10.AddHours(1)));
+        await using var scope = _services.CreateAsyncScope();
+        var codes = scope.ServiceProvider.GetRequiredService<IOneTimeCodeRepository>();
+        var ct = TestContext.Current.CancellationToken;
+
+        Assert.Equal(T10.AddHours(1), await codes.FindNthLatestSend("CM", T10.AddDays(-1), 1, ct));
+        Assert.Equal(T10, await codes.FindNthLatestSend("CM", T10.AddDays(-1), 2, ct));
+        Assert.Null(await codes.FindNthLatestSend("CM", T10.AddDays(-1), 3, ct));
+        Assert.Null(await codes.FindNthLatestSend("CM", T10, 2, ct));
+        Assert.Null(await codes.FindNthLatestSend("CI", T10.AddDays(-1), 1, ct));
+    }
+
+    [Fact]
+    public async Task UC111_R4_the_codes_of_the_last_day_are_found_by_an_index_on_their_date()
+    {
+        await using var connection = await Open();
+
+        var index = await ReadOne(connection, "SELECT indexdef FROM pg_indexes WHERE indexname = 'ix_one_time_codes_sent'");
+
+        Assert.EndsWith("(sent_at)", (string)index[0]!, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task The_country_repository_finds_a_country_and_knows_when_there_is_none()
     {
         await using var scope = _services.CreateAsyncScope();
@@ -200,7 +274,7 @@ public sealed class OneTimeCodeRepositoryTests(PostgresFixture postgres) : IAsyn
         var ivoryCoast = await countries.Find("CI", ct);
 
         Assert.Equal("+237612345678", cameroon!.ParsePhoneNumber("612345678").Value);
-        Assert.Throws<Domain.Identity.Errors.OtpChannelUnavailable>(() => cameroon.EnsureChannel(OtpChannel.WhatsApp));
+        Assert.Throws<Domain.Identity.Errors.OtpChannelUnavailable>(() => cameroon.EnsureChannel(OtpChannel.Sms));
         Assert.Throws<Domain.Identity.Errors.CountryNotAvailable>(ivoryCoast!.EnsureAvailable);
         Assert.Null(await countries.Find("ZZ", ct));
         Assert.Null(await countries.Find("cm", ct));
@@ -214,7 +288,7 @@ public sealed class OneTimeCodeRepositoryTests(PostgresFixture postgres) : IAsyn
             id, phone, device, hash ?? [9, 9], new OneTimeCodeContext("CM", OtpChannel.Sms, UiLanguage.Fr, "2026-12-20", requestedBy)));
 
     private static readonly OtpPolicy Policy = new(
-        TimeSpan.FromSeconds(300), TimeSpan.FromSeconds(60), TimeSpan.FromMinutes(60), 10, 5, 10, 3, TimeSpan.FromMinutes(15), TimeSpan.FromSeconds(60));
+        TimeSpan.FromSeconds(300), TimeSpan.FromSeconds(60), TimeSpan.FromMinutes(60), 10, 5, 10, 3, TimeSpan.FromMinutes(15), TimeSpan.FromSeconds(60), 2000, 20);
 
     private async Task Save(OneTimeCode code)
     {

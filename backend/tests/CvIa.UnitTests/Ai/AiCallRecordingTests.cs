@@ -19,7 +19,7 @@ public sealed class AiCallRecordingTests
         Answer = _ => new MeReadModel(Awa, "CM", "en", "+237612345678", null, false, false, false),
     };
 
-    private static AiCallResult Letter => new(AiActions.Letter, "model-a", "cv-assistant/v8", AiCallOutcomes.Succeeded, 1_000_000, 0);
+    private static AiCallResult Letter => new(AiActions.Letter, "model-a", "cv-assistant/v9", AiCallOutcomes.Succeeded, 1_000_000, 0);
 
     private async Task<AiCall> Record(Guid? userId)
     {

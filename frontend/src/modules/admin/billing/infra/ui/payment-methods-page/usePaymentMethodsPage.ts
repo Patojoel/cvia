@@ -17,7 +17,10 @@ export function usePaymentMethodsPage() {
     { refetchOnMountOrArgChange: true },
   );
   const data = query.isError ? undefined : query.currentData;
-  const [target, setTarget] = useState<string | null>(null);
+  const [asked, setAsked] = useState<{
+    method: string;
+    isOpen: boolean;
+  } | null>(null);
   /** Le dernier moyen ouvert, en attente de confirmation (R3). */
   const [closing, setClosing] = useState<string | null>(null);
   const write = useAdminWrite();
@@ -29,7 +32,7 @@ export function usePaymentMethodsPage() {
   ) => {
     const countryCode = admin.country?.code;
     if (!data || !countryCode || write.isSubmitting) return;
-    setTarget(method);
+    setAsked({ method, isOpen });
     const command = {
       countryCode,
       method,
@@ -53,14 +56,21 @@ export function usePaymentMethodsPage() {
   return {
     admin,
     methods: data?.methods ?? [],
-    pendingMethod: write.isSubmitting ? target : null,
+    pendingMethod: write.isSubmitting ? (asked?.method ?? null) : null,
+    // Sous la confirmation ouverte, c'est la fermeture confirmée qui repart.
+    retryWrite: asked
+      ? () => void set(asked.method, asked.isOpen, closing === asked.method)
+      : undefined,
     toggle: (method: string, isOpen: boolean) =>
       void set(method, isOpen, false),
     closing,
     confirmClose: () => {
       if (closing) void set(closing, false, true);
     },
-    cancelClose: () => setClosing(null),
+    cancelClose: () => {
+      setClosing(null);
+      write.clearError();
+    },
     writeError: write.error,
     isLoading: admin.isInitialLoading || query.isLoading,
     isStale: query.isFetching || write.isSubmitting,

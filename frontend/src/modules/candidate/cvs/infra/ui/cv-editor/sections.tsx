@@ -17,6 +17,7 @@ import {
   type CvIdentity,
 } from "../../../models/CvDocument";
 import { ListEditor, TagsEditor, TextField } from "./fields";
+import { LinksEditor } from "./LinksEditor";
 
 export interface SectionProps {
   document: CvDocument;
@@ -62,6 +63,21 @@ export function IdentityFields({
           }
         />
       ))}
+    </div>
+  );
+}
+
+/** L'identité, le contact et les liens professionnels (UC-108). */
+export function IdentityEditor({ document, onChange }: SectionProps) {
+  return (
+    <div className="flex flex-col gap-4">
+      <IdentityFields document={document} onChange={onChange} />
+      <div className="border-t pt-4">
+        <LinksEditor
+          links={document.links}
+          onChange={(links) => onChange({ ...document, links })}
+        />
+      </div>
     </div>
   );
 }

@@ -123,6 +123,22 @@ internal sealed class QuestPdfCvRenderer(RenderingLimit limit) : ICvRenderer
                 {
                     Aligned(column.Item(), theme).Text(string.Join("  |  ", content.Contact)).FontColor(Color.FromHex(theme.Muted));
                 }
+
+                if (content.Links.Count > 0)
+                {
+                    Aligned(column.Item(), theme).Text(text =>
+                    {
+                        for (var i = 0; i < content.Links.Count; i++)
+                        {
+                            if (i > 0)
+                            {
+                                text.Span("  |  ").FontColor(Color.FromHex(theme.Muted));
+                            }
+
+                            text.Hyperlink(content.Links[i].Label, content.Links[i].Url).FontColor(Color.FromHex(theme.Muted));
+                        }
+                    });
+                }
             });
 
             if (photo is not null && !theme.Centered)
@@ -148,7 +164,7 @@ internal sealed class QuestPdfCvRenderer(RenderingLimit limit) : ICvRenderer
                 Photo(column.Item().Width(SidebarWidth - 44).Height(SidebarWidth - 44), photo, theme, SidebarWidth - 44);
             }
 
-            if (content.Contact.Count > 0)
+            if (content.Contact.Count > 0 || content.Links.Count > 0)
             {
                 column.Item().Column(contact =>
                 {
@@ -156,6 +172,11 @@ internal sealed class QuestPdfCvRenderer(RenderingLimit limit) : ICvRenderer
                     foreach (var line in content.Contact)
                     {
                         contact.Item().Text(line).FontColor(Color.FromHex(theme.OnAccent));
+                    }
+
+                    foreach (var link in content.Links)
+                    {
+                        contact.Item().Hyperlink(link.Url).Text(link.Label).FontColor(Color.FromHex(theme.OnAccent));
                     }
                 });
             }

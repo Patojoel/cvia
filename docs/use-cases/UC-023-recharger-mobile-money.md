@@ -35,6 +35,7 @@
 | R12 | Les crédits achetés **n'expirent pas**. | | PRD R10 |
 | R13 | Un refus (code secret faux, solde Mobile Money insuffisant, annulation) donne « échoué », sans crédit. Il peut recommencer. | | PRD §14 |
 | R14 | Si le fournisseur ne répond pas au lancement, **rien n'est enregistré** et il peut réessayer. | « Le paiement est momentanément indisponible ». | PRD §7 |
+| R15 | Un même **numéro payeur** reçoit au plus **5 demandes par heure**, tous comptes confondus. Une demande qui n'est jamais partie (fournisseur indisponible) ne compte pas. | Une 6e demande dans l'heure : « Ce numéro a déjà reçu plusieurs demandes ». | user, 2026-12-27 |
 
 **Fournisseur (Q1)** : un simulateur en développement et en test, derrière une interface unique (`IPaymentProvider`, PRD §6). Le vrai agrégateur (Campay, Notch Pay ou CinetPay) s'ajoute quand le user l'aura choisi et aura des clés de test. Le choix du fournisseur par pays et par opérateur est un réglage en base.
 
@@ -100,6 +101,8 @@ Le statut montré au candidat se déduit : **en attente** (demandé, moins de 10
 
 **S13 (R14)** : fournisseur indisponible au lancement : 503 `PAYMENT_UNAVAILABLE`, aucun paiement enregistré.
 
+**S15 (R15)** : cinq comptes ont demandé un paiement au même numéro dans l'heure ; la demande d'un sixième compte est refusée (429 `PAYER_NUMBER_LIMIT_REACHED`), rien n'est enregistré et le téléphone ne sonne pas.
+
 **S14 (R8)** : sans webhook, l'état redemandé au fournisseur confirme le paiement.
 
 ## Hors périmètre
@@ -161,7 +164,7 @@ Toutes les routes `/me/*` : `RequireAuthorization`, en-tête CSRF sur les écrit
 
 - Corps : `{ "packId": "…", "method": "mtn_momo", "payerNationalNumber": "612345678" }`.
 - 201 `PaymentReadModel` (et `Location: /api/v1/me/payments/{id}`) ; un rejeu (R7) renvoie 201 et le même corps.
-- Refus : 400 (corps, clé absente `IDEMPOTENCY_KEY_REQUIRED`), 404 `CREDIT_PACK_NOT_FOUND`, 409 `PAYMENT_ALREADY_PENDING` / `IDEMPOTENCY_KEY_REUSED`, 422 `PHONE_NUMBER_REQUIRED` / `PAYMENT_METHOD_UNAVAILABLE` / `PAYER_NUMBER_INVALID`, 429, 503 `PAYMENT_UNAVAILABLE`.
+- Refus : 400 (corps, clé absente `IDEMPOTENCY_KEY_REQUIRED`), 404 `CREDIT_PACK_NOT_FOUND`, 409 `PAYMENT_ALREADY_PENDING` / `IDEMPOTENCY_KEY_REUSED`, 422 `PHONE_NUMBER_REQUIRED` / `PAYMENT_METHOD_UNAVAILABLE` / `PAYER_NUMBER_INVALID`, 429 (limiteur du compte, ou `PAYER_NUMBER_LIMIT_REACHED`, R15), 503 `PAYMENT_UNAVAILABLE`.
 
 **`GET /api/v1/me/payments/{id}`** → 200 `PaymentReadModel`, 404 si absent ou à un autre compte.
 
@@ -172,7 +175,7 @@ Toutes les routes `/me/*` : `RequireAuthorization`, en-tête CSRF sur les écrit
 
 `status` : `pending` | `expired` | `confirmed` | `failed`, déduit à la lecture (R11).
 
-**`POST /api/v1/webhooks/payments/{provider}`** : anonyme, sans en-tête CSRF, limiteur par IP. L'adaptateur du fournisseur vérifie la signature et lit `(paymentId, outcome, amountMinor, currency)`. 204 ; 401 `PAYMENT_WEBHOOK_INVALID` (signature) ; 404 (fournisseur ou paiement inconnu). Le fournisseur du message doit être celui du paiement.
+**`POST /api/v1/webhooks/payments/{provider}`** : anonyme, sans en-tête CSRF, limiteur par IP. L'adaptateur du fournisseur vérifie la signature et lit `(paymentId, outcome, amountMinor, currency)`. 200 ; 401 `PAYMENT_WEBHOOK_INVALID` (signature) ; 404 (fournisseur ou paiement inconnu). Le fournisseur du message doit être celui du paiement.
 
 ## Ports externes
 
@@ -259,7 +262,7 @@ Vérifié :
   - le corps est limité et un limiteur par IP est posé.
 - **Crédits** : un seul chemin, `PaymentConfirmed` → `PurchaseCredits`. Il est idempotent : `processed_events` plus l'index unique partiel `ux_credit_entries_purchase_source`.
 - **Simulateur** : refusé hors Development et Test au démarrage. En production, le seed `simulator` ne trouve aucun fournisseur et répond 503 (jamais de faux crédit).
-- **Données personnelles** : le numéro payeur n'est ni stocké ni journalisé (`StartPaymentCommand.ToString` masqué, le dispatcher ne journalise que le nom).
+- **Données personnelles** : le numéro payeur n'est ni stocké en clair ni journalisé ; R15 garde son empreinte à clé secrète environ une heure (`payer_requests`) (`StartPaymentCommand.ToString` masqué, le dispatcher ne journalise que le nom).
 - **SQL** : requêtes interpolées, donc paramétrées.
 
 **0 critique, 0 important** avec le simulateur. Points notés :
@@ -267,7 +270,7 @@ Vérifié :
 | Réf. | Quand | Quoi |
 |---|---|---|
 | I1 | **corrigé le 2026-12-21** (paiement enregistré, puis encaissement hors transaction, puis lancement enregistré dans `payment_launches`) | l'appel au fournisseur se fait dans la transaction, avant l'enregistrement : si l'enregistrement échoue après un encaissement lancé (course sur la clé), le fournisseur encaisse un paiement que nous ne connaissons pas. Il faudra enregistrer le paiement d'abord, puis lancer l'encaissement, ou rattacher un webhook orphelin. L'appel garde aussi une connexion à la base pendant l'appel réseau. |
-| m1 | avant la bêta | R6 : deux lancements simultanés avec deux clés différentes peuvent passer tous les deux (pas de verrou par compte) ; ce sont deux paiements réels du même compte |
+| m1 | **corrigé le 2026-12-27** (verrou par compte) | R6 : deux lancements simultanés avec deux clés différentes peuvent passer tous les deux (pas de verrou par compte) ; ce sont deux paiements réels du même compte |
 | m2 | avant la bêta | limiteurs `payment-user` et `webhook-ip` en mémoire, par instance (à passer sur Redis avec plusieurs instances) |
 | m3 | agrégateur réel | la signature du simulateur n'a pas d'horodatage : un rejeu est sans effet (une seule fin), mais l'agrégateur réel devra être vérifié selon sa propre doc |
 | m4 | avant la bêta | le simulateur garde ses encaissements en mémoire : après un redémarrage, un paiement en cours n'a plus de réponse et finit « expiré » (dev seulement) |
@@ -302,3 +305,50 @@ Vérifié :
 | Parcours réel en local (API sur 5181, simulateur et relance) | connexion, moyens `mtn_momo`/`orange_money`, paiement 201, `pending` puis `confirmed` en ~8 s ; crédits non arrivés à cause de m5 (ancienne API sur la même base) |
 
 Migration `Payments` relue (cinq tables, contrainte `kind` élargie, index unique partiel, rien de détruit). `CvIa.Api.http` : 3 appels. Données de démo : moyens de paiement du Cameroun par la migration ; simulateur activé dans `appsettings.Development.json`. Pas de test dans un navigateur : aucun outil de navigateur dans cette session.
+
+---
+
+# Fournisseur réel : Notch Pay (2026-12-26)
+
+`NotchPayPaymentProvider` (`notchpay`), derrière `IPaymentProvider`. Essayé contre le bac à sable.
+
+| Étape | Appel | Règle |
+|---|---|---|
+| Ouverture (`Prepare`) | `POST /payments` | XAF et XOF seulement ; référence, montant et devise de la réponse doivent être les nôtres. Rien n'est débité |
+| Référence notée | | écrite en base **avant** que le téléphone sonne ; si elle ne s'écrit pas, rien n'est demandé et le paiement est refusé |
+| Débit (`Charge`) | `POST /payments/{trx}` (`cm.mtn`, `cm.orange`) | |
+| Ouverture en échec, ou débit refusé (4xx sauf 408 et 429) | | 503, paiement en échec (R14) |
+| Débit douteux (coupure, délai, 5xx, 408, 429) | | on garde, la relance lit l'état (R11) |
+| État | `GET /payments/{trx}` | `complete` confirme ; `canceled`, `failed`, `rejected`, `abandoned` refusent ; `expired`, `refunded` et le reste ne concluent rien |
+| Webhook | en-tête `x-notch-signature` | le corps n'est pas cru : on y prend la référence `trx…`, puis on relit l'état |
+
+**Webhook**, après la signature (fausse : 401) :
+
+| Cas | Réponse |
+|---|---|
+| état illisible (réseau, délai, erreur autre que 404, corps illisible) | 503, pour qu'il soit renvoyé |
+| référence absente (journal), 404, état non final | 200 |
+| référence autre que celle enregistrée pour le paiement (journal) | 200, rien ne change |
+| paiement inconnu (journal) | 200 |
+| `verification.test` **sans signature** : le contrôle que Notch Pay envoie quand on déclare le webhook (vu le 2026-12-27, absent de sa documentation) | 200, rien n'est fait |
+
+**Encaissé sans crédit** (journal `Error`, id du paiement seul ; le support corrige par UC-076) : confirmation d'un paiement déjà refusé, d'un autre montant ou d'une autre devise, ou `complete` au montant illisible.
+
+- En Production, une transaction `sandbox` ne conclut rien.
+- La relance tire ses 20 paiements au hasard, pour qu'aucun ne soit affamé, et l'échec de l'un n'arrête pas le tour.
+- Les paiements **refusés** sont relus aussi, toutes les 10 minutes (`RefusedPollIntervalMinutes`), pendant 24 heures : si l'opérateur a encaissé quand même, l'alerte part sans attendre de webhook. Rien n'est crédité, le support corrige.
+- Une réponse de fournisseur ne termine un paiement que si elle nomme la référence enregistrée. Une référence vide veut dire que c'est nous qui terminons.
+- Deux fins simultanées : une seule s'écrit, l'autre est rejouée sur l'état relu et lève l'alerte s'il le faut.
+- « Encaissé sans crédit » couvre aussi une confirmation sur une autre référence ou un paiement inconnu. Chaque alerte s'écrit une fois par paiement et par processus.
+- Un webhook signé dont la transaction est introuvable est noté : c'est le signe de deux clés venues de deux comptes.
+- Aucune route ni contrat du front ne change.
+
+**Audit du 2026-12-27** (demande du user : sécurité et idempotence ; essais réels au bac à sable, rejeux, et `backend-security`). 0 critique, aucun double crédit possible. Corrigé :
+
+- **Double débit** : deux demandes simultanées d'un même compte, avec deux clés, ne se voyaient pas et sollicitaient le payeur deux fois. Elles passent maintenant l'une après l'autre (`IPaymentRepository.WaitForTurn`, verrou PostgreSQL par compte, tenu le temps d'enregistrer la demande, jamais pendant l'appel à Notch Pay). La même demande envoyée deux fois en même temps rend le même paiement, au lieu d'un 409.
+- **Crédits perdus** : un paiement confirmé depuis plus de 15 minutes sans crédits (événement abandonné après ses essais) les reçoit de la relance, une seule fois, avec une ligne `Error` au journal. `PurchaseCredits` demandé deux fois n'ajoute rien.
+- Un corps illisible sans signature répond 401 et non 500 ; une signature fausse laisse un `Warning` (clé de hachage mal réglée) ; un paiement remboursé chez Notch Pay laisse une ligne `Error`, sans reprise automatique des crédits.
+- Écran de paiement : corriger le numéro payeur après une coupure réseau est une nouvelle demande (nouvelle clé), sinon l'ancien numéro restait sollicité sans le dire.
+- Voulu (R11) : après 10 minutes sans réponse, le candidat peut payer de nouveau ; s'il valide aussi la première demande, il est débité et crédité deux fois.
+- **Téléphone d'un tiers (R15)** : au plus 5 demandes par heure et par numéro payeur, tous comptes confondus (`PayerRequestLimit`). La table `payer_requests` garde l'empreinte HMAC du numéro, jamais le numéro ; un verrou PostgreSQL par numéro fait passer les demandes l'une après l'autre ; la relance efface les lignes de plus d'une heure, toutes les 10 minutes. L'export des données (UC-107) écarte cette table.
+- **Relecture `backend-security` de R15 (2026-12-27)** : 0 critique, aucun moyen trouvé de dépasser 5 demandes. Corrigé : l'heure de fin annoncée est arrondie aux 5 minutes suivantes de l'horloge (elle disait à la seconde près quand le numéro avait été sollicité), `PayerPhoneNumber` s'écrit masqué, l'effacement des empreintes passe en dernier dans la relance, la lecture passe par l'index de `payment_states`. À vérifier avec les vraies clés : que Notch Pay ne réponde jamais 4xx **après** avoir fait sonner le téléphone (la demande ne serait pas comptée).

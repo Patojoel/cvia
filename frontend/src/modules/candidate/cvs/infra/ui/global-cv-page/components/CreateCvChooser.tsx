@@ -6,6 +6,7 @@ import {
   ImportFileIllustration,
 } from "@/components/illustrations";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
+import { useCreditPrice } from "@/modules/candidate/credits/infra/ui/credit-price/useCreditPrice";
 
 import { candidatePaths } from "../../../../../routes/candidateRoutes";
 import { CV_IMPORT_COST } from "../../../../models/cvCosts";
@@ -13,10 +14,7 @@ import { CV_IMPORT_COST } from "../../../../models/cvCosts";
 /** E05 : les deux façons de créer son CV global (UC-038, UC-034). */
 export function CreateCvChooser({ hasDraft }: { hasDraft: boolean }) {
   const { formatMessage } = useI18n();
-  const cost = formatMessage({
-    id: "cvs.cost",
-    values: { count: CV_IMPORT_COST },
-  });
+  const creditPrice = useCreditPrice();
   const methods = [
     {
       key: "guided",
@@ -33,7 +31,7 @@ export function CreateCvChooser({ hasDraft }: { hasDraft: boolean }) {
       to: candidatePaths.cvImport,
       title: formatMessage({ id: "pages.cvs.import.title" }),
       body: formatMessage({ id: "cvs.chooser.importBody" }),
-      meta: cost,
+      meta: creditPrice(CV_IMPORT_COST).label,
       Illustration: ImportFileIllustration,
     },
   ];

@@ -4,7 +4,6 @@ using CvIa.Application.Shared;
 using CvIa.Application.Sharing.Commands.ClosePublicLink;
 using CvIa.Application.Sharing.Commands.SavePublicLink;
 using CvIa.Application.Sharing.Queries.GetPublicFile;
-using CvIa.Application.Sharing.Queries.GetPublicImage;
 using CvIa.Application.Sharing.Queries.GetPublicPage;
 using CvIa.Application.Sharing.Queries.GetPublicPhoto;
 using CvIa.Application.Sharing.Queries.ListMyPublicLinks;
@@ -15,7 +14,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 
 namespace CvIa.Api.Sharing;
 
-/// <summary>UC-100 : ouvrir et fermer la page publique d'un CV ou du portfolio, et la lire sans compte.</summary>
+/// <summary>UC-100 : ouvrir et fermer la page publique d'un CV, et la lire sans compte.</summary>
 public static class SharingEndpoints
 {
     public static IEndpointRouteBuilder MapSharing(this IEndpointRouteBuilder api)
@@ -31,7 +30,7 @@ public static class SharingEndpoints
                 commands.Send(SharingMappers.ToCommand(linkId, body, user), ct))
             .RequireRateLimiting(RateLimitPolicies.CvEditsPerUser)
             .WithName("SavePublicLink")
-            .WithSummary("Ouvrir le lien public d'un CV ou du portfolio, ou changer ce qu'il montre (gratuit)")
+            .WithSummary("Ouvrir le lien public d'un CV, ou changer ce qu'il montre (gratuit)")
             .Produces<SavePublicLinkResponse>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status404NotFound)
@@ -76,7 +75,7 @@ public static class SharingEndpoints
         pages.MapGet("", (string token, IQueryDispatcher queries, CancellationToken ct) => queries.Send(new GetPublicPageQuery(token), ct))
             .RequireRateLimiting(RateLimitPolicies.PublicPagesPerIp)
             .WithName("GetPublicPage")
-            .WithSummary("Lire la page publique d'un CV ou d'un portfolio, sans les informations privées")
+            .WithSummary("Lire la page publique d'un CV, sans les informations privées")
             .Produces<PublicPageReadModel>()
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status429TooManyRequests);
@@ -90,16 +89,6 @@ public static class SharingEndpoints
             .WithName("GetPublicPhoto")
             .WithSummary("Lire la photo de la page publique")
             .Produces<FileContentHttpResult>(StatusCodes.Status200OK, "image/jpeg", "image/png", "image/webp")
-            .ProducesProblem(StatusCodes.Status404NotFound)
-            .ProducesProblem(StatusCodes.Status429TooManyRequests);
-
-        pages.MapGet("/images/{imageId:guid}", async (string token, Guid imageId, IQueryDispatcher queries, CancellationToken ct) =>
-                TypedResults.File((await queries.Send(new GetPublicImageQuery(token, imageId), ct)).Content, "image/webp"))
-            .RequireRateLimiting(RateLimitPolicies.PublicImagesPerIp)
-            .WithMetadata(BrowserCacheable.Instance)
-            .WithName("GetPublicImage")
-            .WithSummary("Lire une image d'un projet du portfolio public")
-            .Produces<FileContentHttpResult>(StatusCodes.Status200OK, "image/webp")
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status429TooManyRequests);
 

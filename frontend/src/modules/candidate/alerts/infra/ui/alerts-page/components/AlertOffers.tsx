@@ -1,7 +1,7 @@
-import { ExternalLinkIcon, FilePenLineIcon } from "lucide-react";
+import { FilePenLineIcon } from "lucide-react";
 
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { ActionError } from "@/components/feedback/ActionError";
+import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { cn } from "@/shared/lib/utils";
 
@@ -18,11 +18,7 @@ export function AlertOffers({ page }: { page: AlertsPageBehavior }) {
       <h2 id="alert-offers" className="px-1 text-base font-semibold">
         {formatMessage({ id: "alerts.offers.heading" })}
       </h2>
-      {opener.errorMessage && (
-        <Alert variant="destructive">
-          <AlertDescription>{opener.errorMessage}</AlertDescription>
-        </Alert>
-      )}
+      <ActionError message={opener.errorMessage} onRetry={opener.retry} />
       {page.offers.length === 0 ? (
         <p className="surface p-3 text-sm">
           {formatMessage({ id: "alerts.offers.none" })}
@@ -49,9 +45,8 @@ export function AlertOffers({ page }: { page: AlertsPageBehavior }) {
                   {formatMessage({ id: "jobSearches.results.opened" })}
                 </p>
               )}
-              <p className="flex flex-wrap justify-between gap-x-3 text-[0.8125rem] text-muted-foreground">
-                <span>{published}</span>
-                <span>{offer.source}</span>
+              <p className="text-[0.8125rem] text-muted-foreground">
+                {published}
               </p>
               <div className="mt-auto flex flex-col gap-1 pt-2">
                 <Button
@@ -66,20 +61,6 @@ export function AlertOffers({ page }: { page: AlertsPageBehavior }) {
                   <FilePenLineIcon aria-hidden="true" />
                   {formatMessage({ id: "alerts.offers.tailor" })}
                 </Button>
-                {offer.url && (
-                  <a
-                    href={offer.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={buttonVariants({
-                      variant: "ghost",
-                      className: "min-h-11 text-primary",
-                    })}
-                  >
-                    <ExternalLinkIcon aria-hidden="true" />
-                    {formatMessage({ id: "jobSearches.seeAd" })}
-                  </a>
-                )}
               </div>
             </li>
           ))}

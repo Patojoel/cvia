@@ -13,7 +13,7 @@ export const SharingFactory = {
   /** Un type de page inconnu de ce front est ignoré. */
   listFromApi: (dtos: PublicLinkApiDto[]): PublicLink[] =>
     dtos.flatMap((dto) =>
-      dto.kind === "cv" || dto.kind === "portfolio"
+      dto.kind === "cv"
         ? [
             {
               id: dto.id,

@@ -144,7 +144,7 @@ public sealed class CreditLifecycleTests(PostgresFixture postgres) : IAsyncLifet
     {
         using var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = false });
         using var request = Json(HttpMethod.Post, "/api/v1/auth/otp/request",
-            $$"""{"countryCode":"CM","nationalNumber":"612345678","channel":"sms","uiLanguage":"fr","termsVersion":"{{CvIaApiFactory.TermsVersion}}"}""");
+            $$"""{"countryCode":"CM","nationalNumber":"612345678","channel":"whatsapp","uiLanguage":"fr","termsVersion":"{{CvIaApiFactory.TermsVersion}}"}""");
         using var requested = await client.SendAsync(request, TestContext.Current.CancellationToken);
         var device = requested.Headers.GetValues("Set-Cookie").Single(c => c.StartsWith("cvia_device=", StringComparison.Ordinal)).Split(';')[0];
         using var verify = Json(HttpMethod.Post, "/api/v1/auth/otp/verify", $$"""{"phoneNumber":"+237612345678","code":"{{_otp.Sent[^1].Code}}"}""");

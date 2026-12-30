@@ -5,6 +5,9 @@ using CvIa.Domain.Documents;
 
 namespace CvIa.Infrastructure.Documents.Rendering;
 
+/// <summary>Un lien : l'adresse courte affichée et l'adresse ouverte.</summary>
+internal sealed record CvContentLink(string Label, string Url);
+
 /// <summary>Une entrée d'une section : un poste, un diplôme, un projet, ou un simple paragraphe.</summary>
 internal sealed record CvEntry(string Heading, string Detail, string Period, string Text, IReadOnlyList<string> Bullets);
 
@@ -17,6 +20,9 @@ internal sealed record CvSection(string Title, IReadOnlyList<CvEntry> Entries, I
 /// <summary>Le CV à mettre en page, sans rien du modèle : le même contenu sert au PDF et au Word. Les sections vides sont omises.</summary>
 internal sealed record CvContent(string FullName, string Headline, IReadOnlyList<string> Contact, IReadOnlyList<CvSection> Sections)
 {
+    /// <summary>UC-108 R7 : les liens allumés, à la suite du contact.</summary>
+    public IReadOnlyList<CvContentLink> Links { get; init; } = [];
+
     public static CvContent From(CvPrintable printable, CvTitles titles)
     {
         var cv = printable.Document;
@@ -57,7 +63,11 @@ internal sealed record CvContent(string FullName, string Headline, IReadOnlyList
         AddItems(sections, titles["Interests"], cv.Interests, side: true);
         Add(sections, titles["Referees"], [.. cv.Referees.Select(r => new CvEntry(r.Name, Join(r.Role, r.Organization), "", r.Contact, []))]);
 
-        return new CvContent(identity.FullName, identity.Headline, contact, sections);
+        return new CvContent(identity.FullName, identity.Headline, contact, sections)
+        {
+            // Relus : un fichier ne porte jamais un lien d'un autre schéma que https.
+            Links = [.. cv.Links.Where(link => link.OnCv).Select(link => CvLinks.TryRead(link.Url, out var url) ? new CvContentLink(CvLinks.Shown(url), url) : null).OfType<CvContentLink>()],
+        };
 
         void AddPersonalDetails() => AddItems(sections, titles["PersonalDetails"], PersonalDetails(identity, titles), side: true);
 

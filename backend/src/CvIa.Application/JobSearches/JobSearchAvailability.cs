@@ -8,5 +8,5 @@ public sealed class JobSearchAvailability(IJobSearchProvider provider, IJobSearc
 {
     public async Task<bool> IsOpen(CancellationToken cancellationToken) =>
         provider.MonthlySearches > 0
-        && await searches.CountAllSince(clock.GetUtcNow() - JobSearchRules.KeepFor, cancellationToken) < provider.MonthlySearches;
+        && await searches.CountAllSince(clock.GetUtcNow() - JobSearchRules.Month, cancellationToken) < provider.MonthlySearches;
 }

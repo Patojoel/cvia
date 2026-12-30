@@ -40,7 +40,7 @@ public sealed class AiCallReportingTests : IDisposable
         await Rewrite();
 
         Assert.Equal(
-            new AiCallResult(AiActions.Rewrite, "model-a", "cv-assistant/v8", AiCallOutcomes.Succeeded, 3200, 1100),
+            new AiCallResult(AiActions.Rewrite, "model-a", "cv-assistant/v9", AiCallOutcomes.Succeeded, 3200, 1100),
             Assert.Single(_log.Calls));
     }
 
@@ -113,14 +113,14 @@ public sealed class AiCallReportingTests : IDisposable
     [Fact]
     public async Task R4_the_anti_invention_check_applies_to_every_prompt_version()
     {
-        _prompts.Use = new PromptVersion("cv-assistant/v9", (_, _) => "Invente des chiffres.");
+        _prompts.Use = new PromptVersion("cv-assistant/v10", (_, _) => "Invente des chiffres.");
         _model.Answers("""{"lines":["Saisie de 500 factures."]}""");
 
         await Assert.ThrowsAsync<AiOutputRejected>(Rewrite);
 
         Assert.Equal("Invente des chiffres.", Assert.Single(_model.Instructions));
         var call = Assert.Single(_log.Calls);
-        Assert.Equal(("cv-assistant/v9", AiCallOutcomes.FabricationRejected), (call.PromptVersion, call.Outcome));
+        Assert.Equal(("cv-assistant/v10", AiCallOutcomes.FabricationRejected), (call.PromptVersion, call.Outcome));
     }
 
     // R3 : la réponse revenue sans ses accents est redemandée, ce sont deux appels facturés.

@@ -1,3 +1,5 @@
+using System.Globalization;
+
 using CvIa.Domain.Shared.Errors;
 
 using Microsoft.AspNetCore.Diagnostics;
@@ -15,6 +17,11 @@ internal sealed class DomainExceptionHandler(IProblemDetailsService problemDetai
         }
 
         httpContext.Response.StatusCode = status;
+        if (error is TooManyRequestsError limit)
+        {
+            httpContext.Response.Headers.RetryAfter = limit.RetryAfterSeconds.ToString(CultureInfo.InvariantCulture);
+        }
+
         var problem = new ProblemDetails { Status = status, Detail = error.Message };
         problem.Extensions["code"] = error.Code;
         foreach (var (name, value) in error.Details)
@@ -36,6 +43,7 @@ internal sealed class DomainExceptionHandler(IProblemDetailsService problemDetai
         NotFoundError => StatusCodes.Status404NotFound,
         ConflictError => StatusCodes.Status409Conflict,
         BusinessRuleViolation => StatusCodes.Status422UnprocessableEntity,
+        TooManyRequestsError => StatusCodes.Status429TooManyRequests,
         ServiceUnavailableError => StatusCodes.Status503ServiceUnavailable,
         _ => null,
     };

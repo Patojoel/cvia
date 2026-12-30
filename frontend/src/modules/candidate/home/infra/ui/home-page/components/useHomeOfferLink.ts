@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 
 import { useAppDispatch } from "@/app/store/hooks";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
+import { canRetry } from "@/shared/errors/canRetry";
 import type { ErrorState } from "@/shared/errors/getErrorState";
 import { generateUuid } from "@/shared/utils/generateUuid";
 
@@ -64,9 +65,11 @@ export function useHomeOfferLink() {
     },
     pending,
     submit: () => void submit(),
-    errorMessage: error
-      ? offersErrorMessage(error, formatMessage)
-      : showProblem && problem
+    errorMessage: error ? offersErrorMessage(error, formatMessage) : null,
+    retry: canRetry(error) && !problem ? () => void submit() : undefined,
+    /** Le lien lui-même est à corriger : rien à relancer. */
+    problemMessage:
+      showProblem && problem
         ? formatMessage({ id: `pages.home.link.${problem}` })
         : null,
   };

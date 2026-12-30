@@ -47,7 +47,7 @@ public sealed class GlobalCv : AggregateRoot
     /// <summary>UC-036 : remplace le contenu par celui que le candidat a modifié.</summary>
     public void Edit(CvDocument document, DateTimeOffset now)
     {
-        Document = CvDocumentRules.Validate(document);
+        Document = CvDocumentRules.Validate(document.KeepingLinksOf(Document));
         UpdatedAt = now;
     }
 

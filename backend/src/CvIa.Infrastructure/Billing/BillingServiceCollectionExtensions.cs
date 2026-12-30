@@ -11,6 +11,7 @@ using CvIa.Application.Billing.Commands.RefundReservedCredits;
 using CvIa.Application.Billing.Commands.RequestPayment;
 using CvIa.Application.Billing.Commands.ReserveCredits;
 using CvIa.Application.Billing.Commands.ReviseCreditPack;
+using CvIa.Application.Billing.Commands.SavePaymentMethodOpen;
 using CvIa.Application.Billing.Commands.SetCreditPackSale;
 using CvIa.Application.Billing.Commands.SetPaymentMethodOpen;
 using CvIa.Application.Billing.Commands.SettlePayment;
@@ -73,6 +74,7 @@ internal static class BillingServiceCollectionExtensions
         services.AddScoped<ICommandHandler<ReviseCreditPackCommand, ReviseCreditPackResponse>, ReviseCreditPackHandler>();
         services.AddScoped<ICommandHandler<FeatureCreditPackCommand, FeatureCreditPackResponse>, FeatureCreditPackHandler>();
         services.AddScoped<ICommandHandler<SetCreditPackSaleCommand, SetCreditPackSaleResponse>, SetCreditPackSaleHandler>();
+        services.AddScoped<ICommandHandler<SavePaymentMethodOpenCommand, SavePaymentMethodOpenResponse>, SavePaymentMethodOpenHandler>();
         services.AddScoped<ICommandHandler<SetPaymentMethodOpenCommand, SetPaymentMethodOpenResponse>, SetPaymentMethodOpenHandler>();
         services.AddScoped<ICommandHandler<SetWelcomeBonusCommand, SetWelcomeBonusResponse>, SetWelcomeBonusHandler>();
         services.AddScoped<IUsdExchangeRateRepository, EfUsdExchangeRateRepository>();
@@ -98,16 +100,20 @@ internal static class BillingServiceCollectionExtensions
         services.AddOptions<PaymentOptions>().BindConfiguration(PaymentOptions.SectionName).ValidateDataAnnotations().ValidateOnStart();
         services.AddSingleton<IValidateOptions<PaymentOptions>, PaymentOptionsValidator>();
 
-        // Le simulateur n'est branché que sur demande (Development, Test) ; ailleurs, aucun fournisseur tant que l'agrégateur réel manque.
+        // Le simulateur n'est branché que sur demande (Development, Test), Notch Pay que si ses deux clés sont réglées.
         services.AddSingleton<SimulatedPaymentProvider>();
-        services.AddSingleton<IEnumerable<IPaymentProvider>>(provider =>
-            provider.GetRequiredService<IOptions<PaymentOptions>>().Value.EnableSimulator
-                ? [provider.GetRequiredService<SimulatedPaymentProvider>()]
-                : []);
+        services.AddSingleton<NotchPayPaymentProvider>();
+        services.AddHttpClient(NotchPayPaymentProvider.ClientName, (provider, client) =>
+                NotchPayPaymentProvider.Configure(client, provider.GetRequiredService<IOptions<PaymentOptions>>().Value.NotchPay))
+            .RemoveAllLoggers()
+            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false });
+        services.AddSingleton<IEnumerable<IPaymentProvider>>(PluggedProviders);
         services.AddSingleton<IPaymentProviders, PaymentProviders>();
+        services.AddSingleton<IPaymentAlerts, LogPaymentAlerts>();
 
         services.AddScoped<IPaymentCatalog, EfPaymentCatalog>();
         services.AddScoped<IPaymentRepository, EfPaymentRepository>();
+        services.AddScoped<IPayerRequests, EfPayerRequests>();
         services.AddScoped<ICommandHandler<StartPaymentCommand, StartPaymentResponse>, StartPaymentHandler>();
         services.AddScoped<ICommandHandler<RequestPaymentCommand, RequestPaymentResponse>, RequestPaymentHandler>();
         services.AddScoped<ICommandHandler<RecordPaymentLaunchCommand, RecordPaymentLaunchResponse>, RecordPaymentLaunchHandler>();
@@ -124,5 +130,22 @@ internal static class BillingServiceCollectionExtensions
 
         services.AddSingleton<PaymentReconciler>();
         services.AddHostedService<PaymentReconciliationService>();
+    }
+
+    private static List<IPaymentProvider> PluggedProviders(IServiceProvider services)
+    {
+        var settings = services.GetRequiredService<IOptions<PaymentOptions>>().Value;
+        List<IPaymentProvider> plugged = [];
+        if (settings.EnableSimulator)
+        {
+            plugged.Add(services.GetRequiredService<SimulatedPaymentProvider>());
+        }
+
+        if (settings.NotchPay.IsConfigured)
+        {
+            plugged.Add(services.GetRequiredService<NotchPayPaymentProvider>());
+        }
+
+        return plugged;
     }
 }

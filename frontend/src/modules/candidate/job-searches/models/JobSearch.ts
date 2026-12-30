@@ -7,10 +7,16 @@ export type OfferLevel = (typeof OFFER_LEVELS)[number];
 
 export type JobSearchLanguage = "fr" | "en";
 
+/** UC-112 R1 : tant d'offres demandées, tant de crédits réservés. */
+export interface JobSearchPrice {
+  offers: number;
+  credits: number;
+}
+
 /** Ce qu'on propose avant de chercher. */
 export interface JobSearchOptions {
   isOpen: boolean;
-  credits: number;
+  prices: JobSearchPrice[];
   hasCv: boolean;
   countryCode: string;
   jobs: string[];
@@ -23,12 +29,12 @@ export interface FoundOffer {
   title: string;
   company: string;
   location: string;
+  isRemote: boolean;
   excerpt: string;
   /** R9 : trop courte pour bien adapter un CV. */
   isShort: boolean;
   /** `null` si l'adresse n'est pas en https : on ne l'affiche pas. */
   url: string | null;
-  source: string;
   postedOn: string | null;
   level: OfferLevel | null;
   reason: string;
@@ -40,7 +46,16 @@ export interface JobSearch {
   job: string;
   /** Vide : tout le pays. */
   town: string;
+  /** Vide : partout dans le monde. */
   countryCode: string;
+  isRemote: boolean;
+  /** Sans dates : les 30 derniers jours. */
+  from: string | null;
+  to: string | null;
+  requestedOffers: number;
+  /** R2 : les crédits pris (réservés tant qu'elle cherche). */
+  price: number;
+  refundedCredits: number;
   tailoredCvId: string | null;
   status: JobSearchStatus;
   errorCode: string | null;
@@ -52,14 +67,14 @@ export interface JobSearchSummary {
   id: string;
   job: string;
   town: string;
+  countryCode: string;
+  isRemote: boolean;
   status: JobSearchStatus;
   errorCode: string | null;
   offerCount: number;
   requestedAt: string;
 }
 
-/** Le prix d'une recherche, si l'API n'a pas encore répondu. */
-export const JOB_SEARCH_CREDITS = 2;
 export const JOB_MAX = 80;
 export const TOWN_MAX = 60;
 export const JOB_SEARCH_POLL_MS = 2000;
@@ -88,6 +103,18 @@ export const searchPhase = (
     return search.errorCode === NO_JOB_FOUND ? "none" : "failed";
   return search.offers.length === 0 ? "none" : "ready";
 };
+
+/**
+ * UC-103 : ce qu'une alerte reprendrait de cette recherche. Une alerte cherche
+ * au pays du compte et sur place : ailleurs, « ces offres » serait faux.
+ */
+export const alertSearchOf = (
+  search: Pick<JobSearch, "job" | "town" | "countryCode" | "isRemote">,
+  accountCountry: string | undefined,
+): Pick<JobSearch, "job" | "town"> | null =>
+  !search.isRemote && search.countryCode === accountCountry
+    ? { job: search.job, town: search.town }
+    : null;
 
 export interface OfferGroup {
   level: OfferLevel | "unranked";

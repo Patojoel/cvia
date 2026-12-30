@@ -38,6 +38,7 @@ export function useReferralPage() {
 
   // 6. Actions
   const copyCode = async () => {
+    setCopy(null);
     try {
       await navigator.clipboard.writeText(code ?? "");
       setCopy("done");

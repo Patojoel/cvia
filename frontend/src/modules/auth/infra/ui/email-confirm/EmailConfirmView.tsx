@@ -1,9 +1,10 @@
-import { MailIcon, RotateCwIcon } from "lucide-react";
+import { MailIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 
+import { ActionError } from "@/components/feedback/ActionError";
 import { Mascot } from "@/components/mascot";
 import { PageLoader } from "@/components/feedback/Loaders";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { CANDIDATE_ROUTES } from "@/modules/candidate/routes/candidateRoutes";
 
@@ -47,17 +48,15 @@ export function EmailConfirmView() {
           <h1 className="text-xl">
             {formatMessage({ id: "auth.emailConfirm.failedTitle" })}
           </h1>
-          <p role="alert" className="max-w-sm text-sm text-muted-foreground">
-            {confirmation.error
-              ? authErrorMessage(confirmation.error, formatMessage)
-              : formatMessage({ id: "auth.emailConfirm.missingToken" })}
-          </p>
-          {confirmation.canRetry && (
-            <Button variant="outline" size="lg" onClick={confirmation.retry}>
-              <RotateCwIcon aria-hidden="true" />
-              {formatMessage({ id: "auth.emailConfirm.retry" })}
-            </Button>
-          )}
+          <ActionError
+            message={
+              confirmation.error
+                ? authErrorMessage(confirmation.error, formatMessage)
+                : formatMessage({ id: "auth.emailConfirm.missingToken" })
+            }
+            onRetry={confirmation.canRetry ? confirmation.retry : undefined}
+            className="max-w-sm text-left"
+          />
         </>
       )}
 

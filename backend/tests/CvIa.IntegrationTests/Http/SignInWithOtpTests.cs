@@ -424,7 +424,7 @@ public sealed class SignInWithOtpTests(PostgresFixture postgres) : IAsyncLifetim
     }
 
     private static string RequestBody(string language = "fr", string number = "612345678") =>
-        $$"""{"countryCode":"CM","nationalNumber":"{{number}}","channel":"sms","uiLanguage":"{{language}}","termsVersion":"{{CvIaApiFactory.TermsVersion}}"}""";
+        $$"""{"countryCode":"CM","nationalNumber":"{{number}}","channel":"whatsapp","uiLanguage":"{{language}}","termsVersion":"{{CvIaApiFactory.TermsVersion}}"}""";
 
     private static string VerifyBody(string phone, string code, string? referralCode = null) =>
         referralCode is null

@@ -4,6 +4,7 @@ import type { PortfolioWriteGateway } from "../../../gateway/write/PortfolioWrit
 import type { AddPortfolioImageCommand } from "../../../usecases/add-portfolio-image/AddPortfolioImageCommand";
 import type { DeletePortfolioImageCommand } from "../../../usecases/delete-portfolio-image/DeletePortfolioImageCommand";
 import type { DeletePortfolioProjectCommand } from "../../../usecases/delete-portfolio-project/DeletePortfolioProjectCommand";
+import type { PublishSiteCommand } from "../../../usecases/publish-site/PublishSiteCommand";
 import type { RequestProjectDescriptionCommand } from "../../../usecases/request-project-description/RequestProjectDescriptionCommand";
 import type { RequestProjectDescriptionResponse } from "../../../usecases/request-project-description/RequestProjectDescriptionResponse";
 import type { SavePortfolioCommand } from "../../../usecases/save-portfolio/SavePortfolioCommand";
@@ -11,10 +12,11 @@ import type { SavePortfolioProjectCommand } from "../../../usecases/save-portfol
 import { portfolioApiRoutes } from "../api-routes/portfolio-api-routes";
 import {
   PortfolioFactory,
+  type PublishSiteApiRequest,
   type RequestProjectDescriptionApiDto,
   type RequestProjectDescriptionApiRequest,
-  type SavePortfolioApiRequest,
-  type SavePortfolioProjectApiRequest,
+  type SaveMyPortfolioApiRequest,
+  type SaveMyPortfolioProjectApiRequest,
 } from "../factory/PortfolioFactory";
 
 export class HttpPortfolioWriteGateway
@@ -22,14 +24,25 @@ export class HttpPortfolioWriteGateway
   implements PortfolioWriteGateway
 {
   async savePortfolio(command: SavePortfolioCommand): Promise<void> {
-    await this.putWithResult<unknown, SavePortfolioApiRequest>({
+    await this.putWithResult<unknown, SaveMyPortfolioApiRequest>({
       url: portfolioApiRoutes.mine,
-      command: { template: command.template, intro: command.intro },
+      command: PortfolioFactory.toSaveApi(command),
     });
   }
 
+  async publishSite(command: PublishSiteCommand): Promise<void> {
+    await this.putWithResult<unknown, PublishSiteApiRequest>({
+      url: portfolioApiRoutes.site,
+      command: PortfolioFactory.toPublishApi(command),
+    });
+  }
+
+  unpublishSite(): Promise<void> {
+    return this.deleteWithResult({ url: portfolioApiRoutes.site });
+  }
+
   async saveProject(command: SavePortfolioProjectCommand): Promise<void> {
-    await this.putWithResult<unknown, SavePortfolioProjectApiRequest>({
+    await this.putWithResult<unknown, SaveMyPortfolioProjectApiRequest>({
       url: portfolioApiRoutes.project(command.projectId),
       command: PortfolioFactory.toProjectApi(command),
     });

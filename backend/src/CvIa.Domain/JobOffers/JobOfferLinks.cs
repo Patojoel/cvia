@@ -36,7 +36,22 @@ public static class JobOfferLinks
             .Where(pair => !TrackingPrefixes.Any(prefix => pair.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)))
             .ToList();
         var path = uri.AbsolutePath.Length > 1 ? uri.AbsolutePath.TrimEnd('/') : "/";
-        return $"{uri.Scheme}://{uri.IdnHost.ToLowerInvariant()}{path}{(query.Count > 0 ? "?" + string.Join('&', query) : "")}";
+        var normalized = $"{uri.Scheme}://{HostOf(uri)}{path}{(query.Count > 0 ? "?" + string.Join('&', query) : "")}";
+        // Ce qui ne se relit pas n'est l'adresse d'aucune offre : une IPv6 perd ses crochets dans IdnHost, un accent prend six caractères.
+        return normalized.Length <= MaxLength && Uri.TryCreate(normalized, UriKind.Absolute, out _) ? normalized : throw new JobOfferLinkInvalid();
+    }
+
+    /// <summary>Un hôte que <c>Uri</c> accepte peut n'avoir aucune forme DNS (caractère invisible, nom trop long).</summary>
+    private static string HostOf(Uri uri)
+    {
+        try
+        {
+            return uri.IdnHost.ToLowerInvariant();
+        }
+        catch (UriFormatException)
+        {
+            throw new JobOfferLinkInvalid();
+        }
     }
 
     /// <summary>La clé de la lecture partagée : SHA-256 de l'adresse normalisée, en hexadécimal.</summary>

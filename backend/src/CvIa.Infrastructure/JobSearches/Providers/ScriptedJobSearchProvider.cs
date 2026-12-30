@@ -5,7 +5,7 @@ namespace CvIa.Infrastructure.JobSearches.Providers;
 
 /// <summary>
 /// La recherche de Development et Test : déterministe, sans réseau. Quatre annonces fictives, dont une très courte et une en double ; rien pour
-/// « couturier ». Jamais branchée en production.
+/// « couturier ». Une autre recherche donne d'autres adresses ; à distance, toutes le sont sauf la dernière. Jamais branchée en production.
 /// </summary>
 internal sealed class ScriptedJobSearchProvider(TimeProvider clock) : IJobSearchProvider
 {
@@ -18,7 +18,8 @@ internal sealed class ScriptedJobSearchProvider(TimeProvider clock) : IJobSearch
             return Task.FromResult<IReadOnlyList<FoundPosting>>([]);
         }
 
-        var town = query.Town.Length > 0 ? query.Town : "Douala";
+        var town = query.Town.Length > 0 ? query.Town : query.CountryCode is "CM" or "" ? "Douala" : Places.CountryOf(query.CountryCode);
+        var site = $"https://emplois.exemple.test/{Uri.EscapeDataString(query.Job.ToLowerInvariant())}-{Uri.EscapeDataString(town.ToLowerInvariant())}/";
         var full = $"""
             Le Groupe Exemple recrute pour son équipe de {town}.
             Missions :
@@ -30,14 +31,13 @@ internal sealed class ScriptedJobSearchProvider(TimeProvider clock) : IJobSearch
             """;
         return Task.FromResult<IReadOnlyList<FoundPosting>>(
         [
-            Posting("Chauffeur livreur", "Transports Exemple", town, full.Replace("Excel et de Sage", "la conduite en ville", StringComparison.Ordinal), 2, "chauffeur"),
-            Posting(query.Job, "Groupe Exemple", town, full, 6, "metier"),
-            Posting(query.Job, "Groupe Exemple", town, full[..200], 6, "metier-copie"),
-            Posting("Agent administratif", "Cabinet Exemple", town, "Cabinet cherche un agent administratif à l'aise avec Excel. Poste à pourvoir vite, à temps plein.", 9, "agent"),
+            Posting("Chauffeur livreur", "Transports Exemple", town, full.Replace("Excel et de Sage", "la conduite en ville", StringComparison.Ordinal), 2, site + "chauffeur", query.IsRemote),
+            Posting(query.Job, "Groupe Exemple", town, full, 6, site + "metier", query.IsRemote),
+            Posting(query.Job, "Groupe Exemple", town, full[..200], 6, site + "metier-copie", query.IsRemote),
+            Posting("Agent administratif", "Cabinet Exemple", town, "Cabinet cherche un agent administratif à l'aise avec Excel. Poste à pourvoir vite, à temps plein.", 9, site + "agent", isRemote: false),
         ]);
     }
 
-    private FoundPosting Posting(string title, string company, string town, string text, int daysAgo, string page) => new(
-        title, company, town, text, [$"https://emplois.exemple.test/offres/{page}"],
-        DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime).AddDays(-daysAgo), ExpiresOn: null);
+    private FoundPosting Posting(string title, string company, string town, string text, int daysAgo, string url, bool isRemote) => new(
+        title, company, town, text, [url], DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime).AddDays(-daysAgo), ExpiresOn: null, isRemote);
 }

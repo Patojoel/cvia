@@ -2,11 +2,13 @@ import type { RouteObject } from "react-router-dom";
 
 import type { AppStore } from "@/app/store/create-store";
 import { startAppListening } from "@/app/store/listener";
+import { announceSuccess } from "@/app/store/toast-announce";
 import { crumbs, type AppCrumb } from "@/components/app-shell";
 import { AppLoader } from "@/components/feedback/Loaders";
 import { createRequireSessionLoader } from "@/modules/auth/infra/loaders/sessionLoaders";
 
 import { registerAdminInvalidations } from "../config/adminCacheInvalidations";
+import { registerAdminSuccesses } from "../config/adminSuccesses";
 import { AdminGate } from "../layouts/AdminGate";
 import { createAdminLoader } from "../loaders/adminLoaders";
 import { adminAiApi } from "../ai/infra/api/aiApi";
@@ -17,6 +19,7 @@ import { ADMIN_ROUTES, adminPaths } from "./adminRoutes";
 
 // Enregistrées ici, et non dans app/store : ce code n'arrive qu'avec l'espace admin.
 registerAdminInvalidations(startAppListening);
+registerAdminSuccesses(startAppListening, announceSuccess);
 
 const accounts: AppCrumb = {
   titleId: "admin.nav.accounts",

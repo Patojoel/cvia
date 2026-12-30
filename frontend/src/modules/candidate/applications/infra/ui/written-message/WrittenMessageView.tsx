@@ -1,7 +1,7 @@
-import { CoinsIcon, PenLineIcon } from "lucide-react";
+import { PenLineIcon } from "lucide-react";
 import { useId } from "react";
-import { Link } from "react-router-dom";
 
+import { ActionError } from "@/components/feedback/ActionError";
 import { BlockLoader } from "@/components/feedback/Loaders";
 import {
   Accordion,
@@ -9,12 +9,13 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Pill } from "@/components/ui/pill";
+import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
+import { CreditPrice } from "@/modules/candidate/credits/infra/ui/credit-price/CreditPrice";
+import { TopUpAction } from "@/modules/candidate/credits/infra/ui/top-up/TopUpAction";
 
+import { PaidRetry } from "../../../../cvs/infra/ui/components/PaidRetry";
 import {
   LETTER_TONES,
   type LetterTone,
@@ -47,23 +48,31 @@ export function WrittenMessageView({
           {formatMessage({ id: "applications.written.ready" })}
         </p>
       )}
-      {(writing.hasFailed || writing.errorMessage) && (
-        <Alert variant="destructive">
-          <AlertDescription>
-            {writing.errorMessage ??
-              formatMessage({ id: "applications.written.failed" })}
-          </AlertDescription>
-        </Alert>
+      {writing.errorMessage ? (
+        <ActionError
+          message={writing.errorMessage}
+          onRetry={writing.retryAction}
+        />
+      ) : (
+        writing.hasFailed && (
+          <>
+            <ActionError
+              message={formatMessage({ id: "applications.written.failed" })}
+            />
+            <PaidRetry
+              cost={writing.cost}
+              sending={writing.isSending}
+              onRetry={writing.write}
+            />
+          </>
+        )
       )}
       {writing.isUnreadable && (
-        <Alert variant="destructive">
-          <AlertDescription className="flex flex-col items-start gap-2">
-            {formatMessage({ id: "applications.written.unreadable" })}
-            <Button variant="outline" onClick={writing.retryRead}>
-              {formatMessage({ id: "common.retry" })}
-            </Button>
-          </AlertDescription>
-        </Alert>
+        <ActionError
+          message={formatMessage({ id: "applications.written.unreadable" })}
+          onRetry={writing.retryRead}
+          isRetrying={writing.isRereading}
+        />
       )}
       <Accordion>
         <AccordionItem value="write">
@@ -93,18 +102,11 @@ export function WrittenMessageView({
               </p>
             )}
             {isShort ? (
-              <Link
-                to={writing.creditsHref}
+              <TopUpAction
+                variant="outline"
+                className="w-full"
                 aria-describedby={hintId}
-                className={buttonVariants({
-                  size: "lg",
-                  variant: "outline",
-                  className: "w-full",
-                })}
-              >
-                <CoinsIcon aria-hidden="true" />
-                {formatMessage({ id: "cvs.tailor.topUp" })}
-              </Link>
+              />
             ) : (
               <Button
                 type="button"
@@ -121,12 +123,7 @@ export function WrittenMessageView({
               >
                 <PenLineIcon aria-hidden="true" />
                 {formatMessage({ id: "applications.written.action" })}
-                <Pill tone="highlight">
-                  {formatMessage({
-                    id: "cvs.cost",
-                    values: { count: writing.cost },
-                  })}
-                </Pill>
+                <CreditPrice cost={writing.cost} />
               </Button>
             )}
             <p id={hintId} className="text-center text-xs">

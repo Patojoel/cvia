@@ -11,7 +11,7 @@ public sealed record PromptsReadModel(IReadOnlyList<PromptRow> Prompts);
 public sealed record PromptRow(string Prompt, string ActiveVersion, int Version, IReadOnlyList<PromptVersionRow> Versions);
 
 /// <summary>Une version livrée et ses appels des 30 derniers jours.</summary>
-/// <param name="Name">Ex. <c>cv-assistant/v8</c>.</param>
+/// <param name="Name">Ex. <c>cv-assistant/v9</c>.</param>
 /// <param name="Calls">Appels au modèle.</param>
 /// <param name="Actions">Actions distinctes.</param>
 /// <param name="ActionsWithKnownCost">Le diviseur du coût moyen.</param>

@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 
 import { useAppDispatch } from "@/app/store/hooks";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
+import { canRetry } from "@/shared/errors/canRetry";
 import type { ErrorState } from "@/shared/errors/getErrorState";
 
 import { candidatePaths } from "../../../../routes/candidateRoutes";
@@ -69,12 +70,16 @@ export function usePhotoPage() {
   const [crop, setCrop] = useState<PhotoCrop>(INITIAL_CROP);
   const [pending, setPending] = useState(false);
   const [unreadable, setUnreadable] = useState(false);
-  const [error, setError] = useState<ErrorState | null>(null);
+  // L'échec d'un envoi ou d'un retrait : « Réessayer » le refait.
+  const [failed, setFailed] = useState<{
+    action: "save" | "remove";
+    error: ErrorState;
+  } | null>(null);
 
   // 5. Actions
   const pick = async (file: File | undefined) => {
     if (!file) return;
-    setError(null);
+    setFailed(null);
     try {
       const bitmap = await createImageBitmap(file, {
         imageOrientation: "from-image",
@@ -91,7 +96,7 @@ export function usePhotoPage() {
   const save = async () => {
     if (!source) return;
     setPending(true);
-    setError(null);
+    setFailed(null);
     const result = await dispatch(
       uploadCvPhotoAsync({ photo: await toSquareJpeg(source, crop) }),
     );
@@ -100,17 +105,23 @@ export function usePhotoPage() {
       source.close();
       setSource(null);
     } else {
-      setError(result.payload ?? { kind: "unknown" });
+      setFailed({
+        action: "save",
+        error: result.payload ?? { kind: "unknown" },
+      });
     }
   };
 
   const remove = async () => {
     setPending(true);
-    setError(null);
+    setFailed(null);
     const result = await dispatch(deleteCvPhotoAsync());
     setPending(false);
     if (deleteCvPhotoAsync.rejected.match(result)) {
-      setError(result.payload ?? { kind: "unknown" });
+      setFailed({
+        action: "remove",
+        error: result.payload ?? { kind: "unknown" },
+      });
     }
   };
 
@@ -134,6 +145,7 @@ export function usePhotoPage() {
           cancel: () => {
             source.close();
             setSource(null);
+            setFailed(null);
           },
         }
       : null,
@@ -145,9 +157,14 @@ export function usePhotoPage() {
     pending,
     errorMessage: unreadable
       ? formatMessage({ id: "documents.photo.unreadable" })
-      : error
-        ? documentsErrorMessage(error, formatMessage)
+      : failed
+        ? documentsErrorMessage(failed.error, formatMessage)
         : null,
+    /** Un fichier illisible se rechoisit ; un envoi ou un retrait se refait. */
+    retryAction:
+      !unreadable && failed && canRetry(failed.error)
+        ? () => void (failed.action === "save" ? save() : remove())
+        : undefined,
   };
 }
 

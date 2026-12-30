@@ -16,11 +16,13 @@ public sealed class PaymentsTablesTests(PostgresFixture postgres) : IAsyncLifeti
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 
     [Fact]
-    public async Task R4_Cameroon_offers_mtn_momo_then_orange_money_through_the_simulator()
+    public async Task R4_the_migrations_give_Cameroon_mtn_momo_then_orange_money_through_notch_pay()
     {
+        _connectionString = await postgres.CreateMigratedDatabase(simulatedPayments: false);
+
         var methods = await Query("SELECT method || ':' || provider FROM payment_methods WHERE country_code = 'CM' ORDER BY position");
 
-        Assert.Equal(["mtn_momo:simulator", "orange_money:simulator"], methods);
+        Assert.Equal(["mtn_momo:notchpay", "orange_money:notchpay"], methods);
     }
 
     [Fact]

@@ -1,13 +1,16 @@
 import { skipToken } from "@reduxjs/toolkit/query";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 
 import { useAppDispatch } from "@/app/store/hooks";
+import { announceSuccess } from "@/app/store/toast-announce";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { useGetMyCreditsQuery } from "@/modules/candidate/credits/infra/api/creditsApi";
+import { canRetry } from "@/shared/errors/canRetry";
 import type { ErrorState } from "@/shared/errors/getErrorState";
 import { generateUuid } from "@/shared/utils/generateUuid";
 
+import { useApplyResume } from "../../../../applications/infra/ui/components/useApplyResume";
 import { candidatePaths } from "../../../../routes/candidateRoutes";
 import {
   isLetterBodyValid,
@@ -54,6 +57,7 @@ export function useLetterPage() {
   const { tailoredCvId = "" } = useParams();
   const dispatch = useAppDispatch();
   const { formatMessage, formatDate } = useI18n();
+  const resume = useApplyResume();
 
   // 2. Lectures : la lettre (404 tant qu'aucune n'a été demandée), le CV, le solde, les versions.
   const cvQuery = useGetMyTailoredCvQuery(tailoredCvId);
@@ -71,12 +75,17 @@ export function useLetterPage() {
   // 3. État local
   const [sheet, setSheet] = useState<Sheet>(null);
   const [tone, setTone] = useState<LetterTone>("formal");
-  const [idempotencyKey, setIdempotencyKey] = useState(generateUuid);
+  // Une clé par ton, gardée tant que la demande n'a pas abouti.
+  const keys = useRef(new Map<LetterTone, string>());
   const [draft, setDraft] = useState<string | null>(null);
   const [pending, setPending] = useState<Pending>(null);
   const [copied, setCopied] = useState(false);
   const [restoringId, setRestoringId] = useState<string | null>(null);
-  const [error, setError] = useState<ErrorState | null>(null);
+  // L'échec d'une action, et laquelle : « Réessayer » la refait.
+  const [failed, setFailed] = useState<{
+    action: NonNullable<Pending> | "copy";
+    error: ErrorState;
+  } | null>(null);
 
   // 4. Valeurs dérivées
   const loadError = letterQuery.error;
@@ -94,29 +103,34 @@ export function useLetterPage() {
       .replace(/^_|_$/g, "") || "Lettre";
 
   // 5. Actions
-  const fail = (refusal: ErrorState | undefined) => {
+  const fail = (
+    action: NonNullable<Pending>,
+    refusal: ErrorState | undefined,
+  ) => {
     setPending(null);
-    setError(refusal ?? { kind: "unknown" });
+    setFailed({ action, error: refusal ?? { kind: "unknown" } });
   };
 
-  const request = async () => {
+  const request = async (wanted: LetterTone = tone) => {
+    const idempotencyKey = keys.current.get(wanted) ?? generateUuid();
+    keys.current.set(wanted, idempotencyKey);
     setPending("request");
-    setError(null);
+    setFailed(null);
     const result = await dispatch(
-      requestCoverLetterAsync({ tailoredCvId, tone, idempotencyKey }),
+      requestCoverLetterAsync({ tailoredCvId, tone: wanted, idempotencyKey }),
     );
     if (!requestCoverLetterAsync.fulfilled.match(result))
-      return fail(result.payload);
+      return fail("request", result.payload);
     setPending(null);
     setSheet(null);
     setDraft(null);
-    setIdempotencyKey(generateUuid());
+    keys.current.delete(wanted);
   };
 
   const save = async () => {
     if (!letter || draft === null || !isLetterBodyValid(draft)) return;
     setPending("save");
-    setError(null);
+    setFailed(null);
     const result = await dispatch(
       editCoverLetterAsync({
         tailoredCvId,
@@ -125,35 +139,37 @@ export function useLetterPage() {
       }),
     );
     if (!editCoverLetterAsync.fulfilled.match(result))
-      return fail(result.payload);
+      return fail("save", result.payload);
     setPending(null);
     setDraft(null);
   };
 
   const download = async (kind: "pdf" | "docx") => {
     setPending(kind);
-    setError(null);
+    setFailed(null);
     const result = await dispatch(
       downloadCoverLetterAsync({ tailoredCvId, kind }),
     );
     if (!downloadCoverLetterAsync.fulfilled.match(result))
-      return fail(result.payload);
+      return fail(kind, result.payload);
     setPending(null);
     saveFile(
       result.payload,
       `${fileBase}_${formatMessage({ id: "cvs.letter.fileSuffix" })}.${kind}`,
     );
+    // La lettre se prépare aussi en silence pour l'envoi : l'annonce est ici.
+    announceSuccess({ id: "success.letterDownloaded" });
   };
 
   const restore = async (versionId: string) => {
     setRestoringId(versionId);
     setPending("restore");
-    setError(null);
+    setFailed(null);
     const result = await dispatch(
       restoreCoverLetterVersionAsync({ tailoredCvId, versionId }),
     );
     if (!restoreCoverLetterVersionAsync.fulfilled.match(result))
-      return fail(result.payload);
+      return fail("restore", result.payload);
     setPending(null);
     setSheet(null);
     setDraft(null);
@@ -161,19 +177,38 @@ export function useLetterPage() {
 
   const copy = async () => {
     if (!letter?.body) return;
+    setFailed(null);
     try {
       await navigator.clipboard.writeText(letter.body);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
-      setError({ kind: "unknown" });
+      setFailed({ action: "copy", error: { kind: "unknown" } });
     }
   };
 
   const openRequest = () => {
-    setError(null);
+    setFailed(null);
     setTone(letter?.tone ?? "formal");
     setSheet("request");
+  };
+
+  /** Fermer une feuille abandonne son action : son échec ne reste pas. */
+  const closeSheet = () => {
+    setFailed(null);
+    setSheet(null);
+  };
+
+  /** La même action, avec ce qui est à l'écran maintenant. */
+  const actions: Record<NonNullable<Pending> | "copy", () => void> = {
+    request: () => void request(),
+    save: () => void save(),
+    pdf: () => void download("pdf"),
+    docx: () => void download("docx"),
+    copy: () => void copy(),
+    restore: () => {
+      if (restoringId) void restore(restoringId);
+    },
   };
 
   // 7. Contrat rendu à la vue
@@ -184,7 +219,7 @@ export function useLetterPage() {
     isRetrying: letterQuery.isFetching,
     retry: () => void letterQuery.refetch(),
     cvTitle: cvQuery.data?.title ?? "",
-    cvHref: candidatePaths.tailoredCv(tailoredCvId),
+    cvHref: resume.keep(candidatePaths.tailoredCv(tailoredCvId)),
     cvReady: cvQuery.data?.status === "ready",
     hasNoLetter,
     isWriting: letter?.status === "writing",
@@ -201,8 +236,16 @@ export function useLetterPage() {
       ? formatDate(letter.updatedAt, { dateStyle: "long" })
       : "",
     pending,
-    errorMessage: error ? cvsErrorMessage(error, formatMessage) : null,
-    isConflict: error?.code === "CONCURRENCY_CONFLICT",
+    errorMessage: failed ? cvsErrorMessage(failed.error, formatMessage) : null,
+    isConflict: failed?.error.code === "CONCURRENCY_CONFLICT",
+    retryAction:
+      failed && canRetry(failed.error) ? actions[failed.action] : undefined,
+    /** La dernière écriture a échoué : la redemander avec son ton. */
+    writeAgain: {
+      cost: LETTER_COST,
+      sending: pending === "request",
+      run: () => void request(letter?.tone ?? "formal"),
+    },
     edit: {
       isEditing: draft !== null,
       draft: draft ?? "",
@@ -210,7 +253,7 @@ export function useLetterPage() {
       isValid: draft !== null && isLetterBodyValid(draft),
       isChanged: draft !== null && draft.trim() !== (letter?.body ?? ""),
       start: () => {
-        setError(null);
+        setFailed(null);
         setDraft(letter?.body ?? "");
       },
       change: (value: string) => setDraft(value.slice(0, LETTER_MAX)),
@@ -225,7 +268,7 @@ export function useLetterPage() {
     requestSheet: {
       isOpen: sheet === "request",
       open: openRequest,
-      setOpen: (open: boolean) => (open ? openRequest() : setSheet(null)),
+      setOpen: (open: boolean) => (open ? openRequest() : closeSheet()),
       tone,
       chooseTone: (value: string) => {
         if (isLetterTone(value)) setTone(value);
@@ -233,16 +276,15 @@ export function useLetterPage() {
       cost: LETTER_COST,
       balance: balance ?? null,
       canAfford,
-      creditsHref: candidatePaths.credits,
       confirm: () => void request(),
     },
     versionsSheet: {
       isOpen: sheet === "versions",
       open: () => {
-        setError(null);
+        setFailed(null);
         setSheet("versions");
       },
-      setOpen: (open: boolean) => setSheet(open ? "versions" : null),
+      setOpen: (open: boolean) => (open ? setSheet("versions") : closeSheet()),
       isLoading: versionsQuery.isLoading,
       rows: versions.map((version) => ({
         id: version.id,

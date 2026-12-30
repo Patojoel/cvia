@@ -51,14 +51,19 @@ public sealed class AdjustCreditsHandler(
         return new AdjustCreditsResponse(entryId, account.Available, account.Offered);
     }
 
-    /// <summary>R9 : une tâche débitée (une tâche en cours ou déjà rendue se règle seule), ou un paiement dont les crédits ne sont pas arrivés.</summary>
+    /// <summary>
+    /// R9 : ce qu'une tâche débitée a vraiment coûté (UC-112 R2 : une recherche rend déjà ce qu'elle n'a pas trouvé ; une tâche en cours ou
+    /// rendue se règle seule), ou un paiement dont les crédits ne sont pas arrivés.
+    /// </summary>
     private async Task<CreditAdjustmentSource> Repaired(AdjustCreditsCommand command, Guid sourceId, CancellationToken cancellationToken)
     {
         int? credits = command.Reason switch
         {
             CreditAdjustmentReason.TaskRefund =>
                 await accounts.FindReservationFor(command.AccountId, sourceId, cancellationToken) is
-                { Completion.Outcome: CreditReservationOutcome.Debited } reservation ? reservation.Credits : null,
+                { Completion.Outcome: CreditReservationOutcome.Debited } reservation
+                    ? reservation.Credits - await accounts.CreditsFrom(command.AccountId, CreditEntryKind.Refund, reservation.Id, cancellationToken)
+                    : null,
             CreditAdjustmentReason.UncreditedPayment =>
                 await accounts.CreditsFrom(command.AccountId, CreditEntryKind.Purchase, sourceId, cancellationToken) == 0
                     ? await payments.CreditsOf(command.AccountId, sourceId, cancellationToken)

@@ -82,7 +82,8 @@ describe("Formulaire du numéro (E02)", () => {
   it("garde le canal choisi s'il est ouvert, sinon le premier ouvert", () => {
     expect(pickOtpChannel(["sms", "whatsapp"], "whatsapp")).toBe("whatsapp");
     expect(pickOtpChannel(["sms"], "whatsapp")).toBe("sms");
-    expect(pickOtpChannel([], "whatsapp")).toBe("sms");
+    expect(pickOtpChannel(["whatsapp"], "sms")).toBe("whatsapp");
+    expect(pickOtpChannel([], "sms")).toBe("whatsapp");
   });
 });
 

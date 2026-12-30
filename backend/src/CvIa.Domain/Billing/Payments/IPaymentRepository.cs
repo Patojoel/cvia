@@ -2,6 +2,12 @@ namespace CvIa.Domain.Billing.Payments;
 
 public interface IPaymentRepository
 {
+    /// <summary>
+    /// Les demandes de paiement d'un même compte passent l'une après l'autre, jusqu'à la fin de la transaction. À appeler avant de lire :
+    /// sinon deux demandes simultanées ne se voient pas, et le payeur est débité deux fois (R6, R7).
+    /// </summary>
+    Task WaitForTurn(Guid userId, CancellationToken cancellationToken);
+
     /// <summary>Le paiement de ce compte créé avec cette clé d'idempotence, ou <c>null</c> (R7).</summary>
     Task<Payment?> FindByIdempotencyKey(Guid userId, string idempotencyKey, CancellationToken cancellationToken);
 

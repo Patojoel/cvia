@@ -1,4 +1,4 @@
-import type { RouteObject } from "react-router-dom";
+import { redirect, type RouteObject } from "react-router-dom";
 
 import type { AppStore } from "@/app/store/create-store";
 import { AppLoader } from "@/components/feedback/Loaders";
@@ -7,7 +7,7 @@ import { createRequireSessionLoader } from "@/modules/auth/infra/loaders/session
 import { createAlertsLoader } from "../alerts/infra/loaders/AlertsLoaders";
 import {
   createApplicationLoader,
-  createApplicationsLoader,
+  createMyOffersLoader,
 } from "../applications/infra/loaders/ApplicationsLoaders";
 import { createGetMyCreditsLoader } from "../credits/infra/loaders/GetMyCreditsLoader";
 import {
@@ -31,7 +31,10 @@ import {
 import { createJobSearchLoader } from "../job-searches/infra/loaders/JobSearchesLoaders";
 import { createOfferLoader } from "../offers/infra/loaders/OffersLoaders";
 import { createReferralLoader } from "../referral/infra/loaders/ReferralLoaders";
-import { createPortfolioLoader } from "../portfolio/infra/loaders/PortfolioLoaders";
+import {
+  createPortfolioLoader,
+  createPortfolioPageLoader,
+} from "../portfolio/infra/loaders/PortfolioLoaders";
 import { createGetApiStatusLoader } from "@/modules/system/status/infra/loaders/GetApiStatusLoader";
 
 import { CandidateLayout } from "../layouts/CandidateLayout";
@@ -72,14 +75,10 @@ const newOffer: AppCrumb = {
   href: candidatePaths.newOffer,
 };
 const applications: AppCrumb = {
-  titleId: "nav.applications",
+  titleId: "nav.myOffers",
   href: candidatePaths.applications,
 };
 const cvs: AppCrumb = { titleId: "nav.cvs", href: candidatePaths.cvs };
-const portfolio: AppCrumb = {
-  titleId: "crumb.portfolio",
-  href: candidatePaths.portfolio,
-};
 const offer: AppCrumb = {
   titleId: "crumb.offer",
   href: `${CANDIDATE_ROUTES.base}/${CANDIDATE_ROUTES.offer}`,
@@ -164,6 +163,26 @@ const firstCvRoutes = (store: AppStore): RouteObject[] => [
           .CvReadyPageView,
     },
   },
+  // UC-116 : créer son portfolio, une étape par écran.
+  {
+    path: CANDIDATE_ROUTES.portfolioCreate,
+    loader: createPortfolioLoader(store),
+    lazy: {
+      Component: async () =>
+        (await import("../portfolio/infra/ui/journey/PortfolioJourneyView"))
+          .PortfolioJourneyView,
+    },
+  },
+  // UC-114 : postuler est un parcours à finir, une étape par écran.
+  {
+    path: CANDIDATE_ROUTES.apply,
+    loader: createOfferLoader(store),
+    lazy: {
+      Component: async () =>
+        (await import("../applications/infra/ui/apply-page/ApplyPageView"))
+          .ApplyPageView,
+    },
+  },
 ];
 
 /** Le tableau de bord : barre latérale, onglets et fil d'Ariane (`AppShell`). */
@@ -188,22 +207,21 @@ const dashboardRoutes = (store: AppStore): RouteObject[] => [
   {
     path: CANDIDATE_ROUTES.portfolio,
     handle: crumbs(cvs, page("crumb.portfolio")),
-    loader: createPortfolioLoader(store),
+    loader: createPortfolioPageLoader(store),
+    // Ouvrir ou fermer une fenêtre ne repose pas la question du parcours.
+    shouldRevalidate: ({ currentUrl, nextUrl, defaultShouldRevalidate }) =>
+      currentUrl.pathname !== nextUrl.pathname && defaultShouldRevalidate,
     lazy: {
       Component: async () =>
-        (await import("../portfolio/infra/ui/portfolio-page/PortfolioPageView"))
+        (await import("../portfolio/infra/ui/page/PortfolioPageView"))
           .PortfolioPageView,
     },
   },
+  // UC-117 R5 : les anciennes adresses.
   {
-    path: CANDIDATE_ROUTES.portfolioProject,
-    handle: crumbs(cvs, portfolio, page("crumb.project")),
-    loader: createPortfolioLoader(store),
-    lazy: {
-      Component: async () =>
-        (await import("../portfolio/infra/ui/project-page/ProjectPageView"))
-          .ProjectPageView,
-    },
+    path: CANDIDATE_ROUTES.portfolioOld,
+    loader: () => redirect(candidatePaths.portfolio),
+    element: null,
   },
   {
     path: CANDIDATE_ROUTES.tailoredCv,
@@ -363,23 +381,13 @@ const dashboardRoutes = (store: AppStore): RouteObject[] => [
     },
   },
   {
-    path: CANDIDATE_ROUTES.apply,
-    handle: crumbs(newOffer, page("crumb.apply")),
-    loader: createOfferLoader(store),
-    lazy: {
-      Component: async () =>
-        (await import("../applications/infra/ui/apply-page/ApplyPageView"))
-          .ApplyPageView,
-    },
-  },
-  {
     path: CANDIDATE_ROUTES.applications,
-    loader: createApplicationsLoader(store),
+    loader: createMyOffersLoader(store),
     lazy: {
       Component: async () =>
         (
-          await import("../applications/infra/ui/applications-page/ApplicationsPageView")
-        ).ApplicationsPageView,
+          await import("../applications/infra/ui/my-offers-page/MyOffersPageView")
+        ).MyOffersPageView,
     },
   },
   {

@@ -3,8 +3,13 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useCountryName } from "@/lib/i18n/hooks/useCountryName";
 import type { ErrorState } from "@/shared/errors/getErrorState";
 
-import { pickOtpChannel, type OtpChannel } from "../../../../models/OtpChannel";
+import {
+  pickOtpChannel,
+  toOtpChannel,
+  type OtpChannel,
+} from "../../../../models/OtpChannel";
 import { isValidReferralCode } from "../../../../models/referralCode";
+import { canRetryNow } from "../../../../models/retrySend";
 import {
   canSendCode,
   canStartGoogle,
@@ -56,8 +61,7 @@ export function usePhoneForm(flow: AuthFlowBehavior) {
     }
   };
 
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
+  const send = async () => {
     setTried("code");
     setServerError(null);
     if (!country || !canSendCode(problems)) return;
@@ -71,6 +75,11 @@ export function usePhoneForm(flow: AuthFlowBehavior) {
     });
     setPending(false);
     setServerError(error);
+  };
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    await send();
   };
 
   // « Retour » depuis Google peut rendre cette page telle qu'elle était : le bouton redevient libre.
@@ -91,6 +100,7 @@ export function usePhoneForm(flow: AuthFlowBehavior) {
   return {
     countriesFailed: flow.countriesQuery.isError,
     retryCountries: () => void flow.countriesQuery.refetch(),
+    isRetryingCountries: flow.countriesQuery.isFetching,
     countries: flow.countries,
     country,
     countryName,
@@ -101,8 +111,8 @@ export function usePhoneForm(flow: AuthFlowBehavior) {
     setPhone,
     channels,
     activeChannel,
-    selectChannel: (value: unknown) =>
-      setChannel(value === "whatsapp" ? "whatsapp" : "sms"),
+    whatsappOnly: channels.length === 1 && activeChannel === "whatsapp",
+    selectChannel: (value: unknown) => setChannel(toOtpChannel(value)),
     consent,
     setConsent: (checked: boolean) => setConsent(checked),
     referralCode,
@@ -116,6 +126,10 @@ export function usePhoneForm(flow: AuthFlowBehavior) {
     pending,
     isOpeningGoogle,
     serverError,
+    retry:
+      canRetryNow(serverError) && canSendCode(problems)
+        ? () => void send()
+        : undefined,
     submit,
     startGoogle,
   };

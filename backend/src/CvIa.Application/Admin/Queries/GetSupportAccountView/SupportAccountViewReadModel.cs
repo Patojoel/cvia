@@ -68,7 +68,7 @@ public sealed record SupportPaymentReadModel(
 /// <param name="Kind">Genre (ex. <c>cv.tailor</c>).</param>
 /// <param name="Status">pending, succeeded ou failed.</param>
 /// <param name="ErrorCode">Raison de l'échec, ou null.</param>
-/// <param name="ReservedCredits">Crédits réservés, ou null pour une tâche gratuite.</param>
+/// <param name="ReservedCredits">Crédits réservés, moins ceux déjà rendus si la tâche est débitée : le plus qu'on puisse rendre. Null pour une tâche gratuite.</param>
 /// <param name="ReservationOutcome">debited, refunded, ou null tant que la réservation est ouverte.</param>
 public sealed record SupportAiJobReadModel(
     Guid Id,

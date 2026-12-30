@@ -70,22 +70,37 @@ public sealed class CreditPacksTests(PostgresFixture postgres) : IAsyncLifetime
         Assert.Equal(["Standard"], packs.Packs.Where(p => p.IsFeatured).Select(p => p.Name));
     }
 
+    [Theory]
+    [InlineData("CI")]
+    [InlineData("SN")]
+    [InlineData("BJ")]
+    [InlineData("BF")]
+    public async Task UC115_R2_the_cfa_countries_are_ready_with_the_packs_of_cameroon(string country)
+    {
+        var cameroon = await Read("CM");
+        var prepared = await Read(country);
+
+        Assert.Equal(("XAF", "XOF"), (cameroon.Currency, prepared.Currency));
+        Assert.Equal(
+            cameroon.Packs.Select(p => (p.Name, p.Credits, p.PriceMinor, p.IsFeatured)), prepared.Packs.Select(p => (p.Name, p.Credits, p.PriceMinor, p.IsFeatured)));
+    }
+
     [Fact]
     public async Task R6_a_country_without_packs_reads_no_currency_and_no_pack()
     {
-        await Execute("INSERT INTO billing_countries (country_code, welcome_bonus_credits, currency) VALUES ('SN', 0, 'XOF')");
+        await Execute("INSERT INTO billing_countries (country_code, welcome_bonus_credits, currency) VALUES ('GH', 0, 'GHS')");
 
-        Assert.Equal(CreditPacksReadModel.None, await Read("SN"));
         Assert.Equal(CreditPacksReadModel.None, await Read("GH"));
+        Assert.Equal(CreditPacksReadModel.None, await Read("NG"));
     }
 
     [Fact]
     public async Task R3_the_database_refuses_to_feature_the_pack_of_another_country()
     {
-        await Execute("INSERT INTO billing_countries (country_code, welcome_bonus_credits, currency) VALUES ('SN', 0, 'XOF')");
+        await Execute("INSERT INTO billing_countries (country_code, welcome_bonus_credits, currency) VALUES ('GH', 0, 'GHS')");
 
         var error = await Assert.ThrowsAsync<PostgresException>(() =>
-            Execute("UPDATE billing_countries SET featured_pack_id = '0193f2c0-0000-7000-8000-000000000001' WHERE country_code = 'SN'"));
+            Execute("UPDATE billing_countries SET featured_pack_id = '0193f2c0-0000-7000-8000-000000000001' WHERE country_code = 'GH'"));
 
         Assert.Equal(PostgresErrorCodes.ForeignKeyViolation, error.SqlState);
     }

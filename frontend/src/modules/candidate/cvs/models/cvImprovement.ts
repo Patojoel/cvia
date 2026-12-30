@@ -222,3 +222,13 @@ export const toggleSection = (
   dropped.includes(section)
     ? dropped.filter((s) => s !== section)
     : [...dropped, section];
+
+/**
+ * UC-047 : ce qui a échoué. La tâche (crédits rendus, une nouvelle demande) ou
+ * seulement la lecture de son résultat (à relire, sans repayer).
+ */
+export const improvementFailure = (
+  jobStatus: "pending" | "succeeded" | "failed" | undefined,
+  isReadFailed: boolean,
+): "job" | "read" | null =>
+  jobStatus === "failed" ? "job" : isReadFailed ? "read" : null;

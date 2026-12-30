@@ -78,7 +78,7 @@ export const documentsFrLang = {
   "documents.photo.remove": "Retirer ma photo",
   "documents.photo.formats": "JPEG, PNG ou WebP · gratuit",
   "documents.photo.retouch": "Retouche professionnelle",
-  "documents.photo.retouchHint": "Fond uni, lumière, tenue · {cost} crédits",
+  "documents.photo.retouchHint": "Fond uni, lumière, tenue · {price}",
   "documents.photo.unreadable":
     "Cette image ne s'ouvre pas. Choisissez une photo JPEG, PNG ou WebP.",
   "documents.retouch.heading": "Une photo de studio, depuis votre téléphone",
@@ -90,11 +90,10 @@ export const documentsFrLang = {
   "documents.retouch.attire": "Tenue professionnelle (veste)",
   "documents.retouch.privacy":
     "Votre photo est envoyée à notre service d'IA pour la retouche.",
-  "documents.retouch.button": "Retoucher ma photo · {cost} crédits",
+  "documents.retouch.button": "Retoucher ma photo",
   "documents.retouch.keep": "Garder ma photo telle quelle",
   "documents.retouch.notEnough":
-    "Il faut {cost} crédits pour la retouche, il vous en reste {balance}. Rechargez pour continuer.",
-  "documents.retouch.topUp": "Recharger mes crédits",
+    "Il faut {cost} crédits pour la retouche, il vous en reste {balance}.",
   "documents.retouchResult.title": "Votre photo retouchée",
   "documents.retouchResult.after": "Après",
   "documents.retouchResult.original": "Originale",

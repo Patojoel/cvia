@@ -1,0 +1,5 @@
+City names in this folder come from GeoNames (https://www.geonames.org/),
+licensed under Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/).
+
+Changes: for each country, only the names of the most populated places are kept
+(100 at most), sorted by population.

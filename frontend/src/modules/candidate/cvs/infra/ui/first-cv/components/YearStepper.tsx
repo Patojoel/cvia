@@ -3,10 +3,7 @@ import { useId } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@/components/ui/native-select";
+import { SelectOptions } from "@/components/ui/select";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
 import { FIRST_YEAR } from "../../../../models/firstCvFlow";
@@ -52,18 +49,16 @@ export function YearStepper({
         <Label htmlFor={id} className="justify-center">
           {label}
         </Label>
-        <NativeSelect
+        <SelectOptions
           id={id}
-          value={year}
+          value={String(year)}
           className="text-center text-lg font-semibold tabular-nums"
-          onChange={(event) => onChange(Number(event.target.value))}
-        >
-          {years.map((option) => (
-            <NativeSelectOption key={option} value={option}>
-              {option}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
+          onChange={(picked) => onChange(Number(picked))}
+          options={years.map((option) => ({
+            value: String(option),
+            label: String(option),
+          }))}
+        />
       </div>
       <Button
         type="button"

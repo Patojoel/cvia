@@ -9,9 +9,9 @@ using CvIa.Domain.Billing.Payments;
 namespace CvIa.Application.Billing.Commands.StartPayment;
 
 /// <summary>
-/// UC-023, en trois étapes validées chacune à part (I1) : le paiement est enregistré, puis l'encaissement est demandé hors de toute
-/// transaction, puis la référence du fournisseur est notée. Un fournisseur en panne termine le paiement en échec et rend 503 (R14) ;
-/// une réponse du fournisseur retrouve toujours le paiement, même si la dernière étape n'a pas eu lieu.
+/// UC-023, en étapes validées chacune à part (I1) : le paiement est enregistré, l'encaissement est ouvert chez le fournisseur, sa référence
+/// est notée, puis seulement la demande part sur le téléphone. Un fournisseur en panne ou un refus net termine le paiement en échec et rend
+/// 503 (R14) ; une coupure après la demande ne perd pas le paiement, sa référence est déjà écrite.
 /// </summary>
 public sealed class StartPaymentHandler(ICommandDispatcher commands, IPaymentProviders providers)
     : ICommandHandler<StartPaymentCommand, StartPaymentResponse>
@@ -35,17 +35,40 @@ public sealed class StartPaymentHandler(ICommandDispatcher commands, IPaymentPro
         string providerRef;
         try
         {
-            providerRef = await provider.RequestCollection(collection, cancellationToken);
+            providerRef = await provider.Prepare(collection, cancellationToken);
         }
         catch (PaymentUnavailable)
         {
-            await commands.Send(
-                new SettlePaymentCommand(collection.PaymentId, requested.Provider, PaymentOutcome.Refused, LaunchUnavailable),
-                CancellationToken.None);
+            await Refuse(collection.PaymentId, requested.Provider);
             throw;
         }
 
-        await commands.Send(new RecordPaymentLaunchCommand(collection.PaymentId, providerRef), CancellationToken.None);
+        try
+        {
+            await commands.Send(new RecordPaymentLaunchCommand(collection.PaymentId, providerRef), CancellationToken.None);
+        }
+        catch
+        {
+            // Rien n'a été demandé au téléphone.
+            await Refuse(collection.PaymentId, requested.Provider);
+            throw;
+        }
+
+        try
+        {
+            // Sans le jeton de l'appelant : son départ ne doit pas couper le débit.
+            await provider.Charge(collection, providerRef, CancellationToken.None);
+        }
+        catch (PaymentUnavailable)
+        {
+            await Refuse(collection.PaymentId, requested.Provider);
+            throw;
+        }
+
         return requested.Payment;
     }
+
+    private Task<SettlePaymentResponse> Refuse(Guid paymentId, string provider) => commands.Send(
+        new SettlePaymentCommand(paymentId, provider, ProviderRef: null, PaymentOutcome.Refused, LaunchUnavailable),
+        CancellationToken.None);
 }

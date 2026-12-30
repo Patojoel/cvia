@@ -55,7 +55,6 @@ const offer = (overrides: Partial<JobOffer> = {}): JobOffer => ({
   sheet,
   version: 1,
   createdAt: "2026-12-23T09:00:00Z",
-  adUrl: null,
   ...overrides,
 });
 
@@ -215,24 +214,6 @@ describe("UC-050 R7 : la lecture en tâche de fond", () => {
     expect(converted.source).toBe("other");
     expect(converted.sheet?.contractType).toBe("other");
     expect(converted.sheet?.language).toBe("fr");
-  });
-
-  it("UC-096 R7 : garde la page de l'annonce en https seulement", () => {
-    const dto = (url: string): JobOfferApiDto => ({
-      id: "offer-1",
-      source: "search",
-      status: "ready",
-      errorCode: null,
-      sheet: { ...sheet, contact: { email: "", phone: "", url } },
-      version: 1,
-      createdAt: "2026-12-23T09:00:00Z",
-    });
-
-    const converted = OffersFactory.fromApi(dto("https://exemple.cm/a"));
-
-    expect(converted.source).toBe("search");
-    expect(converted.adUrl).toBe("https://exemple.cm/a");
-    expect(OffersFactory.fromApi(dto("javascript:alert(1)")).adUrl).toBeNull();
   });
 });
 

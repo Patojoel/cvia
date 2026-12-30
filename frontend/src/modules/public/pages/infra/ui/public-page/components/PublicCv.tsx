@@ -8,11 +8,11 @@ import { CvSheet } from "@/modules/candidate/documents/infra/ui/components/CvShe
 import { paperContent } from "@/modules/candidate/documents/models/CvPaper";
 import { cn } from "@/shared/lib/utils";
 
-import type { PublicCvPage } from "../../../../models/PublicPage";
+import type { PublicPage } from "../../../../models/PublicPage";
 import { PublicCvText } from "./PublicCvText";
 
 /** Le CV en entier : en texte sur téléphone, sur sa feuille ailleurs. Puis son PDF. */
-export function PublicCv({ page }: { page: PublicCvPage }) {
+export function PublicCv({ page }: { page: PublicPage }) {
   const { formatMessage } = useI18n();
   const isMobile = useIsMobile();
   const { photoUrl } = page;

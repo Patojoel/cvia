@@ -1,9 +1,9 @@
 import { CameraIcon, ClipboardPasteIcon, ExternalLinkIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 
+import { ActionError } from "@/components/feedback/ActionError";
 import { AppShellActionBar } from "@/components/app-shell";
 import { OfferTextIllustration } from "@/components/illustrations";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
@@ -32,11 +32,7 @@ export function PasteBlockedOfferView() {
         <li>{formatMessage({ id: "offers.blocked.stepPaste" })}</li>
       </ol>
 
-      {blocked.errorMessage && (
-        <Alert variant="destructive">
-          <AlertDescription>{blocked.errorMessage}</AlertDescription>
-        </Alert>
-      )}
+      <ActionError message={blocked.errorMessage} onRetry={blocked.retry} />
 
       <Link
         to={blocked.captureHref}

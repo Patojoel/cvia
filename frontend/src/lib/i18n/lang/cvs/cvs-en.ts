@@ -1,11 +1,9 @@
 import type { cvsFrLang } from "./cvs-fr";
 
 export const cvsEnLang: Record<keyof typeof cvsFrLang, string> = {
-  "cvs.cost": "{count, plural, one {# credit} other {# credits}}",
   "cvs.balance": "Balance: {count, plural, one {# credit} other {# credits}}",
   "cvs.balanceAfter":
     "After: {count, plural, one {# credit} other {# credits}}",
-  "cvs.topUp": "Top up my credits",
   "cvs.chooser.resume": "Continue my CV",
   "cvs.chooser.guidedBody":
     "5 small steps. You tap answers, with hardly any writing.",
@@ -13,7 +11,7 @@ export const cvsEnLang: Record<keyof typeof cvsFrLang, string> = {
     "A photo of the paper, PDF or Word: we read it for you.",
   "cvs.chooser.reassurance":
     "Your answers are kept: you can stop and come back later.",
-  "cvs.sections.identity": "Identity",
+  "cvs.sections.identity": "Identity and links",
   "cvs.sections.summary": "Summary",
   "cvs.sections.experiences": "Experience",
   "cvs.sections.educations": "Education",
@@ -25,6 +23,36 @@ export const cvsEnLang: Record<keyof typeof cvsFrLang, string> = {
   "cvs.sections.extras": "Additional details",
   "cvs.extras.hint":
     "Optional. These details only appear on the formats where it is customary: personal details in French-speaking Africa, referees in English-speaking Africa.",
+  "cvs.links.title": "Links",
+  "cvs.links.hint":
+    "LinkedIn, GitHub, GitLab, your website... Paste the address of your page. Your portfolio uses them too.",
+  "cvs.links.linkN": "Address of link {n}",
+  "cvs.links.add": "Add a link",
+  "cvs.links.remove": "Remove link {n}",
+  "cvs.links.max": "You have your {count} links. Remove one to add another.",
+  "cvs.links.onCv": "Show on my CVs",
+  "cvs.links.invalid":
+    "This address is not complete. Example: linkedin.com/in/your-name",
+  "cvs.links.duplicate": "This link is already in the list.",
+  "cvs.links.toFix":
+    'A link needs fixing in "Identity and links". Correct it or remove it, then save.',
+  "cvs.links.asked":
+    "{count, plural, one {The job offer asks for this link} other {The job offer asks for these links}}",
+  "cvs.links.askedHint":
+    "{count, plural, one {Your CV does not have it yet. Adding it is free.} other {Your CV does not have them yet. Adding them is free.}}",
+  "cvs.links.addAsked": "Add to this CV",
+  "cvs.links.site.linkedin": "LinkedIn",
+  "cvs.links.site.github": "GitHub",
+  "cvs.links.site.gitlab": "GitLab",
+  "cvs.links.site.behance": "Behance",
+  "cvs.links.site.dribbble": "Dribbble",
+  "cvs.links.site.youtube": "YouTube",
+  "cvs.links.site.instagram": "Instagram",
+  "cvs.links.site.facebook": "Facebook",
+  "cvs.links.site.x": "X",
+  "cvs.links.site.tiktok": "TikTok",
+  "cvs.links.site.website": "Website",
+  "cvs.links.site.portfolio": "Your portfolio",
   "cvs.editor.optional": "Optional",
   "cvs.editor.addReferee": "Add a referee",
   "cvs.editor.refereeN": "Referee {n}",
@@ -129,7 +157,8 @@ export const cvsEnLang: Record<keyof typeof cvsFrLang, string> = {
     "Balance: {balance, plural, one {# credit} other {# credits}}. Refunded if the generation fails.",
   "cvs.tailor.notEnough":
     "Balance: {balance, plural, one {# credit} other {# credits}}. This CV needs {cost}.",
-  "cvs.tailor.topUp": "Top up my credits",
+  "cvs.retry.notEnough":
+    "Balance: {balance, plural, one {# credit} other {# credits}}. You need {cost} to try again.",
   "cvs.tailored.generating.title": "Your CV is being prepared",
   "cvs.tailored.generating.text":
     "Less than 30 seconds. You can leave this screen: the CV will wait for you in My CVs.",
@@ -184,7 +213,6 @@ export const cvsEnLang: Record<keyof typeof cvsFrLang, string> = {
   "cvs.edit.leaveTitle": "Save your changes?",
   "cvs.edit.leaveText": "You changed your CV without saving it.",
   "cvs.edit.leaveDiscard": "Leave without saving",
-  "cvs.overview.saved": "Main CV saved",
   "cvs.overview.savedOn": "Saved on {date}",
   "cvs.overview.delete": "Delete the CV",
   "cvs.overview.openLayout": "Layout and download",
@@ -197,7 +225,7 @@ export const cvsEnLang: Record<keyof typeof cvsFrLang, string> = {
   "cvs.overview.deleteConfirm": "Delete my CV",
   "cvs.overview.deleteCancel": "Cancel",
   "cvs.import.notEnough":
-    "Your balance is too low. Top up your credits, or create your CV for free.",
+    "You need {cost} credits and you have {balance} left. Creating your CV by answering questions is free.",
   "cvs.import.title": "Show us your CV",
   "cvs.import.body":
     "Even creased or handwritten. You check everything afterwards.",
@@ -209,8 +237,11 @@ export const cvsEnLang: Record<keyof typeof cvsFrLang, string> = {
   "cvs.import.problems.empty": "This file is empty.",
   "cvs.import.ready": "{size} KB · ready to import",
   "cvs.import.refund": "Refunded if the reading fails.",
+  "cvs.import.gift.title": "Paid with your free credits",
+  "cvs.import.gift.body":
+    "{cost} used, {left} left after that. Refunded if the reading fails.",
   "cvs.import.missing": "Take a photo or choose a file.",
-  "cvs.import.start": "Read my CV · {cost}",
+  "cvs.import.start": "Read my CV",
   "cvs.job.readingTitle": "We are reading your CV",
   "cvs.job.composingTitle": "Creating your CV…",
   "cvs.job.retouchingTitle": "Retouching your photo…",
@@ -253,7 +284,6 @@ export const cvsEnLang: Record<keyof typeof cvsFrLang, string> = {
   "cvs.errors.TOO_MANY_REQUESTS": "Too many requests. Try again in an hour.",
   "cvs.improve.title": "Improve: {subject}",
   "cvs.improve.wholeCv": "the whole CV",
-  "cvs.improve.text.closed": "",
   "cvs.improve.text.configure":
     "The AI rewrites the text with your own information, without making anything up.",
   "cvs.improve.text.waiting": "This usually takes less than a minute.",
@@ -269,11 +299,9 @@ export const cvsEnLang: Record<keyof typeof cvsFrLang, string> = {
     "For example: highlight team management",
   "cvs.improve.promise":
     "Two proposals, the second one free. Your CV only changes if you tap Keep.",
-  "cvs.improve.start":
-    "Propose · {credits, plural, one {# credit} other {# credits}}",
+  "cvs.improve.start": "Propose",
   "cvs.improve.notEnough":
-    "You need {credits, plural, one {# credit} other {# credits}}. Top up to continue.",
-  "cvs.improve.topUp": "Top up my credits",
+    "You need {credits, plural, one {# credit} other {# credits}} to continue.",
   "cvs.improve.balance":
     "Balance: {balance, plural, one {# credit} other {# credits}}",
   "cvs.improve.waiting": "The AI is preparing two proposals…",
@@ -287,8 +315,7 @@ export const cvsEnLang: Record<keyof typeof cvsFrLang, string> = {
   "cvs.improve.discard": "Keep nothing",
   "cvs.improve.fillFirst":
     "Fill in this section first to improve it with the AI.",
-  "cvs.improve.sectionButton":
-    "Improve with AI · {credits, plural, one {# credit} other {# credits}}",
+  "cvs.improve.sectionButton": "Improve with AI",
   "cvs.errors.CV_SECTION_NOT_IMPROVABLE":
     "This section cannot be improved by the AI. Edit it yourself.",
   "cvs.errors.CV_SECTION_EMPTY":
@@ -345,8 +372,7 @@ export const cvsEnLang: Record<keyof typeof cvsFrLang, string> = {
   "cvs.letter.toneHint.administrative":
     "Plain and by the rules, for a public exam or an administration.",
   "cvs.letter.toneHint.modern": "Direct and warm, for a start-up or an NGO.",
-  "cvs.letter.write":
-    "Write the letter · {count, plural, one {# credit} other {# credits}}",
+  "cvs.letter.write": "Write the letter",
   "cvs.letter.empty.title": "No letter yet",
   "cvs.letter.empty.text":
     "The letter uses the facts of this CV and the target offer, without inventing anything.",
@@ -354,7 +380,6 @@ export const cvsEnLang: Record<keyof typeof cvsFrLang, string> = {
   "cvs.letter.writing.text":
     "A few seconds. You can leave this screen, the letter will wait for you.",
   "cvs.letter.failed.refund": "Your credits have been refunded.",
-  "cvs.letter.failed.retry": "Try again",
   "cvs.letter.failed.kept": "Your tailored CV is kept.",
   "cvs.letter.meta": "Tone: {tone}. Edited on {date}",
   "cvs.letter.editLabel": "Letter text",
@@ -398,6 +423,7 @@ export const cvsEnLang: Record<keyof typeof cvsFrLang, string> = {
   "cvs.push.section.projects": "Project",
   "cvs.push.section.volunteering": "Volunteering",
   "cvs.push.section.interests": "Interest",
+  "cvs.push.section.links": "Link",
   "cvs.push.confirm":
     "{count, plural, =0 {Tick an item} one {Add # item} other {Add # items}}",
   "cvs.push.skip": "Not now",

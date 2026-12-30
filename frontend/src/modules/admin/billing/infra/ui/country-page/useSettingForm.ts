@@ -13,43 +13,40 @@ export function useSettingForm<T>(
 ) {
   const [edit, setEdit] = useState<string | null>(null);
   const [showIssue, setShowIssue] = useState(false);
-  const [saved, setSaved] = useState(false);
   const write = useAdminWrite();
   const text = edit ?? current;
+
+  const submit = async () => {
+    const value = parse(text);
+    if (value === null) {
+      setShowIssue(true);
+      return;
+    }
+    const ok = await write.run(async () => {
+      try {
+        await save(value);
+      } catch (failure: unknown) {
+        if ((failure as { code?: string }).code === "CONCURRENCY_CONFLICT")
+          setEdit(null);
+        throw failure;
+      }
+    });
+    if (ok) setEdit(null);
+  };
 
   return {
     text,
     change: (value: string) => {
       setEdit(value);
-      setSaved(false);
       setShowIssue(false);
       write.clearError();
     },
     canSave: text.trim() !== current,
     isInvalid: showIssue,
-    saved,
     isSubmitting: write.isSubmitting,
     error: write.error,
-    submit: async () => {
-      const value = parse(text);
-      if (value === null) {
-        setShowIssue(true);
-        return;
-      }
-      const ok = await write.run(async () => {
-        try {
-          await save(value);
-        } catch (failure: unknown) {
-          if ((failure as { code?: string }).code === "CONCURRENCY_CONFLICT")
-            setEdit(null);
-          throw failure;
-        }
-      });
-      if (ok) {
-        setEdit(null);
-        setSaved(true);
-      }
-    },
+    submit,
+    retry: () => void submit(),
   };
 }
 

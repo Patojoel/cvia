@@ -133,6 +133,47 @@ public sealed class ChatClientCvAssistantTests : IDisposable
         Assert.Equal("audio/ogg", Assert.IsType<DataContent>(Assert.Single(_chat.LastMessages![1].Contents)).MediaType);
     }
 
+    /// <summary>UC-108 : aucun prompt ne reçoit les liens, aucune sortie de l'assistant ne les change.</summary>
+    [Fact]
+    public async Task UC108_no_prompt_receives_the_links()
+    {
+        var cv = Answers with { Links = [new CvLink("https://github.com/lien-secret")] };
+        var offer = new CoverLetterRequest("Comptable", "Wouri", [], [], "formal", "fr");
+        var tailor = new CvTailorRequest("Comptable", "Wouri", [], ["Sage"], "", "", "fr");
+        var sent = new List<string>();
+        async Task Sent(string answer, Func<ChatClientCvAssistant, Task> ask)
+        {
+            _chat.Answer(answer);
+            await ask(Assistant());
+            sent.Add(string.Join('\n', _chat.LastMessages!.Select(message => message.Text)) + _chat.LastOptions!.ResponseFormat);
+        }
+
+        var ct = TestContext.Current.CancellationToken;
+        await Sent("""{"summary":"","experiences":[{"missions":[]}]}""", assistant => assistant.Compose(cv, ct));
+        await Sent("Madame, Monsieur.", assistant => assistant.Letter(cv, offer, ct));
+        await Sent("""{"subject":"Candidature","body":"Bonjour."}""", assistant => assistant.Message(cv, offer, isEmail: true, ct));
+        await Sent("""{"headline":"Comptable","summary":"Comptable à Douala."}""", assistant => assistant.TailorProfile(cv, tailor, ct));
+        await Sent("""{"lines":[{"kind":"skill","text":"Sage","from":["S0"],"demand":null}]}""",
+            assistant => assistant.TailorLines(cv, TailoringSteps.Skills, tailor, ct));
+        await Sent("""{"variants":[]}""",
+            assistant => assistant.Improve(cv, new CvImproveRequest([CvSection.Summary], "none", "", "fr"), ct));
+
+        Assert.All(sent, prompt => Assert.DoesNotContain("lien-secret", prompt, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task UC108_the_assistant_is_not_asked_for_links_and_those_it_writes_are_dropped()
+    {
+        _chat.Answer(DocumentJson(year: "2021").Replace(
+            "\"interests\":[]", "\"interests\":[],\"links\":[{\"url\":\"javascript:alert(1)\",\"onCv\":true}]", StringComparison.Ordinal));
+
+        var cv = await Assistant().Read(new CvSource("Awa Ngono +237699887766 Aide-comptable Sotraco 2022 Licence 2021", null, null), TestContext.Current.CancellationToken);
+
+        Assert.Empty(cv.Links);
+        var format = Assert.IsType<ChatResponseFormatJson>(_chat.LastOptions!.ResponseFormat);
+        Assert.DoesNotContain("\"links\"", format.Schema!.Value.GetRawText(), StringComparison.Ordinal);
+    }
+
     private static string DocumentJson(string year) => $$"""
         {"identity":{"fullName":"Awa Ngono","headline":"","city":"","phone":"+237699887766","email":""},
          "summary":"",

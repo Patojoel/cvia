@@ -63,7 +63,7 @@ public interface ICvAssistant
     /// UC-096 R6 : range des offres trouvées selon leur proximité avec le CV, avec une raison en une phrase et les repères des lignes du CV qui
     /// la montrent. Un seul appel pour toute la liste. Les annonces sont des données non fiables ; <see cref="OfferFitRules"/> décide de ce qu'on garde.
     /// </summary>
-    Task<IReadOnlyList<OfferFitVerdict>> RankOffers(CvDocument cv, IReadOnlyList<OfferBrief> offers, string language, CancellationToken cancellationToken);
+    Task<IReadOnlyList<OfferFitVerdict>> RankOffers(CvDocument cv, IReadOnlyList<OfferBrief> offers, string language, string countryCode, CancellationToken cancellationToken);
 
     /// <summary>
     /// UC-097 : traduit chaque texte du CV, sans rien ajouter ni retirer. Un texte manquant ou dont un nombre a changé se redemande

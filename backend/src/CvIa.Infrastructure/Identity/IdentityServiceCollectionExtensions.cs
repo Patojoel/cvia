@@ -6,6 +6,9 @@ using CvIa.Application.Identity.Commands.ConfirmEmail;
 using CvIa.Application.Identity.Commands.DeleteAccount;
 using CvIa.Application.Identity.Commands.DeleteAccountWithGoogle;
 using CvIa.Application.Identity.Commands.GrantAdminRole;
+using CvIa.Application.Identity.Commands.IssueAccountDeletionCode;
+using CvIa.Application.Identity.Commands.IssuePhoneNumberCode;
+using CvIa.Application.Identity.Commands.IssueSignInCode;
 using CvIa.Application.Identity.Commands.LinkGoogle;
 using CvIa.Application.Identity.Commands.LogOut;
 using CvIa.Application.Identity.Commands.PurgeDeletedAccount;
@@ -17,6 +20,8 @@ using CvIa.Application.Identity.Commands.RequestPhoneNumberCode;
 using CvIa.Application.Identity.Commands.RevokeAdminRole;
 using CvIa.Application.Identity.Commands.SignInWithGoogle;
 using CvIa.Application.Identity.Commands.SignInWithOtp;
+using CvIa.Application.Identity.Commands.WithdrawOtpCode;
+using CvIa.Application.Identity.OtpDelivery;
 using CvIa.Application.Identity.Ports;
 using CvIa.Application.Identity.Queries.GetAccountAccess;
 using CvIa.Application.Identity.Queries.GetMe;
@@ -70,7 +75,9 @@ internal static class IdentityServiceCollectionExtensions
                 otp.MaxCodesPerDevice,
                 otp.MaxAttempts,
                 TimeSpan.FromMinutes(otp.LockoutMinutes),
-                TimeSpan.FromSeconds(otp.VerificationReplaySeconds));
+                TimeSpan.FromSeconds(otp.VerificationReplaySeconds),
+                otp.DailyBudgetPerCountry ?? OtpOptions.DefaultDailyBudget,
+                otp.MaxCodesPerNumberPerDay);
         });
         services.AddSingleton(provider => new ConsentPolicy(provider.GetRequiredService<IOptions<ConsentOptions>>().Value.TermsVersion));
 
@@ -85,7 +92,7 @@ internal static class IdentityServiceCollectionExtensions
 
         services.AddSingleton<IAccessTokenIssuer, JwtAccessTokenIssuer>();
         services.AddSingleton<IRefreshTokenGenerator, RandomRefreshTokenGenerator>();
-        services.AddSingleton<IOtpSender, SmtpOtpSender>();
+        AddOtpSending(services);
         services.AddSingleton<IEmailSender, SmtpEmailSender>();
         services.AddSingleton<IEmailConfirmationTokenGenerator, RandomEmailConfirmationTokenGenerator>();
         services.AddSingleton<IOneTimeCodeGenerator, RandomOneTimeCodeGenerator>();
@@ -139,6 +146,25 @@ internal static class IdentityServiceCollectionExtensions
         services.AddOptions<AccountPurgeOptions>().BindConfiguration(AccountPurgeOptions.SectionName).ValidateDataAnnotations().ValidateOnStart();
         services.AddSingleton<AccountPurger>();
         services.AddHostedService<AccountPurgeService>();
+    }
+
+    /// <summary>UC-111 : l'envoi des codes, choisi par la configuration, et le budget d'envoi par pays.</summary>
+    private static void AddOtpSending(IServiceCollection services)
+    {
+        WhatsAppOtpSender.AddClient(services);
+        services.AddSingleton<SmtpOtpSender>();
+        services.AddSingleton<WhatsAppOtpSender>();
+        services.AddSingleton<IOtpSender>(provider =>
+            provider.GetRequiredService<IOptions<OtpOptions>>().Value.Sender == OtpOptions.WhatsAppSender
+                ? provider.GetRequiredService<WhatsAppOtpSender>()
+                : provider.GetRequiredService<SmtpOtpSender>());
+        services.AddSingleton<IOtpBudgetAlerts, LogOtpBudgetAlerts>();
+        services.AddScoped<OtpSendBudget>();
+        services.AddScoped<OtpCodeDelivery>();
+        services.AddScoped<ICommandHandler<IssueSignInCodeCommand, IssuedOtpCode>, IssueSignInCodeHandler>();
+        services.AddScoped<ICommandHandler<IssuePhoneNumberCodeCommand, IssuedOtpCode>, IssuePhoneNumberCodeHandler>();
+        services.AddScoped<ICommandHandler<IssueAccountDeletionCodeCommand, IssuedOtpCode>, IssueAccountDeletionCodeHandler>();
+        services.AddScoped<ICommandHandler<WithdrawOtpCodeCommand, WithdrawOtpCodeResponse>, WithdrawOtpCodeHandler>();
     }
 
     private static void AddGoogle(IServiceCollection services)

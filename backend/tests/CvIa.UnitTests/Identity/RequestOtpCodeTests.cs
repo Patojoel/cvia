@@ -16,6 +16,7 @@ public sealed class RequestOtpCodeTests
     private readonly FakeTimeProvider _time = new(Start);
     private readonly RecordingOtpSender _sender = new();
     private readonly InMemoryOneTimeCodeRepository _codes = new();
+    private readonly SequentialIdGenerator _ids = new();
     private readonly FakeIdentityHasher _hasher = new();
     private readonly InMemoryCountryRepository _countries = new(
         ACountry.Cameroon().Build(),
@@ -173,8 +174,5 @@ public sealed class RequestOtpCodeTests
         new("CM", "612345678", OtpChannel.Sms, UiLanguage.Fr, "2026-12-20", DeviceId: null);
 
     private Task<RequestOtpCodeResponse> Handle(RequestOtpCodeCommand command) =>
-        new RequestOtpCodeHandler(
-            _countries, _codes, _hasher, new FixedOneTimeCodeGenerator(), _sender, new SequentialIdGenerator(), _time,
-            AnOtpPolicy.Default(), new ConsentPolicy("2026-12-20"))
-            .Handle(command, TestContext.Current.CancellationToken);
+        new OtpRequests(_countries, _codes, new InMemoryUserRepository(), _sender, _ids, _time).Handle(command);
 }

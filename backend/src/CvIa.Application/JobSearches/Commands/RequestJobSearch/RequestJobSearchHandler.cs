@@ -1,7 +1,6 @@
 using System.Text.Json;
 
 using CvIa.Application.Ai.Commands.RequestAiJob;
-using CvIa.Application.Identity.Queries.GetMe;
 using CvIa.Application.JobSearches.Jobs;
 using CvIa.Application.JobSearches.Ports;
 using CvIa.Application.Shared;
@@ -12,15 +11,14 @@ using CvIa.Domain.JobSearches.Errors;
 namespace CvIa.Application.JobSearches.Commands.RequestJobSearch;
 
 /// <summary>
-/// UC-096 : vérifie la demande (R12), rouvre la même recherche de moins de 24 heures, même restée sans résultat (R10), puis refuse sans rien prendre si le service est
-/// fermé (R13), sans CV (R2) ou au-delà des limites du compte. Ensuite seulement, les 2 crédits sont réservés (R1).
+/// UC-096, UC-112 : vérifie la demande, rouvre la même recherche de moins de 24 heures, même restée sans résultat (R10), puis refuse sans rien
+/// prendre si le service est fermé (R13), sans CV (R2) ou au-delà des limites du compte. Ensuite seulement, le prix demandé est réservé (R1).
 /// </summary>
 public sealed class RequestJobSearchHandler(
     IJobSearchRepository searches,
     IAiJobRepository jobs,
     IJobSearchCvReader cvs,
     JobSearchAvailability availability,
-    IQueryDispatcher queries,
     ICommandDispatcher commands,
     TimeProvider clock)
     : ICommandHandler<RequestJobSearchCommand, RequestJobSearchResponse>
@@ -29,12 +27,11 @@ public sealed class RequestJobSearchHandler(
     {
         if (await searches.FindOfOwner(command.UserId, command.SearchId, cancellationToken) is { } replayed)
         {
-            return new RequestJobSearchResponse(replayed.Id, IsReused: false, JobSearchRules.Credits);
+            return new RequestJobSearchResponse(replayed.Id, IsReused: false, JobSearchRules.PriceOf(replayed.Query.Offers));
         }
 
-        var me = await queries.Send(new GetMeQuery(command.UserId), cancellationToken);
-        var query = JobSearchRules.Check(new JobSearchQuery(command.Job, command.Town, me.CountryCode, command.Language, command.TailoredCvId));
         var now = clock.GetUtcNow();
+        var query = JobSearchRules.CheckScope(JobSearchRules.Check(command.Query), DateOnly.FromDateTime(now.UtcDateTime));
         if (await searches.FindLatest(command.UserId, query.Hash(), now - JobSearchRules.Day, cancellationToken) is { } latest
             && await jobs.Find(command.UserId, latest.JobId, cancellationToken) is { } done
             && (done.Status != AiJobStatus.Failed || done.Completion?.ErrorCode == NoJobFound.ErrorCode))
@@ -47,23 +44,24 @@ public sealed class RequestJobSearchHandler(
             throw new JobSearchUnavailable();
         }
 
-        if (await cvs.Find(command.UserId, command.TailoredCvId, cancellationToken) is null)
+        if (await cvs.Find(command.UserId, query.TailoredCvId, cancellationToken) is null)
         {
-            throw JobSearchCvs.Missing(command.TailoredCvId);
+            throw JobSearchCvs.Missing(query.TailoredCvId);
         }
 
         JobSearchRules.CheckLimits(await searches.Count(command.UserId, now, cancellationToken));
 
+        var credits = JobSearchRules.PriceOf(query.Offers);
         var input = new JobSearchInput(command.SearchId);
         var job = await commands.Send(
             new RequestAiJobCommand(
                 command.UserId,
                 AiJobKinds.OffersSearch,
-                JobSearchRules.Credits,
+                credits,
                 command.IdempotencyKey,
                 new AiJobInput("application/json", JsonSerializer.SerializeToUtf8Bytes(input, JobSearchInput.Json))),
             cancellationToken);
         await searches.Add(JobSearch.Request(command.SearchId, command.UserId, job.JobId, query, now), cancellationToken);
-        return new RequestJobSearchResponse(command.SearchId, IsReused: false, JobSearchRules.Credits);
+        return new RequestJobSearchResponse(command.SearchId, IsReused: false, credits);
     }
 }

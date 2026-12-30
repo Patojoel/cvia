@@ -31,7 +31,7 @@
 | R8 | Le code a 6 chiffres et reste valable 5 minutes. Un nouveau code annule le précédent. | Code A envoyé, puis code B : seul B est accepté. | `AUTH-01` ; annulation : décision 2026-12-20 |
 | R9 | Le canal est l'un des canaux actifs pour le pays, paramétrés en base. S'il y en a deux, le visiteur choisit ; le SMS est proposé d'office. | WhatsApp inactif au Cameroun : seul le SMS est proposé. | `AUTH-01` ; décision 2026-12-20 |
 | R10 | La réponse est la même, que le numéro ait déjà un compte ou non. | Numéro inconnu ou connu : même écran « code envoyé ». | décision 2026-12-20 (ne pas révéler qui est inscrit) |
-| R11 | Si l'envoi échoue, le visiteur le sait tout de suite, et la demande ratée ne compte ni dans le délai de 60 s ni dans les limites R6 et R7. | Fournisseur SMS en panne : message d'échec, nouvel essai possible aussitôt. | décision 2026-12-20 |
+| R11 | Si l'envoi a certainement échoué, le visiteur le sait tout de suite, et la demande ratée ne compte ni dans le délai de 60 s ni dans les limites. Si on ne sait pas si le message est parti, le code est gardé et compté (UC-111 R3). | Fournisseur en panne franche : message d'échec, nouvel essai possible aussitôt. Réponse trop lente : saisie du code proposée, renvoi après 60 s. | décision 2026-12-20, précisée le 2026-12-26 |
 | R12 | Le texte du message envoyé est dans la langue choisie par le visiteur. | Interface en anglais : SMS en anglais. | PRD §6 (`.resx` pour les SMS) |
 
 ## Ce que l'écran dit en cas de refus
@@ -169,7 +169,7 @@ Varient par pays, paramétrés en base : la liste des pays actifs, l'indicatif, 
 
 - `Country` (lecture) : `EnsureAvailable()`, `ParsePhoneNumber(national)`, `EnsureChannel(channel)`.
 - Service de domaine `OneTimeCodeIssuance.Issue(history, policy, now, …)` : R4, R5, R6, R7, puis création du `OneTimeCode`. `history` = codes du numéro et de l'appareil sur la fenêtre, chargés **sous le verrou du numéro** (`pg_advisory_xact_lock` sur l'empreinte), ce qui sérialise un double appui (S14).
-- Agrégat `OneTimeCode` : naît **envoyé** (la ligne n'existe que si l'envoi a réussi dans la même transaction). Le code précédent est « remplacé » par déduction : seul le dernier code d'un numéro est vérifié (R8).
+- Agrégat `OneTimeCode` : écrit avant l'envoi et retiré si le message n'est certainement pas parti (UC-111). Le code précédent est « remplacé » par déduction : seul le dernier code d'un numéro est vérifié (R8).
 - `Consent.Give(termsVersion, currentVersion, now)` : R3.
 
 | Règle | Place | Erreur |
@@ -184,7 +184,8 @@ Varient par pays, paramétrés en base : la liste des pays actifs, l'indicatif, 
 | R8 | `OneTimeCode` : 6 chiffres (`IOneTimeCodeGenerator`), `expires_at = sent_at + 300 s` ; seul le dernier code est vérifié | |
 | R9 | `Country.EnsureChannel` (canaux actifs en base) | 422 `OTP_CHANNEL_UNAVAILABLE` |
 | R10 | handler : il ne cherche **jamais** de compte ; la réponse ne dépend que du code envoyé | |
-| R11 | `IOtpSender` appelé dans la transaction : un échec lève `OtpDeliveryFailed` et **annule** tout (rien n'est compté, pas de délai de 60 s) | 503 `OTP_DELIVERY_FAILED` |
+| R11 | Code écrit et validé, puis `IOtpSender` appelé **hors transaction** (UC-111) : un échec certain lève `OtpDeliveryFailed` et le code est retiré (rien n'est compté, pas de délai de 60 s) ; dans le doute il reste | 503 `OTP_DELIVERY_FAILED` |
+| UC-111 R4, R7 | Budget du pays (`OtpSendBudget`) et 20 codes par numéro sur 24 h | 429 `OTP_DAILY_BUDGET_REACHED`, 422 `OTP_TOO_MANY_REQUESTS` |
 | R12 | `OtpMessage.Language` = `uiLanguage` de la demande ; texte tiré de `OtpMessages.resx` / `.en.resx` | |
 
 ## Tables
@@ -213,13 +214,13 @@ Sans objet (0 crédit).
 
 ## Tâche de fond
 
-Sans objet : l'envoi est synchrone, pour R11 (conception commune §1).
+Sans objet : l'envoi se fait pendant la requête, entre deux transactions (UC-111).
 
 ## Ports externes
 
 | Port | Adapter prévu | En cas de panne |
 |---|---|---|
-| `IOtpSender` | `SmtpOtpSender` (MailKit → Mailpit) en Development, Test et Staging ; aucun fournisseur réel encore choisi : **démarrage refusé en Production** | `OtpDeliveryFailed` (503), transaction annulée, nouvel essai possible aussitôt (R11) |
+| `IOtpSender` | `WhatsAppOtpSender` (Meta, UC-111) ; `SmtpOtpSender` (MailKit → Mailpit) en Development et Test seulement | `OtpDeliveryFailed` (503) si le message n'est certainement pas parti, code retiré, nouvel essai possible aussitôt (R11) |
 | `IOneTimeCodeGenerator`, `IIdentityHasher` | `RandomOneTimeCodeGenerator`, `HmacIdentityHasher` | sans objet |
 
 ## Lectures

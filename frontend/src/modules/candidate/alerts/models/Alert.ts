@@ -29,9 +29,6 @@ export interface AlertOffer {
   title: string;
   company: string;
   location: string;
-  /** `null` si l'adresse n'est pas en https. */
-  url: string | null;
-  source: string;
   postedOn: string | null;
   level: AlertLevel;
   isOpened: boolean;

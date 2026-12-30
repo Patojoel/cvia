@@ -1,7 +1,7 @@
 import { SaveIcon } from "lucide-react";
 import { useId } from "react";
 
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { ActionError } from "@/components/feedback/ActionError";
 import { Button } from "@/components/ui/button";
 import {
   Field,
@@ -10,10 +10,7 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@/components/ui/native-select";
+import { SelectOptions } from "@/components/ui/select";
 import {
   Sheet,
   SheetContent,
@@ -72,25 +69,21 @@ export function OfferSheetFormView({ form }: { form: OfferSheetFormBehavior }) {
             <FieldLabel htmlFor={`${id}-contract`}>
               {formatMessage({ id: "offers.sheet.fields.contractType" })}
             </FieldLabel>
-            <NativeSelect
+            <SelectOptions<typeof form.values.contractType>
               id={`${id}-contract`}
               value={form.values.contractType}
-              onChange={(event) =>
-                form.set(
-                  "contractType",
-                  event.target.value as typeof form.values.contractType,
-                )
-              }
-            >
-              <NativeSelectOption value="">
-                {formatMessage({ id: "offers.sheet.contract.none" })}
-              </NativeSelectOption>
-              {form.contractTypes.map((type) => (
-                <NativeSelectOption key={type} value={type}>
-                  {formatMessage({ id: `offers.sheet.contract.${type}` })}
-                </NativeSelectOption>
-              ))}
-            </NativeSelect>
+              onChange={(type) => form.set("contractType", type)}
+              options={[
+                {
+                  value: "",
+                  label: formatMessage({ id: "offers.sheet.contract.none" }),
+                },
+                ...form.contractTypes.map((type) => ({
+                  value: type,
+                  label: formatMessage({ id: `offers.sheet.contract.${type}` }),
+                })),
+              ]}
+            />
           </Field>
           {LIST_FIELDS.map((key) => (
             <Field key={key}>
@@ -127,20 +120,17 @@ export function OfferSheetFormView({ form }: { form: OfferSheetFormBehavior }) {
             <FieldLabel htmlFor={`${id}-language`}>
               {formatMessage({ id: "offers.sheet.fields.language" })}
             </FieldLabel>
-            <NativeSelect
+            <SelectOptions
               id={`${id}-language`}
               value={form.values.language}
-              onChange={(event) =>
-                form.set("language", event.target.value === "en" ? "en" : "fr")
-              }
-            >
-              <NativeSelectOption value="fr">
-                {formatMessage({ id: "offers.sheet.language.fr" })}
-              </NativeSelectOption>
-              <NativeSelectOption value="en">
-                {formatMessage({ id: "offers.sheet.language.en" })}
-              </NativeSelectOption>
-            </NativeSelect>
+              onChange={(language) => form.set("language", language)}
+              options={(["fr", "en"] as const).map((language) => ({
+                value: language,
+                label: formatMessage({
+                  id: `offers.sheet.language.${language}`,
+                }),
+              }))}
+            />
           </Field>
           <Field>
             <FieldLabel htmlFor={`${id}-deadline`}>
@@ -155,11 +145,11 @@ export function OfferSheetFormView({ form }: { form: OfferSheetFormBehavior }) {
           </Field>
         </FieldGroup>
 
-        {form.errorMessage && (
-          <Alert variant="destructive" className="mx-4 w-auto">
-            <AlertDescription>{form.errorMessage}</AlertDescription>
-          </Alert>
-        )}
+        <ActionError
+          message={form.errorMessage}
+          onRetry={form.retry}
+          className="mx-4 w-auto"
+        />
 
         <SheetFooter>
           <Button

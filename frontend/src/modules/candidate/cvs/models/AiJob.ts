@@ -29,3 +29,16 @@ export const aiJobDestination = (job: AiJob | undefined): AiJobDestination => {
   if (job.kind === "photo.retouch") return { to: "photoRetouch" };
   return { to: "globalCv" };
 };
+
+/**
+ * Où « Réessayer » ramène après une tâche échouée : un fichier ou une photo se
+ * redonne sur son écran. `null` : rien à refaire d'ici.
+ */
+export const aiJobRetryTarget = (
+  job: AiJob | undefined,
+): "import" | "retouch" | null =>
+  job?.kind === "cv.import"
+    ? "import"
+    : job?.kind === "photo.retouch"
+      ? "retouch"
+      : null;

@@ -21,6 +21,9 @@ public static class CvFormats
 
     public static bool IsKnown(string format) => All.Contains(format);
 
+    /// <summary>Le candidat veut sa photo et l'usage de la région ne l'interdit pas.</summary>
+    public static bool ShowsPhoto(string format, bool showPhoto) => showPhoto && format is not (Canada or Usa);
+
     /// <summary>Ce que le format montre du CV. <paramref name="showPhoto"/> : le choix du candidat, ignoré là où l'usage l'interdit.</summary>
     public static CvPrintable Apply(CvDocument document, string format, bool showPhoto, bool hasPhoto)
     {
@@ -32,7 +35,7 @@ public static class CvFormats
             _ => document.Identity with { BirthDate = "", Nationality = "", MaritalStatus = "" },
         };
         var shown = document with { Identity = identity, Referees = format == AfricaEn ? document.Referees : [] };
-        var photo = showPhoto && hasPhoto && format is not (Canada or Usa);
+        var photo = hasPhoto && ShowsPhoto(format, showPhoto);
         var summaryTitle = format switch
         {
             Usa => CvSummaryTitle.Summary,

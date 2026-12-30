@@ -1,8 +1,9 @@
 import { skipToken } from "@reduxjs/toolkit/query";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 
 import { useAppDispatch } from "@/app/store/hooks";
+import { announceSuccess } from "@/app/store/toast-announce";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import {
   cvFileName,
@@ -11,9 +12,11 @@ import {
 } from "@/modules/candidate/documents/models/CvLayout";
 import { useCvPaperSettings } from "@/modules/candidate/documents/infra/ui/components/useCvPaperSettings";
 import { downloadCvDocumentAsync } from "@/modules/candidate/documents/usecases/download-cv-document/DownloadCvDocumentAsync";
+import { canRetry } from "@/shared/errors/canRetry";
 import type { ErrorState } from "@/shared/errors/getErrorState";
 import { generateUuid } from "@/shared/utils/generateUuid";
 
+import { useApplyResume } from "../../../../applications/infra/ui/components/useApplyResume";
 import { useOfferApplication } from "../../../../applications/infra/ui/components/useOfferApplication";
 import { candidatePaths } from "../../../../routes/candidateRoutes";
 import { canRestoreVersion } from "../../../models/CvVersion";
@@ -42,6 +45,7 @@ import { cvsErrorMessage, failedJobMessage } from "../cvsErrorMessage";
 import { usePushToGlobal } from "../push-to-global/usePushToGlobal";
 import { useTailoredCvScore } from "../score/useTailoredCvScore";
 import { useLiveTailoring } from "./useLiveTailoring";
+import { useTailoredRetry } from "./useTailoredRetry";
 
 type Sheet = "rename" | "delete" | "versions" | null;
 
@@ -67,6 +71,7 @@ export function useTailoredCvPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const { formatMessage, formatDate } = useI18n();
+  const resume = useApplyResume();
 
   // 2. Lectures
   const cached =
@@ -78,6 +83,7 @@ export function useTailoredCvPage() {
   const application = useOfferApplication(cv?.offerId ?? "", tailoredCvId);
   const paper = useCvPaperSettings();
   const live = useLiveTailoring(cv);
+  const aiRetry = useTailoredRetry(tailoredCvId, cv);
   const isReady = cv?.status === "ready" && !!cv.document;
 
   // UC-097 R5 : sans offre, ni score, ni lettre, ni candidature.
@@ -108,7 +114,12 @@ export function useTailoredCvPage() {
     CvFileKind | "rename" | "duplicate" | "delete" | "restore" | null
   >(null);
   const [restoringId, setRestoringId] = useState<string | null>(null);
-  const [error, setError] = useState<ErrorState | null>(null);
+  // L'échec d'une action, et laquelle : « Réessayer » la refait.
+  const [failed, setFailed] = useState<{
+    kind: NonNullable<typeof pending>;
+    error: ErrorState;
+  } | null>(null);
+  const copy = useRef<string | null>(null);
 
   // 4. Valeurs dérivées : les titres du CV dans sa langue (R7).
   const options: CvRenderOptions | null =
@@ -128,11 +139,11 @@ export function useTailoredCvPage() {
     >,
   ): Promise<T | null> => {
     setPending(kind);
-    setError(null);
+    setFailed(null);
     const result = await action();
     setPending(null);
     if (result.ok) return result.value;
-    setError(result.error ?? { kind: "unknown" });
+    setFailed({ kind, error: result.error ?? { kind: "unknown" } });
     return null;
   };
 
@@ -146,7 +157,10 @@ export function useTailoredCvPage() {
         ? { ok: true, value: result.payload.url }
         : { ok: false, error: result.payload };
     });
-    if (url) saveFile(url, cvFileName(fullName, kind));
+    if (!url) return;
+    saveFile(url, cvFileName(fullName, kind));
+    // Le même fichier se prépare aussi en silence ailleurs : l'annonce est ici.
+    announceSuccess({ id: "success.cvDownloaded" });
   };
 
   const rename = async () => {
@@ -167,7 +181,8 @@ export function useTailoredCvPage() {
   };
 
   const duplicate = async () => {
-    const copyId = generateUuid();
+    // La même copie tant qu'elle n'a pas abouti : pas de doublon.
+    const copyId = (copy.current ??= generateUuid());
     const done = await run("duplicate", async () => {
       const result = await dispatch(
         duplicateTailoredCvAsync({ tailoredCvId, copyId }),
@@ -176,7 +191,9 @@ export function useTailoredCvPage() {
         ? { ok: true, value: true }
         : { ok: false, error: result.payload };
     });
-    if (done) void navigate(candidatePaths.tailoredCv(copyId));
+    if (!done) return;
+    copy.current = null;
+    void navigate(candidatePaths.tailoredCv(copyId));
   };
 
   const remove = async () => {
@@ -202,10 +219,23 @@ export function useTailoredCvPage() {
     if (done) setSheet(null);
   };
 
+  /** Fermer une feuille abandonne son action : son échec ne reste pas. */
   const openSheet = (next: Sheet) => {
-    setError(null);
+    setFailed(null);
     if (next === "rename") setTitle(cv?.title ?? "");
     setSheet(next);
+  };
+
+  /** La même action, avec ce qui est à l'écran maintenant. */
+  const actions: Record<NonNullable<typeof pending>, () => void> = {
+    pdf: () => void download("pdf"),
+    docx: () => void download("docx"),
+    rename: () => void rename(),
+    duplicate: () => void duplicate(),
+    delete: () => void remove(),
+    restore: () => {
+      if (restoringId) void restore(restoringId);
+    },
   };
 
   // 7. Contrat rendu à la vue
@@ -228,14 +258,22 @@ export function useTailoredCvPage() {
         ? candidatePaths.offer(offerId)
         : candidatePaths.cvs,
     hasOffer,
+    aiRetry,
     language: cv?.language ?? "fr",
     isTranslation: cv?.isTranslation === true,
     isTranslating: cv?.status === "generating" && cv.isTranslation,
     cv: isReady ? cv : null,
     /** UC-090 : postuler avec ce CV, ou la candidature déjà partie. */
     application,
-    editHref: candidatePaths.tailoredCvEdit(tailoredCvId),
-    letterHref: candidatePaths.tailoredCvLetter(tailoredCvId),
+    /** UC-114 : venu du parcours pour postuler, y revenir ; sinon `null`. */
+    resumeHref: resume.href,
+    editHref: resume.keep(candidatePaths.tailoredCvEdit(tailoredCvId)),
+    askedLinks: {
+      sites: isReady ? cv.askedLinks : [],
+      addHref: resume.keep(candidatePaths.tailoredCvEdit(tailoredCvId)),
+      addState: { open: ["identity"] },
+    },
+    letterHref: resume.keep(candidatePaths.tailoredCvLetter(tailoredCvId)),
     push,
     document: cv?.document ?? null,
     createdOn: cv ? formatDate(cv.createdAt, { dateStyle: "long" }) : "",
@@ -265,14 +303,19 @@ export function useTailoredCvPage() {
     paper: { options, style: paper.style, photoVersion: paper.photoVersion },
     preview: { isOpen: previewOpen, setOpen: setPreviewOpen },
     pending,
-    errorMessage: error ? cvsErrorMessage(error, formatMessage) : null,
+    errorMessage: failed ? cvsErrorMessage(failed.error, formatMessage) : null,
+    retryAction:
+      failed && canRetry(failed.error) ? actions[failed.kind] : undefined,
     downloadPdf: () => void download("pdf"),
     downloadWord: () => void download("docx"),
     duplicate: () => void duplicate(),
     rename: {
       isOpen: sheet === "rename",
       open: () => openSheet("rename"),
-      setOpen: (open: boolean) => setSheet(open ? "rename" : null),
+      setOpen: (open: boolean) => {
+        if (open) openSheet("rename");
+        else openSheet(null);
+      },
       title,
       setTitle,
       max: TAILORED_TITLE_MAX,
@@ -282,7 +325,7 @@ export function useTailoredCvPage() {
     versions: {
       isOpen: sheet === "versions",
       open: () => openSheet("versions"),
-      setOpen: (open: boolean) => setSheet(open ? "versions" : null),
+      setOpen: (open: boolean) => openSheet(open ? "versions" : null),
       isLoading: versionsQuery.isLoading,
       rows: (versionsQuery.data ?? []).map((version) => ({
         id: version.id,
@@ -300,7 +343,7 @@ export function useTailoredCvPage() {
     remove: {
       isOpen: sheet === "delete",
       open: () => openSheet("delete"),
-      setOpen: (open: boolean) => setSheet(open ? "delete" : null),
+      setOpen: (open: boolean) => openSheet(open ? "delete" : null),
       confirm: () => void remove(),
     },
   };

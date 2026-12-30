@@ -11,7 +11,7 @@ Au niveau le plus bas possible ; un composant ne devient commun qu'au **deuxièm
 
 | Niveau | Dossier | Exemples |
 |---|---|---|
-| Primitives (aucun métier) | `components/ui/` | `button`, `field`, `input`, `input-otp`, `select`, `native-select`, `sheet`, `tabs`, `accordion`, `list-group`, `skeleton`, `empty`, `query-error`, `spinner` |
+| Primitives (aucun métier) | `components/ui/` | `button`, `field`, `input`, `input-otp`, `select`, `choice-group`, `slider`, `scroll-area`, `pagination`, `sheet`, `tabs`, `accordion`, `list-group`, `skeleton`, `empty`, `query-error`, `spinner` |
 | Retour d'état | `components/feedback/` | `Busy` (relecture), états partagés |
 | Illustrations | `components/illustrations/` | une par action à comprendre d'un coup d'œil (160 × 120, couleurs du thème, style plat) |
 | Coque | `components/app-shell/` | `AppShell`, `AppShellActionBar`, onglets du bas, barre latérale |
@@ -46,6 +46,7 @@ infra/ui/<feature>/
 | 1er chargement | `PageLoader` (écran), `BlockLoader` (partie), `TaskLoader` (IA), `PaperLoader` (CV) | la mascotte et l'action en mots simples, jamais « Chargement » ; ni `Skeleton` ni `Spinner` |
 | Relecture avec données | `<Busy busy={isRefetching}>` | garde les données, `aria-busy` |
 | Erreur | `<QueryError error onRetry isRetrying />` | prioritaire sur une ancienne donnée ; dit quoi faire |
+| Action ratée | `<ActionError message onRetry isRetrying />` | `onRetry` seulement si `canRetry(error)` ; tâche IA échouée : `PaidRetry` avec son prix |
 | Vide (lecture finie) | `Empty` (+ illustration) | dit pourquoi et l'action suivante |
 | Bouton, tuile, ligne de liste | `pendingLabel="On enregistre"` | désactivé tout seul : pas de double envoi |
 
@@ -55,7 +56,8 @@ Un état n'est affiché que s'il demande quelque chose à l'utilisateur (ex. le 
 
 1. Schéma Zod dans `infra/validators/<Module>FormSchema.ts` ; messages en clés i18n.
 2. `useForm` + `zodResolver` dans le hook ; valeurs par défaut par la Factory.
-3. Toujours `Field` + `FieldLabel` + `FieldError` (+ `FieldDescription`), `Input`, `InputGroup` (indicatif), `Select` / `NativeSelect`, `InputOTP`. Jamais un `<input>` stylé à la main.
+3. Toujours `Field` + `FieldLabel` + `FieldError` (+ `FieldDescription`), `Input`, `InputGroup` (indicatif), `SelectOptions`, `ChoiceGroup`, `Slider`, `InputOTP`. Jamais un `<input>` stylé à la main.
+   `FieldLabel`, `FieldDescription` et `FieldError` seulement dans un `Field` (sinon l'écran plante) ; ailleurs `FieldHint`.
 4. Champs de 48 px, texte 16 px (pas de zoom sur iPhone).
 5. **Aide** : un choix dont l'effet n'est pas évident porte une phrase courte sous le champ, reliée par `aria-describedby`. Un bouton désactivé dit pourquoi.
 

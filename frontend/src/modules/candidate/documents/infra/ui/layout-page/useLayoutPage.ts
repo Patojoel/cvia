@@ -7,6 +7,7 @@ import { useCountryName } from "@/lib/i18n/hooks/useCountryName";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { useGetMeQuery } from "@/modules/auth/infra/api/authApi";
 import { useGetMyGlobalCvQuery } from "@/modules/candidate/cvs/infra/api/cvsApi";
+import { canRetry } from "@/shared/errors/canRetry";
 import type { ErrorState } from "@/shared/errors/getErrorState";
 
 import { candidatePaths } from "../../../../routes/candidateRoutes";
@@ -75,7 +76,11 @@ export function useLayoutPage() {
   const [panel, setPanel] = useState<Panel>("template");
   const [pending, setPending] = useState<CvFileKind | "share" | null>(null);
   const [done, setDone] = useState<Done>(null);
-  const [error, setError] = useState<ErrorState | null>(null);
+  // L'échec d'une action, et laquelle : « Réessayer » la refait.
+  const [failed, setFailed] = useState<{
+    action: CvFileKind | "share" | "layout";
+    error: ErrorState;
+  } | null>(null);
 
   // 4. Valeurs dérivées
   const template = choice.template ?? layout?.template;
@@ -98,7 +103,7 @@ export function useLayoutPage() {
   const remember = async (next: typeof choice) => {
     if (!template || !format) return;
     setChoice({ ...choice, ...next });
-    setError(null);
+    setFailed(null);
     const result = await dispatch(
       saveCvLayoutAsync({
         template: next.template ?? template,
@@ -107,7 +112,10 @@ export function useLayoutPage() {
       }),
     );
     if (!saveCvLayoutAsync.fulfilled.match(result))
-      setError(result.payload ?? { kind: "unknown" });
+      setFailed({
+        action: "layout",
+        error: result.payload ?? { kind: "unknown" },
+      });
   };
 
   const fetchFile = async (
@@ -116,7 +124,7 @@ export function useLayoutPage() {
   ): Promise<string | null> => {
     if (!settings) return null;
     setPending(action);
-    setError(null);
+    setFailed(null);
     setDone(null);
     const result = await dispatch(
       downloadCvDocumentAsync({ kind, ...settings }),
@@ -124,7 +132,7 @@ export function useLayoutPage() {
     setPending(null);
     if (downloadCvDocumentAsync.fulfilled.match(result))
       return result.payload.url;
-    setError(result.payload ?? { kind: "unknown" });
+    setFailed({ action, error: result.payload ?? { kind: "unknown" } });
     return null;
   };
 
@@ -161,6 +169,14 @@ export function useLayoutPage() {
     } finally {
       releaseFile(url);
     }
+  };
+
+  /** La même action, avec les réglages à l'écran maintenant. */
+  const actions: Record<CvFileKind | "share" | "layout", () => void> = {
+    layout: () => void remember({}),
+    pdf: () => void download("pdf"),
+    docx: () => void download("docx"),
+    share: () => void share(),
   };
 
   // 7. Contrat rendu à la vue
@@ -209,7 +225,11 @@ export function useLayoutPage() {
       setLanguage(value === "en" ? "en" : "fr"),
     pending,
     done,
-    errorMessage: error ? documentsErrorMessage(error, formatMessage) : null,
+    errorMessage: failed
+      ? documentsErrorMessage(failed.error, formatMessage)
+      : null,
+    retryAction:
+      failed && canRetry(failed.error) ? actions[failed.action] : undefined,
     downloadPdf: () => void download("pdf"),
     downloadWord: () => void download("docx"),
     share: () => void share(),

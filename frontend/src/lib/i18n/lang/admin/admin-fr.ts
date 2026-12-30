@@ -24,7 +24,6 @@ export const adminFrLang = {
   "admin.language.fr": "Français",
   "admin.language.en": "Anglais",
   "admin.save": "Enregistrer",
-  "admin.saved": "C'est enregistré.",
   "admin.closeTopUp": "Fermer la recharge",
   "admin.loading.search": "On cherche le compte",
   "admin.loading.account": "On ouvre la fiche",
@@ -126,7 +125,6 @@ export const adminFrLang = {
   "admin.correction.after": "Solde après",
   "admin.correction.unknown": "À calculer",
   "admin.correction.save": "Enregistrer la correction",
-  "admin.correction.done": "La correction est enregistrée.",
   "admin.correction.ownAccount":
     "C'est votre compte : un autre admin doit le corriger.",
   "admin.correction.deletion":
@@ -265,6 +263,8 @@ export const adminFrLang = {
     "Ce prix est trop bas pour ces crédits, ou trop élevé. Vérifiez-le.",
   "admin.errors.PAYMENT_METHOD_NOT_FOUND":
     "Ce moyen de paiement n'existe pas dans ce pays.",
+  "admin.errors.PAYMENT_METHOD_NOT_ACTIVATED":
+    "Notch Pay n'a pas encore activé cet opérateur. Demandez-lui de l'activer sur votre compte, puis réessayez.",
   "admin.errors.WELCOME_BONUS_OUT_OF_RANGE":
     "Entrez un nombre entier de 0 à 20.",
   "admin.errors.USD_RATE_OUT_OF_RANGE": "Entrez un taux supérieur à zéro.",

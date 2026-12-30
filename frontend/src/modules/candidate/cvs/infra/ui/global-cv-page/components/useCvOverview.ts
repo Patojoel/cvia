@@ -1,11 +1,13 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import { useAppDispatch } from "@/app/store/hooks";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { useCvPaperSettings } from "@/modules/candidate/documents/infra/ui/components/useCvPaperSettings";
+import { canRetry } from "@/shared/errors/canRetry";
 import type { ErrorState } from "@/shared/errors/getErrorState";
 
+import { useApplyResume } from "../../../../../applications/infra/ui/components/useApplyResume";
 import { candidatePaths } from "../../../../../routes/candidateRoutes";
 import {
   improvementOffer,
@@ -22,9 +24,6 @@ import { cvsLocalStorage } from "../../../storage/cvsLocalStorage";
 import { cvsErrorMessage } from "../../cvsErrorMessage";
 import { useGlobalCvScore } from "../../score/useGlobalCvScore";
 import { useUpdateTailoredCvs } from "../../update-tailored-cvs/useUpdateTailoredCvs";
-
-/** Le message « CV global enregistré » reste 4 s. */
-const SAVED_NOTICE_MS = 4000;
 
 /**
  * E08 (UC-035, UC-037) : le CV global enregistré, lu simplement, avec son
@@ -47,22 +46,11 @@ export function useCvOverview(initial: GlobalCv) {
   const [justSaved] = useState(
     (location.state as { saved?: boolean } | null)?.saved === true,
   );
-  const [savedNotice, setSavedNotice] = useState(justSaved);
   // UC-067 : un CV global enregistré propose de mettre à jour les CV adaptés.
   const updates = useUpdateTailoredCvs(justSaved);
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<ErrorState | null>(null);
-
-  // 6. Effet : le message d'enregistrement s'efface seul.
-  useEffect(() => {
-    if (!savedNotice) return;
-    const timer = window.setTimeout(
-      () => setSavedNotice(false),
-      SAVED_NOTICE_MS,
-    );
-    return () => window.clearTimeout(timer);
-  }, [savedNotice]);
 
   // 5. Actions
   const remove = async () => {
@@ -83,10 +71,12 @@ export function useCvOverview(initial: GlobalCv) {
   const offer = improvementOffer(cv.document);
 
   // 5. Navigation vers l'éditeur : une section à ouvrir, ou une amélioration (UC-047).
+  // UC-114 : venu du parcours pour postuler, l'éditeur garde le retour.
+  const editHref = useApplyResume().keep(candidatePaths.cvEdit);
   const improveIn = (sections: ImprovableSection[]) =>
-    void navigate(candidatePaths.cvEdit, { state: { improve: sections } });
+    void navigate(editHref, { state: { improve: sections } });
   const editIn = (...sections: CvSection[]) =>
-    void navigate(candidatePaths.cvEdit, { state: { open: sections } });
+    void navigate(editHref, { state: { open: sections } });
   const toFix = weakSections(score.weaknesses);
 
   // 7. Contrat rendu à la vue
@@ -104,9 +94,7 @@ export function useCvOverview(initial: GlobalCv) {
       code: weakness.code,
       text: weakness.text,
       open: () =>
-        weakness.section
-          ? editIn(weakness.section)
-          : void navigate(candidatePaths.cvEdit),
+        weakness.section ? editIn(weakness.section) : void navigate(editHref),
     })),
     /** « Corriger mon CV » ouvre toutes les sections signalées. */
     fix: score.weaknesses.length > 0 ? () => editIn(...toFix) : null,
@@ -115,9 +103,8 @@ export function useCvOverview(initial: GlobalCv) {
       open: () => editIn(row.section),
     })),
     paper,
-    savedNotice,
     updates,
-    edit: () => void navigate(candidatePaths.cvEdit),
+    edit: () => void navigate(editHref),
     openLayout: () => void navigate(candidatePaths.cvLayout),
     improve: offer
       ? { credits: offer.credits, start: () => improveIn(offer.sections) }
@@ -132,6 +119,7 @@ export function useCvOverview(initial: GlobalCv) {
       deleting,
       errorMessage: error ? cvsErrorMessage(error, formatMessage) : null,
       confirm: () => void remove(),
+      retryAction: error && canRetry(error) ? () => void remove() : undefined,
     },
   };
 }

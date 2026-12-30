@@ -42,7 +42,6 @@ export const alertsFrLang = {
   "alerts.notify.hint":
     "Un message par jour au plus, sur ce téléphone, quand il y a du nouveau.",
   "alerts.notify.button": "Me prévenir",
-  "alerts.notify.on": "C'est fait. Ce téléphone vous préviendra.",
   "alerts.notify.install":
     "Sur iPhone, ajoutez l'application à l'écran d'accueil (bouton Partager), puis ouvrez-la pour être prévenu.",
   "alerts.notify.denied":

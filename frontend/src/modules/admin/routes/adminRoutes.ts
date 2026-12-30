@@ -27,6 +27,7 @@ export const adminPaths = {
   correction: (userId: string) =>
     at(`accounts/${encodeURIComponent(userId)}/correction`),
   packs: at(ADMIN_ROUTES.packs),
+  packList: (countryCode: string) => ofCountry(ADMIN_ROUTES.packs, countryCode),
   newPack: (countryCode: string) =>
     ofCountry(ADMIN_ROUTES.newPack, countryCode),
   pack: (packId: string, countryCode: string) =>

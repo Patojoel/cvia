@@ -5,8 +5,7 @@ export const jobSearchesEnLang: Record<keyof typeof jobSearchesFrLang, string> =
     "crumb.findOffers": "Find job offers",
 
     "jobSearches.card.title": "Find job offers for me",
-    "jobSearches.card.body":
-      "Based on your CV, for {cost, plural, one {# credit} other {# credits}}",
+    "jobSearches.card.body": "{count} offers for {price}, based on your CV",
     "jobSearches.newOffer.haveOne": "You already have an offer",
 
     "jobSearches.recent.heading": "Your searches",
@@ -14,7 +13,7 @@ export const jobSearchesEnLang: Record<keyof typeof jobSearchesFrLang, string> =
     "jobSearches.recent.searching": "Still searching",
     "jobSearches.recent.ready":
       "{count, plural, one {# offer} other {# offers}}, {when}",
-    "jobSearches.recent.none": "No offer, credits refunded",
+    "jobSearches.recent.none": "Nothing new, credits refunded",
     "jobSearches.recent.failed": "Search stopped, credits refunded",
     "jobSearches.recent.more": "See {count} more",
 
@@ -24,18 +23,16 @@ export const jobSearchesEnLang: Record<keyof typeof jobSearchesFrLang, string> =
     "jobSearches.form.whichCv": "Which tailored CV?",
     "jobSearches.form.noTailoredCv":
       "You have no tailored CV ready yet. Search with your main CV.",
-    "jobSearches.form.job": "Which job?",
+    "jobSearches.form.job": "Job",
     "jobSearches.form.otherJob": "Another job? Write it here",
     "jobSearches.form.jobExample": "For example: stock manager",
     "jobSearches.form.where": "Where?",
-    "jobSearches.form.otherTown": "Another town? Write it here",
+    "jobSearches.form.otherTown": "Your town is not listed? Write it here",
     "jobSearches.form.townExample": "For example: Bafoussam",
     "jobSearches.form.wholeCountry": "All of {country}",
     "jobSearches.form.privacy":
-      "The job and the town are sent to an external search service, never your name or your CV.",
-    "jobSearches.form.submit":
-      "Search, {cost, plural, one {# credit} other {# credits}}",
-    "jobSearches.form.refund": "No offer found: credits refunded",
+      "Only the job, the place and your criteria are sent to an external search service, never your name or your CV.",
+    "jobSearches.form.submit": "Search",
     "jobSearches.form.missing":
       "You need {count, plural, one {# more credit} other {# more credits}} to search.",
     "jobSearches.form.noCv":
@@ -46,7 +43,7 @@ export const jobSearchesEnLang: Record<keyof typeof jobSearchesFrLang, string> =
     "jobSearches.form.pasteOffer": "Add an offer",
 
     "jobSearches.place.town": "in {town}",
-    "jobSearches.place.country": "across the country",
+    "jobSearches.place.country": "across the country ({country})",
     "jobSearches.searching.title": "Searching {job} offers {place}",
     "jobSearches.searching.body":
       "One minute at most. You can leave this screen, the offers will wait for you.",
@@ -73,17 +70,15 @@ export const jobSearchesEnLang: Record<keyof typeof jobSearchesFrLang, string> =
     "jobSearches.shortOffer.continue": "Continue anyway",
     "jobSearches.seeAd": "See the ad",
 
-    "jobSearches.none.title": "No {job} offer {place} right now",
+    "jobSearches.none.title": "No new {job} offer {place}",
     "jobSearches.failed.title": "The search did not finish",
     "jobSearches.refunded":
       "{cost, plural, one {Your # credit is refunded.} other {Your # credits are refunded.}}",
     "jobSearches.remaining": "You have {balance} left.",
-    "jobSearches.relaunch":
-      "{label}, {cost, plural, one {# credit} other {# credits}}",
     "jobSearches.changeJob": "Change the job",
 
     "jobSearches.errors.JOB_SEARCH_INVALID":
-      "Write a job and a town in plain words, with no number or address.",
+      "Write a job and a town in plain words, with no number or address. Dates go back 2 months at most.",
     "jobSearches.errors.JOB_SEARCH_DAILY_LIMIT":
       "You ran 10 searches today. Come back tomorrow.",
     "jobSearches.errors.JOB_SEARCH_UNAVAILABLE":
@@ -101,11 +96,63 @@ export const jobSearchesEnLang: Record<keyof typeof jobSearchesFrLang, string> =
     "jobSearches.errors.TOO_MANY_REQUESTS":
       "Too many requests in a short time. Wait a moment, then try again.",
     "jobSearches.errors.JOB_SEARCH_MONTHLY_LIMIT":
-      "You have run 30 searches in 30 days. Try again in a few days, or paste an offer you found elsewhere.",
+      "You have asked for 300 job ads in 30 days. Try again in a few days, or paste an offer you found elsewhere.",
     "jobSearches.errors.JOB_SEARCH_EMPTY_LIMIT":
       "Three searches found nothing today. Try another job or another town tomorrow.",
     "jobSearches.reusedEmpty":
       "This is the same search as earlier: no credit was taken this time.",
     "jobSearches.errors.AI_TOO_MANY_REJECTIONS":
       "Too many requests were rejected today. No credit was taken. Try again tomorrow.",
+    "jobSearches.recent.titleWide": "{job}, {place}",
+    "jobSearches.recent.remote": "Remote, {detail}",
+    "jobSearches.form.cvJobs": "Jobs from your CV",
+    "jobSearches.form.country": "Country",
+    "jobSearches.form.searchCountry": "Search a country",
+    "jobSearches.form.noCountryFound": "No country with this name.",
+    "jobSearches.form.town": "Town",
+    "jobSearches.form.allTowns": "All towns",
+    "jobSearches.form.searchTown": "Search a town",
+    "jobSearches.form.noTownFound": "No town with this name. Write it below.",
+    "jobSearches.form.noCityList":
+      "The list of towns did not load. Write your town below.",
+    "jobSearches.form.citiesSource": "Towns: GeoNames",
+    "jobSearches.form.useTown": "Use this town",
+    "jobSearches.form.remote": "Remote",
+    "jobSearches.form.remoteHint": "Only jobs you can do from home",
+    "jobSearches.form.howMany": "How many offers?",
+    "jobSearches.form.offers": "{count} offers",
+    "jobSearches.form.payFound": "You only pay for the offers found.",
+    "jobSearches.countries.mine": "Your country",
+    "jobSearches.countries.centralAfrica": "Central Africa",
+    "jobSearches.countries.westAfrica": "West Africa",
+    "jobSearches.countries.restOfAfrica": "Rest of Africa",
+    "jobSearches.countries.restOfWorld": "Rest of the world",
+    "jobSearches.period.title": "Ads published",
+    "jobSearches.period.today": "Today",
+    "jobSearches.period.week": "Last 7 days",
+    "jobSearches.period.month": "Last 30 days",
+    "jobSearches.period.custom": "Exact dates",
+    "jobSearches.period.customHint": "Day, range or month",
+    "jobSearches.period.start": "From",
+    "jobSearches.period.end": "To",
+    "jobSearches.period.range": "{from} to {to}",
+    "jobSearches.period.on": "On {dates}",
+    "jobSearches.period.from": "From {dates}",
+    "jobSearches.period.pickDay": "Choose a day",
+    "jobSearches.period.limit": "The last 2 months at most.",
+    "calendar.previous": "Previous month",
+    "calendar.next": "Next month",
+    "calendar.wholeMonth": "All of {month}",
+    "jobSearches.place.worldwide": "Anywhere in the world",
+    "jobSearches.place.worldwideIn": "anywhere in the world",
+    "jobSearches.results.lastMonth": "from the last 30 days",
+    "jobSearches.results.publishedOn": "published on {dates}",
+    "jobSearches.results.publishedFrom": "published from {dates}",
+    "jobSearches.results.remoteOnly": "remote",
+    "jobSearches.results.remote": "Remote",
+    "jobSearches.results.undated": "No date given",
+    "jobSearches.results.partial":
+      "{found, plural, one {# offer} other {# offers}} found out of {requested}: {taken, plural, one {# credit taken} other {# credits taken}}, {refunded} refunded.",
+    "jobSearches.none.body":
+      "No ad for this period, or only ads you already have.",
   };

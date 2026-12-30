@@ -5,10 +5,12 @@ import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
 import { useGetMyGlobalCvQuery } from "../../../../cvs/infra/api/cvsApi";
 import { downloadCoverLetterAsync } from "../../../../cvs/usecases/download-cover-letter/DownloadCoverLetterAsync";
+import { useGetMyCvLayoutQuery } from "../../../../documents/infra/api/documentsApi";
 import { useCvPaperSettings } from "../../../../documents/infra/ui/components/useCvPaperSettings";
 import { saveFile } from "../../../../documents/infra/ui/saveFile";
 import { cvFileName } from "../../../../documents/models/CvLayout";
 import { downloadCvDocumentAsync } from "../../../../documents/usecases/download-cv-document/DownloadCvDocumentAsync";
+import { filesStatus } from "../../../models/applyFlow";
 
 export const PDF = "application/pdf";
 
@@ -38,6 +40,7 @@ export function useApplicationFiles({
 
   // 2. Lectures
   const paper = useCvPaperSettings();
+  const layout = useGetMyCvLayoutQuery();
   const globalCv = useGetMyGlobalCvQuery();
   const { template, format, showPhoto } = paper.options ?? {};
   const letterId = hasLetter ? tailoredCvId : null;
@@ -100,8 +103,8 @@ export function useApplicationFiles({
   ]);
 
   // 4. Valeurs dérivées
-  const files = (withLetter: boolean): ReadyFile[] => {
-    if (!urls) return [];
+  /** Les noms des fichiers, connus avant qu'ils soient prêts. */
+  const names = (withLetter: boolean): string[] => {
     const cvName = cvFileName(
       globalCv.data?.document.identity.fullName ?? "",
       "pdf",
@@ -110,20 +113,27 @@ export function useApplicationFiles({
       /CV\.pdf$/,
       `${formatMessage({ id: "cvs.letter.fileSuffix" })}.pdf`,
     );
+    return withLetter && letterId ? [cvName, letterName] : [cvName];
+  };
+
+  const files = (withLetter: boolean): ReadyFile[] => {
+    if (!urls) return [];
+    const [cvName = "", letterName] = names(withLetter);
     return [
       { url: urls.cv, name: cvName },
-      ...(withLetter && urls.letter
+      ...(letterName && urls.letter
         ? [{ url: urls.letter, name: letterName }]
         : []),
     ];
   };
 
   return {
-    status: urls
-      ? ("ready" as const)
-      : hasFailed
-        ? ("failed" as const)
-        : ("loading" as const),
+    status: filesStatus({
+      isReady: !!urls,
+      hasFailed,
+      hasLayoutFailed: layout.isError && !layout.data,
+    }),
+    names,
     save: (withLetter: boolean) =>
       files(withLetter).forEach(({ url, name }) => saveFile(url, name)),
     /** Les fichiers à passer à une autre application. */
@@ -136,7 +146,10 @@ export function useApplicationFiles({
       ),
     retry: () => {
       setHasFailed(false);
+      if (layout.isError) void layout.refetch();
       setAttempt((current) => current + 1);
     },
   };
 }
+
+export type ApplicationFiles = ReturnType<typeof useApplicationFiles>;

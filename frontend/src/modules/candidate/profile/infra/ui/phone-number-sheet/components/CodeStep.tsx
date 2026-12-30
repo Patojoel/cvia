@@ -1,11 +1,12 @@
 import { RefreshCwIcon } from "lucide-react";
 import { useRef } from "react";
 
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { ActionError } from "@/components/feedback/ActionError";
 import { Button } from "@/components/ui/button";
 import { InputOTP, InputOTPSlot } from "@/components/ui/input-otp";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { authErrorMessage } from "@/modules/auth/infra/ui/authErrorMessage";
+import { OTP_CHANNEL_LABELS } from "@/modules/auth/models/OtpChannel";
 
 import { useCodeStep } from "./useCodeStep";
 import type { SentCode } from "./useNumberStep";
@@ -22,12 +23,7 @@ export function CodeStep({ sent, onChangeNumber, onAdded }: CodeStepProps) {
   const slotsRef = useRef<HTMLDivElement>(null);
   const step = useCodeStep(sent, onAdded, slotsRef);
 
-  const channel = formatMessage({
-    id:
-      step.channel === "whatsapp"
-        ? "auth.phone.channelWhatsapp"
-        : "auth.phone.channelSms",
-  });
+  const channel = formatMessage({ id: OTP_CHANNEL_LABELS[step.channel] });
 
   return (
     <form noValidate onSubmit={step.submit} className="flex flex-col gap-5">
@@ -50,13 +46,10 @@ export function CodeStep({ sent, onChangeNumber, onAdded }: CodeStepProps) {
         </button>
       </div>
 
-      {step.error && (
-        <Alert variant="destructive">
-          <AlertDescription>
-            {authErrorMessage(step.error, formatMessage)}
-          </AlertDescription>
-        </Alert>
-      )}
+      <ActionError
+        message={step.error && authErrorMessage(step.error, formatMessage)}
+        onRetry={step.retry}
+      />
       {step.resent && (
         <p role="status" className="text-sm text-muted-foreground">
           {formatMessage({ id: "auth.otp.resent" })}

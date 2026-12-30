@@ -10,6 +10,7 @@ const KNOWN_CODES = new Set([
   "TERMS_NOT_ACCEPTED",
   "OTP_RESEND_TOO_EARLY",
   "OTP_TOO_MANY_REQUESTS",
+  "OTP_DAILY_BUDGET_REACHED",
   "PHONE_NUMBER_LOCKED",
   "OTP_DELIVERY_FAILED",
   "OTP_INVALID",
@@ -46,6 +47,17 @@ export const isKnownAuthCode = (
   code: string | null | undefined,
 ): code is string => !!code && KNOWN_CODES.has(code);
 
+/** Au-delà d'une heure et demie, « 24 heures » se lit mieux que « 1440 min ». */
+const MAX_MINUTES = 90;
+
+/** L'attente en minutes ou en heures entières ; deux zéros : durée inconnue. */
+const waitOf = (seconds: number) => {
+  const minutes = Math.ceil(seconds / 60);
+  return minutes > MAX_MINUTES
+    ? { minutes: 0, hours: Math.ceil(minutes / 60) }
+    : { minutes, hours: 0 };
+};
+
 /**
  * Message d'un refus : pourquoi, et quoi faire ensuite. Jamais le texte brut
  * de l'API ; un code inconnu retombe sur le message de sa nature.
@@ -63,7 +75,7 @@ export function authErrorMessage(
       id: `auth.errors.${error.code}` as LocalMessage,
       values: {
         seconds,
-        minutes: Math.max(1, Math.ceil(seconds / 60)),
+        wait: formatMessage({ id: "auth.wait", values: waitOf(seconds) }),
         remaining: error.remainingAttempts ?? 0,
       },
     });

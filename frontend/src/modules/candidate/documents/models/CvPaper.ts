@@ -2,6 +2,7 @@ import type {
   CvDocument,
   CvIdentity,
 } from "@/modules/candidate/cvs/models/CvDocument";
+import { cleanLinks, shownLink } from "@/modules/candidate/cvs/models/cvLinks";
 
 import type { CvFormat, CvLanguage, CvTemplate } from "./CvLayout";
 import {
@@ -80,10 +81,18 @@ export interface PaperSection {
   side: boolean;
 }
 
+/** UC-108 R7 : un lien professionnel, écrit court ; il s'ouvre quand le CV se lit en entier. */
+export interface PaperLink {
+  text: string;
+  href: string;
+}
+
 export interface PaperContent {
   fullName: string;
   headline: string;
   contact: string[];
+  /** Les liens allumés, sur leur propre ligne sous le contact. */
+  links: PaperLink[];
   sections: PaperSection[];
   showsPhoto: boolean;
 }
@@ -201,7 +210,7 @@ const hasText = (value: string) => value.trim().length > 0;
 const join = (...parts: string[]) => parts.filter(hasText).join(", ");
 
 /** « 2021-03 » devient « 03/2021 » ; une autre écriture reste telle quelle. */
-const month = (value: string) => {
+export const paperMonth = (value: string) => {
   const match = /^(\d{4})-(\d{2})$/.exec(value);
   return match ? `${match[2]}/${match[1]}` : value;
 };
@@ -210,7 +219,7 @@ const month = (value: string) => {
 export const paperPeriod = (start: string, end: string, present: string) =>
   !hasText(start) && !hasText(end)
     ? ""
-    : `${month(start)} - ${hasText(end) ? month(end) : present}`;
+    : `${paperMonth(start)} - ${hasText(end) ? paperMonth(end) : present}`;
 
 const birthDate = (value: string, language: CvLanguage) => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
@@ -361,6 +370,9 @@ export const paperContent = (
     contact: [cv.identity.phone, cv.identity.email, cv.identity.city].filter(
       hasText,
     ),
+    links: cleanLinks(cv.links)
+      .filter((link) => link.onCv)
+      .map(({ url }) => ({ text: shownLink(url), href: url })),
     sections,
     showsPhoto:
       options.showPhoto &&

@@ -6,7 +6,9 @@ export const CANDIDATE_ROUTES = {
   welcome: "welcome",
   cvs: "cvs",
   portfolio: "cvs/portfolio",
-  portfolioProject: "cvs/portfolio/projects/:projectId",
+  portfolioCreate: "cvs/portfolio/create",
+  /** Les anciennes pages du portfolio : elles mènent à « Mon portfolio ». */
+  portfolioOld: "cvs/portfolio/*",
   globalCv: "cv",
   cvGuided: "cv/guided",
   cvReady: "cv/ready",
@@ -48,8 +50,9 @@ export const candidatePaths = {
   welcome: `${CANDIDATE_ROUTES.base}/welcome`,
   cvs: `${CANDIDATE_ROUTES.base}/cvs`,
   portfolio: `${CANDIDATE_ROUTES.base}/cvs/portfolio`,
-  portfolioProject: (projectId: string) =>
-    `${CANDIDATE_ROUTES.base}/cvs/portfolio/projects/${encodeURIComponent(projectId)}`,
+  /** UC-116 : le parcours guidé, à l'étape demandée ou là où il en était. */
+  portfolioCreate: (step?: "style" | "projects" | "site") =>
+    `${CANDIDATE_ROUTES.base}/cvs/portfolio/create${step ? `?step=${step}` : ""}`,
   globalCv: `${CANDIDATE_ROUTES.base}/cv`,
   cvGuided: `${CANDIDATE_ROUTES.base}/cv/guided`,
   /** Sans CV, une offre passe par la création gratuite, puis on revient à l'offre. */
@@ -100,6 +103,11 @@ export const candidatePaths = {
         ? ""
         : `?cv=${encodeURIComponent(tailoredCvId ?? GLOBAL_CV_CHOICE)}`
     }`,
+  /** UC-114 : une étape du parcours pour postuler. */
+  applyStep: (offerId: string, tailoredCvId: string | null, step: string) =>
+    `${CANDIDATE_ROUTES.base}/offers/${encodeURIComponent(offerId)}/apply?${new URLSearchParams(
+      { cv: tailoredCvId ?? GLOBAL_CV_CHOICE, step },
+    ).toString()}`,
   applications: `${CANDIDATE_ROUTES.base}/applications`,
   application: (applicationId: string) =>
     `${CANDIDATE_ROUTES.base}/applications/${encodeURIComponent(applicationId)}`,

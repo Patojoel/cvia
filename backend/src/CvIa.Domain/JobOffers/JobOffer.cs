@@ -1,3 +1,4 @@
+using CvIa.Domain.Cv;
 using CvIa.Domain.Shared;
 
 namespace CvIa.Domain.JobOffers;
@@ -59,14 +60,18 @@ public sealed class JobOffer : AggregateRoot
     public static JobOffer Restore(Guid id, Guid userId, JobOfferSource source, Guid? jobId, DateTimeOffset createdAt, JobOfferSheet? sheet, int version) =>
         new(id, userId, source, jobId, createdAt, sheet, version);
 
-    /// <summary>La lecture a réussi (ou le candidat corrige la fiche, UC-053) : la fiche est validée puis gardée.</summary>
+    /// <summary>
+    /// La lecture a réussi (ou le candidat corrige la fiche, UC-053) : la fiche est validée puis gardée, avec les sites qu'elle demande
+    /// (UC-108 R5). Cherchés ici une fois pour toutes : une lecture, parfois publique, ne refait jamais cette recherche.
+    /// </summary>
     public void Fill(JobOfferSheet sheet)
     {
-        Sheet = JobOfferSheetRules.Validate(sheet);
+        var valid = JobOfferSheetRules.Validate(sheet);
+        Sheet = valid with { AskedSites = CvLinkSites.Only(valid.AskedSites.Concat(CvLinkSites.AskedBy(JobOfferSheetRules.TextOf(valid)))) };
         IsSheetChanged = true;
     }
 
-    /// <summary>UC-053 : seule une offre déjà lue se corrige. Le contact lu dans l'annonce (UC-090) n'est pas dans la correction : il reste.</summary>
+    /// <summary>UC-053 : seule une offre déjà lue se corrige. Le contact (UC-090) et les sites demandés (UC-108), lus dans l'annonce, ne sont pas dans la correction : ils restent.</summary>
     public void Correct(JobOfferSheet sheet)
     {
         if (Sheet is null)
@@ -74,7 +79,7 @@ public sealed class JobOffer : AggregateRoot
             throw new Errors.JobOfferNotReady();
         }
 
-        Fill(sheet with { Contact = Sheet.Contact });
+        Fill(sheet with { Contact = Sheet.Contact, AskedSites = Sheet.AskedSites });
     }
 }
 

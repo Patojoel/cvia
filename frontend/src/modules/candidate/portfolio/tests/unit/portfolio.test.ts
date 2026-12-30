@@ -7,6 +7,16 @@ import { createTestStore } from "@/shared/test-utils/createTestStore";
 import { FakeCreditsReadGateway } from "../../../credits/tests/unit/FakeCreditsReadGateway";
 import { creditsApi } from "../../../credits/infra/api/creditsApi";
 import { portfolioApi } from "../../infra/api/portfolioApi";
+import {
+  PortfolioFactory,
+  type MyPortfolioApiDto,
+} from "../../infra/repo/factory/PortfolioFactory";
+import { publishSiteAsync } from "../../usecases/publish-site/PublishSiteAsync";
+import { unpublishSiteAsync } from "../../usecases/unpublish-site/UnpublishSiteAsync";
+import { createGlobalCvAsync } from "../../../cvs/usecases/create-global-cv/CreateGlobalCvAsync";
+import { deleteGlobalCvAsync } from "../../../cvs/usecases/delete-global-cv/DeleteGlobalCvAsync";
+import { editGlobalCvAsync } from "../../../cvs/usecases/edit-global-cv/EditGlobalCvAsync";
+import { emptyCvDocument } from "../../../cvs/models/CvDocument";
 import { addPortfolioImageAsync } from "../../usecases/add-portfolio-image/AddPortfolioImageAsync";
 import { deletePortfolioImageAsync } from "../../usecases/delete-portfolio-image/DeletePortfolioImageAsync";
 import { deletePortfolioProjectAsync } from "../../usecases/delete-portfolio-project/DeletePortfolioProjectAsync";
@@ -16,6 +26,7 @@ import { savePortfolioProjectAsync } from "../../usecases/save-portfolio-project
 import {
   FakePortfolioReadGateway,
   FakePortfolioWriteGateway,
+  aPortfolio,
 } from "./FakePortfolioGateways";
 
 const setup = () => {
@@ -43,16 +54,52 @@ describe("portfolio", () => {
     expect(
       portfolioApi.endpoints.getMyPortfolio.select()(store.getState()).data
         ?.template,
-    ).toBe("general");
+    ).toBe("mosaique");
   });
 
   it.each([
     [
-      "le modèle",
+      "l'apparence",
       (dispatch: AppDispatch) =>
         dispatch(
-          savePortfolioAsync({ template: "designer", intro: "" }),
+          savePortfolioAsync(
+            PortfolioFactory.toSaveCommand(aPortfolio(), "style"),
+          ),
         ).unwrap(),
+    ],
+    [
+      "la mise en ligne",
+      (dispatch: AppDispatch) =>
+        dispatch(
+          publishSiteAsync({
+            address: "awa",
+            showsPhone: false,
+            isListed: false,
+            intent: "publish",
+          }),
+        ).unwrap(),
+    ],
+    [
+      "le retrait du site",
+      (dispatch: AppDispatch) => dispatch(unpublishSiteAsync()).unwrap(),
+    ],
+    [
+      "la création du CV global",
+      (dispatch: AppDispatch) =>
+        dispatch(
+          createGlobalCvAsync({ id: "c1", document: emptyCvDocument() }),
+        ).unwrap(),
+    ],
+    [
+      "un CV global modifié",
+      (dispatch: AppDispatch) =>
+        dispatch(
+          editGlobalCvAsync({ version: 1, document: emptyCvDocument() }),
+        ).unwrap(),
+    ],
+    [
+      "la suppression du CV global",
+      (dispatch: AppDispatch) => dispatch(deleteGlobalCvAsync()).unwrap(),
     ],
     [
       "un projet",
@@ -63,6 +110,8 @@ describe("portfolio", () => {
             title: "A",
             role: "",
             description: "",
+            year: "",
+            place: "",
             links: [],
           }),
         ).unwrap(),
@@ -115,6 +164,8 @@ describe("portfolio", () => {
         title: "A",
         role: "",
         description: "",
+        year: "",
+        place: "",
         links: [],
       }),
     );
@@ -122,6 +173,30 @@ describe("portfolio", () => {
 
     expect(result.payload).toMatchObject({ code: "PORTFOLIO_LINK_INVALID" });
     expect(read.portfolioCalls).toBe(1);
+  });
+
+  it("une adresse prise à la mise en ligne est revérifiée", async () => {
+    const { read, write, dispatch, store } = setup();
+    await store.dispatch(
+      portfolioApi.endpoints.checkPortfolioAddress.initiate("awa"),
+    );
+    write.failure = new HttpException({
+      status: 409,
+      message: "",
+      code: "PORTFOLIO_ADDRESS_TAKEN",
+    });
+
+    await dispatch(
+      publishSiteAsync({
+        address: "awa",
+        showsPhone: false,
+        isListed: false,
+        intent: "publish",
+      }),
+    );
+    await settle();
+
+    expect(read.addresses).toEqual(["awa", "awa"]);
   });
 
   it("la demande de description relit le solde", async () => {
@@ -162,5 +237,69 @@ describe("portfolio", () => {
     await settle();
 
     expect(credits.calls).toBe(before + 1);
+  });
+});
+
+describe("portfolio : conversions", () => {
+  const dto: MyPortfolioApiDto = {
+    template: "inconnu",
+    palette: "nuit",
+    hiddenSections: ["path", "autre"],
+    headline: "Robes",
+    intro: "",
+    projects: [
+      {
+        id: "p1",
+        title: "Robe",
+        role: "",
+        year: "2026",
+        place: "Kribi",
+        description: "",
+        links: [],
+        images: [{ id: "i1", width: 534, height: 800 }],
+      },
+    ],
+    site: {
+      address: "awa",
+      isOnline: true,
+      showsPhone: false,
+      isListed: true,
+    },
+    suggestedAddress: "awa",
+    isSaved: true,
+  };
+
+  it("lit avec des replis et garde la taille des images", () => {
+    const portfolio = PortfolioFactory.fromApi(dto);
+    expect(portfolio).toMatchObject({
+      template: "mosaique",
+      palette: "nuit",
+      hiddenSections: ["path"],
+      site: { address: "awa", isOnline: true },
+    });
+    expect(portfolio.projects[0]!.images[0]).toMatchObject({
+      id: "i1",
+      width: 534,
+      height: 800,
+    });
+    expect(portfolio.projects[0]!.images[0]!.url).toMatch(
+      /\/me\/portfolio\/images\/i1$/,
+    );
+  });
+
+  it("enregistre toute l'allure et les textes, sans envoyer l'intention", () => {
+    const command = PortfolioFactory.toSaveCommand(
+      aPortfolio({ intro: "Moi" }),
+      "texts",
+      { headline: "  Robes " },
+    );
+    expect(command.intent).toBe("texts");
+    expect(PortfolioFactory.toSaveApi(command)).toEqual({
+      template: "mosaique",
+      palette: "lagune",
+      hiddenSections: [],
+      headline: "Robes",
+      intro: "Moi",
+    });
   });
 });

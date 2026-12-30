@@ -8,13 +8,13 @@ import {
 } from "lucide-react";
 import { useId, useRef } from "react";
 
+import { ActionError } from "@/components/feedback/ActionError";
 import { AppShellHero } from "@/components/app-shell";
 import {
   OfferCaptureIllustration,
   OfferLinkIllustration,
   OfferTextIllustration,
 } from "@/components/illustrations";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
   Field,
@@ -193,11 +193,7 @@ export function NewOfferPageView() {
                 </>
               )}
 
-              {page.errorMessage && (
-                <Alert variant="destructive">
-                  <AlertDescription>{page.errorMessage}</AlertDescription>
-                </Alert>
-              )}
+              <ActionError message={page.errorMessage} onRetry={page.retry} />
 
               <Button
                 pendingLabel={

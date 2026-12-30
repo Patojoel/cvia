@@ -1,3 +1,5 @@
+import type { Country } from "./Country";
+import { pickOtpChannel, type OtpChannel } from "./OtpChannel";
 import type { UiLanguage } from "./UiLanguage";
 
 /** Compte connecté (`GET /me`). */
@@ -32,15 +34,25 @@ export const mayChangeEmail = (me: SessionUser | undefined): boolean =>
 
 /**
  * UC-010 R1, R2 : comment le compte confirme sa suppression. Avec un numéro,
- * par un code SMS ; sans numéro, en repassant par Google.
+ * par un code ; sans numéro, en repassant par Google.
  */
 export const deletionConfirmation = (
   me: SessionUser | undefined,
-): "sms" | "google" | null => {
+): "code" | "google" | null => {
   if (!me) return null;
-  if (me.phoneNumber) return "sms";
+  if (me.phoneNumber) return "code";
   return me.hasGoogleSignIn ? "google" : null;
 };
+
+/** UC-111 : le canal du code de suppression, celui du pays du compte. */
+export const deletionCodeChannel = (
+  me: SessionUser | undefined,
+  countries: readonly Country[] | undefined,
+): OtpChannel =>
+  pickOtpChannel(
+    countries?.find((c) => c.code === me?.countryCode)?.otpChannels ?? [],
+    "whatsapp",
+  );
 
 /** UC-013 : un compte sans compte Google lié peut en lier un. */
 export const mayLinkGoogle = (me: SessionUser | undefined): boolean =>

@@ -2,23 +2,19 @@ import { MailIcon, PhoneIcon } from "lucide-react";
 
 import { buttonVariants } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
+import type { CvIdentity } from "@/modules/candidate/cvs/models/CvDocument";
 import { cn } from "@/shared/lib/utils";
-
-import type { PublicPortfolioPage } from "../../../../models/PublicPage";
 
 /** Le nom, le métier, la ville et le contact, en haut d'une page publique. */
 export function PublicIdentity({
   identity,
   photoUrl,
-  intro,
-  centered = false,
-  largeIntro = false,
 }: {
-  identity: PublicPortfolioPage["identity"];
+  identity: Pick<
+    CvIdentity,
+    "fullName" | "headline" | "city" | "email" | "phone"
+  >;
   photoUrl: string | null;
-  intro?: string;
-  centered?: boolean;
-  largeIntro?: boolean;
 }) {
   const { formatMessage } = useI18n();
   const contact = cn(
@@ -26,12 +22,7 @@ export function PublicIdentity({
     "h-auto min-h-11 max-w-full break-all whitespace-normal",
   );
   return (
-    <header
-      className={cn(
-        "surface flex flex-col gap-2 p-3",
-        centered && "items-center text-center",
-      )}
-    >
+    <header className="surface flex flex-col gap-2 p-3">
       {photoUrl && (
         <img
           src={photoUrl}
@@ -49,17 +40,7 @@ export function PublicIdentity({
       {identity.city && (
         <p className="text-sm text-muted-foreground">{identity.city}</p>
       )}
-      {intro && (
-        <p
-          className={cn(
-            "whitespace-pre-line",
-            largeIntro && "text-lg leading-relaxed",
-          )}
-        >
-          {intro}
-        </p>
-      )}
-      <div className={cn("flex flex-wrap gap-2", centered && "justify-center")}>
+      <div className="flex flex-wrap gap-2">
         {identity.email && (
           <a href={`mailto:${identity.email}`} className={contact}>
             <MailIcon aria-hidden="true" />

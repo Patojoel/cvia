@@ -54,7 +54,21 @@ public static partial class CvDocumentRules
         });
         Entries(document.Interests, interest => Short(interest), MaxTags);
         Entries(document.Referees, referee => Short(referee.Name, referee.Role, referee.Organization, referee.Contact), MaxReferees);
+        Links(document.Links);
         return TailoredCvRules.FactsOf(document).Length > MaxText ? throw new CvDocumentInvalid() : document;
+    }
+
+    /// <summary>UC-108 R1 : des adresses sûres, chacune une fois.</summary>
+    private static void Links(IReadOnlyList<CvLink> links)
+    {
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        Entries(links, link =>
+        {
+            if (!CvLinks.TryRead(link.Url, out var address) || !seen.Add(CvLinks.Key(address)))
+            {
+                throw new CvDocumentInvalid();
+            }
+        }, CvLinks.Max);
     }
 
     private static void Entries<T>(IReadOnlyList<T>? entries, Action<T> check, int max = MaxEntries)

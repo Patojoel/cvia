@@ -1,7 +1,8 @@
-import { CheckIcon, WalletIcon } from "lucide-react";
+import { CheckIcon } from "lucide-react";
 import { useRef } from "react";
 import { Link } from "react-router-dom";
 
+import { ActionError } from "@/components/feedback/ActionError";
 import {
   ImportFileIllustration,
   PaperCvPhotoIllustration,
@@ -9,13 +10,16 @@ import {
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
+import { GiftCard } from "@/modules/candidate/credits/infra/ui/components/GiftCard";
+import { TopUpAction } from "@/modules/candidate/credits/infra/ui/top-up/TopUpAction";
+import { WaitingCreditsCard } from "@/modules/candidate/credits/infra/ui/waiting-credits/WaitingCreditsView";
 
 import { candidatePaths } from "../../../../routes/candidateRoutes";
 import { IMPORT_STAGES } from "../../../models/firstCvFlow";
 import { FirstCvScreen } from "../first-cv/components/FirstCvScreen";
 import { OptionCard } from "../first-cv/components/OptionCard";
 import { StepActions } from "../first-cv/components/StepActions";
-import { useImportPage } from "./useImportPage";
+import { useImportPage, type ImportPageBehavior } from "./useImportPage";
 
 /** UC-034 : montrer son ancien CV, en photo ou en fichier ; 3 crédits rendus si la lecture échoue. */
 export function ImportPageView() {
@@ -23,7 +27,6 @@ export function ImportPageView() {
   const page = useImportPage();
   const camera = useRef<HTMLInputElement>(null);
   const files = useRef<HTMLInputElement>(null);
-  const cost = formatMessage({ id: "cvs.cost", values: { count: page.cost } });
   // La photo d'abord : beaucoup de CV n'existent que sur papier.
   const sources = [
     {
@@ -52,7 +55,8 @@ export function ImportPageView() {
       rail={{ stages: IMPORT_STAGES, current: 0 }}
       actions={
         <StepActions
-          label={formatMessage({ id: "cvs.import.start", values: { cost } })}
+          label={formatMessage({ id: "cvs.import.start" })}
+          cost={page.cost}
           missing={
             page.file ? null : formatMessage({ id: "cvs.import.missing" })
           }
@@ -121,44 +125,72 @@ export function ImportPageView() {
         </div>
       )}
 
-      <p className="px-1 text-sm text-muted-foreground">
-        {cost}. {formatMessage({ id: "cvs.import.refund" })}
-        {page.balance !== undefined && (
-          <>
-            {" "}
-            {formatMessage({
-              id: "cvs.balance",
-              values: { count: page.balance },
-            })}
-            .
-          </>
-        )}
-      </p>
-      {!page.canAfford && page.balance !== undefined && (
-        <Alert>
-          <AlertDescription className="flex flex-col gap-3">
-            {formatMessage({ id: "cvs.import.notEnough" })}
-            <Link
-              to={candidatePaths.credits}
-              className={buttonVariants({ variant: "outline" })}
-            >
-              <WalletIcon aria-hidden="true" />
-              {formatMessage({ id: "cvs.topUp" })}
-            </Link>
-            <Link
-              to={candidatePaths.cvGuided}
-              className={buttonVariants({ variant: "secondary" })}
-            >
-              {formatMessage({ id: "cvs.tailor.guidedCta" })}
-            </Link>
-          </AlertDescription>
-        </Alert>
+      {page.isGift ? (
+        <GiftCard
+          title={formatMessage({ id: "cvs.import.gift.title" })}
+          body={formatMessage({
+            id: "cvs.import.gift.body",
+            values: { cost: page.cost, left: page.offeredAfter ?? 0 },
+          })}
+        />
+      ) : (
+        <p className="px-1 text-sm text-muted-foreground">
+          {page.price}. {formatMessage({ id: "cvs.import.refund" })}
+          {page.balance !== undefined && (
+            <>
+              {" "}
+              {formatMessage({
+                id: "cvs.balance",
+                values: { count: page.balance },
+              })}
+              .
+            </>
+          )}
+        </p>
       )}
-      {page.errorMessage && (
-        <Alert variant="destructive">
-          <AlertDescription>{page.errorMessage}</AlertDescription>
-        </Alert>
-      )}
+      <Shortage page={page} />
+      <ActionError message={page.errorMessage} onRetry={page.retryAction} />
     </FirstCvScreen>
+  );
+}
+
+/** Le solde ne paie pas la lecture : recevoir ses crédits offerts, recharger, ou créer son CV gratuitement. */
+function Shortage({ page }: { page: ImportPageBehavior }) {
+  const { formatMessage } = useI18n();
+  if (page.canAfford || page.balance === undefined) return null;
+
+  const guided = (
+    <Link
+      to={candidatePaths.cvGuided}
+      className={buttonVariants({ variant: "secondary" })}
+    >
+      {formatMessage({ id: "cvs.tailor.guidedCta" })}
+    </Link>
+  );
+  if (page.isWaitingForNumber)
+    return (
+      <>
+        <WaitingCreditsCard
+          waiting={page.waiting}
+          note={formatMessage({ id: "firstCv.freeNote" })}
+        />
+        {guided}
+      </>
+    );
+
+  return (
+    <>
+      <WaitingCreditsCard waiting={page.waiting} />
+      <Alert>
+        <AlertDescription className="flex flex-col gap-3">
+          {formatMessage({
+            id: "cvs.import.notEnough",
+            values: { cost: page.cost, balance: page.balance },
+          })}
+          <TopUpAction variant="outline" size="default" />
+          {guided}
+        </AlertDescription>
+      </Alert>
+    </>
   );
 }

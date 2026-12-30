@@ -35,7 +35,7 @@ public static class JobSearchesEndpoints
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status404NotFound);
 
-        // 2 crédits réservés, débités si des offres sont trouvées, rendus sinon (R3). La même recherche de moins de 24 h répond 200, sans crédit (R10).
+        // Le prix demandé est réservé ; seules les offres trouvées sont payées, le reste est rendu (UC-112 R2). La même recherche de moins de 24 h répond 200, sans crédit (R10).
         searches.MapPost("", async Task<Results<Accepted<RequestJobSearchResponse>, Ok<RequestJobSearchResponse>, ProblemHttpResult>> (
                 RequestJobSearchRequest body,
                 [FromHeader(Name = IdempotencyKeys.HeaderName)] string? idempotencyKey,
@@ -55,7 +55,7 @@ public static class JobSearchesEndpoints
                 })
             .RequireRateLimiting(RateLimitPolicies.JobSearchesPerUser)
             .WithName("RequestJobSearch")
-            .WithSummary("Chercher des offres proches de son CV (2 crédits, Idempotency-Key)")
+            .WithSummary("Chercher 10 ou 20 offres proches de son CV, dans un pays ou à distance (5 ou 10 crédits, Idempotency-Key)")
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status409Conflict)
@@ -66,7 +66,7 @@ public static class JobSearchesEndpoints
         searches.MapGet("", (ICurrentUser user, IQueryDispatcher queries, CancellationToken ct) =>
                 queries.Send(new ListMyJobSearchesQuery(user.UserId), ct))
             .WithName("ListMyJobSearches")
-            .WithSummary("Lister ses recherches d'offres des 30 derniers jours")
+            .WithSummary("Lister ses recherches d'offres des 2 derniers mois")
             .Produces<IReadOnlyList<JobSearchSummary>>();
 
         searches.MapGet("/{searchId:guid}", (Guid searchId, ICurrentUser user, IQueryDispatcher queries, CancellationToken ct) =>

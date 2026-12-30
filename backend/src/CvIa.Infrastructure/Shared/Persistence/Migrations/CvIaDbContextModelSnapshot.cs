@@ -125,8 +125,8 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         new
                         {
                             Prompt = "cv-assistant",
-                            ActivatedAt = new DateTimeOffset(new DateTime(2026, 12, 25, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
-                            ActiveVersion = "cv-assistant/v8",
+                            ActivatedAt = new DateTimeOffset(new DateTime(2026, 12, 28, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            ActiveVersion = "cv-assistant/v9",
                             Version = 0
                         },
                         new
@@ -430,6 +430,34 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                             Currency = "XAF",
                             Version = 0,
                             WelcomeBonusCredits = 5
+                        },
+                        new
+                        {
+                            CountryCode = "CI",
+                            Currency = "XOF",
+                            Version = 0,
+                            WelcomeBonusCredits = 5
+                        },
+                        new
+                        {
+                            CountryCode = "SN",
+                            Currency = "XOF",
+                            Version = 0,
+                            WelcomeBonusCredits = 5
+                        },
+                        new
+                        {
+                            CountryCode = "BJ",
+                            Currency = "XOF",
+                            Version = 0,
+                            WelcomeBonusCredits = 5
+                        },
+                        new
+                        {
+                            CountryCode = "BF",
+                            Currency = "XOF",
+                            Version = 0,
+                            WelcomeBonusCredits = 5
                         });
                 });
 
@@ -654,6 +682,114 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                             IsOnSale = true,
                             Position = (short)3,
                             PriceMinor = 5000L
+                        },
+                        new
+                        {
+                            Id = new Guid("0193f2c0-0000-7000-8000-000000000101"),
+                            CountryCode = "CI",
+                            Credits = 10,
+                            IsOnSale = true,
+                            Position = (short)1,
+                            PriceMinor = 1000L
+                        },
+                        new
+                        {
+                            Id = new Guid("0193f2c0-0000-7000-8000-000000000102"),
+                            CountryCode = "CI",
+                            Credits = 30,
+                            IsOnSale = true,
+                            Position = (short)2,
+                            PriceMinor = 2500L
+                        },
+                        new
+                        {
+                            Id = new Guid("0193f2c0-0000-7000-8000-000000000103"),
+                            CountryCode = "CI",
+                            Credits = 70,
+                            IsOnSale = true,
+                            Position = (short)3,
+                            PriceMinor = 5000L
+                        },
+                        new
+                        {
+                            Id = new Guid("0193f2c0-0000-7000-8000-000000000201"),
+                            CountryCode = "SN",
+                            Credits = 10,
+                            IsOnSale = true,
+                            Position = (short)1,
+                            PriceMinor = 1000L
+                        },
+                        new
+                        {
+                            Id = new Guid("0193f2c0-0000-7000-8000-000000000202"),
+                            CountryCode = "SN",
+                            Credits = 30,
+                            IsOnSale = true,
+                            Position = (short)2,
+                            PriceMinor = 2500L
+                        },
+                        new
+                        {
+                            Id = new Guid("0193f2c0-0000-7000-8000-000000000203"),
+                            CountryCode = "SN",
+                            Credits = 70,
+                            IsOnSale = true,
+                            Position = (short)3,
+                            PriceMinor = 5000L
+                        },
+                        new
+                        {
+                            Id = new Guid("0193f2c0-0000-7000-8000-000000000301"),
+                            CountryCode = "BJ",
+                            Credits = 10,
+                            IsOnSale = true,
+                            Position = (short)1,
+                            PriceMinor = 1000L
+                        },
+                        new
+                        {
+                            Id = new Guid("0193f2c0-0000-7000-8000-000000000302"),
+                            CountryCode = "BJ",
+                            Credits = 30,
+                            IsOnSale = true,
+                            Position = (short)2,
+                            PriceMinor = 2500L
+                        },
+                        new
+                        {
+                            Id = new Guid("0193f2c0-0000-7000-8000-000000000303"),
+                            CountryCode = "BJ",
+                            Credits = 70,
+                            IsOnSale = true,
+                            Position = (short)3,
+                            PriceMinor = 5000L
+                        },
+                        new
+                        {
+                            Id = new Guid("0193f2c0-0000-7000-8000-000000000401"),
+                            CountryCode = "BF",
+                            Credits = 10,
+                            IsOnSale = true,
+                            Position = (short)1,
+                            PriceMinor = 1000L
+                        },
+                        new
+                        {
+                            Id = new Guid("0193f2c0-0000-7000-8000-000000000402"),
+                            CountryCode = "BF",
+                            Credits = 30,
+                            IsOnSale = true,
+                            Position = (short)2,
+                            PriceMinor = 2500L
+                        },
+                        new
+                        {
+                            Id = new Guid("0193f2c0-0000-7000-8000-000000000403"),
+                            CountryCode = "BF",
+                            Credits = 70,
+                            IsOnSale = true,
+                            Position = (short)3,
+                            PriceMinor = 5000L
                         });
                 });
 
@@ -726,6 +862,37 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CvIa.Infrastructure.Billing.Persistence.PayerRequestRecord", b =>
+                {
+                    b.Property<Guid>("PaymentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("payment_id");
+
+                    b.Property<byte[]>("PayerFingerprint")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("payer_fingerprint");
+
+                    b.Property<DateTimeOffset>("RequestedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("requested_at");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("PaymentId")
+                        .HasName("pk_payer_requests");
+
+                    b.HasIndex("PayerFingerprint", "RequestedAt")
+                        .HasDatabaseName("ix_payer_requests_payer");
+
+                    b.ToTable("payer_requests", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_payer_requests_fingerprint", "octet_length(payer_fingerprint) = 32");
+                        });
+                });
+
             modelBuilder.Entity("CvIa.Infrastructure.Billing.Persistence.PaymentCollectionRecord", b =>
                 {
                     b.Property<Guid>("StateId")
@@ -762,7 +929,7 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         {
                             t.HasCheckConstraint("ck_payment_collections_idempotency_key", "idempotency_key ~ '^[A-Za-z0-9_-]{1,64}$'");
 
-                            t.HasCheckConstraint("ck_payment_collections_method", "method IN ('mtn_momo', 'orange_money')");
+                            t.HasCheckConstraint("ck_payment_collections_method", "method IN ('mtn_momo', 'orange_money', 'moov_money', 'wave', 'free_money')");
                         });
                 });
 
@@ -875,7 +1042,7 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
 
                     b.ToTable("payment_methods", null, t =>
                         {
-                            t.HasCheckConstraint("ck_payment_methods_method", "method IN ('mtn_momo', 'orange_money')");
+                            t.HasCheckConstraint("ck_payment_methods_method", "method IN ('mtn_momo', 'orange_money', 'moov_money', 'wave', 'free_money')");
                         });
 
                     b.HasData(
@@ -885,7 +1052,7 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                             Method = "mtn_momo",
                             IsOpen = true,
                             Position = (short)1,
-                            Provider = "simulator"
+                            Provider = "notchpay"
                         },
                         new
                         {
@@ -893,7 +1060,87 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                             Method = "orange_money",
                             IsOpen = true,
                             Position = (short)2,
-                            Provider = "simulator"
+                            Provider = "notchpay"
+                        },
+                        new
+                        {
+                            CountryCode = "CI",
+                            Method = "orange_money",
+                            IsOpen = false,
+                            Position = (short)1,
+                            Provider = "notchpay"
+                        },
+                        new
+                        {
+                            CountryCode = "CI",
+                            Method = "mtn_momo",
+                            IsOpen = false,
+                            Position = (short)2,
+                            Provider = "notchpay"
+                        },
+                        new
+                        {
+                            CountryCode = "CI",
+                            Method = "wave",
+                            IsOpen = false,
+                            Position = (short)3,
+                            Provider = "notchpay"
+                        },
+                        new
+                        {
+                            CountryCode = "CI",
+                            Method = "moov_money",
+                            IsOpen = false,
+                            Position = (short)4,
+                            Provider = "notchpay"
+                        },
+                        new
+                        {
+                            CountryCode = "SN",
+                            Method = "orange_money",
+                            IsOpen = false,
+                            Position = (short)1,
+                            Provider = "notchpay"
+                        },
+                        new
+                        {
+                            CountryCode = "SN",
+                            Method = "free_money",
+                            IsOpen = false,
+                            Position = (short)2,
+                            Provider = "notchpay"
+                        },
+                        new
+                        {
+                            CountryCode = "BJ",
+                            Method = "mtn_momo",
+                            IsOpen = false,
+                            Position = (short)1,
+                            Provider = "notchpay"
+                        },
+                        new
+                        {
+                            CountryCode = "BJ",
+                            Method = "moov_money",
+                            IsOpen = false,
+                            Position = (short)2,
+                            Provider = "notchpay"
+                        },
+                        new
+                        {
+                            CountryCode = "BF",
+                            Method = "orange_money",
+                            IsOpen = false,
+                            Position = (short)1,
+                            Provider = "notchpay"
+                        },
+                        new
+                        {
+                            CountryCode = "BF",
+                            Method = "moov_money",
+                            IsOpen = false,
+                            Position = (short)2,
+                            Provider = "notchpay"
                         });
                 });
 
@@ -1026,6 +1273,13 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                             Currency = "XAF",
                             MinorPerUsd = 600L,
                             SetAt = new DateTimeOffset(new DateTime(2026, 12, 25, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            Version = 0
+                        },
+                        new
+                        {
+                            Currency = "XOF",
+                            MinorPerUsd = 600L,
+                            SetAt = new DateTimeOffset(new DateTime(2026, 12, 28, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             Version = 0
                         });
                 });
@@ -2705,6 +2959,16 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         {
                             CountryCode = "GH",
                             DefaultFormat = "africa_en"
+                        },
+                        new
+                        {
+                            CountryCode = "BJ",
+                            DefaultFormat = "africa_fr"
+                        },
+                        new
+                        {
+                            CountryCode = "BF",
+                            DefaultFormat = "africa_fr"
                         });
                 });
 
@@ -2854,6 +3118,54 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                             CountryCode = "GH",
                             Template = "elegant",
                             Position = (short)4
+                        },
+                        new
+                        {
+                            CountryCode = "BJ",
+                            Template = "classic",
+                            Position = (short)1
+                        },
+                        new
+                        {
+                            CountryCode = "BJ",
+                            Template = "modern",
+                            Position = (short)2
+                        },
+                        new
+                        {
+                            CountryCode = "BJ",
+                            Template = "compact",
+                            Position = (short)3
+                        },
+                        new
+                        {
+                            CountryCode = "BJ",
+                            Template = "elegant",
+                            Position = (short)4
+                        },
+                        new
+                        {
+                            CountryCode = "BF",
+                            Template = "classic",
+                            Position = (short)1
+                        },
+                        new
+                        {
+                            CountryCode = "BF",
+                            Template = "modern",
+                            Position = (short)2
+                        },
+                        new
+                        {
+                            CountryCode = "BF",
+                            Template = "compact",
+                            Position = (short)3
+                        },
+                        new
+                        {
+                            CountryCode = "BF",
+                            Template = "elegant",
+                            Position = (short)4
                         });
                 });
 
@@ -2909,7 +3221,7 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                             DialCode = "237",
                             IsActive = true,
                             NationalNumberLength = (short)9,
-                            OtpChannels = new[] { "sms" },
+                            OtpChannels = new[] { "whatsapp" },
                             Version = 0
                         },
                         new
@@ -2950,6 +3262,26 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                             IsActive = false,
                             NationalNumberLength = (short)9,
                             OtpChannels = new[] { "sms" },
+                            Version = 0
+                        },
+                        new
+                        {
+                            Code = "BJ",
+                            DefaultLanguage = "fr",
+                            DialCode = "229",
+                            IsActive = false,
+                            NationalNumberLength = (short)10,
+                            OtpChannels = new[] { "whatsapp" },
+                            Version = 0
+                        },
+                        new
+                        {
+                            Code = "BF",
+                            DefaultLanguage = "fr",
+                            DialCode = "226",
+                            IsActive = false,
+                            NationalNumberLength = (short)8,
+                            OtpChannels = new[] { "whatsapp" },
                             Version = 0
                         });
                 });
@@ -3080,6 +3412,9 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_one_time_codes");
+
+                    b.HasIndex("SentAt")
+                        .HasDatabaseName("ix_one_time_codes_sent");
 
                     b.HasIndex("DeviceId", "SentAt")
                         .HasDatabaseName("ix_one_time_codes_device_sent");
@@ -3630,6 +3965,26 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CvIa.Infrastructure.JobApplications.Persistence.HiddenOfferRecord", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<Guid>("OfferId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("offer_id");
+
+                    b.Property<DateTimeOffset>("HiddenAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("hidden_at");
+
+                    b.HasKey("UserId", "OfferId")
+                        .HasName("pk_hidden_offers");
+
+                    b.ToTable("hidden_offers", (string)null);
+                });
+
             modelBuilder.Entity("CvIa.Infrastructure.JobApplications.Persistence.JobApplicationMessageRecord", b =>
                 {
                     b.Property<Guid>("SendId")
@@ -4162,6 +4517,10 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         .HasColumnType("bytea")
                         .HasColumnName("content");
 
+                    b.Property<int>("Height")
+                        .HasColumnType("integer")
+                        .HasColumnName("height");
+
                     b.Property<int>("Position")
                         .HasColumnType("integer")
                         .HasColumnName("position");
@@ -4174,6 +4533,10 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("user_id");
 
+                    b.Property<int>("Width")
+                        .HasColumnType("integer")
+                        .HasColumnName("width");
+
                     b.HasKey("Id")
                         .HasName("pk_portfolio_images");
 
@@ -4185,8 +4548,41 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
 
                     b.ToTable("portfolio_images", null, t =>
                         {
+                            t.HasCheckConstraint("ck_portfolio_images_dimensions", "width > 0 AND height > 0");
+
                             t.HasCheckConstraint("ck_portfolio_images_size", "octet_length(content) <= 2097152");
                         });
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Portfolios.Persistence.PortfolioProjectFactsRecord", b =>
+                {
+                    b.Property<Guid>("ProjectId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("project_id");
+
+                    b.Property<string>("Place")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("text")
+                        .HasColumnName("place");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<string>("Year")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("text")
+                        .HasColumnName("year");
+
+                    b.HasKey("ProjectId")
+                        .HasName("pk_portfolio_project_facts");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_portfolio_project_facts_user");
+
+                    b.ToTable("portfolio_project_facts", (string)null);
                 });
 
             modelBuilder.Entity("CvIa.Infrastructure.Portfolios.Persistence.PortfolioProjectRecord", b =>
@@ -4241,6 +4637,12 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("user_id");
 
+                    b.Property<string>("Headline")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("text")
+                        .HasColumnName("headline");
+
                     b.Property<string>("Intro")
                         .IsRequired()
                         .HasMaxLength(600)
@@ -4267,7 +4669,72 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
 
                     b.ToTable("portfolios", null, t =>
                         {
-                            t.HasCheckConstraint("ck_portfolios_template", "template IN ('developer', 'designer', 'communication', 'architecture', 'photo_video', 'general')");
+                            t.HasCheckConstraint("ck_portfolios_template", "template IN ('kiosque', 'mosaique', 'defile', 'sommaire', 'studio', 'fil')");
+                        });
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Portfolios.Persistence.PortfolioSiteRecord", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("text")
+                        .HasColumnName("address");
+
+                    b.Property<bool>("IsListed")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_listed");
+
+                    b.Property<DateTimeOffset?>("PublishedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("published_at");
+
+                    b.Property<bool>("ShowsPhone")
+                        .HasColumnType("boolean")
+                        .HasColumnName("shows_phone");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("UserId")
+                        .HasName("pk_portfolio_sites");
+
+                    b.HasIndex("Address")
+                        .IsUnique()
+                        .HasDatabaseName("ux_portfolio_sites_address");
+
+                    b.ToTable("portfolio_sites", (string)null);
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Portfolios.Persistence.PortfolioStyleRecord", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.PrimitiveCollection<string[]>("HiddenSections")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("hidden_sections");
+
+                    b.Property<string>("Palette")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("text")
+                        .HasColumnName("palette");
+
+                    b.HasKey("UserId")
+                        .HasName("pk_portfolio_styles");
+
+                    b.ToTable("portfolio_styles", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_portfolio_styles_palette", "palette IN ('soleil', 'lagune', 'hibiscus', 'craie', 'nuit', 'foret')");
                         });
                 });
 
@@ -4512,9 +4979,7 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
 
                     b.ToTable("public_links", null, t =>
                         {
-                            t.HasCheckConstraint("ck_public_links_kind", "kind IN ('cv', 'portfolio')");
-
-                            t.HasCheckConstraint("ck_public_links_page", "kind = 'cv' OR tailored_cv_id IS NULL");
+                            t.HasCheckConstraint("ck_public_links_kind", "kind IN ('cv')");
                         });
                 });
 
@@ -4683,6 +5148,16 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_credit_reservations_users_user_id");
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Billing.Persistence.PayerRequestRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.Billing.Persistence.PaymentRecord", null)
+                        .WithOne()
+                        .HasForeignKey("CvIa.Infrastructure.Billing.Persistence.PayerRequestRecord", "PaymentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_payer_requests_payments_payment_id");
                 });
 
             modelBuilder.Entity("CvIa.Infrastructure.Billing.Persistence.PaymentCollectionRecord", b =>
@@ -5342,6 +5817,16 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         .HasConstraintName("fk_job_alerts_users_user_id");
                 });
 
+            modelBuilder.Entity("CvIa.Infrastructure.JobApplications.Persistence.HiddenOfferRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.Identity.Persistence.UserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_hidden_offers_users_user_id");
+                });
+
             modelBuilder.Entity("CvIa.Infrastructure.JobApplications.Persistence.JobApplicationMessageRecord", b =>
                 {
                     b.HasOne("CvIa.Infrastructure.JobApplications.Persistence.JobApplicationSendRecord", null)
@@ -5553,6 +6038,23 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         .HasConstraintName("fk_portfolio_images_users_user_id");
                 });
 
+            modelBuilder.Entity("CvIa.Infrastructure.Portfolios.Persistence.PortfolioProjectFactsRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.Portfolios.Persistence.PortfolioProjectRecord", null)
+                        .WithOne()
+                        .HasForeignKey("CvIa.Infrastructure.Portfolios.Persistence.PortfolioProjectFactsRecord", "ProjectId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_portfolio_project_facts_portfolio_projects_project_id");
+
+                    b.HasOne("CvIa.Infrastructure.Identity.Persistence.UserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_portfolio_project_facts_users_user_id");
+                });
+
             modelBuilder.Entity("CvIa.Infrastructure.Portfolios.Persistence.PortfolioProjectRecord", b =>
                 {
                     b.HasOne("CvIa.Infrastructure.Portfolios.Persistence.PortfolioRecord", null)
@@ -5571,6 +6073,26 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_portfolios_users_user_id");
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Portfolios.Persistence.PortfolioSiteRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.Identity.Persistence.UserRecord", null)
+                        .WithOne()
+                        .HasForeignKey("CvIa.Infrastructure.Portfolios.Persistence.PortfolioSiteRecord", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_portfolio_sites_users_user_id");
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.Portfolios.Persistence.PortfolioStyleRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.Portfolios.Persistence.PortfolioRecord", null)
+                        .WithOne()
+                        .HasForeignKey("CvIa.Infrastructure.Portfolios.Persistence.PortfolioStyleRecord", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_portfolio_styles_portfolios_user_id");
                 });
 
             modelBuilder.Entity("CvIa.Infrastructure.Portfolios.Persistence.ProjectDescriptionRecord", b =>

@@ -8,16 +8,20 @@ import { requestEmailConfirmationAsync } from "../../usecases/request-email-conf
 import { verifyOtpAsync } from "../../usecases/verify-otp/VerifyOtpAsync";
 
 const ME = [{ type: "Session" as const, id: "ME" }];
+const MY_CREDITS = { type: "Credits" as const, id: "MINE" };
 
 /** Les écritures qui changent le compte connecté le font relire (`GET /me`). */
 export const authCacheInvalidations = [
   invalidateWhen(verifyOtpAsync, ME),
-  invalidateWhen(addPhoneNumberAsync, ME),
+  // UC-021 R12 : les crédits de bienvenue n'attendent plus, ils arrivent.
+  invalidateWhen(addPhoneNumberAsync, [...ME, MY_CREDITS]),
   invalidateWhen(requestEmailConfirmationAsync, ME),
   invalidateWhen(confirmEmailAsync, ME),
-  // UC-007b R5 : packs, prix et moyens de paiement suivent le nouveau pays.
+  // UC-007b R5 : packs, prix, moyens de paiement et crédits de bienvenue
+  // suivent le nouveau pays.
   invalidateWhen(changeCountryAsync, [
     ...ME,
+    MY_CREDITS,
     { type: "CreditPacks" as const, id: "MINE" },
     { type: "PaymentMethods" as const, id: "MINE" },
   ]),

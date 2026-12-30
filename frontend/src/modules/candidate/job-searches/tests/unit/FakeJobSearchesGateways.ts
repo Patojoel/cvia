@@ -1,5 +1,6 @@
 import HttpException from "@/shared/exceptions/HttpException";
 
+import type { CitiesReadGateway } from "../../gateway/read/CitiesReadGateway";
 import type { JobSearchesReadGateway } from "../../gateway/read/JobSearchesReadGateway";
 import type { JobSearchesWriteGateway } from "../../gateway/write/JobSearchesWriteGateway";
 import type {
@@ -21,7 +22,10 @@ const notFound = () =>
 export class FakeJobSearchesReadGateway implements JobSearchesReadGateway {
   options: JobSearchOptions = {
     isOpen: true,
-    credits: 2,
+    prices: [
+      { offers: 10, credits: 5 },
+      { offers: 20, credits: 10 },
+    ],
     hasCv: true,
     countryCode: "CM",
     jobs: ["Aide-comptable"],
@@ -61,12 +65,22 @@ export class FakeJobSearchesWriteGateway implements JobSearchesWriteGateway {
     if (this.refusal) throw this.refusal;
     return this.reusedSearchId
       ? { searchId: this.reusedSearchId, isReused: true, credits: 0 }
-      : { searchId: command.searchId, isReused: false, credits: 2 };
+      : { searchId: command.searchId, isReused: false, credits: 5 };
   }
 
   async openFoundOffer(command: OpenFoundOfferCommand) {
     this.opened.push(command);
     if (this.refusal) throw this.refusal;
     return { offerId: command.resultId };
+  }
+}
+
+export class FakeCitiesReadGateway implements CitiesReadGateway {
+  cities: Record<string, string[]> = { CM: ["Douala", "Yaoundé"] };
+  calls: string[] = [];
+
+  async listCities(countryCode: string): Promise<string[]> {
+    this.calls.push(countryCode);
+    return this.cities[countryCode] ?? [];
   }
 }

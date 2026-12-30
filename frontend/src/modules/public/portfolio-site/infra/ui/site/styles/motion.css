@@ -1,0 +1,102 @@
+/*
+ * Les mouvements communs (`siteMotion.ts` donne `data-live`, `data-seen` et
+ * `--p`). Sans `data-live`, tout est visible et immobile (R5).
+ */
+.psite[data-live] [data-reveal] {
+  opacity: 0;
+  translate: 0 28px;
+  transition:
+    opacity 0.7s calc(var(--i, 0) * 80ms),
+    translate 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i, 0) * 80ms);
+}
+.psite[data-live] [data-reveal][data-seen] {
+  opacity: 1;
+  translate: none;
+}
+/* Un titre animé lettre par lettre ou mot par mot reste en place. */
+.psite[data-live] h1[data-reveal]:has(.ps-letters, .ps-rise) {
+  opacity: 1;
+  translate: none;
+}
+
+.ps-letters {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  padding-bottom: 0.2em;
+  margin-bottom: -0.2em;
+}
+.ps-letters i {
+  display: inline-block;
+}
+.psite[data-live] .ps-letters i {
+  transform: translateY(120%);
+  transition: transform 0.8s cubic-bezier(0.2, 0.9, 0.2, 1)
+    calc(var(--i) * 45ms + 0.1s);
+}
+.psite h1:has(.ps-rise) {
+  text-wrap: balance;
+}
+.ps-rise {
+  display: inline-block;
+  overflow: hidden;
+  max-width: 100%;
+  padding-bottom: 0.18em;
+  margin-bottom: -0.18em;
+  vertical-align: top;
+}
+.ps-rise i {
+  display: block;
+}
+.psite[data-live] .ps-rise i {
+  transform: translateY(120%);
+  transition: transform 0.9s cubic-bezier(0.2, 0.9, 0.2, 1)
+    calc(var(--i) * 55ms + 0.1s);
+}
+.psite[data-live] [data-seen] :is(.ps-letters, .ps-rise) i {
+  transform: none;
+}
+.psite[data-live] .ps-word {
+  opacity: clamp(
+    0.18,
+    calc((var(--p, 0) - 0.16) * 2.4 * var(--n) - var(--i)),
+    1
+  );
+}
+
+@media (hover: hover) {
+  .psite .ps-btn {
+    transition: transform 0.25s;
+  }
+  .psite .ps-btn:hover {
+    transform: translateY(-2px);
+  }
+  .psite :is(article, li, .pp-gallery) .ps-pic img {
+    transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .psite :is(article, li):hover .ps-pic:not(.ps-pic--whole) img {
+    transform: scale(1.045);
+  }
+  .psite :is(article, li):hover .ps-pic--whole img {
+    transform: translateY(-8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .psite *,
+  .psite *::before,
+  .psite *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+@media print {
+  .psite[data-live] [data-reveal],
+  .psite[data-live] .ps-word {
+    opacity: 1;
+    translate: none;
+  }
+  .psite[data-live] :is(.ps-letters, .ps-rise) i {
+    transform: none;
+  }
+}

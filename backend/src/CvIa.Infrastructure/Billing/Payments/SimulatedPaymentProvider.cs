@@ -1,6 +1,4 @@
 using System.Collections.Concurrent;
-using System.Security.Cryptography;
-using System.Text;
 using System.Text.Json;
 
 using CvIa.Application.Billing.Ports;
@@ -27,7 +25,9 @@ internal sealed class SimulatedPaymentProvider(IOptions<PaymentOptions> options,
 
     public string Name => ProviderName;
 
-    public Task<string> RequestCollection(PaymentCollectionRequest request, CancellationToken cancellationToken)
+    public Task<bool> IsActivated(string countryCode, PaymentMethod method, CancellationToken cancellationToken) => Task.FromResult(true);
+
+    public Task<string> Prepare(PaymentCollectionRequest request, CancellationToken cancellationToken)
     {
         var scenario = request.PayerPhoneNumber switch
         {
@@ -37,8 +37,11 @@ internal sealed class SimulatedPaymentProvider(IOptions<PaymentOptions> options,
             _ => Scenario.Confirm,
         };
         _collections[request.PaymentId] = new Collection(scenario, request.AmountMinor, request.Currency, clock.GetUtcNow());
-        return Task.FromResult($"sim-{request.PaymentId:N}");
+        return Task.FromResult(ReferenceOf(request.PaymentId));
     }
+
+    /// <summary>Le simulateur a tout fait à l'ouverture : il n'y a pas de téléphone à joindre.</summary>
+    public Task Charge(PaymentCollectionRequest request, string providerRef, CancellationToken cancellationToken) => Task.CompletedTask;
 
     public Task<PaymentOutcome?> GetOutcome(Guid paymentId, string providerRef, CancellationToken cancellationToken)
     {
@@ -56,12 +59,12 @@ internal sealed class SimulatedPaymentProvider(IOptions<PaymentOptions> options,
         });
     }
 
-    public PaymentNotification ReadNotification(IReadOnlyDictionary<string, string> headers, byte[] body)
+    public Task<PaymentNotification?> ReadNotification(IReadOnlyDictionary<string, string> headers, byte[] body, CancellationToken cancellationToken)
     {
         var secret = options.Value.SimulatorWebhookSecret;
         if (string.IsNullOrEmpty(secret)
             || !headers.TryGetValue(SignatureHeader, out var signature)
-            || !IsSignedBy(secret, body, signature))
+            || !WebhookSignature.Matches(secret, body, signature))
         {
             throw new PaymentWebhookInvalid();
         }
@@ -76,30 +79,16 @@ internal sealed class SimulatedPaymentProvider(IOptions<PaymentOptions> options,
             throw new PaymentWebhookInvalid();
         }
 
-        return notification switch
+        return Task.FromResult<PaymentNotification?>(notification switch
         {
             { PaymentId: var id, Status: "confirmed", AmountMinor: > 0, Currency: { Length: 3 } currency } when id != Guid.Empty =>
-                new PaymentNotification(id, PaymentOutcome.Confirmed(notification.AmountMinor, currency)),
-            { PaymentId: var id, Status: "refused" } when id != Guid.Empty => new PaymentNotification(id, PaymentOutcome.Refused),
+                new PaymentNotification(id, ReferenceOf(id), PaymentOutcome.Confirmed(notification.AmountMinor, currency)),
+            { PaymentId: var id, Status: "refused" } when id != Guid.Empty => new PaymentNotification(id, ReferenceOf(id), PaymentOutcome.Refused),
             _ => throw new PaymentWebhookInvalid(),
-        };
+        });
     }
 
-    private static bool IsSignedBy(string secret, byte[] body, string signature)
-    {
-        var expected = HMACSHA256.HashData(Encoding.UTF8.GetBytes(secret), body);
-        byte[] presented;
-        try
-        {
-            presented = Convert.FromHexString(signature);
-        }
-        catch (FormatException)
-        {
-            return false;
-        }
-
-        return CryptographicOperations.FixedTimeEquals(expected, presented);
-    }
+    private static string ReferenceOf(Guid paymentId) => $"sim-{paymentId:N}";
 
     private enum Scenario
     {

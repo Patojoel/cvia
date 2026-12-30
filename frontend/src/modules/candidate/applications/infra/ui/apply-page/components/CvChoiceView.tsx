@@ -1,11 +1,10 @@
-import { CoinsIcon, FilePenLineIcon, FilePlusIcon } from "lucide-react";
+import { FilePenLineIcon, FilePlusIcon } from "lucide-react";
 import { useId } from "react";
 import { Link } from "react-router-dom";
 
+import { ActionError } from "@/components/feedback/ActionError";
 import { PageLoader } from "@/components/feedback/Loaders";
-import { AppShellActionBar, AppShellHero } from "@/components/app-shell";
 import { TailorCvIllustration } from "@/components/illustrations";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Empty,
@@ -16,11 +15,14 @@ import {
 import { Pill } from "@/components/ui/pill";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
+import { CreditPrice } from "@/modules/candidate/credits/infra/ui/credit-price/CreditPrice";
+import { TopUpAction } from "@/modules/candidate/credits/infra/ui/top-up/TopUpAction";
 
 import {
   scoreTone,
   type TailorLanguage,
 } from "../../../../../cvs/models/TailoredCv";
+import { ApplyScreen, type ApplyHeader } from "./ApplyScreen";
 import { CvPapers } from "./CvPapers";
 import {
   GLOBAL_CHOICE,
@@ -29,13 +31,15 @@ import {
   type CvChoiceBehavior,
 } from "./useCvChoice";
 
-const wideAction = "w-full md:w-auto md:px-8";
+const wideAction = "w-full";
 
 /** Premier temps : les CV en éventail, et celui qui part. */
 export function CvChoiceView({
+  header,
   offerId,
   offerLanguage,
 }: {
+  header: ApplyHeader;
   offerId: string;
   offerLanguage: TailorLanguage;
 }) {
@@ -44,11 +48,26 @@ export function CvChoiceView({
   const titleId = useId();
 
   if (choice.isLoading)
-    return <PageLoader label={formatMessage({ id: "loading.cvs" })} />;
+    return (
+      <ApplyScreen header={header}>
+        <PageLoader label={formatMessage({ id: "loading.cvs" })} />
+      </ApplyScreen>
+    );
 
   if (choice.hasNoCv)
     return (
-      <>
+      <ApplyScreen
+        header={header}
+        actions={
+          <Link
+            to={choice.guidedHref}
+            className={buttonVariants({ size: "lg", className: "w-full" })}
+          >
+            <FilePlusIcon aria-hidden="true" />
+            {formatMessage({ id: "applications.choice.createCv" })}
+          </Link>
+        }
+      >
         <Empty className="surface">
           <EmptyHeader>
             <EmptyMedia>
@@ -59,29 +78,20 @@ export function CvChoiceView({
             </EmptyDescription>
           </EmptyHeader>
         </Empty>
-        <AppShellActionBar>
-          <Link
-            to={choice.guidedHref}
-            className={buttonVariants({ size: "lg", className: wideAction })}
-          >
-            <FilePlusIcon aria-hidden="true" />
-            {formatMessage({ id: "applications.choice.createCv" })}
-          </Link>
-        </AppShellActionBar>
-      </>
+      </ApplyScreen>
     );
 
   return (
-    <>
-      <AppShellHero className="md:rounded-3xl md:bg-header md:p-6 md:text-header-foreground">
+    <ApplyScreen header={header} actions={<ChoiceAction choice={choice} />}>
+      <div className="rounded-3xl bg-header p-3 text-header-foreground md:p-6">
         <h2
           id={titleId}
-          className="text-[1.75rem] leading-tight font-bold text-inherit"
+          className="text-[1.625rem] leading-tight font-bold text-inherit"
         >
           {formatMessage({ id: "applications.choice.title" })}
         </h2>
         <CvPapers papers={choice.papers} />
-      </AppShellHero>
+      </div>
 
       <RadioGroup
         aria-labelledby={titleId}
@@ -115,12 +125,7 @@ export function CvChoiceView({
             title={formatMessage({ id: "applications.choice.adapted" })}
             hint={formatMessage({ id: "applications.choice.adaptedNew" })}
           >
-            <Pill tone="highlight">
-              {formatMessage({
-                id: "cvs.cost",
-                values: { count: choice.newCost },
-              })}
-            </Pill>
+            <CreditPrice cost={choice.newCost} />
           </Option>
         )}
         <Option
@@ -134,16 +139,8 @@ export function CvChoiceView({
         </Option>
       </RadioGroup>
 
-      {choice.errorMessage && (
-        <Alert variant="destructive">
-          <AlertDescription>{choice.errorMessage}</AlertDescription>
-        </Alert>
-      )}
-
-      <AppShellActionBar>
-        <ChoiceAction choice={choice} />
-      </AppShellActionBar>
-    </>
+      <ActionError message={choice.errorMessage} onRetry={choice.retryAction} />
+    </ApplyScreen>
   );
 }
 
@@ -178,14 +175,8 @@ function ChoiceAction({ choice }: { choice: CvChoiceBehavior }) {
   switch (choice.action) {
     case "topUp":
       return (
-        <div className="flex w-full flex-col gap-1 md:items-end">
-          <Link
-            to={choice.creditsHref}
-            className={buttonVariants({ size: "lg", className: wideAction })}
-          >
-            <CoinsIcon aria-hidden="true" />
-            {formatMessage({ id: "applications.choice.topUp" })}
-          </Link>
+        <div className="flex w-full flex-col gap-1">
+          <TopUpAction className={wideAction} />
           <p className="text-center text-xs text-muted-foreground">
             {formatMessage({
               id: "applications.choice.notEnough",
@@ -207,12 +198,7 @@ function ChoiceAction({ choice }: { choice: CvChoiceBehavior }) {
         >
           <FilePenLineIcon aria-hidden="true" />
           {formatMessage({ id: "applications.choice.adapt" })}
-          <Pill tone="highlight">
-            {formatMessage({
-              id: "cvs.cost",
-              values: { count: choice.cost },
-            })}
-          </Pill>
+          <CreditPrice cost={choice.cost} />
         </Button>
       );
     default:

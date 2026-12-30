@@ -16,6 +16,7 @@ import {
 import {
   offeredReminder,
   shouldRecheckSoon,
+  welcomeArrival,
   welcomeBonusToAnnounce,
   type MyCredits,
 } from "../../models/MyCredits";
@@ -33,8 +34,14 @@ const WELCOME: MyCredits = {
       expiresAt: "2027-03-21T10:00:00Z",
     },
   ],
+  pendingWelcomeBonus: 0,
 };
-const EMPTY: MyCredits = { balance: 0, offered: 0, entries: [] };
+const EMPTY: MyCredits = {
+  balance: 0,
+  offered: 0,
+  entries: [],
+  pendingWelcomeBonus: 0,
+};
 
 function setup(gateway: FakeCreditsReadGateway) {
   const { store } = createTestStore({
@@ -69,6 +76,7 @@ describe("Crédits (UC-020, UC-021)", () => {
             expiresAt: null,
           },
         ],
+        pendingWelcomeBonus: 0,
       }),
     ).toEqual({
       balance: 5,
@@ -89,6 +97,7 @@ describe("Crédits (UC-020, UC-021)", () => {
           expiresAt: null,
         },
       ],
+      pendingWelcomeBonus: 0,
     });
   });
 
@@ -135,6 +144,23 @@ const CAMEROON: CreditPacks = {
   ],
 };
 
+describe("Après la vérification du numéro (UC-021 R12)", () => {
+  const NUMBER = "+237612345678";
+
+  it("les crédits sont en route, puis arrivés", () => {
+    expect(welcomeArrival(EMPTY, NUMBER, false)).toBe("arriving");
+    expect(welcomeArrival(WELCOME, NUMBER, false)).toBe("none");
+  });
+
+  it("toujours rien après l'attente : le numéro les a sans doute déjà reçus", () => {
+    expect(welcomeArrival(EMPTY, NUMBER, true)).toBe("missing");
+  });
+
+  it("rien à dire tant que le numéro n'est pas vérifié", () => {
+    expect(welcomeArrival(EMPTY, null, true)).toBe("none");
+  });
+});
+
 describe("Parrainage et corrections dans les mouvements (UC-106)", () => {
   it("reconnaît les natures « referral_bonus » et « adjustment »", () => {
     const entry = {
@@ -165,6 +191,7 @@ describe("Parrainage et corrections dans les mouvements (UC-106)", () => {
           expiresAt: "2027-03-21T10:00:00Z",
         },
       ],
+      pendingWelcomeBonus: 0,
     };
 
     expect(offeredReminder(referral, new Date("2027-01-01T00:00:00Z"))).toEqual(

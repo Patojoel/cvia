@@ -48,8 +48,7 @@ export function useCorrectionPage() {
         ? { kind: sourceKind, items: sheet?.aiJobs ?? [] }
         : null;
 
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
+  const send = async () => {
     const amount = signedAmount(draft);
     if (Object.keys(issues).length > 0 || amount === null || !draft.reason) {
       setShowIssues(true);
@@ -66,13 +65,14 @@ export function useCorrectionPage() {
     if (await write.run(() => dispatch(adjustCreditsAsync(command)).unwrap()))
       void navigate(adminPaths.account(userId), {
         replace: true,
-        state: { corrected: true },
       });
   };
 
   return {
     userId,
     draft,
+    /** Le formulaire encore ouvert, avec la même clé : rien n'est corrigé deux fois. */
+    retryWrite: () => void send(),
     edit: (change: Partial<CorrectionDraft>) => {
       setDraft((current) => editCorrection(current, change));
       write.clearError();
@@ -81,7 +81,10 @@ export function useCorrectionPage() {
     available: sheet ? available : undefined,
     after: balanceAfter(draft, available),
     blocker,
-    submit,
+    submit: (event: FormEvent) => {
+      event.preventDefault();
+      void send();
+    },
     isSubmitting: write.isSubmitting,
     submitError: write.error,
     /** Refus propre à la source choisie, plus précis que le message général. */

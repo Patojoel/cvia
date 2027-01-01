@@ -13,6 +13,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="AngleSharp" />
     <PackageReference Include="DocumentFormat.OpenXml" />
     <PackageReference Include="EFCore.NamingConventions" />
     <PackageReference Include="Google.GenAI" />
@@ -28,6 +29,8 @@
   <ItemGroup>
     <!-- UC-048 : polices du CV (OFL, sous-ensemble latin), embarquées dans le PDF. -->
     <EmbeddedResource Include="Documents/Rendering/Fonts/*.ttf" />
+    <!-- UC-121 R2 : la liste des métiers (version adaptée d'ESCO, voir trades-source.md). -->
+    <EmbeddedResource Include="JobCatalog/Trades/trades.json" />
   </ItemGroup>
 
 </Project>

@@ -50,7 +50,10 @@ internal sealed class SqlMyOffersReader(CvIaDbContext db) : IMyOffersReader
                    coalesce(l.country_code, '') AS country_code,
                    coalesce((l.posting->>'isRemote')::boolean, false) AS is_remote,
                    (l.posting->>'postedOn')::date AS posted_on, (l.sheet->>'deadline')::date AS deadline, l.added_at AS added_at,
-                   coalesce(l.posting->>'url', l.sheet->'contact'->>'url', '') AS url, l.level AS level, coalesce(l.reason, '') AS reason,
+                   -- UC-113 R8 : l'adresse d'une annonce de notre base ne part que si elle est trop courte.
+                   CASE WHEN l.posting->>'sheet' IS NOT NULL AND NOT coalesce((l.posting->>'isShort')::boolean, false) THEN ''
+                        ELSE coalesce(l.posting->>'url', l.sheet->'contact'->>'url', '') END AS url,
+                   l.level AS level, coalesce(l.reason, '') AS reason,
                    cv.id AS tailored_cv_id, a.id AS application_id, step.step AS last_step, step.occurs_at AS occurs_at,
                    coalesce(sent.sends, 0) AS sends, sent.sent_at AS last_sent_at
             FROM listed l

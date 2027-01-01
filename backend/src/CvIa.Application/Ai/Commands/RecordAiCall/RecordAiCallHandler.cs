@@ -14,17 +14,17 @@ public sealed class RecordAiCallHandler(
     {
         var now = clock.GetUtcNow();
         var call = AiCall.Record(
-            ids.NewId(), await Account(command.UserId, cancellationToken), command.JobId, now, command.Call,
+            ids.NewId(), await Account(command.UserId, command.CountryCode, cancellationToken), command.JobId, now, command.Call,
             await prices.At(command.Call.Model, now, cancellationToken));
         await calls.Add(call, cancellationToken);
         return new RecordAiCallResponse(call.Id, IsRecorded: true);
     }
 
-    private async Task<AiCallAccount> Account(Guid? userId, CancellationToken cancellationToken)
+    private async Task<AiCallAccount> Account(Guid? userId, string? countryCode, CancellationToken cancellationToken)
     {
         if (userId is not { } id)
         {
-            return AiCallAccount.Unknown;
+            return AiCallAccount.Unknown with { CountryCode = countryCode };
         }
 
         try

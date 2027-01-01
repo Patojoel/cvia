@@ -55,6 +55,8 @@ public sealed class CvIaApiFactory(
         {
             var worker = services.Single(d => d.ImplementationType?.Name == "AiJobWorker");
             services.Remove(worker);
+            // De même pour la nuit : lancés entre 0 h et 5 h, les tests liraient les sources d'eux-mêmes.
+            services.Remove(services.Single(d => d.ImplementationType?.Name == "NightPass"));
         });
 
         if (configureServices is not null)

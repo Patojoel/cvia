@@ -9,11 +9,13 @@ import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { AlertEntryCard } from "@/modules/candidate/alerts/infra/ui/alert-entry/AlertEntryCard";
 
 import type { SearchPageBehavior } from "../useSearchPage";
+import { ElsewhereBlock } from "./ElsewhereBlock";
+import { RankingBlock } from "./RankingBlock";
 import { ShortOfferSheet } from "./ShortOfferSheet";
 
 type Row = SearchPageBehavior["groups"][number]["offers"][number];
 
-/** Écran 10 : le nombre sur le bleu, puis les offres par proximité. */
+/** Le nombre sur le bleu, puis les offres : par date, et par proximité dès que le tri arrive. */
 export function FoundOffers({ page }: { page: SearchPageBehavior }) {
   const { formatMessage, formatNumber } = useI18n();
 
@@ -53,6 +55,7 @@ export function FoundOffers({ page }: { page: SearchPageBehavior }) {
           {formatMessage({ id: "jobSearches.results.uncompared" })}
         </p>
       )}
+      <RankingBlock ranking={page.ranking} />
       <ActionError message={page.errorMessage} onRetry={page.retryOpening} />
 
       {page.groups.map((group) => (
@@ -89,6 +92,7 @@ export function FoundOffers({ page }: { page: SearchPageBehavior }) {
         </section>
       ))}
 
+      <ElsewhereBlock elsewhere={page.elsewhere} />
       {page.alertSearch && <AlertEntryCard search={page.alertSearch} />}
 
       <ShortOfferSheet opener={page.opener} />
@@ -120,10 +124,22 @@ function OfferCard({
       <span className="text-base leading-tight font-semibold">
         {offer.title}
       </span>
-      {offer.isRemote && (
-        <Pill tone="info" className="self-start">
-          {formatMessage({ id: "jobSearches.results.remote" })}
-        </Pill>
+      {(offer.isRemote || offer.isResidentsOnly) && (
+        <span className="flex flex-wrap gap-1.5">
+          {offer.isRemote && (
+            <Pill tone="info">
+              {formatMessage({ id: "jobSearches.results.remote" })}
+            </Pill>
+          )}
+          {offer.isResidentsOnly && (
+            <Pill
+              tone="warning"
+              className="max-w-full py-1.5 leading-tight whitespace-normal"
+            >
+              {formatMessage({ id: "jobSearches.results.residents" })}
+            </Pill>
+          )}
+        </span>
       )}
       {row.employer && (
         <span className="text-[0.8125rem] text-muted-foreground">

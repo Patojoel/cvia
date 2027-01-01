@@ -1,29 +1,41 @@
+import { TAILOR_COST } from "@/modules/candidate/cvs/models/TailoredCv";
+import { FALLBACK_PRICE } from "@/modules/candidate/job-searches/models/SearchChoices";
+
 import {
   isTopUpOpen,
+  packSizeOf,
+  packUsesOf,
   priceInMajorUnits,
+  pricePerCredit,
   type CreditPack,
 } from "../../../../models/CreditPack";
 import { useGetMyCreditPacksQuery } from "../../../api/creditsApi";
 
 const NO_PACK: CreditPack[] = [];
+const COSTS = { tailoredCv: TAILOR_COST, jobSearch: FALLBACK_PRICE.credits };
 
 /**
  * UC-022 : les packs du pays du compte, avec leur prix dans l'unité de la
- * devise. Une erreur n'affiche jamais une ancienne liste.
+ * devise et ce qu'ils permettent de faire. Une erreur n'affiche jamais une
+ * ancienne liste.
  */
 export function useCreditPacks() {
   const query = useGetMyCreditPacksQuery();
   const data = query.isError ? undefined : query.data;
   const currency = data?.currency ?? null;
-  const featured = data?.packs.find((pack) => pack.isFeatured);
+  const packs = data?.packs ?? NO_PACK;
 
   return {
-    packs: data?.packs ?? NO_PACK,
-    /** R3 : le nom du pack « le plus choisi », s'il y en a un. */
-    featuredName: featured?.name ?? null,
-    currency,
-    priceOf: (pack: CreditPack) =>
-      currency ? priceInMajorUnits(pack.priceMinor, currency) : 0,
+    offers: currency
+      ? packs.map((pack) => ({
+          pack,
+          currency,
+          price: priceInMajorUnits(pack.priceMinor, currency),
+          perCredit: pricePerCredit(pack, currency),
+          uses: packUsesOf(pack.credits, COSTS),
+          size: packSizeOf(pack, packs),
+        }))
+      : [],
     isInitialLoading: query.isLoading,
     isRefetching: query.isFetching && data !== undefined,
     isError: query.isError,
@@ -36,3 +48,4 @@ export function useCreditPacks() {
 }
 
 export type CreditPacksBehavior = ReturnType<typeof useCreditPacks>;
+export type PackOffer = CreditPacksBehavior["offers"][number];

@@ -5,15 +5,16 @@ using Microsoft.Extensions.Options;
 namespace CvIa.Infrastructure.Ai.Jobs;
 
 /// <summary>
-/// Lance <see cref="AiJobRunner"/> en boucle ; il attend <c>PollSeconds</c> quand le tour n'a rien terminé. Deux files : une recherche d'offres
-/// dure jusqu'à une minute et ne retarde pas une adaptation de CV.
+/// Lance <see cref="AiJobRunner"/> en boucle ; il attend <c>PollSeconds</c> quand le tour n'a rien terminé. Trois files : une recherche d'offres
+/// dure jusqu'à une minute, un essai de source des minutes ; ni l'une ni l'autre ne retarde une adaptation de CV, ni l'essai une recherche.
 /// </summary>
 internal sealed partial class AiJobWorker(AiJobRunner runner, IOptions<AiJobOptions> options, TimeProvider clock, ILogger<AiJobWorker> logger)
     : BackgroundService
 {
-    protected override Task ExecuteAsync(CancellationToken stoppingToken) => Task.WhenAll(Loop(slow: false, stoppingToken), Loop(slow: true, stoppingToken));
+    protected override Task ExecuteAsync(CancellationToken stoppingToken) =>
+        Task.WhenAll(Enum.GetValues<AiJobQueue>().Select(queue => Loop(queue, stoppingToken)));
 
-    private async Task Loop(bool slow, CancellationToken stoppingToken)
+    private async Task Loop(AiJobQueue queue, CancellationToken stoppingToken)
     {
         var poll = TimeSpan.FromSeconds(options.Value.PollSeconds);
         while (!stoppingToken.IsCancellationRequested)
@@ -21,7 +22,7 @@ internal sealed partial class AiJobWorker(AiJobRunner runner, IOptions<AiJobOpti
             var done = 0;
             try
             {
-                done = await runner.RunOnce(stoppingToken, slow);
+                done = await runner.RunOnce(stoppingToken, queue);
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {

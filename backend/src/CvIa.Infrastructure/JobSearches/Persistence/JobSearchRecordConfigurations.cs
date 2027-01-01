@@ -1,4 +1,5 @@
 using CvIa.Domain.Cv;
+using CvIa.Domain.JobSearches;
 using CvIa.Infrastructure.Ai.Persistence;
 using CvIa.Infrastructure.Identity.Persistence;
 
@@ -15,7 +16,6 @@ internal sealed class JobSearchRecordConfiguration : IEntityTypeConfiguration<Jo
         builder.HasKey(s => s.Id);
         builder.Property(s => s.Id).HasColumnType("uuid").ValueGeneratedNever();
         builder.Property(s => s.UserId).HasColumnType("uuid");
-        builder.Property(s => s.JobId).HasColumnType("uuid");
         builder.Property(s => s.Query).HasColumnType("jsonb").IsRequired();
         builder.Property(s => s.QueryHash).HasColumnType("text").HasMaxLength(64).IsRequired();
         builder.Property(s => s.RequestedAt).HasColumnType("timestamptz");
@@ -23,9 +23,7 @@ internal sealed class JobSearchRecordConfiguration : IEntityTypeConfiguration<Jo
         builder.HasIndex(s => new { s.UserId, s.RequestedAt }).HasDatabaseName("ix_job_searches_user_requested");
         // Le budget du mois et l'effacement lisent toutes les recherches par date.
         builder.HasIndex(s => s.RequestedAt).HasDatabaseName("ix_job_searches_requested");
-        builder.HasIndex(s => s.JobId).IsUnique().HasDatabaseName("ux_job_searches_job");
         builder.HasOne<UserRecord>().WithMany().HasForeignKey(s => s.UserId).OnDelete(DeleteBehavior.Cascade);
-        builder.HasOne<AiJobRecord>().WithMany().HasForeignKey(s => s.JobId).OnDelete(DeleteBehavior.Cascade);
     }
 }
 
@@ -47,5 +45,27 @@ internal sealed class JobSearchResultRecordConfiguration : IEntityTypeConfigurat
         builder.HasIndex(r => new { r.SearchId, r.Position }).IsUnique().HasDatabaseName("ux_job_search_results_search_position");
         builder.HasOne<JobSearchRecord>().WithMany().HasForeignKey(r => r.SearchId).OnDelete(DeleteBehavior.Cascade);
         builder.HasOne<UserRecord>().WithMany().HasForeignKey(r => r.UserId).OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
+internal sealed class JobSearchTaskRecordConfiguration : IEntityTypeConfiguration<JobSearchTaskRecord>
+{
+    public void Configure(EntityTypeBuilder<JobSearchTaskRecord> builder)
+    {
+        builder.ToTable("job_search_tasks", table => table.HasCheckConstraint(
+            "ck_job_search_tasks_purpose",
+            $"purpose IN ('{JobSearchPurposes.Elsewhere}','{JobSearchPurposes.Rank}','{JobSearchPurposes.Complete}')"));
+        builder.HasKey(t => t.JobId);
+        builder.Property(t => t.JobId).HasColumnType("uuid").ValueGeneratedNever();
+        builder.Property(t => t.UserId).HasColumnType("uuid");
+        builder.Property(t => t.SearchId).HasColumnType("uuid");
+        builder.Property(t => t.Purpose).HasColumnType("text").HasMaxLength(10).IsRequired();
+        builder.Property(t => t.RequestedAt).HasColumnType("timestamptz");
+
+        builder.HasIndex(t => new { t.UserId, t.SearchId }).HasDatabaseName("ix_job_search_tasks_user_search");
+        // Le budget du fournisseur compte les recherches lancées, tous comptes.
+        builder.HasIndex(t => new { t.Purpose, t.RequestedAt }).HasDatabaseName("ix_job_search_tasks_purpose_requested");
+        builder.HasOne<AiJobRecord>().WithOne().HasForeignKey<JobSearchTaskRecord>(t => t.JobId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasOne<JobSearchRecord>().WithMany().HasForeignKey(t => t.SearchId).OnDelete(DeleteBehavior.Cascade);
     }
 }

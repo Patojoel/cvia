@@ -60,6 +60,13 @@ internal sealed partial class SmtpNoticeMailer(IOptions<SmtpOptions> options, IL
             body.Add("");
         }
 
+        if (email.Others.Offers > 0)
+        {
+            var credits = string.Format(culture, Text(email.Others.Credits > 1 ? "Credits" : "Credit"), email.Others.Credits);
+            body.Add(string.Format(culture, Text(email.Others.Offers > 1 ? "Others" : "Other"), email.Others.Offers, credits));
+            body.Add("");
+        }
+
         body.AddRange([Text("Open"), email.Link, "", Text("Stop")]);
 
         var mail = new MimeMessage();

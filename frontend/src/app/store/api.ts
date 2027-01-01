@@ -19,6 +19,7 @@ export const api = createApi({
     "AdminAccounts",
     "AdminAudit",
     "AdminCountries",
+    "AdminJobCatalog",
     "AdminPacks",
     "AdminPaymentMethods",
     "AdminPrompts",

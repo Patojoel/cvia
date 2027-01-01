@@ -4,6 +4,7 @@ import {
   actorOf,
   isAuditAction,
   isAuditField,
+  shortId,
   type AuditEntry,
 } from "../../../models/AuditEntry";
 
@@ -18,11 +19,10 @@ export function AuditRow({
   const { formatMessage, formatDate } = useI18n();
   const actor = actorOf(entry.actorId, myId);
   const emptyValue = formatMessage({ id: "admin.journal.noValue" });
-  // Un identifiant complet n'apporte rien : ses huit premiers caractères suffisent.
   const short = (value: string) => {
     if (value === "true") return formatMessage({ id: "admin.journal.yes" });
     if (value === "false") return formatMessage({ id: "admin.journal.no" });
-    return value.length === 36 ? value.slice(0, 8) : value;
+    return shortId(value);
   };
 
   return (

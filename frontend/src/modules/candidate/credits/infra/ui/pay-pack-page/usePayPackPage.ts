@@ -16,7 +16,7 @@ import type { ErrorState } from "@/shared/errors/getErrorState";
 import { generateUuid } from "@/shared/utils/generateUuid";
 
 import { candidatePaths } from "../../../../routes/candidateRoutes";
-import { priceInMajorUnits } from "../../../models/CreditPack";
+import { packSizeOf, priceInMajorUnits } from "../../../models/CreditPack";
 import {
   findPack,
   isAnotherPayer,
@@ -28,6 +28,7 @@ import {
 import { startPaymentAsync } from "../../../usecases/start-payment/StartPaymentAsync";
 import {
   useGetMyCreditPacksQuery,
+  useGetMyCreditsQuery,
   useGetMyPaymentMethodsQuery,
 } from "../../api/creditsApi";
 
@@ -52,6 +53,8 @@ export function usePayPackPage() {
   const meQuery = useGetMeQuery();
   const countriesQuery = useListCountriesQuery();
   const queries = [packsQuery, methodsQuery, meQuery, countriesQuery];
+  // À part : sans le solde, on peut payer quand même.
+  const creditsQuery = useGetMyCreditsQuery();
 
   // 3. État local
   const [chosenMethod, setChosenMethod] = useState<UsableMethod | null>(null);
@@ -127,7 +130,14 @@ export function usePayPackPage() {
     isPackWithdrawn: error?.code === "CREDIT_PACK_UNAVAILABLE",
     hasNoMethod: methodsQuery.data !== undefined && methods.length === 0,
     pack,
+    packSize: pack
+      ? packSizeOf(pack, packsQuery.data?.packs ?? [])
+      : ("medium" as const),
     priceLabel,
+    balanceAfter:
+      pack && creditsQuery.data && !creditsQuery.isError
+        ? creditsQuery.data.balance + pack.credits
+        : null,
     dialCode: country?.dialCode ?? "",
     nationalNumberLength: country?.nationalNumberLength ?? 0,
     methods,

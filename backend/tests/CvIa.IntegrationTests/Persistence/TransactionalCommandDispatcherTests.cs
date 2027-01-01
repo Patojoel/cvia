@@ -10,6 +10,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
 
+using Npgsql;
+
 namespace CvIa.IntegrationTests.Persistence;
 
 public sealed class TransactionalCommandDispatcherTests(PostgresFixture postgres) : IAsyncLifetime
@@ -115,6 +117,16 @@ public sealed class TransactionalCommandDispatcherTests(PostgresFixture postgres
         var conflict = await Assert.ThrowsAsync<ConcurrencyConflictError>(() => Send(new ChangeProbeBehindItsOwnBack(id)));
 
         Assert.Equal("CONCURRENCY_CONFLICT", conflict.Code);
+    }
+
+    [Fact]
+    public async Task A_missing_parent_row_is_read_again_once_then_the_error_stays_visible()
+    {
+        var error = await Assert.ThrowsAsync<DbUpdateException>(() => Send(new AddOrphan(Guid.CreateVersion7())));
+
+        Assert.Equal(PostgresErrorCodes.ForeignKeyViolation, Assert.IsType<PostgresException>(error.InnerException).SqlState);
+        Assert.Equal(1, DispatcherLogs().Count(log => log.Message.Contains("ligne parente", StringComparison.Ordinal)));
+        Assert.Equal(1, DispatcherLogs().Count(log => log.Level == LogLevel.Error));
     }
 
     [Fact]
@@ -269,6 +281,7 @@ public sealed class TransactionalCommandDispatcherTests(PostgresFixture postgres
         services.AddScoped<ICommandHandler<AddProbeHangUpThenRefuse, AddProbeResponse>, AddProbeHangUpThenRefuseHandler>();
         services.AddScoped<ICommandHandler<AddProbeThenHangUp, AddProbeResponse>, AddProbeThenHangUpHandler>();
         services.AddScoped<ICommandHandler<AddProbesInSteps, AddProbeResponse>, AddProbesInStepsHandler>();
+        services.AddScoped<ICommandHandler<AddOrphan, AddProbeResponse>, AddOrphanHandler>();
         services.AddScoped<DomainEventBuffer>();
         services.AddScoped<ICommandHandler<AddProbeAndAnnounce, AddProbeResponse>, AddProbeAndAnnounceHandler>();
         services.AddScoped<ICommandHandler<AnnounceFromANestedCommand, AddProbeResponse>, AnnounceFromANestedCommandHandler>();
@@ -281,6 +294,9 @@ public sealed class TransactionalCommandDispatcherTests(PostgresFixture postgres
         var db = scope.ServiceProvider.GetRequiredService<ProbeDbContext>();
         await db.Database.ExecuteSqlAsync(
             $"CREATE TABLE IF NOT EXISTS probes (id uuid PRIMARY KEY, version integer NOT NULL DEFAULT 0)", TestContext.Current.CancellationToken);
+        await db.Database.ExecuteSqlAsync(
+            $"CREATE TABLE IF NOT EXISTS probe_children (id uuid PRIMARY KEY, probe_id uuid NOT NULL REFERENCES probes (id))",
+            TestContext.Current.CancellationToken);
     }
 
     public ValueTask DisposeAsync() => _services.DisposeAsync();
@@ -316,9 +332,17 @@ public sealed class TransactionalCommandDispatcherTests(PostgresFixture postgres
         public int Version { get; set; }
     }
 
+    private sealed class ProbeChild
+    {
+        public Guid Id { get; set; }
+        public Guid ProbeId { get; set; }
+    }
+
     private sealed class ProbeDbContext(DbContextOptions<ProbeDbContext> options) : DbContext(options)
     {
         public DbSet<Probe> Probes => Set<Probe>();
+
+        public DbSet<ProbeChild> ProbeChildren => Set<ProbeChild>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder) =>
             modelBuilder.Entity<Probe>().Property(probe => probe.Version).IsConcurrencyToken();
@@ -337,6 +361,17 @@ public sealed class TransactionalCommandDispatcherTests(PostgresFixture postgres
     private sealed record ChangeProbeBehindItsOwnBack(Guid Id) : ICommand<AddProbeResponse>;
 
     private sealed record AddProbeResponse(Guid Id);
+
+    private sealed record AddOrphan(Guid Id) : ICommand<AddProbeResponse>, IRetriedOnConcurrencyConflict;
+
+    private sealed class AddOrphanHandler(ProbeDbContext db) : ICommandHandler<AddOrphan, AddProbeResponse>
+    {
+        public Task<AddProbeResponse> Handle(AddOrphan command, CancellationToken cancellationToken)
+        {
+            db.ProbeChildren.Add(new ProbeChild { Id = command.Id, ProbeId = Guid.CreateVersion7() });
+            return Task.FromResult(new AddProbeResponse(command.Id));
+        }
+    }
 
     private sealed record AddProbesInSteps(Guid FirstId, Guid SecondId) : ICommand<AddProbeResponse>, ICommandInSteps;
 

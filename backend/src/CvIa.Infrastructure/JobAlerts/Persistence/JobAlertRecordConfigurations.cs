@@ -40,30 +40,14 @@ internal sealed class JobAlertOfferRecordConfiguration : IEntityTypeConfiguratio
         builder.Property(o => o.UserId).HasColumnType("uuid");
         builder.Property(o => o.AlertId).HasColumnType("uuid");
         builder.Property(o => o.Posting).HasColumnType("jsonb").IsRequired();
-        builder.Property(o => o.UrlHash).HasColumnType("text").HasMaxLength(64).IsRequired();
         builder.Property(o => o.Level).HasColumnType("text").HasMaxLength(10).IsRequired();
         builder.Property(o => o.FoundAt).HasColumnType("timestamptz");
 
-        builder.HasIndex(o => new { o.UserId, o.UrlHash }).IsUnique().HasDatabaseName("ux_job_alert_offers_user_url");
         builder.HasIndex(o => new { o.UserId, o.FoundAt }).HasDatabaseName("ix_job_alert_offers_user_found");
         builder.HasIndex(o => o.AlertId).HasDatabaseName("ix_job_alert_offers_alert");
         // L'effacement après 30 jours lit toutes les offres par date.
         builder.HasIndex(o => o.FoundAt).HasDatabaseName("ix_job_alert_offers_found");
         builder.HasOne<JobAlertRecord>().WithMany().HasForeignKey(o => o.AlertId).OnDelete(DeleteBehavior.Cascade);
         builder.HasOne<UserRecord>().WithMany().HasForeignKey(o => o.UserId).OnDelete(DeleteBehavior.Cascade);
-    }
-}
-
-internal sealed class AlertSearchRecordConfiguration : IEntityTypeConfiguration<AlertSearchRecord>
-{
-    public void Configure(EntityTypeBuilder<AlertSearchRecord> builder)
-    {
-        builder.ToTable("alert_searches");
-        builder.HasKey(s => s.QueryHash);
-        builder.Property(s => s.QueryHash).HasColumnType("text").HasMaxLength(64).ValueGeneratedNever();
-        builder.Property(s => s.Postings).HasColumnType("jsonb").IsRequired();
-        builder.Property(s => s.SearchedAt).HasColumnType("timestamptz");
-
-        builder.HasIndex(s => s.SearchedAt).HasDatabaseName("ix_alert_searches_searched");
     }
 }

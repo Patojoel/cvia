@@ -4,12 +4,16 @@ import type {
   AlertsWriteGateway,
   SavePushSubscription,
 } from "../../../gateway/write/AlertsWriteGateway";
+import type { ObtainAlertOffersCommand } from "../../../usecases/obtain-alert-offers/ObtainAlertOffersCommand";
+import type { ObtainAlertOffersResponse } from "../../../usecases/obtain-alert-offers/ObtainAlertOffersResponse";
 import type { OpenAlertOfferCommand } from "../../../usecases/open-alert-offer/OpenAlertOfferCommand";
 import type { OpenAlertOfferResponse } from "../../../usecases/open-alert-offer/OpenAlertOfferResponse";
 import type { SaveJobAlertCommand } from "../../../usecases/save-job-alert/SaveJobAlertCommand";
 import { alertsApiRoutes } from "../api-routes/alerts-api-routes";
 import {
   AlertsFactory,
+  type ObtainAlertOffersApiDto,
+  type ObtainAlertOffersApiRequest,
   type OpenAlertOfferApiDto,
   type SaveJobAlertApiRequest,
   type SavePushSubscriptionApiRequest,
@@ -39,6 +43,20 @@ export class HttpAlertsWriteGateway
       command: {},
     });
     return AlertsFactory.openedFromApi(body);
+  }
+
+  async obtainAlertOffers(
+    command: ObtainAlertOffersCommand,
+  ): Promise<ObtainAlertOffersResponse> {
+    const body = await this.postWithResult<
+      ObtainAlertOffersApiDto,
+      ObtainAlertOffersApiRequest
+    >({
+      url: alertsApiRoutes.obtainOffers(command.alertId),
+      command: AlertsFactory.toObtainApi(command),
+      idempotencyKey: command.idempotencyKey,
+    });
+    return AlertsFactory.obtainedFromApi(body);
   }
 
   async setDeadlineReminders(remindsDeadlines: boolean): Promise<void> {

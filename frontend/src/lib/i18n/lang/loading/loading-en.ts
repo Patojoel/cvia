@@ -83,4 +83,7 @@ export const loadingEnLang: Record<keyof typeof loadingFrLang, string> = {
   "loading.alertSave": "Saving your alert",
   "loading.alertStop": "Stopping the alert",
   "loading.pushEnable": "Turning on notifications",
+  "loading.jobSearchCount": "We are counting the offers",
+  "loading.readyOffers": "We are opening your offers",
+  "loading.rankOffers": "We are starting the sorting again",
 };

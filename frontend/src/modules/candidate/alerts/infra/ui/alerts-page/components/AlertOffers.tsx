@@ -6,6 +6,7 @@ import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { cn } from "@/shared/lib/utils";
 
 import type { AlertsPageBehavior } from "../useAlertsPage";
+import { MoreOffersCard } from "./MoreOffersCard";
 import { useOpenAlertOffer } from "./useOpenAlertOffer";
 
 /** « Nouvelles offres ». Les textes viennent d'Internet : du texte seulement. */
@@ -18,6 +19,14 @@ export function AlertOffers({ page }: { page: AlertsPageBehavior }) {
       <h2 id="alert-offers" className="px-1 text-base font-semibold">
         {formatMessage({ id: "alerts.offers.heading" })}
       </h2>
+      {page.maxFreeOffers > 0 && (
+        <p className="px-1 text-sm text-muted-foreground">
+          {formatMessage({
+            id: "alerts.offers.free",
+            values: { count: page.maxFreeOffers },
+          })}
+        </p>
+      )}
       <ActionError message={opener.errorMessage} onRetry={opener.retry} />
       {page.offers.length === 0 ? (
         <p className="surface p-3 text-sm">
@@ -73,6 +82,13 @@ export function AlertOffers({ page }: { page: AlertsPageBehavior }) {
             values: { count: page.hiddenCount },
           })}
         </Button>
+      )}
+      {page.others.length > 0 && (
+        <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          {page.others.map((more) => (
+            <MoreOffersCard key={more.alertId} more={more} />
+          ))}
+        </ul>
       )}
     </section>
   );

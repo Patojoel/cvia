@@ -34,7 +34,7 @@ internal sealed class SqlMyDataArchive(CvIaDbContext db, DataExportLimit limit, 
     /// <summary>Colonnes retirées : l'id du compte (répété partout), les secrets, ce qui désigne un autre compte
     /// (un admin, un parrain et son code, ou le filleul dans <c>source_id</c>) et la technique.</summary>
     internal static readonly string[] Hidden =
-        ["user_id", "admin_id", "referrer_id", "referral_code", "source_id", "endpoint", "token", "token_hash", "url_hash", "sheet_hash", "source_hash", "query_hash", "idempotency_key", "schema_version", "version"];
+        ["user_id", "admin_id", "referrer_id", "referral_code", "source_id", "endpoint", "token", "token_hash", "url_hash", "sheet_hash", "source_hash", "fingerprint", "query_hash", "idempotency_key", "schema_version", "version"];
 
     private static readonly JsonWriterOptions Readable = new() { Indented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
@@ -173,6 +173,7 @@ internal sealed class SqlMyDataArchive(CvIaDbContext db, DataExportLimit limit, 
             UNION ALL SELECT 'cv_styles', (SELECT jsonb_agg(to_jsonb(t) - {Hidden}) FROM cv_styles t WHERE t.user_id = {userId})::text
             UNION ALL SELECT 'daily_notices', (SELECT jsonb_agg(to_jsonb(t) - {Hidden}) FROM daily_notices t WHERE t.user_id = {userId})::text
             UNION ALL SELECT 'deadline_reminder_optouts', (SELECT jsonb_agg(to_jsonb(t) - {Hidden}) FROM deadline_reminder_optouts t WHERE t.user_id = {userId})::text
+            UNION ALL SELECT 'empty_searches', (SELECT jsonb_agg(to_jsonb(t) - {Hidden}) FROM empty_searches t WHERE t.user_id = {userId})::text
             UNION ALL SELECT 'global_cv_scores', (SELECT jsonb_agg(to_jsonb(t) - {Hidden}) FROM global_cv_scores t WHERE t.user_id = {userId})::text
             UNION ALL SELECT 'global_cvs', (SELECT jsonb_agg(to_jsonb(t) - {Hidden}) FROM global_cvs t WHERE t.user_id = {userId})::text
             UNION ALL SELECT 'hidden_offers', (SELECT jsonb_agg(to_jsonb(t) - {Hidden}) FROM hidden_offers t WHERE t.user_id = {userId})::text
@@ -185,7 +186,9 @@ internal sealed class SqlMyDataArchive(CvIaDbContext db, DataExportLimit limit, 
             UNION ALL SELECT 'job_offer_sheets', (SELECT jsonb_agg(to_jsonb(t) - {Hidden}) FROM job_offer_sheets t WHERE t.user_id = {userId})::text
             UNION ALL SELECT 'job_offers', (SELECT jsonb_agg(to_jsonb(t) - {Hidden}) FROM job_offers t WHERE t.user_id = {userId})::text
             UNION ALL SELECT 'job_search_results', (SELECT jsonb_agg(to_jsonb(t) - {Hidden}) FROM job_search_results t WHERE t.user_id = {userId})::text
+            UNION ALL SELECT 'job_search_tasks', (SELECT jsonb_agg(to_jsonb(t) - {Hidden}) FROM job_search_tasks t WHERE t.user_id = {userId})::text
             UNION ALL SELECT 'job_searches', (SELECT jsonb_agg(to_jsonb(t) - {Hidden}) FROM job_searches t WHERE t.user_id = {userId})::text
+            UNION ALL SELECT 'obtained_postings', (SELECT jsonb_agg(to_jsonb(t) - {Hidden}) FROM obtained_postings t WHERE t.user_id = {userId})::text
             UNION ALL SELECT 'offer_answers', (SELECT jsonb_agg(to_jsonb(t) - {Hidden}) FROM offer_answers t WHERE t.user_id = {userId})::text
             UNION ALL SELECT 'offer_comparisons', (SELECT jsonb_agg(to_jsonb(t) - {Hidden}) FROM offer_comparisons t WHERE t.user_id = {userId})::text
             UNION ALL SELECT 'offer_grids', (SELECT jsonb_agg(to_jsonb(t) - {Hidden}) FROM offer_grids t WHERE t.user_id = {userId})::text

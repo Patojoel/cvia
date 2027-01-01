@@ -12,11 +12,17 @@ import type {
   PushPermission,
   PushSupport,
 } from "../../models/Alert";
+import type { ObtainAlertOffersCommand } from "../../usecases/obtain-alert-offers/ObtainAlertOffersCommand";
 import type { OpenAlertOfferCommand } from "../../usecases/open-alert-offer/OpenAlertOfferCommand";
 import type { SaveJobAlertCommand } from "../../usecases/save-job-alert/SaveJobAlertCommand";
 
 export class FakeAlertsReadGateway implements AlertsReadGateway {
-  alerts: MyJobAlerts = { alerts: [], offers: [], maxAlerts: 3 };
+  alerts: MyJobAlerts = {
+    alerts: [],
+    offers: [],
+    maxAlerts: 3,
+    maxFreeOffers: 3,
+  };
   notifications: NotificationSettings = {
     pushPublicKey: "cle",
     hasPush: false,
@@ -41,6 +47,7 @@ export class FakeAlertsWriteGateway implements AlertsWriteGateway {
   saved: SaveJobAlertCommand[] = [];
   deleted: string[] = [];
   opened: OpenAlertOfferCommand[] = [];
+  obtained: ObtainAlertOffersCommand[] = [];
   reminders: boolean[] = [];
   subscriptions: SavePushSubscription[] = [];
   forgotten: string[] = [];
@@ -66,6 +73,12 @@ export class FakeAlertsWriteGateway implements AlertsWriteGateway {
     this.opened.push(command);
     this.refuse();
     return { offerId: command.alertOfferId };
+  }
+
+  async obtainAlertOffers(command: ObtainAlertOffersCommand) {
+    this.obtained.push(command);
+    this.refuse();
+    return { searchId: command.searchId };
   }
 
   async setDeadlineReminders(remindsDeadlines: boolean) {

@@ -1,5 +1,8 @@
 /** UC-103, UC-104 : alertes d'offres, rappels et notifications, avec leurs règles pures. */
 
+import type { JobSearchPrice } from "@/modules/candidate/job-searches/models/JobSearch";
+import { priceOfOffers } from "@/modules/candidate/job-searches/models/SearchChoices";
+
 /** `""` : tout contrat. */
 export const ALERT_CONTRACTS = [
   "",
@@ -24,6 +27,29 @@ export interface JobAlert {
   minLevel: AlertLevel;
 }
 
+/** L'alerte et ce qu'elle a en réserve ce matin. */
+export interface MyJobAlert extends JobAlert {
+  /** UC-121 A1 : son pays n'est pas encore prêt, elle attend. */
+  isWaiting: boolean;
+  /** A3 : les offres au-delà des gratuites, et leur prix ; 0 s'il n'y en a pas. */
+  others: JobSearchPrice;
+}
+
+/** Un achat donne 20 offres au plus ; le reste se prend ensuite. */
+const MOST_AT_ONCE = 20;
+
+/** A3 : ce que le bouton prend en une fois. */
+export const purchaseOfOthers = (
+  others: JobSearchPrice,
+): JobSearchPrice & { takesAll: boolean } =>
+  others.offers > MOST_AT_ONCE
+    ? {
+        offers: MOST_AT_ONCE,
+        credits: priceOfOffers(MOST_AT_ONCE),
+        takesAll: false,
+      }
+    : { ...others, takesAll: true };
+
 export interface AlertOffer {
   id: string;
   title: string;
@@ -35,9 +61,11 @@ export interface AlertOffer {
 }
 
 export interface MyJobAlerts {
-  alerts: JobAlert[];
+  alerts: MyJobAlert[];
   offers: AlertOffer[];
   maxAlerts: number;
+  /** A3 : combien d'offres sont gratuites chaque jour. */
+  maxFreeOffers: number;
 }
 
 export interface DeadlineOffer {
@@ -93,8 +121,13 @@ export const needsEmail = (
   settings: Pick<NotificationSettings, "hasPush" | "emailVerified">,
 ): boolean => !settings.hasPush && !settings.emailVerified;
 
-export const canAddAlert = ({ alerts, maxAlerts }: MyJobAlerts): boolean =>
-  alerts.length < maxAlerts;
+export const canAddAlert = ({
+  alerts,
+  maxAlerts,
+}: {
+  alerts: readonly unknown[];
+  maxAlerts: number;
+}): boolean => alerts.length < maxAlerts;
 
 /** Le texte du champ libre à l'ouverture : une valeur absente des choix. */
 export const writtenInitially = (

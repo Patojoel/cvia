@@ -24,17 +24,21 @@ import {
   jobSearchPollingInterval,
   missingCredits,
   ofJobInFrench,
+  partialRefund,
   readyTailoredCvs,
   searchPhase,
   type FoundOffer,
   type JobSearch,
 } from "../../models/JobSearch";
 import { openFoundOfferAsync } from "../../usecases/open-found-offer/OpenFoundOfferAsync";
+import { rankOffersAsync } from "../../usecases/rank-offers/RankOffersAsync";
 import { requestJobSearchAsync } from "../../usecases/request-job-search/RequestJobSearchAsync";
+import { searchElsewhereAsync } from "../../usecases/search-elsewhere/SearchElsewhereAsync";
 import {
   FakeCitiesReadGateway,
   FakeJobSearchesReadGateway,
   FakeJobSearchesWriteGateway,
+  NOWHERE_ELSE,
 } from "./FakeJobSearchesGateways";
 
 const offer = (overrides: Partial<FoundOffer> = {}): FoundOffer => ({
@@ -46,6 +50,7 @@ const offer = (overrides: Partial<FoundOffer> = {}): FoundOffer => ({
   excerpt: "",
   isShort: false,
   url: "https://exemple.cm/a",
+  isResidentsOnly: false,
   postedOn: "2026-12-20",
   level: "close",
   reason: "",
@@ -69,6 +74,8 @@ const search = (overrides: Partial<JobSearch> = {}): JobSearch => ({
   errorCode: null,
   requestedAt: "2026-12-25T08:00:00Z",
   offers: [offer()],
+  ranking: "done",
+  elsewhere: NOWHERE_ELSE,
   ...overrides,
 });
 
@@ -79,6 +86,7 @@ const command = {
   countryCode: "CM",
   town: "Douala",
   offers: 10,
+  isElsewhere: false,
   isRemote: false,
   from: null,
   to: null,
@@ -150,8 +158,11 @@ describe("UC-096 : les offres trouvées", () => {
     const [group] = groupOffers(offers);
     expect(group?.level).toBe("unranked");
     expect(group?.offers.map((found) => found.id)).toEqual(["3", "2", "1"]);
-    expect(isUncompared(offers)).toBe(true);
-    expect(isUncompared([offer()])).toBe(false);
+    expect(isUncompared(search({ offers }))).toBe(true);
+    expect(isUncompared(search())).toBe(false);
+    // Le tri est en route, ou se relance : il a son propre message.
+    expect(isUncompared(search({ offers, ranking: "running" }))).toBe(false);
+    expect(isUncompared(search({ offers, ranking: "failed" }))).toBe(false);
   });
 
   it("R7 : l'âge d'une annonce en jours, rien sans date", () => {
@@ -191,32 +202,74 @@ describe("UC-096 : les offres trouvées", () => {
     expect(alertSearchOf({ ...search, countryCode: "" }, "CM")).toBeNull();
   });
 
-  it("R11 : relit toutes les 2 s tant qu'elle cherche", () => {
+  it("R11 : relit toutes les 2 s tant qu'il se passe quelque chose", () => {
     expect(jobSearchPollingInterval(undefined)).toBe(2000);
-    expect(jobSearchPollingInterval("searching")).toBe(2000);
-    expect(jobSearchPollingInterval("ready")).toBe(0);
-    expect(jobSearchPollingInterval("failed")).toBe(0);
+    expect(jobSearchPollingInterval(search({ status: "searching" }))).toBe(
+      2000,
+    );
+    expect(jobSearchPollingInterval(search({ ranking: "running" }))).toBe(2000);
+    expect(
+      jobSearchPollingInterval(
+        search({ elsewhere: { ...NOWHERE_ELSE, state: "running" } }),
+      ),
+    ).toBe(2000);
+    expect(jobSearchPollingInterval(search())).toBe(0);
+    expect(jobSearchPollingInterval(search({ status: "failed" }))).toBe(0);
+  });
+
+  it("UC-112 R2 : dit ce qui est rendu ; « ailleurs » le dit à sa façon", () => {
+    const less = search({ price: 1, refundedCredits: 4 });
+    expect(partialRefund(less)).toEqual({
+      found: 1,
+      requested: 10,
+      taken: 1,
+      refunded: 4,
+    });
+    expect(partialRefund(search())).toBeNull();
+    expect(
+      partialRefund({
+        ...less,
+        elsewhere: { ...NOWHERE_ELSE, state: "done" },
+      }),
+    ).toBeNull();
   });
 });
 
 describe("UC-096 : la Factory", () => {
+  const options = new FakeJobSearchesReadGateway().options;
   const dto: FoundOfferApiDto = {
     ...offer(),
     url: "javascript:alert(1)",
-    source: "exemple.cm",
     level: "autre",
   };
   const searchDto: JobSearchApiDto = {
     ...search(),
     status: "nouveau",
     offers: [dto],
+    ranking: "autre",
+    elsewhere: { ...NOWHERE_ELSE, state: "autre", reopensOn: null },
   };
+
+  it("UC-121 R10 : garde le jour où la recherche rouvre, rien s'il est inconnu", () => {
+    const elsewhere = { isOpen: false, reopensOn: "2027-01-24" };
+    expect(
+      JobSearchesFactory.optionsFromApi({ ...options, elsewhere }).elsewhere,
+    ).toEqual(elsewhere);
+    expect(
+      JobSearchesFactory.optionsFromApi({
+        ...options,
+        elsewhere: { isOpen: false, reopensOn: null },
+      }).elsewhere.reopensOn,
+    ).toBeNull();
+  });
 
   it("absorbe l'inconnu et écarte un lien non https", () => {
     const result = JobSearchesFactory.fromApi(searchDto);
     expect(result.status).toBe("searching");
     expect(result.offers[0]?.level).toBeNull();
     expect(result.offers[0]?.url).toBeNull();
+    // Une étape inconnue ne fait pas relire sans fin.
+    expect([result.ranking, result.elsewhere.state]).toEqual(["none", "none"]);
   });
 
   it("UC-112 R11 : envoie le métier, le lieu, le nombre et les critères", () => {
@@ -233,6 +286,7 @@ describe("UC-096 : la Factory", () => {
       to: null,
       language: "fr",
       tailoredCvId: null,
+      isElsewhere: false,
     });
   });
 
@@ -293,7 +347,7 @@ describe("UC-096 : les écritures et le cache", () => {
 
     expect(write.requests).toEqual([command]);
     expect(write.requests[0]?.idempotencyKey).toBe("cle-1");
-    expect(response).toEqual({ searchId: "s1", isReused: false, credits: 5 });
+    expect(response).toMatchObject({ search: { id: "s1" }, isReused: false });
   });
 
   it("R10 : rend la recherche déjà faite, sans crédit", async () => {
@@ -302,10 +356,9 @@ describe("UC-096 : les écritures et le cache", () => {
 
     const response = await dispatch(requestJobSearchAsync(command)).unwrap();
 
-    expect(response).toEqual({
-      searchId: "ancienne",
+    expect(response).toMatchObject({
+      search: { id: "ancienne" },
       isReused: true,
-      credits: 0,
     });
   });
 
@@ -357,6 +410,62 @@ describe("UC-096 : les écritures et le cache", () => {
     expect(credits.calls).toBe(before + 1);
   });
 
+  it("UC-121 R6 : le solde n'est relu qu'une fois tout arrivé", async () => {
+    const { read, credits, store } = setup();
+    read.searches.set("s1", search({ ranking: "running" }));
+    await store.dispatch(creditsApi.endpoints.getMyCredits.initiate());
+    const before = credits.calls;
+    const reading = store.dispatch(
+      jobSearchesApi.endpoints.getMyJobSearch.initiate("s1"),
+    );
+    await reading;
+    await settle();
+    expect(credits.calls).toBe(before);
+
+    read.searches.set("s1", search());
+    await reading.refetch();
+    await settle();
+    expect(credits.calls).toBe(before + 1);
+  });
+
+  it("UC-121 R8 : chercher ailleurs relit la recherche et le solde", async () => {
+    const { read, write, credits, store, dispatch } = setup();
+    read.searches.set("s1", search());
+    await store.dispatch(creditsApi.endpoints.getMyCredits.initiate());
+    await store.dispatch(
+      jobSearchesApi.endpoints.getMyJobSearch.initiate("s1"),
+    );
+    await settle();
+    const before = { credits: credits.calls, search: read.calls.search };
+
+    await dispatch(
+      searchElsewhereAsync({ searchId: "s1", idempotencyKey: "cle-2" }),
+    ).unwrap();
+    await settle();
+
+    expect(write.elsewhere).toEqual([
+      { searchId: "s1", idempotencyKey: "cle-2" },
+    ]);
+    expect(read.calls.search).toBe(before.search + 1);
+    expect(credits.calls).toBeGreaterThan(before.credits);
+  });
+
+  it("UC-121 R6 : relancer le tri relit la recherche", async () => {
+    const { read, write, store, dispatch } = setup();
+    read.searches.set("s1", search({ ranking: "failed" }));
+    await store.dispatch(
+      jobSearchesApi.endpoints.getMyJobSearch.initiate("s1"),
+    );
+
+    await dispatch(
+      rankOffersAsync({ searchId: "s1", idempotencyKey: "cle-3" }),
+    ).unwrap();
+    await settle();
+
+    expect(write.ranked).toHaveLength(1);
+    expect(read.calls.search).toBe(2);
+  });
+
   it("R8 : une offre ouverte relit sa recherche", async () => {
     const { read, write, store, dispatch } = setup();
     read.searches.set("s1", search());
@@ -392,12 +501,14 @@ describe("UC-112 R4 : les villes d'un pays", () => {
 });
 
 describe("UC-096 : les limites de recherche", () => {
-  it.each(["JOB_SEARCH_MONTHLY_LIMIT", "JOB_SEARCH_EMPTY_LIMIT"])(
-    "explique le refus %s",
-    (code) => {
-      expect(
-        jobSearchesErrorMessage({ kind: "server", code }, ({ id }) => id),
-      ).toBe(`jobSearches.errors.${code}`);
-    },
-  );
+  it.each([
+    "JOB_SEARCH_MONTHLY_LIMIT",
+    "JOB_SEARCH_EMPTY_LIMIT",
+    "JOB_SEARCH_NOTHING_NEW",
+    "JOB_SEARCH_BUSY",
+  ])("explique le refus %s", (code) => {
+    expect(
+      jobSearchesErrorMessage({ kind: "server", code }, ({ id }) => id),
+    ).toBe(`jobSearches.errors.${code}`);
+  });
 });

@@ -6,7 +6,7 @@ using CvIa.Domain.JobAlerts.Errors;
 
 namespace CvIa.Application.JobAlerts.Commands.OpenAlertOffer;
 
-/// <summary>Comme pour une offre trouvée (UC-096 R8) : le texte déjà en base part à la lecture, la page de l'annonce n'est pas ouverte.</summary>
+/// <summary>Comme pour une offre trouvée (UC-096 R8, UC-121 R7) : la fiche déjà lue évite une relecture, la page n'est pas ouverte.</summary>
 public sealed class OpenAlertOfferHandler(IJobAlertOfferRepository offers, ICommandDispatcher commands)
     : ICommandHandler<OpenAlertOfferCommand, SubmitJobOfferResponse>
 {
@@ -14,6 +14,7 @@ public sealed class OpenAlertOfferHandler(IJobAlertOfferRepository offers, IComm
     {
         var offer = await offers.FindOfOwner(command.UserId, command.AlertOfferId, cancellationToken) ?? throw new JobAlertNotFound();
         return await commands.Send(
-            new SubmitFoundJobOfferCommand(command.UserId, offer.Id, offer.Posting.ToOfferText(), offer.Posting.Url), cancellationToken);
+            new SubmitFoundJobOfferCommand(command.UserId, offer.Id, offer.Posting.ToOfferText(), offer.Posting.Url, offer.Posting.Sheet),
+            cancellationToken);
     }
 }

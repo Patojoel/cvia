@@ -1,11 +1,11 @@
 using System.Net;
 using System.Net.Http.Headers;
-using System.Net.Sockets;
 using System.Text;
 
 using CvIa.Application.JobOffers.Ports;
 using CvIa.Domain.JobOffers;
 using CvIa.Domain.JobOffers.Errors;
+using CvIa.Infrastructure.Shared.PublicWeb;
 
 namespace CvIa.Infrastructure.JobOffers.Reading;
 
@@ -36,12 +36,12 @@ internal sealed class HttpJobOfferPageFetcher(IHttpClientFactory clients) : IJob
             text = text.Length > JobOfferRules.MaxText ? text[..JobOfferRules.MaxText] : text;
             return text.Length < JobOfferRules.MinText ? throw new JobOfferLinkUnreadable() : new JobOfferPage(text, page);
         }
-        catch (HttpRequestException exception) when (exception.InnerException is AddressRefused)
+        catch (HttpRequestException exception) when (exception.InnerException is PublicWebHandler.AddressRefused)
         {
             throw new JobOfferLinkInvalid();
         }
         catch (Exception exception) when (exception is HttpRequestException or OperationCanceledException or IOException
-            or InvalidDataException && !cancellationToken.IsCancellationRequested)
+            or InvalidDataException or UriFormatException && !cancellationToken.IsCancellationRequested)
         {
             throw new JobOfferLinkUnreadable();
         }
@@ -128,17 +128,8 @@ internal sealed class HttpJobOfferPageFetcher(IHttpClientFactory clients) : IJob
         }
     }
 
-    /// <summary>Le gestionnaire du client nommé : aucune redirection automatique, aucun cookie ni proxy, connexion aux seules adresses publiques.</summary>
-    public static SocketsHttpHandler CreateHandler() => new()
-    {
-        AllowAutoRedirect = false,
-        UseCookies = false,
-        UseProxy = false,
-        AutomaticDecompression = DecompressionMethods.All,
-        ConnectTimeout = TimeSpan.FromSeconds(8),
-        PooledConnectionLifetime = TimeSpan.FromMinutes(2),
-        ConnectCallback = ConnectToPublicAddress,
-    };
+    /// <summary>Le gestionnaire du client nommé : la garde partagée des pages publiques.</summary>
+    public static SocketsHttpHandler CreateHandler() => PublicWebHandler.Create();
 
     public static void Configure(HttpClient client)
     {
@@ -147,36 +138,4 @@ internal sealed class HttpJobOfferPageFetcher(IHttpClientFactory clients) : IJob
         client.DefaultRequestHeaders.Accept.ParseAdd("text/html,application/xhtml+xml,text/plain;q=0.9,application/pdf;q=0.8");
         client.MaxResponseContentBufferSize = MaxBytes;
     }
-
-    private static async ValueTask<Stream> ConnectToPublicAddress(SocketsHttpConnectionContext context, CancellationToken cancellationToken)
-    {
-        if (context.DnsEndPoint.Port is not (80 or 443))
-        {
-            throw new AddressRefused();
-        }
-
-        var host = context.DnsEndPoint.Host;
-        var addresses = IPAddress.TryParse(host.Trim('[', ']'), out var literal)
-            ? [literal]
-            : await Dns.GetHostAddressesAsync(host, cancellationToken);
-        if (addresses.Length == 0 || !addresses.All(PublicAddresses.IsPublic))
-        {
-            throw new AddressRefused();
-        }
-
-        var socket = new Socket(SocketType.Stream, ProtocolType.Tcp) { NoDelay = true };
-        try
-        {
-            await socket.ConnectAsync(addresses, context.DnsEndPoint.Port, cancellationToken);
-            return new NetworkStream(socket, ownsSocket: true);
-        }
-        catch
-        {
-            socket.Dispose();
-            throw;
-        }
-    }
-
-    /// <summary>L'adresse jointe n'est pas publique : le lien est refusé, sans dire laquelle.</summary>
-    internal sealed class AddressRefused() : IOException("Adresse non publique refusée.");
 }

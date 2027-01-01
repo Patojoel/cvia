@@ -258,6 +258,11 @@ export function ProfilePageView() {
         />
       </ListGroup>
 
+      {/* Condition de réutilisation d'ESCO, d'où vient notre liste de métiers (UC-121 R2). */}
+      <p className="px-1 text-xs text-muted-foreground">
+        {formatMessage({ id: "pages.profile.esco" })}
+      </p>
+
       {/* Remonté à chaque ouverture : le formulaire repart de l'adresse en attente. */}
       <EmailSheet
         key={page.emailSheet.open ? "open" : "closed"}

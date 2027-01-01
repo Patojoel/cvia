@@ -87,9 +87,15 @@ public sealed class DailyNoticeSender(
         Guid userId, IReadOnlyList<AlertOfferReadModel> offers, IReadOnlyList<DeadlineOffer> due, CancellationToken cancellationToken)
     {
         var me = await queries.Send(new GetMeQuery(userId), cancellationToken);
-        return me is { EmailVerified: true, Email: { } address }
-            && await mailer.Send(new NoticeEmail(address, me.UiLanguage, offers, due, links.Alerts), cancellationToken)
-                ? NoticeChannel.Email
-                : NoticeChannel.None;
+        if (me is not { EmailVerified: true, Email: { } address })
+        {
+            return NoticeChannel.None;
+        }
+
+        var mine = await queries.Send(new ListMyJobAlertsQuery(userId), cancellationToken);
+        var others = new AlertOthers(mine.Alerts.Sum(a => a.Others.Offers), mine.Alerts.Sum(a => a.Others.Credits));
+        return await mailer.Send(new NoticeEmail(address, me.UiLanguage, offers, due, links.Alerts, others), cancellationToken)
+            ? NoticeChannel.Email
+            : NoticeChannel.None;
     }
 }

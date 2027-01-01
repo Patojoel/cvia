@@ -6,9 +6,9 @@ import { AppShellActionBar } from "@/components/app-shell";
 import { Mascot } from "@/components/mascot";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
-import { CreditPrice } from "@/modules/candidate/credits/infra/ui/credit-price/CreditPrice";
 import { AlertEntryCard } from "@/modules/candidate/alerts/infra/ui/alert-entry/AlertEntryCard";
 
+import { MaxPrice } from "../../components/MaxPrice";
 import type { SearchPageBehavior } from "../useSearchPage";
 
 const WIDE = "w-full md:w-auto md:px-8";
@@ -53,7 +53,7 @@ export function NoOffer({ page }: { page: SearchPageBehavior }) {
           <span aria-live="polite">
             {formatMessage({
               id: "jobSearches.refunded",
-              values: { cost: page.cost },
+              values: { cost: page.refunded },
             })}
             {page.balance !== undefined && (
               <>
@@ -86,7 +86,7 @@ export function NoOffer({ page }: { page: SearchPageBehavior }) {
             >
               <SearchIcon aria-hidden="true" />
               {relaunch.label}
-              <CreditPrice cost={page.cost} />
+              <MaxPrice cost={page.cost} />
             </Button>
           )}
           <Link

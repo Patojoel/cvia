@@ -314,6 +314,10 @@ export const adminFrLang = {
   "admin.job.cv.translate": "Traduction d'un CV",
   "admin.job.offer.compare": "Comparaison d'offres",
   "admin.job.offer.read": "Lecture d'une offre",
+  "admin.job.offers.rank": "Tri des offres",
+  "admin.job.posting.read": "Lecture d'une annonce",
+  "admin.job.source.trial": "Essai d'un site",
+  "admin.job.trade.classify": "Classement d'un métier",
   "admin.job.offers.search": "Recherche d'offres",
   "admin.job.photo.retouch": "Retouche photo",
   "admin.job.portfolio.describe": "Description d'un projet",
@@ -369,6 +373,9 @@ export const adminFrLang = {
     "CV, lettres, messages, notes et traductions.",
   "admin.prompt.job-offer-reader": "Lecteur d'offres",
   "admin.prompt.job-offer-reader.help": "Liens, captures et textes d'offres.",
+  "admin.prompt.posting-reader": "Lecteur d'annonces",
+  "admin.prompt.posting-reader.help":
+    "Les annonces lues sur les sites, une par une.",
   "admin.prompt.photo-retouch": "Retouche photo",
   "admin.prompt.photo-retouch.help": "La photo du CV.",
   "admin.prompts.intro":
@@ -418,6 +425,379 @@ export const adminFrLang = {
     "Ce prompt n'existe plus. Rouvrez l'écran pour voir la liste à jour.",
   "admin.errors.PROMPT_VERSION_UNKNOWN":
     "Cette version n'est plus livrée. Rouvrez l'écran pour voir la liste à jour.",
+  "admin.nav.sources": "Sources d'offres",
+  "admin.home.sources":
+    "{count, plural, =0 {Aucun site lu} one {# site lu} other {# sites lus}}",
+  "admin.loading.catalog": "On sort les pays",
+  "admin.loading.sources": "On sort les sites",
+  "admin.loading.import": "On lit la liste",
+  "admin.loading.report": "On compte la nuit et le mois",
+  "admin.loading.postings": "On cherche l'annonce",
+  "admin.catalog.open": "Annonces ouvertes",
+  "admin.catalog.new": "Nouvelles cette nuit",
+  "admin.catalog.countryPostings":
+    "{open, plural, one {# annonce ouverte} other {# annonces ouvertes}}, {fresh, plural, =0 {aucune nouvelle} one {# nouvelle} other {# nouvelles}}.",
+  "admin.catalog.undated": "{share} sans date.",
+  "admin.todo.title": "À traiter",
+  "admin.todo.none": "Rien à traiter.",
+  "admin.todo.source_broken": "{site} ne répond plus",
+  "admin.todo.source_broken.help": "Jamais lu avec succès.",
+  "admin.todo.source_discarded": "{site} a été écarté cette nuit",
+  "admin.todo.source_discarded.help": "Le site a refusé la lecture.",
+  "admin.todo.country_below": "{country} passe sous le minimum",
+  "admin.todo.country_below.help":
+    "Moins de 5 sites actifs ou de 100 annonces.",
+  "admin.todo.ai_cap_reached": "Limite d'IA atteinte cette nuit",
+  "admin.todo.ai_cap_reached.help":
+    "Les annonces restantes seront lues la nuit prochaine.",
+  "admin.todo.apify_low": "Moins de 1 $ chez Apify",
+  "admin.todo.apify_low.help": "Bientôt plus de recherche hors de notre base.",
+  "admin.todo.no_reading": "Aucun site lu cette nuit",
+  "admin.todo.no_reading.help":
+    "Vérifiez que le service tournait et avait du réseau.",
+  "admin.source.openPostings":
+    "{count, plural, =0 {Aucune annonce ouverte.} one {# annonce ouverte.} other {# annonces ouvertes.}}",
+  "admin.source.lastRead": "Lu pour la dernière fois le {date}.",
+  "admin.source.failedNights":
+    "{count, plural, one {# nuit en échec.} other {# nuits de suite en échec.}}",
+  "admin.report.title": "Rapport",
+  "admin.report.help": "La dernière nuit, les coûts et les crédits du mois",
+  "admin.report.noNight":
+    "Aucune nuit de lecture pour l'instant. Activez un site pour commencer.",
+  "admin.report.night": "Nuit du {date}, de {from} à {to}",
+  "admin.report.nightRunning": "Nuit du {date}, en cours depuis {from}",
+  "admin.report.sites": "Sites lus",
+  "admin.report.outOf": "{done, number} sur {all, number}",
+  "admin.report.added": "Annonces nouvelles",
+  "admin.report.updated": "Annonces modifiées",
+  "admin.report.duplicates": "Doublons écartés",
+  "admin.report.removed": "Annonces finies, retirées",
+  "admin.report.money": "Refusées : elles demandent de l'argent",
+  "admin.report.waiting": "Remises à la nuit prochaine",
+  "admin.report.aiReadings": "Lectures par l'IA",
+  "admin.report.aiCost": "Coût de l'IA",
+  "admin.report.unknown": "Inconnu",
+  "admin.report.failures": "Sites non lus cette nuit",
+  "admin.report.month": "Mois",
+  "admin.report.searches":
+    "{count, plural, =0 {Aucune recherche} one {# recherche} other {# recherches}}",
+  "admin.report.searches.ours": "Dans notre base seulement",
+  "admin.report.searches.oursThenElsewhere": "Notre base, puis Apify",
+  "admin.report.searches.elsewhere": "Apify seulement",
+  "admin.report.searches.empty": "Sans résultat, tout rendu",
+  "admin.report.credits": "Crédits dépensés en recherches",
+  "admin.report.credits.purchased": "Achetés",
+  "admin.report.credits.purchased.help": "Payés par les candidats",
+  "admin.report.credits.offered": "Offerts",
+  "admin.report.credits.offered.help":
+    "Bienvenue, parrainage et gestes : ils ne rapportent rien",
+  "admin.report.costs": "Coûts",
+  "admin.report.unknownCalls":
+    "{count, plural, one {# appel sans coût connu} other {# appels sans coût connu}}",
+  "admin.report.ai.reading": "IA, lecture des annonces",
+  "admin.report.ai.trial": "IA, essais des sites",
+  "admin.report.ai.classify": "IA, classement des métiers",
+  "admin.report.ai.search_ranking": "IA, tri des recherches",
+  "admin.report.ai.alert_ranking": "IA, tri des alertes",
+  "admin.report.ai.total": "IA, total",
+  "admin.report.apify": "Apify",
+  "admin.report.apify.free": "Pris sur l'offre gratuite",
+  "admin.report.apify.past": "Connu seulement pour le mois en cours",
+  "admin.report.empty": "Ce que les candidats n'ont pas trouvé",
+  "admin.report.empty.help":
+    "Un métier ou une ville écrits par moins de 3 comptes restent dans « Autres ».",
+  "admin.report.empty.none": "Toutes les recherches ont donné des offres.",
+  "admin.report.others": "Autres",
+  "admin.report.times": "{count, plural, one {# fois} other {# fois}}",
+  "admin.postings.title": "Retirer une annonce",
+  "admin.postings.help": "Une annonce fausse ou signalée",
+  "admin.postings.text": "Titre ou adresse de l'annonce",
+  "admin.postings.text.help": "3 lettres au moins.",
+  "admin.postings.search": "Chercher",
+  "admin.postings.found": "Annonces trouvées, 20 au plus",
+  "admin.postings.none": "Aucune annonce ouverte ne contient ce texte.",
+  "admin.postings.from": "{site}, ajoutée le {date}",
+  "admin.postings.noContact": "Sans contact",
+  "admin.postings.removeOne": "Retirer {title}",
+  "admin.postings.remove": "Retirer l'annonce",
+  "admin.postings.remove.help":
+    "Elle n'est plus proposée, même si d'autres sites la montrent : vérifiez que c'est bien elle. Elle ne revient pas avant 90 jours. Les candidats qui l'ont déjà la gardent.",
+  "admin.postings.remove.reason": "Pourquoi la retirer ?",
+  "admin.action.job_posting.removed": "Annonce retirée",
+  "admin.catalog.sites": "Sites du pays",
+  "admin.catalog.countries": "Pays préparés",
+  "admin.catalog.empty":
+    "Aucun pays préparé. Importez la liste de ses sites d'offres pour commencer.",
+  "admin.catalog.activeSites":
+    "{total, plural, =0 {Liste à importer} other {{active, plural, =0 {0 actif} one {# actif} other {# actifs}} sur {total}}}",
+  "admin.catalog.brokenSites":
+    "{count, plural, one {# site en panne} other {# sites en panne}}",
+  "admin.catalog.ready": "Prêt",
+  "admin.catalog.preparing": "En préparation",
+  "admin.catalog.budget.title": "Budget gratuit d'Apify",
+  "admin.catalog.budget.left":
+    "Reste {left} sur {limit}. Il se renouvelle le {date}. Rien ne sera facturé.",
+  "admin.catalog.budget.unknown":
+    "Pas encore lu chez Apify. D'ici là, aucune recherche n'y est envoyée.",
+  "admin.catalog.import": "Importer une liste",
+  "admin.catalog.searchCountry": "Chercher le pays de la liste",
+  "admin.catalog.noCountry": "Aucun pays de ce nom.",
+  "admin.catalog.change": "Changer",
+  "admin.catalog.file.choose": "Choisir le fichier",
+  "admin.catalog.file.hint":
+    "Excel (.xlsx) ou JSON, 5 Mo au plus. Chaque site ajouté est à contrôler avant d'être lu.",
+  "admin.catalog.file.type":
+    "Ce fichier n'est pas une liste. Choisissez un fichier .xlsx ou .json.",
+  "admin.catalog.file.size":
+    "Ce fichier dépasse 5 Mo. Gardez seulement la liste des sites.",
+  "admin.catalog.file.empty": "Ce fichier est vide. Choisissez-en un autre.",
+  "admin.catalog.send": "Importer",
+  "admin.catalog.confirmCountry":
+    "Ce fichier ne dit pas de quel pays il parle. Est-ce bien la liste de ce pays : {country} ?",
+  "admin.catalog.confirmImport": "Oui, importer",
+  "admin.catalog.sources.filter": "Étape des sites",
+  "admin.catalog.sources.none":
+    "Aucun site dans ce pays. Importez sa liste depuis les sources d'offres.",
+  "admin.catalog.sources.noneInStep": "Aucun site à cette étape.",
+  "admin.catalog.sources.more": "Voir la suite",
+  "admin.catalog.step.to_check": "À contrôler",
+  "admin.catalog.step.active": "Actif",
+  "admin.catalog.step.stopped": "Arrêté",
+  "admin.catalog.step.broken": "En panne",
+  "admin.catalog.step.discarded": "Écarté",
+  "admin.catalog.stepCount.all": "Tous {count}",
+  "admin.catalog.stepCount.to_check": "À contrôler {count}",
+  "admin.catalog.stepCount.active": "Actifs {count}",
+  "admin.catalog.stepCount.stopped": "Arrêtés {count}",
+  "admin.catalog.stepCount.broken": "En panne {count}",
+  "admin.catalog.stepCount.discarded": "Écartés {count}",
+  "admin.action.job_sources.imported": "Sites d'offres importés",
+  "admin.field.added": "Ajoutés",
+  "admin.field.known": "Déjà connus",
+  "admin.field.withoutAddress": "Sans adresse valable",
+  "admin.errors.JOB_SOURCE_LIST_WRONG_COUNTRY":
+    "Cette liste est celle d'un autre pays. Rien n'a été ajouté : changez de pays ou de fichier.",
+  "admin.errors.JOB_SOURCE_LIST_INVALID":
+    "Cette liste n'a pas pu être lue. Vérifiez qu'elle a une colonne d'adresses et 1 000 lignes au plus.",
+  "admin.errors.JOB_SOURCE_LIST_TOO_LARGE":
+    "Ce fichier est trop gros. Gardez seulement la liste des sites, 5 Mo au plus.",
+  "admin.loading.source": "On ouvre la fiche du site",
+  "admin.loading.robots": "On lit robots.txt",
+  "admin.source.title": "Contrôle du site",
+  "admin.source.since": "Depuis le {date}",
+  "admin.source.open": "Ouvrir {site}",
+  "admin.source.unknown": "Pas encore connue",
+  "admin.source.edit": "Modifier la lecture",
+  "admin.source.missing": "Il manque, avant de pouvoir le lire :",
+  "admin.source.missing.listUrl": "l'adresse de la liste d'offres",
+  "admin.source.missing.mode": "un mode de lecture que le service sait faire",
+  "admin.source.missing.robots": "la réponse de robots.txt",
+  "admin.source.missing.terms":
+    "les conditions d'utilisation, lues par une personne",
+  "admin.source.refusal.site_blocked":
+    "Le site a refusé la dernière lecture. Essayez une autre fois, ou écartez-le.",
+  "admin.source.problem.ai_unavailable":
+    "L'IA n'a pas répondu pour cette page.",
+  "admin.source.problem.too_slow": "Le site répond trop lentement.",
+  "admin.source.problem.empty":
+    "La liste ne montre plus aucune offre : le site a sans doute changé.",
+  "admin.source.terms.needsNote":
+    "Ces conditions interdisaient la lecture. Écrivez dans « À retenir » ce qui a changé.",
+  "admin.errors.JOB_SOURCE_TRIAL_LIMIT":
+    "Le nombre d'essais du jour est atteint. Reprenez demain.",
+  "admin.source.refusal.robots_forbidden":
+    "Ce site interdit la lecture automatique dans robots.txt. Il ne peut qu'être écarté.",
+  "admin.source.refusal.terms_forbidden":
+    "Ses conditions interdisent la lecture automatique. Il ne peut qu'être écarté.",
+  "admin.source.refusal.terms_link_required":
+    "Ses conditions obligent à montrer le lien d'origine, ce que nos écrans ne font pas. Il ne peut qu'être écarté.",
+  "admin.source.check.done": "Fait",
+  "admin.source.check.todo": "À faire",
+  "admin.source.check.refused": "Refusé",
+  "admin.source.access": "Adresse et lecture",
+  "admin.source.listUrl": "Adresse de la liste d'offres",
+  "admin.source.listUrl.help":
+    "La page du site qui montre les offres les plus récentes.",
+  "admin.source.listUrl.changed":
+    "Nouvelle adresse : robots.txt sera à relire.",
+  "admin.source.mode": "Mode de lecture",
+  "admin.source.mode.help": "Page web convient à la plupart des sites.",
+  "admin.source.mode.unreadable":
+    "Le service ne sait pas lire ce mode : le site ne pourra pas être activé.",
+  "admin.source.mode.none": "Pas encore choisi",
+  "admin.source.mode.html": "Page web",
+  "admin.source.mode.api": "Données du site (API)",
+  "admin.source.mode.sitemap": "Plan du site (sitemap)",
+  "admin.source.mode.rss": "Flux RSS",
+  "admin.source.mode.browser": "Navigateur obligatoire",
+  "admin.source.mode.manual": "À la main seulement",
+  "admin.source.optional":
+    "Réglages facultatifs, souvent remplis par la liste importée.",
+  "admin.source.platform": "Logiciel de recrutement",
+  "admin.source.linkFilter": "Ce que contient le lien d'une offre",
+  "admin.source.requestBody": "Demande envoyée au site (API)",
+  "admin.source.robots": "Robots.txt",
+  "admin.source.robots.none": "Pas encore lu pour cette adresse.",
+  "admin.source.robots.allowed": "Le site accepte la lecture de cette page.",
+  "admin.source.robots.forbidden": "Le site refuse la lecture de cette page.",
+  "admin.source.robots.unreachable":
+    "Le site n'a pas donné de réponse lisible. Relisez-le plus tard.",
+  "admin.source.robots.delay":
+    "Il demande {seconds, plural, one {# seconde} other {# secondes}} entre deux pages.",
+  "admin.source.robots.on": "Lu le {date}",
+  "admin.source.robots.read": "Lire robots.txt",
+  "admin.source.robots.again": "Relire robots.txt",
+  "admin.source.robots.needsUrl":
+    "Donnez d'abord l'adresse de la liste d'offres.",
+  "admin.source.terms": "Conditions d'utilisation",
+  "admin.source.terms.question": "Ce que disent les conditions",
+  "admin.source.terms.none": "Personne ne les a encore lues.",
+  "admin.source.terms.silent": "Rien sur la lecture automatique",
+  "admin.source.terms.silent.effect":
+    "Le site peut être lu, et on arrête s'il le demande.",
+  "admin.source.terms.allowed": "Lecture automatique permise",
+  "admin.source.terms.allowed.effect": "Le site peut être lu.",
+  "admin.source.terms.forbidden": "Lecture automatique interdite",
+  "admin.source.terms.forbidden.effect": "Le site devra être écarté.",
+  "admin.source.terms.link_required": "Lien d'origine obligatoire",
+  "admin.source.terms.link_required.effect":
+    "Le site devra être écarté : nos écrans ne montrent pas ce lien.",
+  "admin.source.terms.readBy": "Lues par {name}, le {date}",
+  "admin.source.terms.write": "Noter les conditions",
+  "admin.source.terms.reviewer": "Qui les a lues",
+  "admin.source.terms.day": "Lues le",
+  "admin.source.terms.note": "À retenir (facultatif)",
+  "admin.source.terms.incomplete":
+    "Choisissez ce qu'elles disent, puis écrivez qui les a lues et quand.",
+  "admin.source.discard": "Écarter ce site",
+  "admin.source.discard.help":
+    "Le site ne sera pas lu. Il ne reviendra que si le site donne son accord par écrit.",
+  "admin.source.discard.reasons": "Raisons courantes",
+  "admin.source.discard.reason.robots": "Refuse les robots",
+  "admin.source.discard.reason.terms": "Conditions qui l'interdisent",
+  "admin.source.discard.reason.link": "Lien d'origine obligatoire",
+  "admin.source.discard.reason.old": "Annonces trop anciennes",
+  "admin.source.discard.text": "Pourquoi l'écarter ? Choisissez ou écrivez ici",
+  "admin.source.reopen": "Remettre à contrôler",
+  "admin.source.reopen.help":
+    "Seulement avec un accord écrit du site. Il faudra ensuite refaire le contrôle. N'écrivez ni nom ni adresse e-mail.",
+  "admin.source.reopen.text": "Ce que le site a écrit, et quand",
+  "admin.source.form.access": "Lecture du site",
+  "admin.source.form.terms": "Conditions d'utilisation",
+  "admin.source.form.discard": "Écarter ce site",
+  "admin.source.form.reopen": "Remettre à contrôler",
+  "admin.action.job_source.changed": "Site d'offres modifié",
+  "admin.action.job_source.step": "Étape d'un site changée",
+  "admin.field.step": "Étape",
+  "admin.field.listUrl": "Adresse de la liste",
+  "admin.field.mode": "Mode de lecture",
+  "admin.field.platform": "Logiciel de recrutement",
+  "admin.field.linkFilter": "Lien d'une offre",
+  "admin.field.requestBody": "Demande envoyée",
+  "admin.field.robots": "Robots.txt",
+  "admin.field.crawlDelay": "Délai entre deux pages",
+  "admin.field.terms": "Conditions",
+  "admin.field.reviewedOn": "Lues le",
+  "admin.field.reviewer": "Lecteur des conditions",
+  "admin.field.note": "Note",
+  "admin.field.title": "Titre",
+  "admin.loading.trial": "On lit quelques annonces du site",
+  "admin.source.yes": "Oui",
+  "admin.source.no": "Non",
+  "admin.source.unwritten": "Non écrit",
+  "admin.source.trial": "Essai de lecture",
+  "admin.source.trial.none":
+    "Le service lit la liste et 5 annonces au plus. Rien n'est donné aux candidats.",
+  "admin.source.trial.outdated":
+    "L'adresse ou le mode a changé depuis le dernier essai : il faut essayer de nouveau.",
+  "admin.source.trial.failed":
+    "L'essai ne s'est pas terminé. Essayez de nouveau.",
+  "admin.source.trial.unread": "Le service n'a pas pu lire d'annonce.",
+  "admin.source.trial.read":
+    "Le service sait lire ce site. Vérifiez les champs.",
+  "admin.source.trial.count":
+    "{found, plural, =0 {Aucune annonce trouvée} one {# annonce trouvée} other {# annonces trouvées}}, {read, plural, =0 {aucune lue} one {# lue} other {# lues}}.",
+  "admin.source.trial.refused":
+    "{count, plural, one {# page laissée de côté :} other {# pages laissées de côté :}}",
+  "admin.source.trial.on": "Essai du {date}.",
+  "admin.source.trial.cost": "Coût d'IA : {cost}.",
+  "admin.source.trial.start": "Essayer la lecture",
+  "admin.source.trial.again": "Essayer de nouveau",
+  "admin.source.trial.blocked":
+    "L'essai s'ouvre quand l'adresse, robots.txt et les conditions sont faits.",
+  "admin.source.trial.filter":
+    "Les liens d'offres de ce site contiennent « {filter} ». Garder ce filtre évite de lire les autres pages.",
+  "admin.source.trial.filter.keep": "Garder ce filtre",
+  "admin.source.trial.noTitle": "Poste non écrit",
+  "admin.source.trial.openPosting": "Ouvrir l'annonce",
+  "admin.source.trial.reader.ai": "Par l'IA, puis vérifié",
+  "admin.source.trial.reader.page": "Écrit par le site, sans IA",
+  "admin.source.posting.company": "Entreprise",
+  "admin.source.posting.location": "Lieu",
+  "admin.source.posting.contract": "Contrat",
+  "admin.source.posting.salary": "Salaire",
+  "admin.source.posting.postedOn": "Parue le",
+  "admin.source.posting.deadline": "Date limite",
+  "admin.source.posting.missions": "Missions",
+  "admin.source.posting.skills": "Compétences",
+  "admin.source.posting.remote": "À distance",
+  "admin.source.posting.contact": "Contact",
+  "admin.source.posting.reader": "Lecture",
+  "admin.source.problem.robots_forbidden": "Robots.txt refuse cette page.",
+  "admin.source.problem.blocked": "Le site a refusé la lecture.",
+  "admin.source.problem.delay_too_long":
+    "Le site demande une attente trop longue entre deux pages.",
+  "admin.source.problem.link_invalid": "Cette adresse ne se lit pas.",
+  "admin.source.problem.not_found": "Cette page n'existe plus.",
+  "admin.source.problem.too_large": "Cette page est trop lourde.",
+  "admin.source.problem.unreachable": "Le site n'a pas répondu.",
+  "admin.source.problem.unreadable":
+    "Cette page ne contient rien de lisible. Le site a peut-être besoin d'un navigateur.",
+  "admin.source.problem.platform_unknown":
+    "Ce logiciel de recrutement n'est pas connu : le service lit Workday, Oracle et Workable.",
+  "admin.source.problem.request_body_invalid":
+    "La demande envoyée au site n'est pas valable.",
+  "admin.source.problem.money": "Cette annonce demande de l'argent.",
+  "admin.source.problem.not_an_offer":
+    "Cette page n'est pas une offre d'emploi.",
+  "admin.source.problem.unreadable_answer": "L'IA n'a pas su lire cette page.",
+  "admin.source.problem.other": "Cette page n'a pas pu être lue.",
+  "admin.source.activate": "Activer ce site",
+  "admin.source.activate.ready": "Il sera lu chaque nuit.",
+  "admin.source.activate.blocked":
+    "Possible quand il ne manque plus rien, voir en haut de la fiche.",
+  "admin.source.stop": "Arrêter la lecture",
+  "admin.source.stop.help":
+    "Le site n'est plus lu dès cette nuit. Vous pourrez le réactiver.",
+  "admin.source.stop.text": "Pourquoi l'arrêter ? (facultatif)",
+  "admin.source.form.stop": "Arrêter la lecture",
+  "admin.source.access.stops":
+    "Ce site est actif : ce changement l'arrête, il faudra le contrôler de nouveau.",
+  "admin.source.missing.trial": "un essai de lecture réussi",
+  "admin.errors.JOB_SOURCE_NOT_READY":
+    "Il manque encore une étape du contrôle. La fiche à jour est affichée.",
+  "admin.errors.JOB_SOURCE_READING_REFUSED":
+    "La lecture de ce site est refusée : robots.txt, ses conditions, ou il a été écarté.",
+  "admin.errors.JOB_SOURCE_TRIAL_RUNNING":
+    "Un essai est déjà en cours sur ce site. Attendez son résultat.",
+  "admin.errors.JOB_SITE_READING_OFF":
+    "La lecture des sites est fermée : l'adresse de contact du service n'est pas réglée sur le serveur.",
+  "admin.errors.JOB_SOURCE_ACCESS_INVALID":
+    "Ce réglage de lecture n'est pas valable. Vérifiez le mode et la longueur des champs.",
+  "admin.errors.JOB_SOURCE_COUNTRY_UNKNOWN":
+    "Ce pays n'est pas dans notre liste. Choisissez un autre pays.",
+  "admin.errors.JOB_SOURCE_LINK_INVALID":
+    "Cette adresse n'est pas une page publique. Copiez celle du site, avec https.",
+  "admin.errors.JOB_POSTING_NOT_FOUND":
+    "Cette annonce n'est plus dans la base.",
+  "admin.errors.JOB_SOURCE_NOT_FOUND":
+    "Ce site n'est plus dans la liste. Revenez aux sites du pays.",
+  "admin.errors.JOB_SOURCE_REASON_REQUIRED":
+    "Écrivez la raison avant de continuer.",
+  "admin.errors.JOB_SOURCE_STEP_REFUSED":
+    "L'étape de ce site a changé et ne permet plus ce geste. Rouvrez sa fiche.",
+  "admin.errors.JOB_SOURCE_TERMS_INVALID":
+    "Dites ce que disent les conditions, qui les a lues et quand, à une date passée.",
 } as const;
 
 export type AdminMessage = keyof typeof adminFrLang;

@@ -2,9 +2,10 @@ using CvIa.Application.JobAlerts.Queries.ListMyJobAlerts;
 
 namespace CvIa.Application.Notifications.Ports;
 
-/// <summary><see cref="Language"/> : fr ou en, la langue du compte.</summary>
+/// <summary><see cref="Language"/> : fr ou en, la langue du compte. <see cref="Others"/> : les autres offres des alertes et leur prix.</summary>
 public sealed record NoticeEmail(
-    string Address, string Language, IReadOnlyList<AlertOfferReadModel> Offers, IReadOnlyList<DeadlineOffer> Deadlines, string Link)
+    string Address, string Language, IReadOnlyList<AlertOfferReadModel> Offers, IReadOnlyList<DeadlineOffer> Deadlines, string Link,
+    AlertOthers Others)
 {
     /// <summary>L'adresse du candidat ne s'écrit dans aucun log.</summary>
     public override string ToString() => nameof(NoticeEmail);

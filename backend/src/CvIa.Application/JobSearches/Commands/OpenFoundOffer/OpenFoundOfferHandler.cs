@@ -6,7 +6,10 @@ using CvIa.Domain.JobSearches.Errors;
 
 namespace CvIa.Application.JobSearches.Commands.OpenFoundOffer;
 
-/// <summary>UC-096 R8 : le texte de l'annonce, déjà en base, part à la lecture d'offre (UC-050). La page de l'annonce n'est jamais ouverte.</summary>
+/// <summary>
+/// UC-096 R8 : le texte de l'annonce, déjà en base, part à la lecture d'offre (UC-050), sauf si la fiche est déjà là (UC-121 R7). La page de
+/// l'annonce n'est jamais ouverte.
+/// </summary>
 public sealed class OpenFoundOfferHandler(IJobSearchRepository searches, ICommandDispatcher commands)
     : ICommandHandler<OpenFoundOfferCommand, SubmitJobOfferResponse>
 {
@@ -14,6 +17,6 @@ public sealed class OpenFoundOfferHandler(IJobSearchRepository searches, IComman
     {
         var result = await searches.FindResult(command.UserId, command.SearchId, command.ResultId, cancellationToken) ?? throw new JobSearchNotFound();
         return await commands.Send(
-            new SubmitFoundJobOfferCommand(command.UserId, result.Id, result.Posting.ToOfferText(), result.Posting.Url), cancellationToken);
+            new SubmitFoundJobOfferCommand(command.UserId, result.Id, result.Posting.ToOfferText(), result.Posting.Url, result.Posting.Sheet), cancellationToken);
     }
 }

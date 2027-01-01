@@ -6,7 +6,15 @@ Un seul cas d'usage « En cours » à la fois (skill `backend-workflow`). L'ordr
 
 **UC-111 Codes par WhatsApp** (`docs/use-cases/UC-111-code-whatsapp.md`) est écrit et audité ; il attend un vrai essai chez Meta (modèle « authentification » approuvé, jeton permanent, vrai numéro). **Bloqué le 2026-12-27** : Meta refuse la création du modèle tant que, probablement, l'entreprise n'est pas vérifiée (`docs/mise-en-service.md`, « WhatsApp »). Sans WhatsApp, un compte Google n'a pas de numéro vérifié et ne peut pas payer (UC-023 R1).
 
-Retouches demandées le 2026-12-30, terminées en mode light (front seulement) : tableau « Mes offres » par pages, composants sur Base UI, « Réessayer » sur les actions ratées, CV collé à l'écran sur ordinateur, lien d'origine des offres retiré. Répertoire de sources : 198 pays dans `offersexcel/`. Décision du user (2026-12-30) : notre base d'abord, Apify gratuit en complément, sans abonnement (UC-119 à UC-122, tout est validé).
+**Recherche sur notre base d'annonces**, codée le 2027-01-01 en mode light (UC-119 à UC-122, les 12 pas, `docs/use-cases/UC-119-122-recherche-sur-notre-base.md`) : sources contrôlées par l'administrateur, lecture chaque nuit, recherche et alertes servies par notre base, Apify en complément, suivi des coûts et de la recette. Six contrôles de sécurité, corrigés : 0 critique. À traiter :
+
+- **Mise en service** : installer l'API sur le serveur, préparer le Cameroun (`docs/mise-en-service.md`, « Ouvrir un premier pays »), puis regarder une semaine de vraies lectures. Rien n'a encore été lu sur un vrai site.
+- À décider par le user : l'export des données contient l'annonce entière, avec l'adresse et le contact que l'écran ne montre pas.
+- Le suivi d'un mois dépasse l'objectif de 0,5 s au-delà d'environ 25 000 recherches par mois : à reprendre si ce volume arrive.
+
+Écrans Crédits et paiement refaits le 2026-12-31 (UC-022, UC-023, front seulement) : trois variantes dessinées, la recommandée codée, vrais logos MTN MoMo et Orange Money.
+
+Retouches demandées le 2026-12-30, terminées en mode light (front seulement) : tableau « Mes offres » par pages, composants sur Base UI, « Réessayer » sur les actions ratées, CV collé à l'écran sur ordinateur, lien d'origine des offres retiré. Répertoire de sources : 198 pays dans `offersexcel/`. Décision du user (2026-12-30) : notre base d'abord, Apify gratuit en complément, sans abonnement (UC-119 à UC-122).
 
 Refonte des candidatures, terminée le 2026-12-28 en mode light (UC-112 à UC-115, `docs/use-cases/UC-112-115-offres-partout-et-postuler.md`, maquettes choisies par le user) : chercher dans tous les pays et à distance, 10 offres pour 5 crédits, tableau « Mes offres », postuler en quatre étapes, recharge préparée dans quatre pays. Migrations `CvAssistantV9`, `MyOffers`, `PreparedCfaCountries`. À traiter :
 
@@ -176,17 +184,6 @@ UC-010 Supprimer son compte, UC-011 Effacer à 30 jours, UC-013 Lier Google, UC-
 
 ## À faire
 
-### Recherche sur notre base (2026-12-30)
-
-Dans l'ordre des dépendances. Fiche commune : `docs/use-cases/UC-119-122-recherche-sur-notre-base.md` (partie métier et maquette validées par le user le 2026-12-30). Conception validée par le user le 2026-12-30 : 12 pas ; il a demandé les pas 1 à 5, puis de les voir. Le passage de nuit demande une API allumée de 0 h à 5 h : le déploiement sur le serveur du user (rien n'est encore écrit : ni image, ni procédure) passe avant le pas 6.
-
-| N° | Cas d'usage | Exigences PRD | Crédits | Fiche |
-|---|---|---|---|---|
-| UC-119 | Préparer les sources d'un pays (administrateur) | demande du user, §14 | 0 | validé |
-| UC-120 | Relire les sources chaque nuit (tâche du système) | demande du user, R5, R7, R12 | 0 | validé |
-| UC-121 | Chercher d'abord dans notre base, Apify en complément (revoit UC-112 et UC-103) | demande du user, ALERT-01, R8 | 5 pour 10 offres, 10 pour 20, moins s'il y en a moins | validé |
-| UC-122 | Suivre la recherche : sources, coûts, recette (administrateur) | demande du user, §7, §13 | 0 | validé |
-
 ### Identity (phase 1, socle)
 
 Dans l'ordre des dépendances. Les fiches UC-001 à UC-006 sont dans `docs/use-cases/`.
@@ -277,16 +274,16 @@ Les identifiants viennent du PRD §4. Les modules sans « terminé » restent à
 
 | Quand | Quoi | Pourquoi |
 |---|---|---|
-| Avant le premier déploiement | `UseForwardedHeaders` (proxies connus de l'hébergeur), HSTS hors Development, `AllowedHosts` en Production, URL publiques depuis une option `PublicBaseUrl` (jamais `Request.Host`) | sans eux, le limiteur par IP voit l'IP du proxy, et un en-tête `Host` forgé empoisonne les liens envoyés |
+| **Fait le 2026-12-31** (`deploy/`) | `UseForwardedHeaders` limité au réseau de Caddy, HSTS posé par Caddy, `AllowedHosts` réglé sur le domaine, URL publiques depuis `Frontend:BaseUrl` | sans eux, le limiteur par IP voit l'IP du proxy, et un en-tête `Host` forgé empoisonne les liens envoyés |
 | Avant le premier déploiement | Redis avec `requirepass` ou ACL, et TLS | Redis local sans mot de passe n'écoute que sur 127.0.0.1 |
 | Avant le premier fournisseur SMS réel (audit I3) | Budget global d'envoi de SMS par pays et par jour (plafond de coût, alerte), en plus des limiteurs par IP, par numéro et par appareil | un attaquant qui change d'IP et de numéro peut faire payer des SMS (SMS pumping) |
 | Cas d'usage Identity (audit M3) | Énumération d'une connexion en cours : en grande partie résolue par I2 (un autre appareil reçoit `OTP_EXPIRED` sans rien compter) ; à revoir si un second canal de vérification apparaît | |
-| Avant le premier déploiement (audit M5) | HSTS et redirection HTTPS | les cookies `Secure` n'ont de sens que derrière HTTPS |
+| **Fait le 2026-12-31** (audit M5) | HSTS et redirection HTTPS, par Caddy (`deploy/Caddyfile`) | les cookies `Secure` n'ont de sens que derrière HTTPS |
 | Si le fournisseur SMS réel est lent (audit M7) | Envoi des SMS par l'outbox (le relais envoie, la requête n'attend plus) | aujourd'hui l'envoi est dans la transaction de la requête |
-| Avant le premier déploiement | `/health` : séparer liveness (publique, sans base) et readiness (interne) | une requête en base par appel anonyme |
+| **Réglé le 2026-12-31** | `/health` n'est pas publié : Caddy ne transmet que `/api/*` | une requête en base par appel anonyme |
 | Premier module avec un rôle admin (Admin) | Claim de rôle admin dans le jeton d'accès et politique d'autorisation | le limiteur, le refresh token, la révocation et les cookies sont faits (UC-002 à UC-006) |
 | Avant le premier déploiement | Fournisseur SMS et WhatsApp réel derrière `IOtpSender` : l'API refuse de démarrer avec l'adaptateur SMTP (Mailpit) hors Development et Test | |
-| Avant le premier déploiement | Data Protection persistée (clés partagées, chiffrées, `SetApplicationName`) : voir D5 | sans elle, un redémarrage invalide le cookie `cvia_google` en cours |
+| **Fait le 2026-12-31**, une seule machine | Data Protection persistée dans un volume (`deploy/compose.yml`). À chiffrer et à partager le jour où l'API tourne sur deux machines : voir D5 | sans elle, un redémarrage invalide le cookie `cvia_google` en cours |
 | Avant le premier déploiement | `Frontend:BaseUrl` et `Google:RedirectUri` en https, `ReverseProxy:KnownProxies`, `Identity:Secrets:HashingKey`, `Jwt:SigningKey` et chaîne de connexion dans le coffre | |
 | User, en local | Mettre `VITE_API_BASE_URL=/api/v1` dans `frontend/.env` (il contient encore une adresse absolue). `frontend/.env.development`, non commité, le remplace en dev en attendant ; `.env.example` a déjà la bonne valeur | une autre origine que le front fait perdre les cookies de session |
 | Avant la bêta | Textes définitifs des diapositives d'accueil et des conditions ; confirmer la grâce de 60 s du refresh token (Q à valider) | |

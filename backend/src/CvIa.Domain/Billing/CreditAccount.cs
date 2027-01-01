@@ -202,6 +202,17 @@ public sealed class CreditAccount : AggregateRoot
         return reservation;
     }
 
+    /// <summary>
+    /// UC-121 R5 : réserve et débite en une seule opération, pour ce qui est donné tout de suite. Solde trop bas :
+    /// <see cref="InsufficientCredits"/>, rien n'est pris.
+    /// </summary>
+    public CreditReservation Spend(Guid reservationId, Guid entryId, Guid sourceId, int credits, DateTimeOffset now)
+    {
+        var reservation = Reserve(reservationId, entryId, sourceId, credits, now);
+        Complete(reservation, CreditReservationOutcome.Debited, now);
+        return _completedReservations[^1];
+    }
+
     /// <summary>UC-025 R3 : la tâche a réussi, la réservation devient un débit définitif. Déjà débitée : rien, et <c>false</c> (R6).</summary>
     public bool Debit(CreditReservation reservation, DateTimeOffset now) =>
         Complete(reservation, CreditReservationOutcome.Debited, now);

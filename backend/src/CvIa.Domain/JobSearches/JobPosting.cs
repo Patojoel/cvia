@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 
 using CvIa.Domain.Cv;
+using CvIa.Domain.JobCatalog;
 using CvIa.Domain.JobOffers;
 using CvIa.Domain.JobOffers.Errors;
 
@@ -17,6 +18,15 @@ public sealed record JobPosting(string Title, string Company, string Location, s
 {
     /// <summary>UC-112 R5 : le poste se fait à distance. Faux aussi quand l'annonce n'en dit rien.</summary>
     public bool IsRemote { get; init; }
+
+    /// <summary>UC-121 R15 : réservé aux citoyens ou résidents du pays.</summary>
+    public bool IsResidentsOnly { get; init; }
+
+    /// <summary>
+    /// UC-121 R7 : la fiche déjà lue d'une annonce de notre base, avec le contact s'il est écrit ; <c>null</c> pour une annonce du
+    /// fournisseur.
+    /// </summary>
+    public JobOfferSheet? Sheet { get; init; }
 
     /// <summary>R6 : ce que l'assistant en lit pour la comparer au CV.</summary>
     public OfferBrief ToBrief() => new(Title, Company, Text, Location, IsRemote);
@@ -56,13 +66,30 @@ public static class JobPostings
     {
         ArgumentNullException.ThrowIfNull(found);
         ArgumentNullException.ThrowIfNull(query);
-        return found
-            .Where(posting => posting.PostedOn is not { } posted || (posted >= query.Since(today) && (query.To is not { } to || posted <= to)))
+        var copies = found
+            .Where(posting => posting.PostedOn is not { } posted || (posted >= query.Since(today) && posted <= (query.To ?? today.AddDays(1))))
             .Where(posting => posting.ExpiresOn is not { } end || end >= today)
             .Where(posting => posting.IsRemote || !query.IsRemote)
             .Select(Clean)
             .OfType<JobPosting>()
-            .GroupBy(KeyOf)
+            .ToList();
+
+        // La copie sans ville d'un poste déjà là avec sa ville n'est pas une autre offre : on ne la fait pas payer deux fois.
+        var placed = copies.Where(posting => PostingFingerprint.SaysTown(posting.Location))
+            .Select(posting => PostingFingerprint.Job(posting.Title, posting.Company))
+            .OfType<string>()
+            .ToHashSet(StringComparer.Ordinal);
+        bool IsCopy(JobPosting posting) =>
+            !PostingFingerprint.SaysTown(posting.Location) && PostingFingerprint.Job(posting.Title, posting.Company) is { } job && placed.Contains(job);
+        var held = copies.Where(posting => IsCopy(posting) && known?.Contains(posting.Url) == true)
+            .Select(posting => PostingFingerprint.Job(posting.Title, posting.Company))
+            .ToHashSet(StringComparer.Ordinal);
+
+        return copies
+            .Where(posting => !IsCopy(posting))
+            .Where(posting => PostingFingerprint.Job(posting.Title, posting.Company) is not { } job || !held.Contains(job))
+            // UC-120 R9 : la même empreinte que dans notre base.
+            .GroupBy(posting => PostingFingerprint.Of(query.CountryCode, posting.Title, posting.Company, posting.Location, posting.Text))
             .Where(same => known is null || !same.Any(posting => known.Contains(posting.Url)))
             .Select(Fullest)
             // Deux titres différents à la même adresse : une seule page à lire, donc une seule offre payée.
@@ -70,6 +97,53 @@ public static class JobPostings
             .OrderBy(posting => query.HasPeriod && posting.PostedOn is null)
             .Take(query.Offers)
             .ToList();
+    }
+
+    /// <summary>
+    /// UC-121 R12 : les empreintes d'une annonce du fournisseur. Cherchée « partout », son lieu ne dit pas toujours le pays (« Montréal, QC »,
+    /// « Douala ») : elle porte alors celle de chaque pays qu'on prépare, pour être reconnue dans notre base.
+    /// </summary>
+    public static IReadOnlyList<string> Fingerprints(JobPosting posting, string countryCode)
+    {
+        ArgumentNullException.ThrowIfNull(posting);
+        return [.. PossibleCountries(posting, countryCode)
+            .Select(code => PostingFingerprint.Of(code, posting.Title, posting.Company, posting.Location, posting.Text))];
+    }
+
+    /// <summary>UC-121 R12 : ses marques, pour la reconnaître quand l'un des deux sites n'écrit pas la ville. Vide sans employeur.</summary>
+    public static IReadOnlyList<PostingCopyMarks> CopyMarks(JobPosting posting, string countryCode)
+    {
+        ArgumentNullException.ThrowIfNull(posting);
+        return [.. PossibleCountries(posting, countryCode)
+            .Select(code => PostingCopyMarks.Of(code, posting.Title, posting.Company, posting.Location))
+            .OfType<PostingCopyMarks>()];
+    }
+
+    private static IEnumerable<string> PossibleCountries(JobPosting posting, string countryCode)
+    {
+        ArgumentNullException.ThrowIfNull(countryCode);
+        var country = countryCode.Length > 0 ? countryCode : Countries.OfLocation(posting.Location);
+        return country is null ? CountryNames.All.Append("") : [country];
+    }
+
+    /// <summary>
+    /// UC-121 : une annonce de notre base telle qu'un compte l'obtient. L'adresse n'est mise dans la fiche que si le candidat doit
+    /// l'ouvrir : annonce trop courte, ou aucun contact où postuler (UC-113 R8).
+    /// </summary>
+    public static JobPosting FromCatalog(
+        JobOfferSheet sheet, string body, string? url, string? email, string? phone, DateOnly? postedOn, bool isRemote, bool isResidentsOnly)
+    {
+        ArgumentNullException.ThrowIfNull(sheet);
+        ArgumentNullException.ThrowIfNull(body);
+        var link = url is null ? null : SafeLink(url);
+        var isNeeded = body.Length < JobPosting.ShortText || (email is null && phone is null);
+        var contact = new JobOfferContact(email ?? "", phone ?? "", isNeeded ? link ?? "" : "");
+        return new JobPosting(sheet.Title, sheet.Company, sheet.Location, body, link ?? "", link is null ? "" : SiteOf(link), postedOn)
+        {
+            IsRemote = isRemote,
+            IsResidentsOnly = isResidentsOnly,
+            Sheet = sheet with { Contact = contact == JobOfferContact.None ? null : contact },
+        };
     }
 
     /// <summary>La même annonce copiée sur deux sites : le texte le plus complet, avec la date et le télétravail que l'autre donne.</summary>
@@ -132,12 +206,6 @@ public static class JobPostings
         var plain = string.Join(' ', CvWords.Of(company));
         return plain is "" or "entreprise" or "company" || Unnamed.Any(word => plain.Contains(word, StringComparison.Ordinal)) ? "" : company;
     }
-
-    private static string KeyOf(JobPosting posting) => string.Join(
-        '|',
-        string.Join(' ', CvWords.Of(posting.Title)),
-        // Sans employeur, deux annonces au même titre ne sont les mêmes que si leur texte commence pareil.
-        string.Join(' ', posting.Company.Length > 0 ? CvWords.Of(posting.Company) : CvWords.Of(posting.Text).Take(12)));
 
     private static string Line(string text)
     {

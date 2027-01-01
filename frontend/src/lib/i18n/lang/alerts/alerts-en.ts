@@ -82,4 +82,10 @@ export const alertsEnLang: Record<keyof typeof alertsFrLang, string> = {
     "You added 20 offers today. Come back tomorrow to open more.",
   "alerts.errors.TOO_MANY_REQUESTS":
     "Too many requests in a short time. Wait a moment, then try again.",
+  "alerts.offers.free": "Up to {count} free offers a day.",
+  "alerts.others.title":
+    "{count, plural, one {more offer is waiting for you} other {more offers are waiting for you}}",
+  "alerts.others.help":
+    "They match the job and place of your alert. We compare them with your CV as soon as you take them.",
+  "alerts.mine.waiting": "Waiting: we do not have offers in this country yet.",
 };

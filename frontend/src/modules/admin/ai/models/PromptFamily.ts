@@ -3,6 +3,7 @@ import type { AiUsage } from "./AiUsage";
 export const PROMPTS = [
   "cv-assistant",
   "job-offer-reader",
+  "posting-reader",
   "photo-retouch",
 ] as const;
 

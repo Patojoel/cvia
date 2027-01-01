@@ -18,6 +18,16 @@ public sealed class AiCallContext
         return new Restore(this, previous);
     }
 
+    /// <summary>
+    /// UC-120 : la lecture d'une annonce n'est au compte de personne. Le pays est celui de la source, la tâche et ses consignes restent.
+    /// </summary>
+    public IDisposable ForSource(string countryCode, Guid jobId)
+    {
+        var previous = _current.Value;
+        _current.Value = new AiCaller(null, jobId, previous?.Prompts, countryCode);
+        return new Restore(this, previous);
+    }
+
     private sealed class Restore(AiCallContext context, AiCaller? previous) : IDisposable
     {
         public void Dispose() => context._current.Value = previous;
@@ -25,7 +35,8 @@ public sealed class AiCallContext
 }
 
 /// <summary>
-/// Le compte, et la tâche s'il y en a une : ses appels forment une seule action. <paramref name="Prompts"/> : les versions de consignes
+/// Le compte s'il y en a un, sinon le pays, et la tâche s'il y en a une : ses appels forment une seule action. <paramref name="Prompts"/> : les versions de consignes
 /// que la tâche garde jusqu'à sa fin (UC-084 R3).
 /// </summary>
-public sealed record AiCaller(Guid UserId, Guid? JobId, IReadOnlyDictionary<string, string>? Prompts);
+public sealed record AiCaller(
+    Guid? UserId, Guid? JobId, IReadOnlyDictionary<string, string>? Prompts, string? CountryCode = null);

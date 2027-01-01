@@ -8,6 +8,7 @@ import { generateUuid } from "@/shared/utils/generateUuid";
 import { candidatePaths } from "../../../../routes/candidateRoutes";
 import type { RequestJobSearchCommand } from "../../../usecases/request-job-search/RequestJobSearchCommand";
 import { requestJobSearchAsync } from "../../../usecases/request-job-search/RequestJobSearchAsync";
+import { jobSearchesApi } from "../../api/jobSearchesApi";
 
 export type JobSearchRequest = Omit<
   RequestJobSearchCommand,
@@ -46,8 +47,17 @@ export function useRequestJobSearch() {
     setSending(false);
     if (requestJobSearchAsync.fulfilled.match(result)) {
       attempt.current = null;
-      void navigate(candidatePaths.jobSearch(result.payload.searchId), {
-        state: result.payload.isReused ? { reused: true } : null,
+      const { search, isReused } = result.payload;
+      // UC-121 R5 : les offres sont déjà là, l'écran suivant les montre aussitôt.
+      await dispatch(
+        jobSearchesApi.util.upsertQueryData(
+          "getMyJobSearch",
+          search.id,
+          search,
+        ),
+      );
+      void navigate(candidatePaths.jobSearch(search.id), {
+        state: isReused ? { reused: true } : null,
       });
     } else setError(result.payload ?? { kind: "unknown" });
   };

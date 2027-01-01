@@ -10,6 +10,7 @@ import {
 import {
   boundsFor,
   DEFAULT_PERIOD,
+  longestPeriod,
   PERIOD_KINDS,
   periodDates,
   type SearchPeriod,
@@ -90,6 +91,8 @@ export function useSearchPeriod(today: string) {
         ? custom(draft.from, draft.to)
         : name(draft.kind),
     canConfirm: draft !== null,
+    /** UC-121 R4 : rien sur 30 jours, on remonte aussi loin que possible. */
+    widen: () => setPeriod(longestPeriod(today)),
     confirm: () => {
       if (!draft) return;
       setPeriod(draft);

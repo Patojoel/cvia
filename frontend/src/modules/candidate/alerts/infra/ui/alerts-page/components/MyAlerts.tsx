@@ -36,6 +36,11 @@ export function MyAlerts({ page }: { page: AlertsPageBehavior }) {
             <p className="text-[0.8125rem] text-muted-foreground">
               {alert.detail}
             </p>
+            {alert.isWaiting && (
+              <p className="text-[0.8125rem] font-medium text-warning">
+                {formatMessage({ id: "alerts.mine.waiting" })}
+              </p>
+            )}
             <div className="flex flex-wrap gap-2 pt-1">
               <Link
                 to={alert.href}

@@ -7,6 +7,7 @@ using CvIa.Infrastructure.Documents;
 using CvIa.Infrastructure.Identity;
 using CvIa.Infrastructure.JobAlerts;
 using CvIa.Infrastructure.JobApplications;
+using CvIa.Infrastructure.JobCatalog;
 using CvIa.Infrastructure.JobOffers;
 using CvIa.Infrastructure.JobSearches;
 using CvIa.Infrastructure.Notifications;
@@ -65,6 +66,7 @@ public static class DependencyInjection
         services.AddJobOffersInfrastructure();
         services.AddJobSearchesInfrastructure();
         services.AddJobApplicationsInfrastructure();
+        services.AddJobCatalogInfrastructure();
         services.AddPortfoliosInfrastructure();
         services.AddSharingInfrastructure();
         services.AddReferralsInfrastructure();

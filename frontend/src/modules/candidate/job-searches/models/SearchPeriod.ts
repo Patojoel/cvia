@@ -19,6 +19,12 @@ export const boundsFor = (today: string): DayBounds => ({
   max: today,
 });
 
+/** UC-121 R4 : aussi loin qu'on peut remonter. */
+export const longestPeriod = (today: string): SearchPeriod => {
+  const { min, max } = boundsFor(today);
+  return { kind: "custom", from: min, to: max };
+};
+
 export interface PeriodDates {
   from: string | null;
   to: string | null;

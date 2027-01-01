@@ -25,7 +25,6 @@ internal sealed class ExpiredContactsPurger(IServiceScopeFactory scopes, TimePro
         await db.JobSearches.Where(s => s.RequestedAt < searches).ExecuteDeleteAsync(cancellationToken);
         var alerts = clock.GetUtcNow() - JobAlertRules.KeepFor;
         await db.JobAlertOffers.Where(o => o.FoundAt < alerts).ExecuteDeleteAsync(cancellationToken);
-        await db.AlertSearches.Where(s => s.SearchedAt < alerts).ExecuteDeleteAsync(cancellationToken);
         await db.DailyNotices.Where(n => n.RecordedAt < alerts).ExecuteDeleteAsync(cancellationToken);
         // Une offre retirée dont il ne reste rien : sa recherche ou son alerte vient d'être effacée.
         await db.HiddenOffers

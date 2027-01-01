@@ -5,6 +5,7 @@ using CvIa.Application.JobOffers.Commands.SubmitJobOffer;
 using CvIa.Application.JobOffers.Jobs;
 using CvIa.Application.Shared;
 using CvIa.Domain.Ai;
+using CvIa.Domain.Cv;
 using CvIa.Domain.JobOffers;
 
 namespace CvIa.Application.JobOffers.Commands.SubmitFoundJobOffer;
@@ -15,6 +16,7 @@ public sealed class SubmitFoundJobOfferHandler(IJobOfferRepository offers, IComm
 {
     public async Task<SubmitJobOfferResponse> Handle(SubmitFoundJobOfferCommand command, CancellationToken cancellationToken)
     {
+        await offers.LockAccount(command.UserId, cancellationToken);
         if (await offers.FindOfOwner(command.UserId, command.OfferId, cancellationToken) is { } existing)
         {
             return new SubmitJobOfferResponse(existing.Id, existing.JobId);
@@ -22,6 +24,14 @@ public sealed class SubmitFoundJobOfferHandler(IJobOfferRepository offers, IComm
 
         var now = clock.GetUtcNow();
         JobOfferRules.CheckDailyLimit(await offers.CountSince(command.UserId, now - JobOfferRules.DailyWindow, cancellationToken));
+        if (command.Sheet is { } sheet)
+        {
+            var ready = JobOffer.Submit(command.OfferId, command.UserId, JobOfferSource.Search, jobId: null, now, sheet);
+            ready.Fill(sheet with { AskedSites = CvLinkSites.AskedByAnnouncement(command.Text) });
+            await offers.Save(ready, cancellationToken);
+            return new SubmitJobOfferResponse(ready.Id, ready.JobId);
+        }
+
         var input = new JobOfferReadInput(command.OfferId, JobOfferRules.CheckText(command.Text), Image: null, ImageContentType: null)
         {
             PageUrl = JobOfferLinks.Normalize(command.PageUrl),

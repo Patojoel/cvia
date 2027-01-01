@@ -8,8 +8,5 @@ namespace CvIa.Application.JobSearches.Ports;
 /// </summary>
 public interface IJobSearchProvider
 {
-    /// <summary>R13 : les recherches permises par mois, tous comptes réunis ; 0 si aucun fournisseur n'est branché.</summary>
-    int MonthlySearches { get; }
-
     Task<IReadOnlyList<FoundPosting>> Find(JobSearchQuery query, CancellationToken cancellationToken);
 }

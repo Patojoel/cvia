@@ -6,6 +6,7 @@ using CvIa.Infrastructure.Documents.Persistence;
 using CvIa.Infrastructure.Identity.Persistence;
 using CvIa.Infrastructure.JobAlerts.Persistence;
 using CvIa.Infrastructure.JobApplications.Persistence;
+using CvIa.Infrastructure.JobCatalog.Persistence;
 using CvIa.Infrastructure.JobOffers.Persistence;
 using CvIa.Infrastructure.JobSearches.Persistence;
 using CvIa.Infrastructure.Notifications.Persistence;
@@ -170,6 +171,14 @@ public sealed class CvIaDbContext(DbContextOptions<CvIaDbContext> options) : DbC
 
     internal DbSet<JobSearchResultRecord> JobSearchResults => Set<JobSearchResultRecord>();
 
+    internal DbSet<JobSearchTaskRecord> JobSearchTasks => Set<JobSearchTaskRecord>();
+
+    internal DbSet<ObtainedPostingRecord> ObtainedPostings => Set<ObtainedPostingRecord>();
+
+    internal DbSet<EmptySearchRecord> EmptySearches => Set<EmptySearchRecord>();
+
+    internal DbSet<ProviderBudgetRecord> ProviderBudgets => Set<ProviderBudgetRecord>();
+
     internal DbSet<JobApplicationRecord> JobApplications => Set<JobApplicationRecord>();
 
     internal DbSet<HiddenOfferRecord> HiddenOffers => Set<HiddenOfferRecord>();
@@ -206,13 +215,43 @@ public sealed class CvIaDbContext(DbContextOptions<CvIaDbContext> options) : DbC
 
     internal DbSet<JobAlertOfferRecord> JobAlertOffers => Set<JobAlertOfferRecord>();
 
-    internal DbSet<AlertSearchRecord> AlertSearches => Set<AlertSearchRecord>();
 
     internal DbSet<PushSubscriptionRecord> PushSubscriptions => Set<PushSubscriptionRecord>();
 
     internal DbSet<DailyNoticeRecord> DailyNotices => Set<DailyNoticeRecord>();
 
     internal DbSet<DeadlineReminderOptoutRecord> DeadlineReminderOptouts => Set<DeadlineReminderOptoutRecord>();
+
+    internal DbSet<PreparedCountryRecord> PreparedCountries => Set<PreparedCountryRecord>();
+
+    internal DbSet<JobSourceRecord> JobSources => Set<JobSourceRecord>();
+
+    internal DbSet<JobSourceAccessRecord> JobSourceAccesses => Set<JobSourceAccessRecord>();
+
+    internal DbSet<JobSourceRobotsRecord> JobSourceRobots => Set<JobSourceRobotsRecord>();
+
+    internal DbSet<JobSourceTermsRecord> JobSourceTerms => Set<JobSourceTermsRecord>();
+
+    internal DbSet<JobSourceStateRecord> JobSourceStates => Set<JobSourceStateRecord>();
+
+    internal DbSet<JobSourceCompletedStepRecord> JobSourceCompletedSteps => Set<JobSourceCompletedStepRecord>();
+
+    internal DbSet<JobSourceTrialRecord> JobSourceTrials => Set<JobSourceTrialRecord>();
+
+    internal DbSet<SourceReadingRecord> SourceReadings => Set<SourceReadingRecord>();
+    internal DbSet<SourceReadingCompletedStepRecord> SourceReadingCompletedSteps => Set<SourceReadingCompletedStepRecord>();
+    internal DbSet<SourceReadingCountRecord> SourceReadingCounts => Set<SourceReadingCountRecord>();
+    internal DbSet<SourcePageRecord> SourcePages => Set<SourcePageRecord>();
+    internal DbSet<SourcePageReadingRecord> SourcePageReadings => Set<SourcePageReadingRecord>();
+    internal DbSet<JobPostingRecord> JobPostings => Set<JobPostingRecord>();
+    internal DbSet<JobPostingContentRecord> JobPostingContents => Set<JobPostingContentRecord>();
+    internal DbSet<JobPostingContactRecord> JobPostingContacts => Set<JobPostingContactRecord>();
+    internal DbSet<JobPostingFingerprintRecord> JobPostingFingerprints => Set<JobPostingFingerprintRecord>();
+    internal DbSet<RemovedPostingRecord> RemovedPostings => Set<RemovedPostingRecord>();
+
+    internal DbSet<TradeRecord> Trades => Set<TradeRecord>();
+
+    internal DbSet<TradeNameRecord> TradeNames => Set<TradeNameRecord>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
         => modelBuilder.ApplyConfigurationsFromAssembly(typeof(CvIaDbContext).Assembly);

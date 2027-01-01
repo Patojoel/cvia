@@ -1,0 +1,39 @@
+{
+	email {$CVIA_ACME_EMAIL}
+}
+
+{$CVIA_DOMAIN} {
+	encode zstd gzip
+	header Strict-Transport-Security "max-age=31536000"
+	header -Server
+
+	handle /api/* {
+		# Le plus gros envoi permis est un CV ou une liste de sites (5 Mo) ; l'API garde ses propres limites.
+		request_body {
+			max_size 12MB
+		}
+		reverse_proxy api:8080
+	}
+
+	# Le nom de ces fichiers change avec leur contenu. Un fichier disparu répond 404, jamais la page d'accueil.
+	@fichiers path /assets/* /fonts/*
+	handle @fichiers {
+		root * /srv
+		@present file
+		header @present Cache-Control "public, max-age=31536000, immutable"
+		header X-Content-Type-Options nosniff
+		file_server
+	}
+
+	handle {
+		root * /srv
+		header {
+			X-Content-Type-Options nosniff
+			Referrer-Policy strict-origin-when-cross-origin
+			Content-Security-Policy "frame-ancestors 'self'; object-src 'none'; base-uri 'self'"
+			Cache-Control "no-cache"
+		}
+		try_files {path} /index.html
+		file_server
+	}
+}

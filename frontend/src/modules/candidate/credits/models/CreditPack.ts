@@ -35,3 +35,33 @@ export const priceInMajorUnits = (
 /** R6 : la recharge est ouverte dans le pays du compte. */
 export const isTopUpOpen = (packs: CreditPacks): boolean =>
   packs.currency !== null && packs.packs.length > 0;
+
+/** Le prix d'un crédit dans ce pack, dans l'unité de la devise : un grand pack revient moins cher. */
+export const pricePerCredit = (pack: CreditPack, currency: string): number =>
+  priceInMajorUnits(pack.priceMinor / pack.credits, currency);
+
+/** Ce qu'un pack permet de faire, au choix : des CV adaptés, ou des recherches d'offres. */
+export interface PackUses {
+  tailoredCvs: number;
+  jobSearches: number;
+}
+
+export const packUsesOf = (
+  credits: number,
+  costs: { tailoredCv: number; jobSearch: number },
+): PackUses => ({
+  tailoredCvs: Math.floor(credits / costs.tailoredCv),
+  jobSearches: Math.floor(credits / costs.jobSearch),
+});
+
+/** La taille du dessin de pièces : le plus petit pack du pays, le plus grand, ou entre les deux. */
+export type PackSize = "small" | "medium" | "large";
+
+export const packSizeOf = (
+  pack: CreditPack,
+  packs: readonly CreditPack[],
+): PackSize => {
+  const amounts = packs.map(({ credits }) => credits);
+  if (pack.credits === Math.min(...amounts)) return "small";
+  return pack.credits === Math.max(...amounts) ? "large" : "medium";
+};

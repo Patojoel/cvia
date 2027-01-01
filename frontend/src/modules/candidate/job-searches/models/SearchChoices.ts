@@ -63,14 +63,18 @@ export const townList = (
 export const priceOfOffers = (offers: number): number => Math.ceil(offers / 2);
 
 /** R1, si l'API n'a pas encore répondu. */
-const FALLBACK_PRICE: JobSearchPrice = { offers: 10, credits: 5 };
+/** La plus petite recherche : 10 offres, 5 crédits (UC-112 R1). */
+export const FALLBACK_PRICE: JobSearchPrice = { offers: 10, credits: 5 };
 
-/** Le prix du nombre choisi, sinon le premier proposé. */
+/**
+ * Le prix du nombre choisi, sinon le plus proche en dessous : qui veut 20
+ * offres quand il en reste 14 les prend toutes (UC-121 R3).
+ */
 export const priceFor = (
   prices: readonly JobSearchPrice[],
   offers: number,
 ): JobSearchPrice =>
-  prices.find((price) => price.offers === offers) ??
+  prices.findLast((price) => price.offers <= offers) ??
   prices[0] ??
   FALLBACK_PRICE;
 

@@ -12,6 +12,7 @@ import {
   useGetCountryPacksQuery,
   useGetCountryPaymentMethodsQuery,
 } from "../../../../billing/infra/api/billingApi";
+import { useGetCatalogOverviewQuery } from "../../../../catalog/infra/api/catalogApi";
 import { useAdminCountry } from "../../../../billing/infra/ui/useAdminCountry";
 import { useAmounts } from "../../../../components/useAmounts";
 import { adminPaths } from "../../../../routes/adminRoutes";
@@ -29,6 +30,7 @@ export function useAdminHome() {
   const packs = useGetCountryPacksQuery(countryCode);
   const methods = useGetCountryPaymentMethodsQuery(countryCode);
   const costs = useGetAiCostsQuery({ period: "month", groupBy: "action" });
+  const catalog = useGetCatalogOverviewQuery();
   const journal = useListAuditEntriesInfiniteQuery(null, {
     refetchOnMountOrArgChange: true,
   });
@@ -39,6 +41,10 @@ export function useAdminHome() {
   const onSale = packs.data?.packs.filter((pack) => pack.isOnSale).length;
   const open = methods.data?.methods.filter((method) => method.isOpen).length;
   const cost = costs.data ? knownCostMicros(costs.data.totals) : null;
+  const activeSites = catalog.data?.countries.reduce(
+    (total, { sources }) => total + sources.active,
+    0,
+  );
   const bonus = admin.country?.welcomeBonusCredits;
 
   /** La précision sous chaque tuile ; rien tant qu'on ne sait pas. */
@@ -62,6 +68,13 @@ export function useAdminHome() {
       typeof bonus === "number"
         ? formatMessage({ id: "admin.home.bonus", values: { count: bonus } })
         : undefined,
+    sources:
+      activeSites === undefined
+        ? undefined
+        : formatMessage({
+            id: "admin.home.sources",
+            values: { count: activeSites },
+          }),
     costs:
       cost === null
         ? formatMessage({ id: "admin.home.costsUnknown" })

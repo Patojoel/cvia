@@ -3,16 +3,20 @@ import { HttpProvider } from "@/infrastructure/http/HttpProvider";
 import type {
   JobSearchesReadGateway,
   JobSearchOptionsQuery,
+  SearchCountQuery,
 } from "../../../gateway/read/JobSearchesReadGateway";
 import type {
   JobSearch,
   JobSearchOptions,
   JobSearchSummary,
 } from "../../../models/JobSearch";
+import type { SearchCount } from "../../../models/SearchCount";
 import { jobSearchesApiRoutes } from "../api-routes/job-searches-api-routes";
 import {
   JobSearchesFactory,
+  type CountJobSearchApiRequest,
   type JobSearchApiDto,
+  type JobSearchCountApiDto,
   type JobSearchOptionsApiDto,
   type JobSearchSummaryApiDto,
 } from "../factory/JobSearchesFactory";
@@ -32,6 +36,21 @@ export class HttpJobSearchesReadGateway
       signal,
     });
     return JobSearchesFactory.optionsFromApi(body);
+  }
+
+  async countOffers(
+    query: SearchCountQuery,
+    signal?: AbortSignal,
+  ): Promise<SearchCount> {
+    const body = await this.postWithResult<
+      JobSearchCountApiDto,
+      CountJobSearchApiRequest
+    >({
+      url: jobSearchesApiRoutes.count,
+      command: JobSearchesFactory.toCountApi(query),
+      signal,
+    });
+    return JobSearchesFactory.countFromApi(body);
   }
 
   async getMyJobSearch(

@@ -77,6 +77,8 @@ internal sealed class AdminApi(string connectionString, CvIaApiFactory factory) 
         return (response.StatusCode, document.RootElement.Clone());
     }
 
+    public string ConnectionString => connectionString;
+
     public static string? Code(JsonElement problem) => problem.TryGetProperty("code", out var code) ? code.GetString() : null;
 
     public async Task Execute(string sql)

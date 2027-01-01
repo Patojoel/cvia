@@ -15,24 +15,21 @@ namespace CvIa.Infrastructure.Ai.Jobs;
 
 /// <summary>
 /// Un tour du worker (backend/CLAUDE.md I.6) : chaque tâche sans fin passe par l'exécuteur de son genre, avec une nouvelle tentative ;
-/// après le deuxième échec, ou sur un refus métier (ex. <c>GLOBAL_CV_EXISTS</c>), elle échoue et ses crédits reviennent.
+/// après le dernier essai, ou sur un refus métier (ex. <c>GLOBAL_CV_EXISTS</c>), elle échoue et ses crédits reviennent.
 /// </summary>
 internal sealed partial class AiJobRunner(
     IServiceScopeFactory scopes, AiCallContext callers, IActivePrompts prompts, IOptions<AiJobOptions> options, ILogger<AiJobRunner> logger)
 {
-    private const int Attempts = 2;
-
     /// <summary>Deux, pour que la lettre demandée avec son CV (UC-062 R2) passe dans le même tour.</summary>
     private const int PerAccount = 2;
 
     /// <summary>
     /// Un tour : les comptes sont servis en même temps (<see cref="AiJobOptions.AccountsAtOnce"/>), les tâches d'un compte l'une après l'autre.
-    /// Rend le nombre de tâches terminées. <paramref name="slow"/> : seulement les tâches lentes (<see cref="AiJobKinds.Slow"/>), seulement les
-    /// autres, ou toutes.
+    /// Rend le nombre de tâches terminées. <paramref name="queue"/> : les tâches de cette file seulement, ou toutes.
     /// </summary>
-    public async Task<int> RunOnce(CancellationToken cancellationToken, bool? slow = null)
+    public async Task<int> RunOnce(CancellationToken cancellationToken, AiJobQueue? queue = null)
     {
-        var pending = await PendingJobs(options.Value.BatchSize, slow, cancellationToken);
+        var pending = await PendingJobs(queue, cancellationToken);
         var done = 0;
         await Parallel.ForEachAsync(
             pending.GroupBy(job => job.UserId),
@@ -50,7 +47,7 @@ internal sealed partial class AiJobRunner(
         }
         catch (Exception error) when (error is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
         {
-            LogAttemptFailed(logger, Attempts, error.GetType().Name);
+            LogAttemptFailed(logger, 1, error.GetType().Name);
             return 0;
         }
     }
@@ -94,7 +91,9 @@ internal sealed partial class AiJobRunner(
         // UC-082 : les appels de la tâche, tentatives comprises, forment une seule action de ce compte.
         // UC-084 R3 : et gardent les versions de consignes du début de la tâche.
         using var caller = callers.For(userId, jobId, await prompts.Snapshot(cancellationToken));
-        for (var attempt = 1; attempt <= Attempts; attempt++)
+        // Un incident avant l'appel laisse un second essai ; l'exécuteur dit ensuite s'il en veut un.
+        var attempts = 2;
+        for (var attempt = 1; attempt <= attempts; attempt++)
         {
             try
             {
@@ -114,6 +113,7 @@ internal sealed partial class AiJobRunner(
                     break;
                 }
 
+                attempts = Math.Max(attempt, executor.Attempts);
                 await executor.Run(job, input, cancellationToken);
                 return Outcome.Done;
             }
@@ -133,7 +133,8 @@ internal sealed partial class AiJobRunner(
                 errorCode = unavailable.Code;
                 LogAttemptFailed(logger, attempt, unavailable.Code);
             }
-            catch (Exception error) when (error is not OperationCanceledException)
+            // Une base qui ne répond pas annule aussi l'écriture : seul l'arrêt du service laisse la tâche en cours.
+            catch (Exception error) when (!cancellationToken.IsCancellationRequested)
             {
                 errorCode = "AI_FAILED";
                 LogAttemptFailed(logger, attempt, error.GetType().Name);
@@ -150,11 +151,20 @@ internal sealed partial class AiJobRunner(
     /// Les tâches payées d'abord, puis les plus anciennes, <see cref="PerAccount"/> par compte au plus : un compte qui en demande beaucoup ne
     /// retarde que lui.
     /// </summary>
-    private async Task<List<(Guid JobId, Guid UserId)>> PendingJobs(int limit, bool? slow, CancellationToken cancellationToken)
+    private async Task<List<(Guid JobId, Guid UserId)>> PendingJobs(AiJobQueue? queue, CancellationToken cancellationToken)
     {
         await using var scope = scopes.CreateAsyncScope();
         var db = scope.ServiceProvider.GetRequiredService<CvIaDbContext>();
-        var slowKinds = AiJobKinds.Slow.ToArray();
+        var limit = queue == AiJobQueue.Trial ? 1 : options.Value.BatchSize;
+        // La file ordinaire, et « toutes », se disent par ce qu'elles écartent.
+        string[] kinds = queue switch
+        {
+            AiJobQueue.Usual => [.. AiJobKinds.Slow, AiJobKinds.SourceTrial],
+            AiJobQueue.Slow => [.. AiJobKinds.Slow],
+            AiJobQueue.Trial => [AiJobKinds.SourceTrial],
+            _ => [],
+        };
+        var isListed = queue is AiJobQueue.Slow or AiJobQueue.Trial;
         // Tâche de fond, tous comptes : aucun filtre user_id, rien n'en sort vers un client.
         var rows = await db.Database.SqlQuery<PendingRow>($"""
             SELECT p.id AS id, p.user_id AS user_id
@@ -163,7 +173,7 @@ internal sealed partial class AiJobRunner(
                        row_number() OVER (PARTITION BY j.user_id ORDER BY (j.reservation_id IS NULL), j.requested_at, j.id) AS turn
                 FROM ai_jobs j
                 WHERE NOT EXISTS (SELECT 1 FROM ai_job_completed_steps s WHERE s.job_id = j.id)
-                  AND ({slow}::boolean IS NULL OR (j.kind = ANY({slowKinds})) = {slow}::boolean)
+                  AND (j.kind = ANY({kinds})) = {isListed}
             ) p
             WHERE p.turn <= {PerAccount}
             ORDER BY p.is_free, p.requested_at, p.id

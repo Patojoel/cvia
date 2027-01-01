@@ -91,7 +91,7 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
 
                     b.ToTable("admin_audit_entries", null, t =>
                         {
-                            t.HasCheckConstraint("ck_admin_audit_entries_action", "action IN ('admin_role.granted','admin_role.revoked','support_view.opened','credits.adjusted','credit_pack.added','credit_pack.revised','credit_pack.featured','credit_pack.put_on_sale','credit_pack.withdrawn','payment_method.opened','payment_method.closed','country.welcome_bonus_set','country.default_language_set','currency.usd_rate_set','prompt.version_activated')");
+                            t.HasCheckConstraint("ck_admin_audit_entries_action", "action IN ('admin_role.granted','admin_role.revoked','support_view.opened','credits.adjusted','credit_pack.added','credit_pack.revised','credit_pack.featured','credit_pack.put_on_sale','credit_pack.withdrawn','payment_method.opened','payment_method.closed','country.welcome_bonus_set','country.default_language_set','currency.usd_rate_set','prompt.version_activated','job_sources.imported','job_source.changed','job_source.step','job_posting.removed')");
                         });
                 });
 
@@ -142,6 +142,13 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                             ActivatedAt = new DateTimeOffset(new DateTime(2026, 12, 25, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
                             ActiveVersion = "photo-retouch/v1",
                             Version = 0
+                        },
+                        new
+                        {
+                            Prompt = "posting-reader",
+                            ActivatedAt = new DateTimeOffset(new DateTime(2026, 12, 31, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0)),
+                            ActiveVersion = "posting-reader/v1",
+                            Version = 0
                         });
                 });
 
@@ -183,12 +190,15 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                     b.HasIndex("CalledAt")
                         .HasDatabaseName("ix_ai_calls_called_at");
 
+                    b.HasIndex("JobId")
+                        .HasDatabaseName("ix_ai_calls_job");
+
                     b.HasIndex("UserId")
                         .HasDatabaseName("ix_ai_calls_user");
 
                     b.ToTable("ai_calls", null, t =>
                         {
-                            t.HasCheckConstraint("ck_ai_calls_action", "action IN ('cv.rewrite','cv.transcribe','cv.read','cv.compose','cv.improve','cv.job_choices','cv.offer_grid','cv.offer_judge','cv.review','cv.rank_offers','cv.tailor_profile','cv.tailor_experiences','cv.tailor_skills','cv.tailor_check','cv.translate','cv.letter','cv.message','portfolio.describe','offer.read','photo.retouch')");
+                            t.HasCheckConstraint("ck_ai_calls_action", "action IN ('cv.rewrite','cv.transcribe','cv.read','cv.compose','cv.improve','cv.job_choices','cv.offer_grid','cv.offer_judge','cv.review','cv.rank_offers','cv.tailor_profile','cv.tailor_experiences','cv.tailor_skills','cv.tailor_check','cv.translate','cv.letter','cv.message','portfolio.describe','offer.read','photo.retouch','posting.read','trade.classify')");
 
                             t.HasCheckConstraint("ck_ai_calls_ui_language", "ui_language IN ('fr','en')");
                         });
@@ -383,6 +393,22 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                             Model = "scripted",
                             OutputUsdMicrosPerMtok = 400000L,
                             ValidFrom = new DateTimeOffset(new DateTime(2026, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
+                        },
+                        new
+                        {
+                            Id = new Guid("0193d5a0-0000-7000-8000-0000000a1001"),
+                            InputUsdMicrosPerMtok = 300000L,
+                            Model = "gemini-3.5-flash-lite",
+                            OutputUsdMicrosPerMtok = 2500000L,
+                            ValidFrom = new DateTimeOffset(new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
+                        },
+                        new
+                        {
+                            Id = new Guid("0193d5a0-0000-7000-8000-0000000a1002"),
+                            InputUsdMicrosPerMtok = 500000L,
+                            Model = "gemini-3.1-flash-image",
+                            OutputUsdMicrosPerMtok = 60000000L,
+                            ValidFrom = new DateTimeOffset(new DateTime(2026, 12, 1, 0, 0, 0, 0, DateTimeKind.Unspecified), new TimeSpan(0, 0, 0, 0, 0))
                         });
                 });
 
@@ -814,6 +840,9 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
 
                     b.HasKey("ReservationId")
                         .HasName("pk_credit_reservation_completed_steps");
+
+                    b.HasIndex("CompletedAt")
+                        .HasDatabaseName("ix_credit_reservation_completed_steps_completed_at");
 
                     b.ToTable("credit_reservation_completed_steps", null, t =>
                         {
@@ -3831,31 +3860,6 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                     b.ToTable("user_registrations", (string)null);
                 });
 
-            modelBuilder.Entity("CvIa.Infrastructure.JobAlerts.Persistence.AlertSearchRecord", b =>
-                {
-                    b.Property<string>("QueryHash")
-                        .HasMaxLength(64)
-                        .HasColumnType("text")
-                        .HasColumnName("query_hash");
-
-                    b.Property<string>("Postings")
-                        .IsRequired()
-                        .HasColumnType("jsonb")
-                        .HasColumnName("postings");
-
-                    b.Property<DateTimeOffset>("SearchedAt")
-                        .HasColumnType("timestamptz")
-                        .HasColumnName("searched_at");
-
-                    b.HasKey("QueryHash")
-                        .HasName("pk_alert_searches");
-
-                    b.HasIndex("SearchedAt")
-                        .HasDatabaseName("ix_alert_searches_searched");
-
-                    b.ToTable("alert_searches", (string)null);
-                });
-
             modelBuilder.Entity("CvIa.Infrastructure.JobAlerts.Persistence.JobAlertOfferRecord", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3881,12 +3885,6 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         .HasColumnType("jsonb")
                         .HasColumnName("posting");
 
-                    b.Property<string>("UrlHash")
-                        .IsRequired()
-                        .HasMaxLength(64)
-                        .HasColumnType("text")
-                        .HasColumnName("url_hash");
-
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid")
                         .HasColumnName("user_id");
@@ -3902,10 +3900,6 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
 
                     b.HasIndex("UserId", "FoundAt")
                         .HasDatabaseName("ix_job_alert_offers_user_found");
-
-                    b.HasIndex("UserId", "UrlHash")
-                        .IsUnique()
-                        .HasDatabaseName("ux_job_alert_offers_user_url");
 
                     b.ToTable("job_alert_offers", null, t =>
                         {
@@ -4206,6 +4200,709 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CvIa.Infrastructure.JobCatalog.Persistence.JobPostingContactRecord", b =>
+                {
+                    b.Property<Guid>("PostingId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("posting_id");
+
+                    b.Property<string>("Email")
+                        .HasColumnType("text")
+                        .HasColumnName("email");
+
+                    b.Property<string>("Phone")
+                        .HasColumnType("text")
+                        .HasColumnName("phone");
+
+                    b.HasKey("PostingId")
+                        .HasName("pk_job_posting_contacts");
+
+                    b.ToTable("job_posting_contacts", (string)null);
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.JobCatalog.Persistence.JobPostingContentRecord", b =>
+                {
+                    b.Property<Guid>("PostingId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("posting_id");
+
+                    b.Property<DateOnly>("AddedOn")
+                        .HasColumnType("date")
+                        .HasColumnName("added_on");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("body");
+
+                    b.Property<string>("Salary")
+                        .HasColumnType("text")
+                        .HasColumnName("salary");
+
+                    b.Property<string>("Sheet")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("sheet");
+
+                    b.HasKey("PostingId")
+                        .HasName("pk_job_posting_contents");
+
+                    b.HasIndex("AddedOn")
+                        .HasDatabaseName("ix_job_posting_contents_added_on");
+
+                    b.ToTable("job_posting_contents", (string)null);
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.JobCatalog.Persistence.JobPostingFingerprintRecord", b =>
+                {
+                    b.Property<string>("Fingerprint")
+                        .HasColumnType("text")
+                        .HasColumnName("fingerprint");
+
+                    b.Property<Guid>("PostingId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("posting_id");
+
+                    b.HasKey("Fingerprint")
+                        .HasName("pk_job_posting_fingerprints");
+
+                    b.HasIndex("PostingId")
+                        .HasDatabaseName("ix_job_posting_fingerprints_posting");
+
+                    b.ToTable("job_posting_fingerprints", (string)null);
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.JobCatalog.Persistence.JobPostingRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("CountryCode")
+                        .IsRequired()
+                        .HasColumnType("char(2)")
+                        .HasColumnName("country_code");
+
+                    b.Property<bool>("IsRemote")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_remote");
+
+                    b.Property<DateOnly?>("PostedOn")
+                        .HasColumnType("date")
+                        .HasColumnName("posted_on");
+
+                    b.Property<bool>("ResidentsOnly")
+                        .HasColumnType("boolean")
+                        .HasColumnName("residents_only");
+
+                    b.PrimitiveCollection<string[]>("SearchWords")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("search_words");
+
+                    b.Property<DateOnly>("VisibleUntil")
+                        .HasColumnType("date")
+                        .HasColumnName("visible_until");
+
+                    b.HasKey("Id")
+                        .HasName("pk_job_postings");
+
+                    b.HasIndex("PostedOn")
+                        .IsDescending()
+                        .HasDatabaseName("ix_job_postings_remote")
+                        .HasFilter("is_remote");
+
+                    NpgsqlIndexBuilderExtensions.HasNullSortOrder(b.HasIndex("PostedOn"), new[] { NullSortOrder.NullsLast });
+
+                    b.HasIndex("SearchWords")
+                        .HasDatabaseName("ix_job_postings_words");
+
+                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("SearchWords"), "gin");
+
+                    b.HasIndex("VisibleUntil")
+                        .HasDatabaseName("ix_job_postings_visible_until");
+
+                    b.HasIndex("CountryCode", "PostedOn")
+                        .IsDescending(false, true)
+                        .HasDatabaseName("ix_job_postings_country_posted");
+
+                    NpgsqlIndexBuilderExtensions.HasNullSortOrder(b.HasIndex("CountryCode", "PostedOn"), new[] { NullSortOrder.NullsLast, NullSortOrder.NullsLast });
+
+                    b.ToTable("job_postings", (string)null);
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.JobCatalog.Persistence.JobSourceAccessRecord", b =>
+                {
+                    b.Property<Guid>("SourceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("source_id");
+
+                    b.Property<string>("LinkFilter")
+                        .HasMaxLength(500)
+                        .HasColumnType("text")
+                        .HasColumnName("link_filter");
+
+                    b.Property<string>("ListUrl")
+                        .HasMaxLength(2048)
+                        .HasColumnType("text")
+                        .HasColumnName("list_url");
+
+                    b.Property<string>("Mode")
+                        .HasColumnType("text")
+                        .HasColumnName("mode");
+
+                    b.Property<string>("Platform")
+                        .HasMaxLength(50)
+                        .HasColumnType("text")
+                        .HasColumnName("platform");
+
+                    b.Property<string>("RequestBody")
+                        .HasMaxLength(4000)
+                        .HasColumnType("text")
+                        .HasColumnName("request_body");
+
+                    b.Property<int>("Revision")
+                        .HasColumnType("integer")
+                        .HasColumnName("revision");
+
+                    b.HasKey("SourceId")
+                        .HasName("pk_job_source_accesses");
+
+                    b.ToTable("job_source_accesses", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_job_source_accesses_mode", "mode IN ('html','api','sitemap','rss','browser','manual')");
+                        });
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.JobCatalog.Persistence.JobSourceCompletedStepRecord", b =>
+                {
+                    b.Property<Guid>("StateId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("state_id");
+
+                    b.Property<DateTimeOffset>("CompletedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("completed_at");
+
+                    b.Property<string>("Outcome")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("outcome");
+
+                    b.Property<Guid>("SourceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("source_id");
+
+                    b.Property<string>("Step")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("step");
+
+                    b.HasKey("StateId")
+                        .HasName("pk_job_source_completed_steps");
+
+                    b.HasIndex("SourceId", "CompletedAt")
+                        .IsDescending(false, true)
+                        .HasDatabaseName("ix_job_source_completed_steps_source");
+
+                    b.ToTable("job_source_completed_steps", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_job_source_completed_steps_outcome", "outcome IN ('confirmed','rejected')");
+                        });
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.JobCatalog.Persistence.JobSourceRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("text")
+                        .HasColumnName("category");
+
+                    b.Property<string>("CountryCode")
+                        .IsRequired()
+                        .HasColumnType("char(2)")
+                        .HasColumnName("country_code");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.Property<string>("SiteKey")
+                        .IsRequired()
+                        .HasMaxLength(2048)
+                        .HasColumnType("text")
+                        .HasColumnName("site_key");
+
+                    b.Property<string>("SiteUrl")
+                        .IsRequired()
+                        .HasMaxLength(2048)
+                        .HasColumnType("text")
+                        .HasColumnName("site_url");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_job_sources");
+
+                    b.HasIndex("CountryCode", "SiteKey")
+                        .IsUnique()
+                        .HasDatabaseName("ux_job_sources_country_site");
+
+                    b.ToTable("job_sources", (string)null);
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.JobCatalog.Persistence.JobSourceRobotsRecord", b =>
+                {
+                    b.Property<Guid>("SourceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("source_id");
+
+                    b.Property<DateTimeOffset>("CheckedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("checked_at");
+
+                    b.Property<string>("CheckedUrl")
+                        .IsRequired()
+                        .HasMaxLength(2048)
+                        .HasColumnType("text")
+                        .HasColumnName("checked_url");
+
+                    b.Property<int?>("DelaySeconds")
+                        .HasColumnType("integer")
+                        .HasColumnName("delay_seconds");
+
+                    b.Property<string>("Verdict")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("verdict");
+
+                    b.HasKey("SourceId")
+                        .HasName("pk_job_source_robots");
+
+                    b.ToTable("job_source_robots", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_job_source_robots_verdict", "verdict IN ('allowed','forbidden','unreachable')");
+                        });
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.JobCatalog.Persistence.JobSourceStateRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(500)
+                        .HasColumnType("text")
+                        .HasColumnName("reason");
+
+                    b.Property<DateTimeOffset>("RequestedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("requested_at");
+
+                    b.Property<Guid?>("RequestedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("requested_by");
+
+                    b.Property<Guid>("SourceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("source_id");
+
+                    b.Property<string>("Step")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("step");
+
+                    b.HasKey("Id")
+                        .HasName("pk_job_source_states");
+
+                    b.HasIndex("SourceId", "RequestedAt")
+                        .IsDescending(false, true)
+                        .HasDatabaseName("ix_job_source_states_source");
+
+                    b.ToTable("job_source_states", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_job_source_states_reason", "step <> 'discarded' OR reason IS NOT NULL");
+
+                            t.HasCheckConstraint("ck_job_source_states_step", "step IN ('to_check','active','stopped','broken','discarded')");
+                        });
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.JobCatalog.Persistence.JobSourceTermsRecord", b =>
+                {
+                    b.Property<Guid>("SourceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("source_id");
+
+                    b.Property<string>("Note")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("text")
+                        .HasColumnName("note");
+
+                    b.Property<DateTimeOffset>("ReviewedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("reviewed_at");
+
+                    b.Property<string>("ReviewerName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("text")
+                        .HasColumnName("reviewer_name");
+
+                    b.Property<string>("Verdict")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("verdict");
+
+                    b.HasKey("SourceId")
+                        .HasName("pk_job_source_terms");
+
+                    b.ToTable("job_source_terms", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_job_source_terms_verdict", "verdict IN ('silent','allowed','forbidden','link_required')");
+                        });
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.JobCatalog.Persistence.JobSourceTrialRecord", b =>
+                {
+                    b.Property<Guid>("JobId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("job_id");
+
+                    b.Property<string>("Preview")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("preview");
+
+                    b.Property<short?>("ReadCount")
+                        .HasColumnType("smallint")
+                        .HasColumnName("read_count");
+
+                    b.Property<DateTimeOffset>("RequestedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("requested_at");
+
+                    b.Property<int>("Revision")
+                        .HasColumnType("integer")
+                        .HasColumnName("revision");
+
+                    b.Property<Guid>("SourceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("source_id");
+
+                    b.HasKey("JobId")
+                        .HasName("pk_job_source_trials");
+
+                    b.HasIndex("SourceId", "RequestedAt")
+                        .IsDescending(false, true)
+                        .HasDatabaseName("ix_job_source_trials_source");
+
+                    b.ToTable("job_source_trials", (string)null);
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.JobCatalog.Persistence.PreparedCountryRecord", b =>
+                {
+                    b.Property<string>("CountryCode")
+                        .HasColumnType("char(2)")
+                        .HasColumnName("country_code");
+
+                    b.Property<short>("Position")
+                        .HasColumnType("smallint")
+                        .HasColumnName("position");
+
+                    b.Property<DateTimeOffset?>("ReadySince")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("ready_since");
+
+                    b.HasKey("CountryCode")
+                        .HasName("pk_prepared_countries");
+
+                    b.ToTable("prepared_countries", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_prepared_countries_code", "country_code ~ '^[A-Z]{2}$'");
+                        });
+
+                    b.HasData(
+                        new
+                        {
+                            CountryCode = "CM",
+                            Position = (short)1
+                        },
+                        new
+                        {
+                            CountryCode = "CA",
+                            Position = (short)2
+                        },
+                        new
+                        {
+                            CountryCode = "CI",
+                            Position = (short)3
+                        },
+                        new
+                        {
+                            CountryCode = "SN",
+                            Position = (short)4
+                        });
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.JobCatalog.Persistence.RemovedPostingRecord", b =>
+                {
+                    b.Property<string>("Fingerprint")
+                        .HasColumnType("text")
+                        .HasColumnName("fingerprint");
+
+                    b.Property<DateTimeOffset>("RemovedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("removed_at");
+
+                    b.HasKey("Fingerprint")
+                        .HasName("pk_removed_postings");
+
+                    b.ToTable("removed_postings", (string)null);
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.JobCatalog.Persistence.SourcePageReadingRecord", b =>
+                {
+                    b.Property<Guid>("PageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("page_id");
+
+                    b.Property<DateOnly>("Night")
+                        .HasColumnType("date")
+                        .HasColumnName("night");
+
+                    b.Property<string>("ContentHash")
+                        .HasColumnType("text")
+                        .HasColumnName("content_hash");
+
+                    b.Property<string>("ListHash")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("list_hash");
+
+                    b.Property<string>("Outcome")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("outcome");
+
+                    b.Property<Guid?>("PostingId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("posting_id");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(50)
+                        .HasColumnType("text")
+                        .HasColumnName("reason");
+
+                    b.HasKey("PageId", "Night")
+                        .HasName("pk_source_page_readings");
+
+                    b.HasIndex("PostingId")
+                        .HasDatabaseName("ix_source_page_readings_posting");
+
+                    b.ToTable("source_page_readings", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_source_page_readings_outcome", "outcome IN ('kept','money','not_an_offer','abroad','undated','failed','removed')");
+                        });
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.JobCatalog.Persistence.SourcePageRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateOnly>("FirstSeenOn")
+                        .HasColumnType("date")
+                        .HasColumnName("first_seen_on");
+
+                    b.Property<DateOnly>("LastSeenOn")
+                        .HasColumnType("date")
+                        .HasColumnName("last_seen_on");
+
+                    b.Property<string>("ListHash")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("list_hash");
+
+                    b.Property<DateOnly?>("ListedOn")
+                        .HasColumnType("date")
+                        .HasColumnName("listed_on");
+
+                    b.Property<Guid>("SourceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("source_id");
+
+                    b.Property<string>("Url")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("text")
+                        .HasColumnName("url");
+
+                    b.HasKey("Id")
+                        .HasName("pk_source_pages");
+
+                    b.HasIndex("Url")
+                        .HasDatabaseName("ix_source_pages_url");
+
+                    b.HasIndex("SourceId", "Url")
+                        .IsUnique()
+                        .HasDatabaseName("ux_source_pages_source_url");
+
+                    b.ToTable("source_pages", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_source_pages_url", "char_length(url) <= 1000");
+                        });
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.JobCatalog.Persistence.SourceReadingCompletedStepRecord", b =>
+                {
+                    b.Property<Guid>("ReadingId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reading_id");
+
+                    b.Property<DateTimeOffset>("CompletedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("completed_at");
+
+                    b.Property<string>("Outcome")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("outcome");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(50)
+                        .HasColumnType("text")
+                        .HasColumnName("reason");
+
+                    b.HasKey("ReadingId")
+                        .HasName("pk_source_reading_completed_steps");
+
+                    b.ToTable("source_reading_completed_steps", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_source_reading_completed_steps_outcome", "outcome IN ('done','failed','refused','cut')");
+                        });
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.JobCatalog.Persistence.SourceReadingCountRecord", b =>
+                {
+                    b.Property<Guid>("ReadingId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reading_id");
+
+                    b.Property<string>("Kind")
+                        .HasColumnType("text")
+                        .HasColumnName("kind");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("integer")
+                        .HasColumnName("number");
+
+                    b.HasKey("ReadingId", "Kind")
+                        .HasName("pk_source_reading_counts");
+
+                    b.ToTable("source_reading_counts", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_source_reading_counts_kind", "kind IN ('listed','added','updated','removed','duplicate','money','waiting','failed','given_up')");
+
+                            t.HasCheckConstraint("ck_source_reading_counts_number", "number >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.JobCatalog.Persistence.SourceReadingRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateOnly>("Night")
+                        .HasColumnType("date")
+                        .HasColumnName("night");
+
+                    b.Property<DateTimeOffset>("RequestedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("requested_at");
+
+                    b.Property<Guid>("SourceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("source_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_source_readings");
+
+                    b.HasIndex("Night")
+                        .HasDatabaseName("ix_source_readings_night");
+
+                    b.HasIndex("SourceId", "Night")
+                        .IsUnique()
+                        .HasDatabaseName("ux_source_readings_source_night");
+
+                    b.ToTable("source_readings", (string)null);
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.JobCatalog.Persistence.TradeNameRecord", b =>
+                {
+                    b.Property<string>("NameKey")
+                        .HasColumnType("text")
+                        .HasColumnName("name_key");
+
+                    b.Property<string>("TradeCode")
+                        .HasColumnType("text")
+                        .HasColumnName("trade_code");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Origin")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("origin");
+
+                    b.HasKey("NameKey", "TradeCode")
+                        .HasName("pk_trade_names");
+
+                    b.HasIndex("TradeCode")
+                        .HasDatabaseName("ix_trade_names_trade_code");
+
+                    b.ToTable("trade_names", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_trade_names_origin", "origin IN ('seed','ai')");
+                        });
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.JobCatalog.Persistence.TradeRecord", b =>
+                {
+                    b.Property<string>("Code")
+                        .HasColumnType("text")
+                        .HasColumnName("code");
+
+                    b.Property<string>("NameEn")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name_en");
+
+                    b.Property<string>("NameFr")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name_fr");
+
+                    b.HasKey("Code")
+                        .HasName("pk_trades");
+
+                    b.ToTable("trades", (string)null);
+                });
+
             modelBuilder.Entity("CvIa.Infrastructure.JobOffers.Persistence.JobOfferLinkReadingRecord", b =>
                 {
                     b.Property<Guid>("Id")
@@ -4334,15 +5031,56 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         });
                 });
 
-            modelBuilder.Entity("CvIa.Infrastructure.JobSearches.Persistence.JobSearchRecord", b =>
+            modelBuilder.Entity("CvIa.Infrastructure.JobSearches.Persistence.EmptySearchRecord", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
-                    b.Property<Guid>("JobId")
+                    b.Property<string>("CountryCode")
+                        .IsRequired()
+                        .HasMaxLength(2)
+                        .HasColumnType("text")
+                        .HasColumnName("country_code");
+
+                    b.Property<string>("Job")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("text")
+                        .HasColumnName("job");
+
+                    b.Property<DateOnly>("SearchedOn")
+                        .HasColumnType("date")
+                        .HasColumnName("searched_on");
+
+                    b.Property<string>("Town")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("text")
+                        .HasColumnName("town");
+
+                    b.Property<Guid>("UserId")
                         .HasColumnType("uuid")
-                        .HasColumnName("job_id");
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_empty_searches");
+
+                    b.HasIndex("SearchedOn")
+                        .HasDatabaseName("ix_empty_searches_searched_on");
+
+                    b.HasIndex("UserId", "CountryCode", "Job", "Town", "SearchedOn")
+                        .IsUnique()
+                        .HasDatabaseName("ux_empty_searches_user_search_day");
+
+                    b.ToTable("empty_searches", (string)null);
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.JobSearches.Persistence.JobSearchRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
 
                     b.Property<string>("Query")
                         .IsRequired()
@@ -4365,10 +5103,6 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_job_searches");
-
-                    b.HasIndex("JobId")
-                        .IsUnique()
-                        .HasDatabaseName("ux_job_searches_job");
 
                     b.HasIndex("RequestedAt")
                         .HasDatabaseName("ix_job_searches_requested");
@@ -4426,6 +5160,104 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                     b.ToTable("job_search_results", null, t =>
                         {
                             t.HasCheckConstraint("ck_job_search_results_level", "level IN ('very_close','close','far')");
+                        });
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.JobSearches.Persistence.JobSearchTaskRecord", b =>
+                {
+                    b.Property<Guid>("JobId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("job_id");
+
+                    b.Property<string>("Purpose")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("text")
+                        .HasColumnName("purpose");
+
+                    b.Property<DateTimeOffset>("RequestedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("requested_at");
+
+                    b.Property<Guid>("SearchId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("search_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("JobId")
+                        .HasName("pk_job_search_tasks");
+
+                    b.HasIndex("SearchId")
+                        .HasDatabaseName("ix_job_search_tasks_search_id");
+
+                    b.HasIndex("Purpose", "RequestedAt")
+                        .HasDatabaseName("ix_job_search_tasks_purpose_requested");
+
+                    b.HasIndex("UserId", "SearchId")
+                        .HasDatabaseName("ix_job_search_tasks_user_search");
+
+                    b.ToTable("job_search_tasks", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_job_search_tasks_purpose", "purpose IN ('elsewhere','rank','complete')");
+                        });
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.JobSearches.Persistence.ObtainedPostingRecord", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<string>("Fingerprint")
+                        .HasMaxLength(64)
+                        .HasColumnType("text")
+                        .HasColumnName("fingerprint");
+
+                    b.Property<DateTimeOffset>("ObtainedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("obtained_at");
+
+                    b.HasKey("UserId", "Fingerprint")
+                        .HasName("pk_obtained_postings");
+
+                    b.HasIndex("ObtainedAt")
+                        .HasDatabaseName("ix_obtained_postings_obtained_at");
+
+                    b.ToTable("obtained_postings", (string)null);
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.JobSearches.Persistence.ProviderBudgetRecord", b =>
+                {
+                    b.Property<string>("Provider")
+                        .HasMaxLength(20)
+                        .HasColumnType("text")
+                        .HasColumnName("provider");
+
+                    b.Property<long>("LimitUsdMicros")
+                        .HasColumnType("bigint")
+                        .HasColumnName("limit_usd_micros");
+
+                    b.Property<DateTimeOffset>("ReadAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("read_at");
+
+                    b.Property<DateTimeOffset>("RenewsAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("renews_at");
+
+                    b.Property<long>("UsedUsdMicros")
+                        .HasColumnType("bigint")
+                        .HasColumnName("used_usd_micros");
+
+                    b.HasKey("Provider")
+                        .HasName("pk_provider_budgets");
+
+                    b.ToTable("provider_budgets", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_provider_budgets_amounts", "limit_usd_micros >= 0 AND used_usd_micros >= 0");
                         });
                 });
 
@@ -5924,6 +6756,186 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         .HasConstraintName("fk_written_messages_users_user_id");
                 });
 
+            modelBuilder.Entity("CvIa.Infrastructure.JobCatalog.Persistence.JobPostingContactRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.JobCatalog.Persistence.JobPostingRecord", null)
+                        .WithOne()
+                        .HasForeignKey("CvIa.Infrastructure.JobCatalog.Persistence.JobPostingContactRecord", "PostingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_job_posting_contacts_job_postings_posting_id");
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.JobCatalog.Persistence.JobPostingContentRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.JobCatalog.Persistence.JobPostingRecord", null)
+                        .WithOne()
+                        .HasForeignKey("CvIa.Infrastructure.JobCatalog.Persistence.JobPostingContentRecord", "PostingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_job_posting_contents_job_postings_posting_id");
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.JobCatalog.Persistence.JobPostingFingerprintRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.JobCatalog.Persistence.JobPostingRecord", null)
+                        .WithMany()
+                        .HasForeignKey("PostingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_job_posting_fingerprints_job_postings_posting_id");
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.JobCatalog.Persistence.JobSourceAccessRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.JobCatalog.Persistence.JobSourceRecord", null)
+                        .WithOne()
+                        .HasForeignKey("CvIa.Infrastructure.JobCatalog.Persistence.JobSourceAccessRecord", "SourceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_job_source_accesses_job_sources_source_id");
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.JobCatalog.Persistence.JobSourceCompletedStepRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.JobCatalog.Persistence.JobSourceRecord", null)
+                        .WithMany()
+                        .HasForeignKey("SourceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_job_source_completed_steps_job_sources_source_id");
+
+                    b.HasOne("CvIa.Infrastructure.JobCatalog.Persistence.JobSourceStateRecord", null)
+                        .WithOne()
+                        .HasForeignKey("CvIa.Infrastructure.JobCatalog.Persistence.JobSourceCompletedStepRecord", "StateId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_job_source_completed_steps_job_source_states_state_id");
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.JobCatalog.Persistence.JobSourceRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.JobCatalog.Persistence.PreparedCountryRecord", null)
+                        .WithMany()
+                        .HasForeignKey("CountryCode")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_job_sources_prepared_countries_country_code");
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.JobCatalog.Persistence.JobSourceRobotsRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.JobCatalog.Persistence.JobSourceRecord", null)
+                        .WithOne()
+                        .HasForeignKey("CvIa.Infrastructure.JobCatalog.Persistence.JobSourceRobotsRecord", "SourceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_job_source_robots_job_sources_source_id");
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.JobCatalog.Persistence.JobSourceStateRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.JobCatalog.Persistence.JobSourceRecord", null)
+                        .WithMany()
+                        .HasForeignKey("SourceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_job_source_states_job_sources_source_id");
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.JobCatalog.Persistence.JobSourceTermsRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.JobCatalog.Persistence.JobSourceRecord", null)
+                        .WithOne()
+                        .HasForeignKey("CvIa.Infrastructure.JobCatalog.Persistence.JobSourceTermsRecord", "SourceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_job_source_terms_job_sources_source_id");
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.JobCatalog.Persistence.JobSourceTrialRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.Ai.Persistence.AiJobRecord", null)
+                        .WithOne()
+                        .HasForeignKey("CvIa.Infrastructure.JobCatalog.Persistence.JobSourceTrialRecord", "JobId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_job_source_trials_ai_jobs_job_id");
+
+                    b.HasOne("CvIa.Infrastructure.JobCatalog.Persistence.JobSourceRecord", null)
+                        .WithMany()
+                        .HasForeignKey("SourceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_job_source_trials_job_sources_source_id");
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.JobCatalog.Persistence.SourcePageReadingRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.JobCatalog.Persistence.SourcePageRecord", null)
+                        .WithMany()
+                        .HasForeignKey("PageId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_source_page_readings_source_pages_page_id");
+
+                    b.HasOne("CvIa.Infrastructure.JobCatalog.Persistence.JobPostingRecord", null)
+                        .WithMany()
+                        .HasForeignKey("PostingId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_source_page_readings_job_postings_posting_id");
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.JobCatalog.Persistence.SourcePageRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.JobCatalog.Persistence.JobSourceRecord", null)
+                        .WithMany()
+                        .HasForeignKey("SourceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_source_pages_job_sources_source_id");
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.JobCatalog.Persistence.SourceReadingCompletedStepRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.JobCatalog.Persistence.SourceReadingRecord", null)
+                        .WithOne()
+                        .HasForeignKey("CvIa.Infrastructure.JobCatalog.Persistence.SourceReadingCompletedStepRecord", "ReadingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_source_reading_completed_steps_source_readings_reading_id");
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.JobCatalog.Persistence.SourceReadingCountRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.JobCatalog.Persistence.SourceReadingRecord", null)
+                        .WithMany()
+                        .HasForeignKey("ReadingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_source_reading_counts_source_readings_reading_id");
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.JobCatalog.Persistence.SourceReadingRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.JobCatalog.Persistence.JobSourceRecord", null)
+                        .WithMany()
+                        .HasForeignKey("SourceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_source_readings_job_sources_source_id");
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.JobCatalog.Persistence.TradeNameRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.JobCatalog.Persistence.TradeRecord", null)
+                        .WithMany()
+                        .HasForeignKey("TradeCode")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_trade_names_trades_trade_code");
+                });
+
             modelBuilder.Entity("CvIa.Infrastructure.JobOffers.Persistence.JobOfferRecord", b =>
                 {
                     b.HasOne("CvIa.Infrastructure.Ai.Persistence.AiJobRecord", null)
@@ -5957,15 +6969,18 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         .HasConstraintName("fk_job_offer_sheets_users_user_id");
                 });
 
-            modelBuilder.Entity("CvIa.Infrastructure.JobSearches.Persistence.JobSearchRecord", b =>
+            modelBuilder.Entity("CvIa.Infrastructure.JobSearches.Persistence.EmptySearchRecord", b =>
                 {
-                    b.HasOne("CvIa.Infrastructure.Ai.Persistence.AiJobRecord", null)
+                    b.HasOne("CvIa.Infrastructure.Identity.Persistence.UserRecord", null)
                         .WithMany()
-                        .HasForeignKey("JobId")
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
-                        .HasConstraintName("fk_job_searches_ai_jobs_job_id");
+                        .HasConstraintName("fk_empty_searches_users_user_id");
+                });
 
+            modelBuilder.Entity("CvIa.Infrastructure.JobSearches.Persistence.JobSearchRecord", b =>
+                {
                     b.HasOne("CvIa.Infrastructure.Identity.Persistence.UserRecord", null)
                         .WithMany()
                         .HasForeignKey("UserId")
@@ -5989,6 +7004,33 @@ namespace CvIa.Infrastructure.Shared.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_job_search_results_users_user_id");
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.JobSearches.Persistence.JobSearchTaskRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.Ai.Persistence.AiJobRecord", null)
+                        .WithOne()
+                        .HasForeignKey("CvIa.Infrastructure.JobSearches.Persistence.JobSearchTaskRecord", "JobId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_job_search_tasks_ai_jobs_job_id");
+
+                    b.HasOne("CvIa.Infrastructure.JobSearches.Persistence.JobSearchRecord", null)
+                        .WithMany()
+                        .HasForeignKey("SearchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_job_search_tasks_job_searches_search_id");
+                });
+
+            modelBuilder.Entity("CvIa.Infrastructure.JobSearches.Persistence.ObtainedPostingRecord", b =>
+                {
+                    b.HasOne("CvIa.Infrastructure.Identity.Persistence.UserRecord", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_obtained_postings_users_user_id");
                 });
 
             modelBuilder.Entity("CvIa.Infrastructure.Notifications.Persistence.DailyNoticeRecord", b =>

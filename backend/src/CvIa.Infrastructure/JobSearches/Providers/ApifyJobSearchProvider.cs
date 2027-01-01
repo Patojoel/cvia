@@ -12,7 +12,11 @@ namespace CvIa.Infrastructure.JobSearches.Providers;
 /// </summary>
 internal sealed class ApifyJobSearchProvider(ApifyClient apify, IOptions<ApifyOptions> options, TimeProvider clock) : IJobSearchProvider
 {
-    public int MonthlySearches => options.Value.MonthlySearches;
+    /// <summary>Outils d'une recherche, au plus : chacun dépense jusqu'à <see cref="ApifyOptions.MaxChargeUsd"/>, pour 10 offres comme pour 20.</summary>
+    public const int ToolsPerSearch = 3;
+
+    public static ProviderAllowance AllowanceOf(ApifyOptions options) =>
+        ProviderAllowance.Of(options.MonthlyBudgetUsd, options.MaxChargeUsd * ToolsPerSearch);
 
     public async Task<IReadOnlyList<FoundPosting>> Find(JobSearchQuery query, CancellationToken cancellationToken)
     {

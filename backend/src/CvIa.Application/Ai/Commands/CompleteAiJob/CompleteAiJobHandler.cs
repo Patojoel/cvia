@@ -1,4 +1,5 @@
 using CvIa.Application.Billing.Commands.DebitReservedCredits;
+using CvIa.Application.Billing.Commands.RefundReservedCredits;
 using CvIa.Application.Shared;
 using CvIa.Domain.Ai;
 using CvIa.Domain.Ai.Errors;
@@ -20,7 +21,15 @@ public sealed class CompleteAiJobHandler(IAiJobRepository jobs, ICommandDispatch
         await jobs.Save(job, input: null, cancellationToken);
         if (job.ReservationId is { } reservationId)
         {
-            await commands.Send(new DebitReservedCreditsCommand(job.UserId, reservationId, command.Price), cancellationToken);
+            // UC-121 R8 : un prix final de 0 ne se débite pas, toute la réservation revient.
+            if (command.Price == 0)
+            {
+                await commands.Send(new RefundReservedCreditsCommand(job.UserId, reservationId), cancellationToken);
+            }
+            else
+            {
+                await commands.Send(new DebitReservedCreditsCommand(job.UserId, reservationId, command.Price), cancellationToken);
+            }
         }
 
         return new CompleteAiJobResponse(job.Id, IsCompleted: true);

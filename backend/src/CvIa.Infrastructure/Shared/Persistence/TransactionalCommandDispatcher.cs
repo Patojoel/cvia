@@ -70,6 +70,13 @@ internal sealed partial class TransactionalCommandDispatcher(
         {
             return await Execute(command, cancellationToken);
         }
+        catch (DbUpdateException error) when (error.InnerException is PostgresException { SqlState: PostgresErrorCodes.ForeignKeyViolation } violation)
+        {
+            // La ligne dont celle-ci dépend a pu être supprimée entre la lecture et l'écriture : relue, la commande sait quoi en dire.
+            // Une seconde fois, ce n'est plus une course : l'erreur sort telle quelle.
+            LogParentGone(logger, violation.ConstraintName);
+            return await Execute(command, cancellationToken);
+        }
     }
 
     private async Task<TResponse> Execute<TResponse>(ICommand<TResponse> command, CancellationToken cancellationToken)
@@ -172,6 +179,9 @@ internal sealed partial class TransactionalCommandDispatcher(
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Commande {Command} en échec ({ErrorType}) après {ElapsedMs} ms")]
     private static partial void LogFailed(ILogger logger, string command, string errorType, long elapsedMs);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Une ligne parente a disparu pendant l'écriture ({Constraint})")]
+    private static partial void LogParentGone(ILogger logger, string? constraint);
 
     private static IHandlerCall<TResponse> HandlerFor<TResponse>(ICommand<TResponse> command)
     {

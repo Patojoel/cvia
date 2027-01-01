@@ -1,3 +1,5 @@
+using CvIa.Domain.JobCatalog;
+
 namespace CvIa.Domain.JobSearches;
 
 /// <summary>
@@ -18,4 +20,7 @@ public static class Countries
         StringComparer.Ordinal);
 
     public static bool Exists(string code) => Codes.Contains(code);
+
+    /// <returns>Le pays que le lieu d'une annonce nomme à la fin (« Douala, Cameroun »), ou <c>null</c>.</returns>
+    public static string? OfLocation(string location) => CountryNames.CodeOf((location ?? "").Split(',')[^1].Trim());
 }

@@ -120,8 +120,9 @@ internal static partial class WrittenTexts
             return text.Trim();
         }
 
-        plain = PhoneLike().Replace(TailoringGuard.RemoveAddresses(Disguised().Replace(plain, " ")), " ");
+        // Les chiffres d'une autre écriture d'abord : retirés après, ils recolleraient un numéro qu'ils coupaient.
         plain = string.Concat(plain.Where(c => !char.IsDigit(c) || char.IsAsciiDigit(c)));
+        plain = PhoneLike().Replace(TailoringGuard.RemoveAddresses(Disguised().Replace(plain, " ")), " ");
         return Spaces().Replace(EmptyBrackets().Replace(plain, " "), " ").Trim(' ', ',', ';', ':', '-', '(', '[', '/', '|');
     }
 

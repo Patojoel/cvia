@@ -50,13 +50,41 @@ public sealed class JobSearchTests
         Assert.NotEqual(Query("Infirmière", "").Hash(), (Query("Infirmière", "") with { TailoredCvId = Guid.CreateVersion7() }).Hash());
     }
 
+    [Theory]
+    [InlineData(2, 0, 0)]
+    [InlineData(0, 2, 7)]
+    [InlineData(0, 0, 9)]
+    public void UC121_R13_searches_under_both_limits_of_empty_searches_pass(int emptyInDay, int pending, int emptyInMonth) =>
+        JobSearchRules.CheckLimits(new JobSearchCounts(3, emptyInDay, 3, pending, emptyInMonth), asked: 10);
+
+    [Theory]
+    [InlineData(0, 3, 0)]
+    [InlineData(2, 1, 0)]
+    [InlineData(0, 0, 10)]
+    [InlineData(0, 1, 9)]
+    public void UC121_R13_running_searches_count_for_the_day_and_for_the_month(int emptyInDay, int pending, int emptyInMonth) =>
+        Assert.Throws<JobSearchEmptyLimit>(() => JobSearchRules.CheckLimits(new JobSearchCounts(3, emptyInDay, 3, pending, emptyInMonth), asked: 10));
+
+    [Theory]
+    [InlineData(30, null, true)]
+    [InlineData(31, null, false)]
+    [InlineData(1, -60, true)]
+    [InlineData(1, -61, false)]
+    public void UC121_R8_a_search_is_completed_for_thirty_days_and_on_a_recent_period(int searchAge, int? periodEnd, bool expected)
+    {
+        var now = new DateTimeOffset(2027, 1, 10, 9, 0, 0, TimeSpan.Zero);
+        var to = periodEnd is { } days ? DateOnly.FromDateTime(now.UtcDateTime).AddDays(days) : (DateOnly?)null;
+
+        Assert.Equal(expected, JobSearchRules.CanComplete(now.AddDays(-searchAge), to, now));
+    }
+
     [Fact]
     public void UC096_R13_an_account_has_a_limit_per_day_per_month_and_of_empty_searches()
     {
-        JobSearchRules.CheckLimits(new JobSearchCounts(InDay: 9, EmptyInDay: 2, InMonth: 29));
-        Assert.Throws<JobSearchDailyLimit>(() => JobSearchRules.CheckLimits(new JobSearchCounts(10, 0, 10)));
-        Assert.Throws<JobSearchEmptyLimit>(() => JobSearchRules.CheckLimits(new JobSearchCounts(3, 3, 3)));
-        Assert.Throws<JobSearchMonthlyLimit>(() => JobSearchRules.CheckLimits(new JobSearchCounts(0, 0, 30)));
+        JobSearchRules.CheckLimits(new JobSearchCounts(InDay: 9, EmptyInDay: 2, OffersInMonth: 290), asked: 10);
+        Assert.Throws<JobSearchDailyLimit>(() => JobSearchRules.CheckLimits(new JobSearchCounts(10, 0, 10), asked: 10));
+        Assert.Throws<JobSearchEmptyLimit>(() => JobSearchRules.CheckLimits(new JobSearchCounts(3, 3, 3), asked: 10));
+        Assert.Throws<JobSearchMonthlyLimit>(() => JobSearchRules.CheckLimits(new JobSearchCounts(0, 0, 291), asked: 10));
     }
 
     [Fact]
@@ -247,7 +275,7 @@ public sealed class JobSearchTests
             ]);
         OfferFit close = new(OfferFitLevels.Close, "");
 
-        var ordered = JobSearchResults.Order(postings, [close, close, null, close, new OfferFit(OfferFitLevels.VeryClose, "")]);
+        var ordered = JobSearchResults.Order(WithFits(postings, [close, close, null, close, new OfferFit(OfferFitLevels.VeryClose, "")]));
 
         Assert.Equal(["Très proche", "Récent proche", "Ancien proche", "Sans date proche", "Sans avis"], ordered.Select(o => o.Posting.Title));
     }
@@ -257,8 +285,11 @@ public sealed class JobSearchTests
     {
         var postings = Keep([Found("Ancien") with { PostedOn = Today.AddDays(-9) }, Found("Récent") with { PostedOn = Today }]);
 
-        Assert.Equal(["Récent", "Ancien"], JobSearchResults.Order(postings, []).Select(o => o.Posting.Title));
+        Assert.Equal(["Récent", "Ancien"], JobSearchResults.Order(WithFits(postings, [])).Select(o => o.Posting.Title));
     }
+
+    private static IEnumerable<JobSearchResult> WithFits(IReadOnlyList<JobPosting> postings, IReadOnlyList<OfferFit?> fits) =>
+        postings.Select((posting, index) => new JobSearchResult(Guid.CreateVersion7(), posting, index < fits.Count ? fits[index] : null));
 
     [Fact]
     public void UC096_R6_a_close_offer_needs_a_line_of_the_cv()
@@ -390,6 +421,75 @@ public sealed class JobSearchTests
         Assert.Equal(["Comptable", "Aide-comptable"], JobSearchSuggestions.Jobs(Amina));
         Assert.Equal(["Douala", "Yaoundé", "Garoua"], JobSearchSuggestions.Towns(Amina, ["Yaoundé", "Garoua"]));
         Assert.Equal(["Yaoundé"], JobSearchSuggestions.Towns(null, ["Yaoundé"]));
+    }
+
+    [Fact]
+    public void UC120_R9_two_identical_postings_in_two_towns_are_both_kept()
+    {
+        var kept = Keep(
+        [
+            Found("Caissier", "Marché Plus") with { Location = "Douala", Links = ["https://a.exemple.test/1"] },
+            Found("Caissier", "Marché Plus") with { Location = "Yaoundé", Links = ["https://b.exemple.test/2"] },
+        ]);
+
+        Assert.Equal(["Douala", "Yaoundé"], kept.Select(p => p.Location));
+    }
+
+    [Fact]
+    public void UC120_R9_two_identical_postings_in_the_same_town_are_one()
+    {
+        var kept = Keep(
+        [
+            Found("Caissier", "Marché Plus") with { Location = "Douala", Links = ["https://a.exemple.test/1"] },
+            Found("Caissier (H/F)", "MARCHÉ PLUS") with { Location = "Douala, Cameroun", Links = ["https://b.exemple.test/2"] },
+        ]);
+
+        Assert.Single(kept);
+    }
+
+    [Fact]
+    public void UC120_R9_without_employer_postings_whose_text_differs_are_both_kept()
+    {
+        var start = string.Join(' ', Enumerable.Repeat("mot", 20));
+
+        var kept = Keep(
+        [
+            Found("Caissier", "") with { Text = start + " à Akwa", Links = ["https://a.exemple.test/1"] },
+            Found("Caissier", "") with { Text = start + " à Bonanjo", Links = ["https://b.exemple.test/2"] },
+        ]);
+
+        Assert.Equal(2, kept.Count);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void UC120_R9_the_copy_without_town_gives_way_to_the_one_with_a_town(bool townlessFirst)
+    {
+        var townless = Found("Comptable") with { Location = "", Links = ["https://a.exemple.test/1"], Text = "Une annonce bien plus longue." };
+        var placed = Found("Comptable") with { Links = ["https://b.exemple.test/2"] };
+
+        var kept = Keep(townlessFirst ? [townless, placed] : [placed, townless]);
+
+        Assert.Equal("https://b.exemple.test/2", Assert.Single(kept).Url);
+    }
+
+    [Fact]
+    public void UC112_R2_an_offer_already_held_without_its_town_is_not_paid_again_with_it()
+    {
+        var townless = Found("Comptable") with { Location = "", Links = ["https://a.exemple.test/1"] };
+        var placed = Found("Comptable") with { Links = ["https://b.exemple.test/2"] };
+
+        Assert.Empty(JobPostings.Keep([townless, placed], Query("Comptable", "Douala"), Today, ["https://a.exemple.test/1"]));
+    }
+
+    [Fact]
+    public void UC120_R9_without_a_known_employer_both_copies_stay()
+    {
+        var townless = Found("Comptable", "Confidentiel") with { Location = "", Links = ["https://a.exemple.test/1"] };
+        var placed = Found("Comptable", "Confidentiel") with { Links = ["https://b.exemple.test/2"] };
+
+        Assert.Equal(2, Keep([townless, placed]).Count);
     }
 
     private static IReadOnlyList<JobPosting> Keep(IReadOnlyList<FoundPosting> found) => JobPostings.Keep(found, Query("Comptable", "Douala"), Today);

@@ -739,13 +739,24 @@ X-CvIa-Request: 1
 Cookie: cvia_at=COLLER_LE_COOKIE
 
 ### --- Trouver des offres (UC-096, UC-112) ---
-### Ce qu'on propose de chercher, d'après le CV (ajouter &tailoredCvId=... pour partir d'un CV adapté)
+### Ce qu'on propose de chercher, d'après le CV (ajouter &tailoredCvId=... pour partir d'un CV adapté).
+### "isOpen" faux et "reopensOn" rempli : le budget du fournisseur est épuisé jusqu'à cette date
 GET {{baseUrl}}/api/v1/me/job-searches/options?language=fr
 Cookie: cvia_at=COLLER_LE_COOKIE
 
-### Chercher des offres : "offers" 10 (5 crédits) ou 20 (10 crédits) ; 1 crédit pour 2 offres trouvées, le reste est rendu.
+### Obtenir des offres (UC-121). Pays prêt : "offers" 1 à 20, données et débitées (201), 1 crédit pour 2 arrondi au-dessus.
+### Pays pas prêt ou "isElsewhere": true : recherche chez le fournisseur, "offers" 10 ou 20 (202), ce qui n'est pas trouvé est rendu.
 ### "town" vide : tout le pays. "countryCode" vide : partout, avec "isRemote" seulement. "from" et "to" : 60 jours au plus, ou null.
-### La même recherche de moins de 24 h répond 200, sans crédit
+### La demande déjà faite répond 200, sans crédit. La réponse est la recherche entière.
+### UC-121 : compter gratuitement les offres de notre base (60 par heure)
+POST {{baseUrl}}/api/v1/me/job-searches/count
+X-CvIa-Request: 1
+Cookie: cvia_at=COLLER_LE_COOKIE
+Content-Type: application/json
+
+{ "job": "Comptable", "town": "", "countryCode": "CM", "isRemote": false }
+
+### Ailleurs, budget du fournisseur épuisé ou inconnu : 422 JOB_SEARCH_ELSEWHERE_CLOSED, aucun crédit pris
 POST {{baseUrl}}/api/v1/me/job-searches
 Content-Type: application/json
 X-CvIa-Request: 1
@@ -754,7 +765,19 @@ Cookie: cvia_at=COLLER_LE_COOKIE
 
 { "id": "0194f000-0000-7000-8000-000000000096", "job": "Aide-comptable", "town": "Douala", "countryCode": "CM", "offers": 10, "isRemote": false, "from": null, "to": null, "language": "fr", "tailoredCvId": null }
 
-### Lire la recherche : searching, ready ou failed
+### Chercher ailleurs ce qui manque : 202 (prix maximum réservé), une fois par recherche, sinon 409 JOB_SEARCH_ELSEWHERE_DONE
+POST {{baseUrl}}/api/v1/me/job-searches/0194f000-0000-7000-8000-000000000096/elsewhere
+X-CvIa-Request: 1
+Idempotency-Key: ailleurs-1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### Retrier les offres après un tri raté (gratuit) : 202, sinon 409 JOB_SEARCH_RANKING_DONE
+POST {{baseUrl}}/api/v1/me/job-searches/0194f000-0000-7000-8000-000000000096/ranking
+X-CvIa-Request: 1
+Idempotency-Key: tri-1
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### Lire la recherche : searching, ready ou failed ; "ranking" : none, running, done ou failed
 GET {{baseUrl}}/api/v1/me/job-searches/0194f000-0000-7000-8000-000000000096
 Cookie: cvia_at=COLLER_LE_COOKIE
 
@@ -1001,7 +1024,7 @@ X-CvIa-Request: 1
 
 { "minorPerUsd": 610, "version": 0 }
 
-### UC-103 : alertes d'offres
+### UC-103, UC-121 : alertes d'offres (les autres offres et maxFreeOffers)
 GET {{baseUrl}}/api/v1/me/job-alerts
 Cookie: cvia_at=COLLER_LE_COOKIE
 
@@ -1022,6 +1045,15 @@ X-CvIa-Request: 1
 POST {{baseUrl}}/api/v1/me/job-alerts/offers/01941f29-7c00-7000-8000-000000000302/offer
 Cookie: cvia_at=COLLER_LE_COOKIE
 X-CvIa-Request: 1
+
+### UC-121 A3 : acheter les autres offres de la nuit d'une alerte
+POST {{baseUrl}}/api/v1/me/job-alerts/01941f29-7c00-7000-8000-000000000301/searches
+Cookie: cvia_at=COLLER_LE_COOKIE
+Content-Type: application/json
+X-CvIa-Request: 1
+Idempotency-Key: alerte-achat-1
+
+{ "id": "01941f29-7c00-7000-8000-000000000303", "offers": 6 }
 
 ### UC-104 : rappels et notifications
 GET {{baseUrl}}/api/v1/me/notifications
@@ -1071,3 +1103,109 @@ Content-Type: application/json
 X-CvIa-Request: 1
 
 { "activeVersion": "cv-assistant/v8", "version": 0 }
+
+### UC-119 : les pays préparés et le budget de recherche (cookie d'un compte admin)
+GET {{baseUrl}}/api/v1/admin/job-catalog/overview
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### UC-122 R1 à R5 : le suivi d'un mois (aaaa-MM, jamais un mois à venir ; 404 sans le rôle admin)
+GET {{baseUrl}}/api/v1/admin/job-catalog/months/2027-01
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### UC-119 R14 : les annonces d'un pays, par titre ou par adresse (3 à 200 caractères), sans le contact
+GET {{baseUrl}}/api/v1/admin/job-catalog/postings?countryCode=CM&text=comptable
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### UC-119 R14 : retirer une annonce signalée (postingId : un id rendu par la recherche)
+POST {{baseUrl}}/api/v1/admin/job-catalog/postings/{{postingId}}/remove
+Cookie: cvia_at=COLLER_LE_COOKIE
+X-CvIa-Request: 1
+Content-Type: application/json
+
+{ "reason": "Annonce frauduleuse" }
+
+### UC-119 : les sources d'un pays, 50 par page (step et after facultatifs)
+GET {{baseUrl}}/api/v1/admin/job-catalog/countries/CM/sources?step=to_check
+Cookie: cvia_at=COLLER_LE_COOKIE
+
+### UC-119 : importer la liste d'un pays (Excel ou JSON, 5 Mo) ; isCountryConfirmed=true si elle ne dit pas son pays
+### Données de démonstration, depuis backend/ : dotnet run --project src/CvIa.Api -- catalog seed-demo
+POST {{baseUrl}}/api/v1/admin/job-catalog/countries/CM/imports
+Cookie: cvia_at=COLLER_LE_COOKIE
+X-CvIa-Request: 1
+Content-Type: multipart/form-data; boundary=liste
+
+--liste
+Content-Disposition: form-data; name="isCountryConfirmed"
+
+true
+--liste
+Content-Disposition: form-data; name="file"; filename="cameroun.xlsx"
+Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+
+< ../../../offersexcel/afrique/repertoire_100_sources_emploi_cameroun_cvofjob.xlsx
+--liste--
+
+@sourceId = COLLER_L_ID_DE_LA_SOURCE
+@postingId = COLLER_L_ID_DE_L_ANNONCE
+
+### UC-119 : une source et son contrôle
+GET {{baseUrl}}/api/v1/admin/job-catalog/sources/{{sourceId}}
+Cookie: cvia_at=COLLER_LE_COOKIE
+X-CvIa-Request: 1
+
+### UC-119 : l'adresse de la liste d'offres et le mode de lecture
+PUT {{baseUrl}}/api/v1/admin/job-catalog/sources/{{sourceId}}/access
+Cookie: cvia_at=COLLER_LE_COOKIE
+X-CvIa-Request: 1
+Content-Type: application/json
+
+{ "version": 1, "listUrl": "https://sawa-emploi.exemple.test/offres", "mode": "html", "linkFilter": "/annonces/" }
+
+### UC-119 : lire le robots.txt du site (503 sans JobCatalog:Contact)
+POST {{baseUrl}}/api/v1/admin/job-catalog/sources/{{sourceId}}/robots-check
+Cookie: cvia_at=COLLER_LE_COOKIE
+X-CvIa-Request: 1
+
+### UC-119 : noter les conditions d'utilisation
+PUT {{baseUrl}}/api/v1/admin/job-catalog/sources/{{sourceId}}/terms
+Cookie: cvia_at=COLLER_LE_COOKIE
+X-CvIa-Request: 1
+Content-Type: application/json
+
+{ "version": 2, "verdict": "silent", "note": "Rien sur la lecture automatique", "reviewerName": "Awa", "reviewedOn": "2026-12-30" }
+
+### UC-119 : essayer la source (sa liste et 5 annonces au plus, sans crédit ; 429 JOB_SOURCE_TRIAL_LIMIT au-delà de 100 par jour) ; suivre la tâche par GET /ai/jobs/{jobId}
+POST {{baseUrl}}/api/v1/admin/job-catalog/sources/{{sourceId}}/trials
+Cookie: cvia_at=COLLER_LE_COOKIE
+X-CvIa-Request: 1
+Idempotency-Key: essai-1
+
+### UC-119 : activer la source (422 JOB_SOURCE_NOT_READY si le dernier essai terminé n'a rien lu, JOB_SOURCE_READING_REFUSED après un refus du site)
+POST {{baseUrl}}/api/v1/admin/job-catalog/sources/{{sourceId}}/activate
+Cookie: cvia_at=COLLER_LE_COOKIE
+X-CvIa-Request: 1
+
+### UC-119 : arrêter la source
+POST {{baseUrl}}/api/v1/admin/job-catalog/sources/{{sourceId}}/stop
+Cookie: cvia_at=COLLER_LE_COOKIE
+X-CvIa-Request: 1
+Content-Type: application/json
+
+{ "reason": "Le site a changé de forme" }
+
+### UC-119 : écarter la source
+POST {{baseUrl}}/api/v1/admin/job-catalog/sources/{{sourceId}}/discard
+Cookie: cvia_at=COLLER_LE_COOKIE
+X-CvIa-Request: 1
+Content-Type: application/json
+
+{ "reason": "Le site refuse les robots" }
+
+### UC-119 : remettre à contrôler, avec l'accord écrit du site
+POST {{baseUrl}}/api/v1/admin/job-catalog/sources/{{sourceId}}/reopen
+Cookie: cvia_at=COLLER_LE_COOKIE
+X-CvIa-Request: 1
+Content-Type: application/json
+
+{ "writtenAgreement": "Accord par e-mail du 2 janvier" }

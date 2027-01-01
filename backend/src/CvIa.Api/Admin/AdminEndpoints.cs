@@ -14,6 +14,7 @@ public static class AdminEndpoints
         admin.MapAdminCountries();
         admin.MapAdminStatistics();
         admin.MapAdminPrompts();
+        admin.MapAdminJobCatalog();
 
         // Sans elle, le 405 ou le 415 du routage passerait avant la politique Admin et dirait que la route existe (UC-072 RC1).
         // « Map » sans liste de méthodes : une méthode inhabituelle (PROPFIND) ne doit pas plus en dire.

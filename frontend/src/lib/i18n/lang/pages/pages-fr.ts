@@ -49,6 +49,19 @@ export const pagesFrLang = {
   "pages.credits.packs.title": "Recharger",
   "pages.credits.packs.credits":
     "{count, plural, one {# crédit} other {# crédits}}",
+  "pages.credits.packs.uses.tailoredCvs":
+    "{count, plural, one {# CV adapté} other {# CV adaptés}}",
+  "pages.credits.packs.uses.jobSearches":
+    "{count, plural, one {ou # recherche} other {ou # recherches}} d'offres",
+  "pages.credits.packs.featured": "Le plus choisi",
+  "pages.credits.packs.perCredit": "{price} le crédit",
+  "pages.credits.packs.choose": "Choisir",
+  "pages.credits.packs.kept":
+    "Un seul paiement, sans abonnement. Vos crédits achetés n'ont pas de date limite.",
+  "pages.credits.payment.change": "Changer",
+  "pages.credits.payment.balanceAfter": "Solde après paiement",
+  "pages.credits.payment.total": "À payer",
+  "pages.credits.payment.timeLeft": "Temps restant pour valider",
   "pages.credits.packs.closed":
     "La recharge n'est pas encore ouverte dans votre pays.",
   "pages.credits.packs.recheck": "Vérifier à nouveau",
@@ -77,10 +90,10 @@ export const pagesFrLang = {
     "Les crédits sont réservés au lancement et débités seulement si tout se passe bien. Sinon, ils vous sont rendus automatiquement.",
   "pages.credits.faq.topUp.q": "Comment recharger ?",
   "pages.credits.faq.topUp.a":
-    "Par Mobile Money ou par carte, avec des packs au prix de votre pays.",
+    "Choisissez un pack et votre opérateur Mobile Money, puis validez avec votre code secret sur votre téléphone. Les prix sont ceux de votre pays.",
   "pages.credits.kinds.purchase": "Achat de crédits",
   "pages.credits.payment.title": "Votre recharge",
-  "pages.credits.payment.method": "Opérateur",
+  "pages.credits.payment.method": "Payer avec",
   "pages.credits.payment.methods.mtn_momo": "MTN MoMo",
   "pages.credits.payment.methods.orange_money": "Orange Money",
   "pages.credits.payment.methods.moov_money": "Moov Money",
@@ -167,6 +180,8 @@ export const pagesFrLang = {
   "pages.profile.emailSheet.tooMany":
     "Vous avez demandé trop de liens. Réessayez dans une heure.",
   "pages.profile.logOut": "Se déconnecter",
+  "pages.profile.esco":
+    "Ce service utilise la classification ESCO de la Commission européenne. Notre liste de métiers en est une version adaptée.",
   "pages.profile.logOutHint": "Sur ce téléphone seulement",
   "pages.profile.data": "Mes données",
   "pages.profile.export": "Télécharger mes données",
@@ -198,7 +213,5 @@ export const pagesFrLang = {
   "pages.home.latest.title": "Derniers CV adaptés",
   "pages.home.latest.all": "Tout voir",
   "pages.home.globalCvTitle": "Mon CV global",
-  "pages.credits.packs.unit": "{count, plural, one {crédit} other {crédits}}",
-  "pages.credits.packs.featuredHint": "{name} est le plus choisi.",
   "pages.credits.payment.packName": "Pack {name}",
 } as const;

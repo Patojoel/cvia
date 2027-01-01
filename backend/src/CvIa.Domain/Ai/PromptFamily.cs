@@ -20,6 +20,8 @@ public sealed record PromptFamily(string Name, IReadOnlyList<PromptVersion> Vers
 
     public const string PhotoRetouch = "photo-retouch";
 
+    public const string PostingReader = "posting-reader";
+
     /// <summary>La version utilisée : celle choisie si elle est livrée, sinon la plus récente (une version retirée du code).</summary>
     public PromptVersion Effective(string? chosen) => Versions.FirstOrDefault(v => v.Name == chosen) ?? Versions[^1];
 

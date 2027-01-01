@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.Json;
 
+using CvIa.Application.JobSearches.Ports;
 using CvIa.Infrastructure.JobApplications;
 using CvIa.Infrastructure.Notifications.Daily;
 using CvIa.IntegrationTests.Infrastructure;
@@ -30,7 +31,12 @@ public sealed class MyOffersTests(PostgresFixture postgres) : IAsyncLifetime
 
     private CandidateApi _api = null!;
 
-    public async ValueTask InitializeAsync() => _api = await CandidateApi.Start(postgres, Start);
+    public async ValueTask InitializeAsync()
+    {
+        _api = await CandidateApi.Start(postgres, Start);
+        // Le worker horaire est arrêté : sans budget lu, aucune recherche n'est ouverte (UC-121 R10).
+        await _api.Factory.Services.GetRequiredService<IProviderBudgetRefresh>().Refresh(TestContext.Current.CancellationToken);
+    }
 
     public async ValueTask DisposeAsync() => await _api.DisposeAsync();
 
@@ -112,19 +118,30 @@ public sealed class MyOffersTests(PostgresFixture postgres) : IAsyncLifetime
     public async Task UC113_the_offers_of_an_alert_are_in_the_table_and_a_search_does_not_sell_them_again()
     {
         var access = await Candidate();
+        await _api.Sql("""
+            UPDATE prepared_countries SET ready_since = now() WHERE country_code = 'CM';
+            INSERT INTO trades (code, name_fr, name_en) VALUES ('2411', 'Comptable', 'Accountant');
+            INSERT INTO trade_names (name_key, trade_code, origin, created_at) VALUES ('comptable', '2411', 'seed', now());
+            """);
         await _api.Expect(
             HttpStatusCode.OK, access, HttpMethod.Put, $"/api/v1/me/job-alerts/{Guid.CreateVersion7()}",
-            new { job = "Aide-comptable", town = "Douala", contractType = "", minLevel = "close" });
+            new { job = "Comptable", town = "Douala", contractType = "", minLevel = "close" });
+        var night = DateOnly.FromDateTime(Start.UtcDateTime);
+        await _api.NightPostings(1, "Aide-comptable", night);
+        await _api.NightPostings(1, "Comptable", night, "Saisie sur Sage.");
         await _api.Factory.Services.GetRequiredService<DailyNoticeRunner>().RunOnce(TestContext.Current.CancellationToken);
 
-        // L'offre trop loin du CV n'est pas montrée.
         var received = await List(access);
-        Assert.Equal(["Agent administratif", "Aide-comptable"], received.Select(o => Text(o, "title")).Order());
+        Assert.Equal(["Aide-comptable", "Comptable"], received.Select(o => Text(o, "title")).Order());
         Assert.All(received, o => Assert.Equal(("alert", "CM", "new"), (Text(o, "origin"), Text(o, "countryCode"), Text(o, "step"))));
 
-        var searchId = await Search(access, "Douala");
-        var search = await _api.Read(access, $"/api/v1/me/job-searches/{searchId}");
-        Assert.Equal(["Chauffeur livreur"], search.GetProperty("offers").EnumerateArray().Select(o => Text(o, "title")));
+        await _api.NightPostings(1, "Aide-comptable principal", night);
+        var id = Guid.CreateVersion7();
+        var search = await _api.Expect(
+            HttpStatusCode.Created, access, HttpMethod.Post, "/api/v1/me/job-searches",
+            new { id, job = "Comptable", town = "Douala", countryCode = "CM", offers = 10, language = "fr" }, $"cle-{id}");
+
+        Assert.Equal(["Aide-comptable principal"], search.GetProperty("offers").EnumerateArray().Select(o => Text(o, "title")));
         Assert.Equal(1, search.GetProperty("price").GetInt32());
         Assert.Equal(3, (await List(access)).Count);
     }
@@ -203,6 +220,8 @@ public sealed class MyOffersTests(PostgresFixture postgres) : IAsyncLifetime
         await _api.Expect(
             HttpStatusCode.Accepted, access, HttpMethod.Post, "/api/v1/me/job-searches",
             new { id, job = "Aide-comptable", town, countryCode = "CM", offers = 10, language = "fr" }, $"cle-{id}");
+        // La recherche, puis le tri, une tâche à part (UC-121 R6).
+        Assert.Equal(1, await _api.RunJobs());
         Assert.Equal(1, await _api.RunJobs());
         return id;
     }

@@ -8,7 +8,13 @@ using CvIa.Domain.JobSearches;
 namespace CvIa.Application.JobSearches.Queries.GetJobSearchOptions;
 
 /// <summary>Les métiers viennent du CV, les villes du CV puis des choix préparés pour le pays (UC-039). Un CV absent n'est pas une erreur : R2 le dit.</summary>
-public sealed class GetJobSearchOptionsHandler(IJobSearchCvReader cvs, JobSearchAvailability availability, IQueryDispatcher queries)
+public sealed class GetJobSearchOptionsHandler(
+    IJobSearchCvReader cvs,
+    JobSearchAvailability availability,
+    IOpenPostings postings,
+    IJobSearchRepository searches,
+    IQueryDispatcher queries,
+    TimeProvider clock)
     : IQueryHandler<GetJobSearchOptionsQuery, JobSearchOptionsReadModel>
 {
     public async Task<JobSearchOptionsReadModel> Handle(GetJobSearchOptionsQuery query, CancellationToken cancellationToken)
@@ -21,12 +27,17 @@ public sealed class GetJobSearchOptionsHandler(IJobSearchCvReader cvs, JobSearch
             throw new TailoredCvNotFound();
         }
 
+        var elsewhere = await availability.Read(cancellationToken);
+        var done = await searches.Count(query.UserId, clock.GetUtcNow(), cancellationToken);
         return new JobSearchOptionsReadModel(
-            await availability.IsOpen(cancellationToken),
-            JobSearchRules.Prices,
             cv is not null,
             me.CountryCode,
             cv is null ? [] : JobSearchSuggestions.Jobs(cv),
-            JobSearchSuggestions.Towns(cv, choices.Cities));
+            JobSearchSuggestions.Towns(cv, choices.Cities),
+            JobSearchRules.Prices,
+            await postings.ReadyCountries(cancellationToken),
+            Math.Max(0, JobSearchRules.DailyLimit - done.InDay),
+            Math.Max(0, JobSearchRules.MonthlyOffers - done.OffersInMonth),
+            new ElsewhereStatus(elsewhere.IsOpen, elsewhere.ReopensOn));
     }
 }

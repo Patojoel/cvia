@@ -82,4 +82,7 @@ export const loadingFrLang = {
   "loading.alertSave": "On enregistre votre alerte",
   "loading.alertStop": "On arrête l'alerte",
   "loading.pushEnable": "On active les notifications",
+  "loading.jobSearchCount": "On compte les offres",
+  "loading.readyOffers": "On ouvre vos offres",
+  "loading.rankOffers": "On relance le tri",
 } as const;

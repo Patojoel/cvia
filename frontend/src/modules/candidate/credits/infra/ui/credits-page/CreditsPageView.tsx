@@ -36,10 +36,7 @@ export function CreditsPageView() {
         />
       ) : (
         <Busy busy={page.isRefetching} className="flex flex-col gap-3 md:gap-4">
-          <AppShellHero
-            overlap
-            className="items-center gap-0.5 text-center text-sm md:surface md:p-4"
-          >
+          <AppShellHero className="items-center gap-0.5 text-center text-sm md:rounded-[1.125rem] md:bg-card md:p-4 md:shadow-(--surface-shadow)">
             <p>{formatMessage({ id: "pages.credits.balanceLabel" })}</p>
             {page.isInitialLoading || !data ? (
               <p

@@ -12,13 +12,24 @@ const KNOWN_CODES = new Set([
   "TOO_MANY_REQUESTS",
 ]);
 
-/** Le refus de la recherche d'offres a déjà ses mots. */
+/** Les refus de la recherche d'offres ont déjà leurs mots. */
+const SEARCH_CODES = new Set([
+  "JOB_SEARCH_INVALID",
+  "JOB_SEARCH_NOTHING_NEW",
+  "JOB_SEARCH_DAILY_LIMIT",
+  "JOB_SEARCH_MONTHLY_LIMIT",
+  "JOB_SEARCH_BUSY",
+  "INSUFFICIENT_CREDITS",
+]);
+
 export function alertsErrorMessage(
   error: Pick<ErrorState, "kind" | "code">,
   formatMessage: I18nBehavior["formatMessage"],
 ): string {
-  if (error.code === "JOB_SEARCH_INVALID")
-    return formatMessage({ id: "jobSearches.errors.JOB_SEARCH_INVALID" });
+  if (error.code && SEARCH_CODES.has(error.code))
+    return formatMessage({
+      id: `jobSearches.errors.${error.code}` as LocalMessage,
+    });
   return error.code && KNOWN_CODES.has(error.code)
     ? formatMessage({ id: `alerts.errors.${error.code}` as LocalMessage })
     : formatMessage({ id: `errors.${error.kind}` as LocalMessage });

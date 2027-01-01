@@ -29,11 +29,11 @@ internal sealed class ApifyOptions
     public string JobsPipeActor { get; set; } = "jobspipe~jobspipe-job-search";
 
     /// <summary>
-    /// R13 : recherches permises sur 30 jours, tous comptes réunis. Une recherche de 10 offres coûte de 0,01 à 0,03 $, une de 20 le double :
-    /// 200 tiennent dans l'offre gratuite d'Apify (5 $ par mois) au Cameroun.
+    /// UC-121 R10 : la dépense permise par mois chez Apify, en dollars : celle de son offre gratuite. La limite qu'Apify annonce s'applique
+    /// aussi, la plus petite des deux.
     /// </summary>
-    [Range(0, 1_000_000)]
-    public int MonthlySearches { get; set; } = 200;
+    [Range(0, 100_000)]
+    public decimal MonthlyBudgetUsd { get; set; } = 5m;
 
     /// <summary>Durée maximale d'un outil.</summary>
     [Range(10, 300)]

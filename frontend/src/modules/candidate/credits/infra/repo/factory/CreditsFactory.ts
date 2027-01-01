@@ -6,10 +6,11 @@ import type {
   CreditEntryKind,
   MyCredits,
 } from "../../../models/MyCredits";
-import type {
-  Payment,
-  PaymentMethodCode,
-  PaymentStatus,
+import {
+  toPaymentMethodCode,
+  type Payment,
+  type PaymentMethodCode,
+  type PaymentStatus,
 } from "../../../models/Payment";
 import type { StartPaymentCommand } from "../../../usecases/start-payment/StartPaymentCommand";
 import type { StartPaymentResponse } from "../../../usecases/start-payment/StartPaymentResponse";
@@ -34,23 +35,12 @@ const KNOWN_KINDS: readonly CreditEntryKind[] = [
   "adjustment",
 ];
 
-const KNOWN_METHODS: readonly PaymentMethodCode[] = [
-  "mtn_momo",
-  "orange_money",
-  "moov_money",
-  "wave",
-  "free_money",
-];
-
 const KNOWN_STATUSES: readonly PaymentStatus[] = [
   "pending",
   "expired",
   "confirmed",
   "failed",
 ];
-
-const toMethod = (method: string): PaymentMethodCode =>
-  KNOWN_METHODS.find((known) => known === method) ?? "other";
 
 // Un statut nouveau ne doit pas laisser l'écran attendre pour toujours : il vaut « échoué ».
 const toStatus = (status: string): PaymentStatus =>
@@ -98,14 +88,14 @@ export class CreditsFactory {
   }
 
   static paymentMethodsFromApi(dto: PaymentMethodsApiDto): PaymentMethodCode[] {
-    return dto.methods.map(toMethod);
+    return dto.methods.map(toPaymentMethodCode);
   }
 
   static paymentFromApi(dto: PaymentApiDto): Payment {
     return {
       id: dto.id,
       status: toStatus(dto.status),
-      method: toMethod(dto.method),
+      method: toPaymentMethodCode(dto.method),
       credits: dto.credits,
       amountMinor: dto.amountMinor,
       currency: dto.currency,

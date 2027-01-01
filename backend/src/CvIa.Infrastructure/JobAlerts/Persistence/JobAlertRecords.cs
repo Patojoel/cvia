@@ -12,22 +12,13 @@ internal sealed class JobAlertRecord
     public DateTimeOffset CreatedAt { get; set; }
 }
 
-/// <summary>Une annonce comparée au CV, insérée une fois ; trop loin du CV, elle reste sans être montrée.</summary>
+/// <summary>Une annonce donnée par une alerte, insérée une fois.</summary>
 internal sealed class JobAlertOfferRecord
 {
     public Guid Id { get; set; }
     public Guid UserId { get; set; }
     public Guid AlertId { get; set; }
     public string Posting { get; set; } = "";
-    public string UrlHash { get; set; } = "";
     public string Level { get; set; } = "";
     public DateTimeOffset FoundAt { get; set; }
-}
-
-/// <summary>R3 : la dernière recherche faite pour les alertes, partagée entre les comptes (annonces publiques : pas de <c>user_id</c>, exception notée).</summary>
-internal sealed class AlertSearchRecord
-{
-    public string QueryHash { get; set; } = "";
-    public string Postings { get; set; } = "";
-    public DateTimeOffset SearchedAt { get; set; }
 }

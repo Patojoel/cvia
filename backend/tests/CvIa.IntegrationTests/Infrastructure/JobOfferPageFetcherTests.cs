@@ -2,6 +2,7 @@ using System.Net;
 
 using CvIa.Domain.JobOffers.Errors;
 using CvIa.Infrastructure.JobOffers.Reading;
+using CvIa.Infrastructure.Shared.PublicWeb;
 
 namespace CvIa.IntegrationTests.Infrastructure;
 
@@ -51,6 +52,17 @@ public sealed class JobOfferPageFetcherTests
         await Assert.ThrowsAsync<JobOfferLinkInvalid>(() => fetcher.Fetch(url, TestContext.Current.CancellationToken));
     }
 
+    [Theory]
+    [InlineData("//")]
+    [InlineData("//[::")]
+    [InlineData("//a..b/")]
+    public async Task A_malformed_redirection_makes_an_unreadable_link(string location)
+    {
+        var fetcher = new HttpJobOfferPageFetcher(new RedirectingFactory(location));
+
+        await Assert.ThrowsAsync<JobOfferLinkUnreadable>(() => fetcher.Fetch("https://a.exemple.test/offre", TestContext.Current.CancellationToken));
+    }
+
     [Fact]
     public void Keeps_the_visible_text_of_a_page_only()
     {
@@ -60,6 +72,21 @@ public sealed class JobOfferPageFetcherTests
             """;
 
         Assert.Equal("Comptable\nEntreprise : Sotrac & fils", PageText.FromHtml(html));
+    }
+
+    private sealed class RedirectingFactory(string location) : IHttpClientFactory
+    {
+        public HttpClient CreateClient(string name) => new(new Redirecting(location));
+    }
+
+    private sealed class Redirecting(string location) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            var response = new HttpResponseMessage(HttpStatusCode.Found);
+            response.Headers.TryAddWithoutValidation("Location", location);
+            return Task.FromResult(response);
+        }
     }
 
     private sealed class OneClientFactory : IHttpClientFactory

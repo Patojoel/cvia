@@ -7,6 +7,7 @@ using CvIa.Application.Cv;
 using CvIa.Application.Cv.Ports;
 using CvIa.Application.Identity.Ports;
 using CvIa.Domain.Cv;
+using CvIa.Domain.JobCatalog;
 using CvIa.Infrastructure.Ai.Jobs;
 using CvIa.Infrastructure.Cv.Assistant;
 using CvIa.Infrastructure.Cv.Persistence;
@@ -124,6 +125,46 @@ public sealed class CandidateApi : IAsyncDisposable
             db.UserEmails.Add(new UserEmailRecord { UserId = userId, Email = email, VerifiedAt = Time.GetUtcNow() });
             return await db.SaveChangesAsync(TestContext.Current.CancellationToken);
         });
+    }
+
+    /// <summary>Les mots donnés, plus ce que la nuit note d'elle-même : les contrats nommés et les marques d'une copie.</summary>
+    public static string SearchWords(
+        string country, string title, string company, string location, string contract, string body, params string[] words) =>
+        string.Join(',', words
+            .Concat(PostingContracts.Named(contract, $"{title}\n{body}").Select(CatalogSearchWords.Contract))
+            .Concat(PostingCopyMarks.Of(country, title, company, location)?.Blocking ?? [])
+            .Select(word => $"'{word}'"));
+
+    /// <summary>Annonces camerounaises à Douala entrées dans notre base la nuit <paramref name="night"/> (métier 2411).</summary>
+    public async Task NightPostings(
+        int count, string title, DateOnly night, string body = "Corps", string contract = "cdi", string trade = "2411",
+        string? url = null)
+    {
+        for (var n = 0; n < count; n++)
+        {
+            var (id, source, page) = (Guid.CreateVersion7(), Guid.CreateVersion7(), Guid.CreateVersion7());
+            var words = SearchWords("CM", title, $"Sawa {n}", "Douala", contract, body, "trade:2411", $"trade:{trade}", "town:douala");
+            var sheet = $$"""{"title":"{{title}}","company":"Sawa {{n}}","location":"Douala","contractType":"{{contract}}","missions":["Tenir les comptes."],"skills":[],"education":"","experience":"","language":"fr","deadline":null}""";
+            await Sql($$"""
+                INSERT INTO job_postings (id, country_code, is_remote, residents_only, search_words, posted_on, visible_until)
+                VALUES ('{{id}}', 'CM', false, false, ARRAY[{{words}}], '{{night:yyyy-MM-dd}}', '{{night.AddDays(30):yyyy-MM-dd}}');
+                INSERT INTO job_posting_contents (posting_id, sheet, body, added_on)
+                VALUES ('{{id}}', '{{sheet.Replace("{", "{{").Replace("}", "}}")}}', '{{body}}', '{{night:yyyy-MM-dd}}');
+                INSERT INTO job_posting_contacts (posting_id, email, phone) VALUES ('{{id}}', 'rh@sawa.test', NULL);
+                INSERT INTO job_posting_fingerprints (fingerprint, posting_id) VALUES ('{{id}}', '{{id}}');
+                """);
+            if (url is not null)
+            {
+                await Sql($"""
+                    INSERT INTO job_sources (id, country_code, name, category, site_url, site_key, version)
+                    VALUES ('{source}', 'CM', 'Essai', '', 'https://{source}.test/', '{source}.test', 1);
+                    INSERT INTO source_pages (id, source_id, url, list_hash, first_seen_on, last_seen_on)
+                    VALUES ('{page}', '{source}', '{url}', 'h', '{night:yyyy-MM-dd}', '{night:yyyy-MM-dd}');
+                    INSERT INTO source_page_readings (page_id, night, list_hash, outcome, reason, posting_id)
+                    VALUES ('{page}', '{night:yyyy-MM-dd}', 'h', 'kept', NULL, '{id}');
+                    """);
+            }
+        }
     }
 
     public async Task<Guid> UserId(string access) => (await Read(access, "/api/v1/me")).GetProperty("id").GetGuid();

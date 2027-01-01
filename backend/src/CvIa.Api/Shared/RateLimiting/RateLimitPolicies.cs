@@ -11,6 +11,10 @@ internal static class RateLimitPolicies
     public const string AiJobsPerUser = "ai-job-user";
     public const string JobOffersPerUser = "job-offer-user";
     public const string JobSearchesPerUser = "job-search-user";
+
+    /// <summary>UC-121 R14 : le compte gratuit des offres.</summary>
+    public const string JobSearchCountsPerUser = "job-search-count-user";
+    public const string JobSearchReadsPerUser = "job-search-read-user";
     public const string OfferComparisonsPerUser = "offer-comparison-user";
     public const string CvScoresPerUser = "cv-score-user";
     public const string AssistantPerUser = "ai-user";

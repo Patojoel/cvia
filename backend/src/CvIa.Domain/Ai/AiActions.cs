@@ -23,10 +23,13 @@ public static class AiActions
     public const string DescribeProject = "portfolio.describe";
     public const string OfferRead = "offer.read";
     public const string PhotoRetouch = "photo.retouch";
+    public const string PostingRead = "posting.read";
+    public const string TradeClassify = "trade.classify";
 
     public static readonly IReadOnlyList<string> All =
     [
         Rewrite, Transcribe, Read, Compose, Improve, JobChoices, OfferGrid, OfferJudge, Review, RankOffers, TailorProfile,
-        TailorExperiences, TailorSkills, TailorCheck, Translate, Letter, Message, DescribeProject, OfferRead, PhotoRetouch,
+        TailorExperiences, TailorSkills, TailorCheck, Translate, Letter, Message, DescribeProject, OfferRead, PhotoRetouch, PostingRead,
+        TradeClassify,
     ];
 }

@@ -2,6 +2,8 @@
 export const alertsApiRoutes = {
   alerts: "me/job-alerts",
   alert: (alertId: string) => `me/job-alerts/${encodeURIComponent(alertId)}`,
+  obtainOffers: (alertId: string) =>
+    `me/job-alerts/${encodeURIComponent(alertId)}/searches`,
   openOffer: (alertOfferId: string) =>
     `me/job-alerts/offers/${encodeURIComponent(alertOfferId)}/offer`,
   notifications: "me/notifications",

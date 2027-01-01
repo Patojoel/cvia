@@ -40,8 +40,22 @@ public sealed class AiCallReportingTests : IDisposable
         await Rewrite();
 
         Assert.Equal(
-            new AiCallResult(AiActions.Rewrite, "model-a", "cv-assistant/v9", AiCallOutcomes.Succeeded, 3200, 1100),
+            new AiCallResult(AiActions.Rewrite, "configured", "cv-assistant/v9", AiCallOutcomes.Succeeded, 3200, 1100),
             Assert.Single(_log.Calls));
+    }
+
+    // Gemini répond « modèle-001 » et compte sa réflexion à part : le tarif porte le nom demandé, et la réflexion se paie.
+    [Fact]
+    public async Task The_model_asked_for_is_reported_and_thinking_tokens_are_counted_with_the_written_ones()
+    {
+        _model.Reasoning = 400;
+        _model.Answers(Lines).Answers("""{"isJobOffer":false}""");
+
+        await Rewrite();
+        await Record.ExceptionAsync(() => Reader.Read(new JobOfferContent("offre de comptable", null, null), Ct));
+
+        Assert.All(_log.Calls, call => Assert.Equal(("configured", 1500L), (call.Model, (long)call.OutputTokens!)));
+        Assert.Equal(2, _log.Calls.Count);
     }
 
     // R7 : sans décompte du fournisseur, les jetons restent inconnus.

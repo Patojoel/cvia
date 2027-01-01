@@ -12,6 +12,11 @@ internal sealed class FakeChatClient : IChatClient
 
     public List<string> Instructions { get; } = [];
 
+    public ChatOptions? Options { get; private set; }
+
+    /// <summary>Les jetons de réflexion, comptés à part par le fournisseur.</summary>
+    public long? Reasoning { get; set; }
+
     /// <summary>Ce qui arrive ailleurs pendant que le modèle répond.</summary>
     public Func<Task>? BeforeAnswer { get; set; }
 
@@ -31,6 +36,7 @@ internal sealed class FakeChatClient : IChatClient
         IEnumerable<ChatMessage> messages, ChatOptions? options = null, CancellationToken cancellationToken = default)
     {
         Instructions.Add(messages.First().Text);
+        Options = options;
         if (BeforeAnswer is { } happens)
         {
             await happens();
@@ -45,7 +51,7 @@ internal sealed class FakeChatClient : IChatClient
         return new ChatResponse(new ChatMessage(ChatRole.Assistant, text))
         {
             ModelId = "model-a",
-            Usage = input is null ? null : new UsageDetails { InputTokenCount = input, OutputTokenCount = output },
+            Usage = input is null ? null : new UsageDetails { InputTokenCount = input, OutputTokenCount = output, ReasoningTokenCount = Reasoning },
         };
     }
 

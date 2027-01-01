@@ -15,13 +15,41 @@ export interface JobSearchPrice {
 
 /** Ce qu'on propose avant de chercher. */
 export interface JobSearchOptions {
-  isOpen: boolean;
   prices: JobSearchPrice[];
   hasCv: boolean;
   countryCode: string;
   jobs: string[];
   towns: string[];
+  /** UC-121 : les pays où notre base a de quoi répondre. */
+  readyCountries: string[];
+  /** R14 : ce qui reste aujourd'hui, et sur 30 jours. */
+  remainingSearches: number;
+  remainingOffers: number;
+  /** R10 : la recherche hors de notre base ; `reopensOn` est `null` si elle est ouverte ou si on ne le sait pas. */
+  elsewhere: { isOpen: boolean; reopensOn: string | null };
 }
+
+/** Ni notre base, ni ailleurs : il n'y a rien à chercher pour le moment. */
+export const isSearchClosed = (
+  options: Pick<JobSearchOptions, "readyCountries" | "elsewhere">,
+): boolean => !options.elsewhere.isOpen && options.readyCountries.length === 0;
+
+export type SearchLimit = "JOB_SEARCH_DAILY_LIMIT" | "JOB_SEARCH_MONTHLY_LIMIT";
+
+/**
+ * R14 : dit avant de payer, pas après. Dans notre base, on donne ce qui reste ;
+ * hors d'elle, une recherche qui dépasse les 300 offres est refusée.
+ */
+export const reachedLimit = (
+  options:
+    Pick<JobSearchOptions, "remainingSearches" | "remainingOffers"> | undefined,
+  purchase: { offers: number; kind: "exact" | "most" } | null = null,
+): SearchLimit | null => {
+  if (!options) return null;
+  if (options.remainingSearches <= 0) return "JOB_SEARCH_DAILY_LIMIT";
+  const needed = purchase?.kind === "most" ? purchase.offers : 1;
+  return options.remainingOffers < needed ? "JOB_SEARCH_MONTHLY_LIMIT" : null;
+};
 
 export interface FoundOffer {
   /** L'id du résultat, et de l'offre une fois ouverte. */
@@ -33,12 +61,30 @@ export interface FoundOffer {
   excerpt: string;
   /** R9 : trop courte pour bien adapter un CV. */
   isShort: boolean;
-  /** `null` si l'adresse n'est pas en https : on ne l'affiche pas. */
+  /** Seulement pour une annonce trop courte, en https ; sinon `null`. */
   url: string | null;
+  /** UC-121 R15 : l'annonce est réservée aux citoyens ou résidents du pays. */
+  isResidentsOnly: boolean;
   postedOn: string | null;
   level: OfferLevel | null;
   reason: string;
   isOpened: boolean;
+}
+
+/** Une suite de la recherche : le tri selon le CV, ou chercher ailleurs. */
+export const TASK_STATES = ["none", "running", "done", "failed"] as const;
+export type SearchTaskState = (typeof TASK_STATES)[number];
+
+/** UC-121 R8 : ce qu'on peut encore chercher ailleurs, ou ce que cela a donné. */
+export interface SearchedElsewhere {
+  state: SearchTaskState;
+  isOpen: boolean;
+  /** 0 : rien à proposer. */
+  offers: number;
+  maxCredits: number;
+  foundOffers: number;
+  credits: number;
+  refundedCredits: number;
 }
 
 export interface JobSearch {
@@ -61,6 +107,9 @@ export interface JobSearch {
   errorCode: string | null;
   requestedAt: string;
   offers: FoundOffer[];
+  /** UC-121 R6 : le tri arrive après les offres, et peut échouer sans les reprendre. */
+  ranking: SearchTaskState;
+  elsewhere: SearchedElsewhere;
 }
 
 export interface JobSearchSummary {
@@ -82,11 +131,21 @@ export const NO_JOB_FOUND = "NO_JOB_FOUND";
 /** Au-delà, un groupe (ou la liste des recherches) se replie. */
 export const VISIBLE_COUNT = 3;
 
-/** La recherche se relit tant qu'elle cherche. */
+type Progress = Pick<JobSearch, "status" | "ranking"> & {
+  elsewhere: Pick<SearchedElsewhere, "state">;
+};
+
+/** Quelque chose arrive encore : les offres, leur tri, ou celles d'ailleurs. */
+export const isInProgress = (search: Progress): boolean =>
+  search.status === "searching" ||
+  search.ranking === "running" ||
+  search.elsewhere.state === "running";
+
+/** La recherche se relit tant qu'il se passe quelque chose. */
 export const jobSearchPollingInterval = (
-  status: JobSearchStatus | undefined,
+  search: Progress | undefined,
 ): number =>
-  status === undefined || status === "searching" ? JOB_SEARCH_POLL_MS : 0;
+  search === undefined || isInProgress(search) ? JOB_SEARCH_POLL_MS : 0;
 
 /** Les adresses viennent d'Internet : un lien seulement en https. */
 export const httpsUrl = (url: string | null | undefined): string | null =>
@@ -140,9 +199,31 @@ export const groupOffers = (offers: readonly FoundOffer[]): OfferGroup[] =>
     },
   ].filter((group) => group.offers.length > 0);
 
-/** Aucune offre n'a pu être comparée au CV : on le dit. */
-export const isUncompared = (offers: readonly FoundOffer[]): boolean =>
-  offers.length > 0 && offers.every((offer) => offer.level === null);
+/** Aucune offre n'a pu être comparée au CV : on le dit, sauf si le tri est en route ou à relancer. */
+export const isUncompared = (
+  search: Pick<JobSearch, "offers" | "ranking">,
+): boolean =>
+  (search.ranking === "done" || search.ranking === "none") &&
+  search.offers.length > 0 &&
+  search.offers.every((offer) => offer.level === null);
+
+/** UC-112 R2 : moins d'offres que demandé. « Ailleurs » a son propre message. */
+export const partialRefund = (
+  search: Pick<
+    JobSearch,
+    "offers" | "requestedOffers" | "price" | "refundedCredits" | "status"
+  > & { elsewhere: Pick<SearchedElsewhere, "state"> },
+) =>
+  search.status === "ready" &&
+  search.refundedCredits > 0 &&
+  search.elsewhere.state === "none"
+    ? {
+        found: search.offers.length,
+        requested: search.requestedOffers,
+        taken: search.price,
+        refunded: search.refundedCredits,
+      }
+    : null;
 
 /** Le nombre de jours écoulés depuis une date ISO (AAAA-MM-JJ) ; jamais négatif. */
 export const daysAgo = (date: string | null, today: string): number | null => {

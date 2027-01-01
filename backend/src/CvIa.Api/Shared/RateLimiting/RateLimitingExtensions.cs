@@ -43,6 +43,8 @@ internal static class RateLimitingExtensions
             limiter.AddPolicy(RateLimitPolicies.AiJobsPerUser, context => PerUser(context, settings.Value.AiJobsPerUserPerHour, TimeSpan.FromHours(1)));
             limiter.AddPolicy(RateLimitPolicies.JobOffersPerUser, context => PerUser(context, settings.Value.JobOffersPerUserPerHour, TimeSpan.FromHours(1)));
             limiter.AddPolicy(RateLimitPolicies.JobSearchesPerUser, context => PerUser(context, settings.Value.JobSearchesPerUserPerHour, TimeSpan.FromHours(1)));
+            limiter.AddPolicy(RateLimitPolicies.JobSearchCountsPerUser, context => PerUser(context, settings.Value.JobSearchCountsPerUserPerHour, TimeSpan.FromHours(1)));
+            limiter.AddPolicy(RateLimitPolicies.JobSearchReadsPerUser, context => PerUser(context, settings.Value.JobSearchReadsPerUserPerMinute, TimeSpan.FromMinutes(1)));
             limiter.AddPolicy(RateLimitPolicies.OfferComparisonsPerUser, context => PerUser(context, settings.Value.OfferComparisonsPerUserPerHour, TimeSpan.FromHours(1)));
             limiter.AddPolicy(RateLimitPolicies.CvScoresPerUser, context => PerUser(context, settings.Value.CvScoresPerUserPerHour, TimeSpan.FromHours(1)));
             limiter.AddPolicy(RateLimitPolicies.AssistantPerUser, context => PerUser(context, settings.Value.AssistantRequestsPerUserPerHour, TimeSpan.FromHours(1)));
@@ -80,8 +82,11 @@ internal static class RateLimitingExtensions
                             : RateLimitPartition.GetNoLimiter("none"));
             var uploadsAtOnce = PartitionedRateLimiter.Create<HttpContext, string>(context =>
                 IsImageUpload(context) ? AtOncePerUser(context, settings.Value.ImageUploadsAtOncePerUser) : RateLimitPartition.GetNoLimiter("none"));
+            // Un import lit un classeur entier en mémoire : un seul à la fois par compte.
+            var importsAtOnce = PartitionedRateLimiter.Create<HttpContext, string>(context =>
+                IsSourceImport(context) ? AtOncePerUser(context, 1) : RateLimitPartition.GetNoLimiter("none"));
             // L'heure avant le jour : un appel qu'elle refuse ne consomme pas la journée d'une adresse que des abonnés partagent.
-            limiter.GlobalLimiter = PartitionedRateLimiter.CreateChained(others, codesPerDay, uploadsAtOnce);
+            limiter.GlobalLimiter = PartitionedRateLimiter.CreateChained(others, codesPerDay, uploadsAtOnce, importsAtOnce);
             limiter.OnRejected = (rejected, cancellationToken) => WriteRejection(rejected, codesPerDay, cancellationToken);
         });
 
@@ -129,6 +134,9 @@ internal static class RateLimitingExtensions
     private static bool IsImageUpload(HttpContext context) =>
         context.GetEndpoint()?.Metadata.GetMetadata<ImageUploadRoute>() is not null;
 
+    private static bool IsSourceImport(HttpContext context) =>
+        context.GetEndpoint()?.Metadata.GetMetadata<SourceImportRoute>() is not null;
+
     private static RateLimitPartition<string> SlidingPerIp(HttpContext context, int permits, TimeSpan window, string prefix = "") =>
         RateLimitPartition.GetSlidingWindowLimiter(prefix + ClientKey(context.Connection.RemoteIpAddress), _ => Window(permits, window));
 
@@ -163,7 +171,7 @@ internal static class RateLimitingExtensions
     private static TimeSpan WindowOf(HttpContext context) =>
         context.GetEndpoint()?.Metadata.GetMetadata<EnableRateLimitingAttribute>()?.PolicyName is RateLimitPolicies.OtpPerIp or RateLimitPolicies.EmailPerUser or RateLimitPolicies.PaymentsPerUser
                 or RateLimitPolicies.AiJobsPerUser or RateLimitPolicies.JobOffersPerUser or RateLimitPolicies.AssistantPerUser or RateLimitPolicies.DocumentsPerUser
-                or RateLimitPolicies.CvEditsPerUser or RateLimitPolicies.ApplicationsPerUser or RateLimitPolicies.OfferComparisonsPerUser or RateLimitPolicies.CvScoresPerUser or RateLimitPolicies.JobChoicesPerUser or RateLimitPolicies.JobSearchesPerUser or RateLimitPolicies.PublicFilesPerIp or RateLimitPolicies.DataExportsPerUser or RateLimitPolicies.SiteAddressesPerUser
+                or RateLimitPolicies.CvEditsPerUser or RateLimitPolicies.ApplicationsPerUser or RateLimitPolicies.OfferComparisonsPerUser or RateLimitPolicies.CvScoresPerUser or RateLimitPolicies.JobChoicesPerUser or RateLimitPolicies.JobSearchesPerUser or RateLimitPolicies.JobSearchCountsPerUser or RateLimitPolicies.PublicFilesPerIp or RateLimitPolicies.DataExportsPerUser or RateLimitPolicies.SiteAddressesPerUser
             ? TimeSpan.FromHours(1)
             : TimeSpan.FromMinutes(1);
 

@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { AppShellActionBar } from "@/components/app-shell";
 import { Busy } from "@/components/feedback/Busy";
 import { BlockLoader } from "@/components/feedback/Loaders";
-import { TopUpIllustration } from "@/components/illustrations";
+import { CreditCoinsIllustration } from "@/components/illustrations";
 import { buttonVariants } from "@/components/ui/button";
 import { ListGroup, listRowClassName } from "@/components/ui/list-group";
 import { Pill } from "@/components/ui/pill";
@@ -32,7 +32,7 @@ export function PacksView() {
         <QueryError error={page.error} onRetry={page.retry} />
       ) : page.isEmpty ? (
         <div className="flex flex-col items-center gap-2 p-4 text-center">
-          <TopUpIllustration />
+          <CreditCoinsIllustration />
           <p>{formatMessage({ id: "admin.packs.empty" })}</p>
         </div>
       ) : (

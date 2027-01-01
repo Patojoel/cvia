@@ -1302,10 +1302,27 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Lire ce qu'on propose de chercher : métiers du CV, villes, prix, et si la recherche est ouverte */
+        /** Lire ce qu'on propose de chercher : métiers du CV, villes, prix, pays prêts, limites restantes, et si la recherche ailleurs est ouverte */
         get: operations["GetJobSearchOptions"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/job-searches/count": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Compter gratuitement les offres de notre base qui correspondent, et dire les prix */
+        post: operations["CountJobSearch"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1322,8 +1339,42 @@ export interface paths {
         /** Lister ses recherches d'offres des 2 derniers mois */
         get: operations["ListMyJobSearches"];
         put?: never;
-        /** Chercher 10 ou 20 offres proches de son CV, dans un pays ou à distance (5 ou 10 crédits, Idempotency-Key) */
+        /** Obtenir de 1 à 20 offres dans un pays prêt, ou en chercher 10 ou 20 ailleurs (1 crédit pour 2 offres, Idempotency-Key) */
         post: operations["RequestJobSearch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/job-searches/{searchId}/elsewhere": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Chercher ailleurs les offres qui manquent à une recherche (Idempotency-Key, crédits réservés au prix du total) */
+        post: operations["RequestElsewhereSearch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/job-searches/{searchId}/ranking": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Retrier les offres d'une recherche après un tri raté (gratuit, Idempotency-Key) */
+        post: operations["RequestJobSearchRanking"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1787,7 +1838,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Lire ses alertes et les offres reçues ces 30 derniers jours */
+        /** Lire ses alertes, les autres offres à acheter et les offres reçues ces 30 derniers jours */
         get: operations["ListMyJobAlerts"];
         put?: never;
         post?: never;
@@ -1810,6 +1861,23 @@ export interface paths {
         post?: never;
         /** Arrêter une alerte : elle est supprimée avec les offres qu'elle a trouvées */
         delete: operations["DeleteJobAlert"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/job-alerts/{alertId}/searches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Acheter les autres offres de la nuit d'une alerte (1 crédit pour 2 offres, Idempotency-Key) */
+        post: operations["ObtainAlertOffers"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -2175,6 +2243,261 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/job-catalog/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** À traiter, les pays préparés, la dernière nuit et le budget de recherche */
+        get: operations["GetJobCatalogOverview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/job-catalog/months/{month}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Les recherches, les coûts et la recette d'un mois */
+        get: operations["GetJobSearchMonth"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/job-catalog/countries/{countryCode}/sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Les sources d'un pays, 50 par page */
+        get: operations["ListJobSources"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/job-catalog/countries/{countryCode}/imports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Importer la liste des sources d'un pays (Excel ou JSON) */
+        post: operations["ImportJobSources"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/job-catalog/sources/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Une source et son contrôle */
+        get: operations["GetJobSource"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/job-catalog/sources/{id}/access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** L'adresse de la liste et le mode de lecture */
+        put: operations["ChangeJobSourceAccess"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/job-catalog/sources/{id}/terms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Noter les conditions d'utilisation */
+        put: operations["ReviewJobSourceTerms"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/job-catalog/sources/{id}/discard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Écarter une source */
+        post: operations["DiscardJobSource"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/job-catalog/sources/{id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Remettre à contrôler, avec l'accord écrit du site */
+        post: operations["ReopenJobSource"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/job-catalog/sources/{id}/robots-check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Lire le robots.txt du site pour l'adresse de la liste */
+        post: operations["CheckJobSourceRobots"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/job-catalog/sources/{id}/trials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Essayer la source : sa liste et 5 annonces au plus, sans crédit */
+        post: operations["RequestJobSourceTrial"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/job-catalog/sources/{id}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Activer une source contrôlée et essayée */
+        post: operations["ActivateJobSource"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/job-catalog/sources/{id}/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Arrêter une source active */
+        post: operations["StopJobSource"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/job-catalog/postings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Retrouver une annonce par son titre ou son adresse, 20 au plus, sans son contact */
+        get: operations["SearchCatalogPostings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/job-catalog/postings/{id}/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Retirer une annonce signalée : elle ne revient pas */
+        post: operations["RemoveCatalogPosting"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2439,7 +2762,8 @@ export interface components {
         };
         /**
          * @description Une offre reçue : Guid AlertOfferReadModel.Id est aussi l'id de l'offre du candidat une fois ouverte (bool AlertOfferReadModel.IsOpened) ;
-         *     string AlertOfferReadModel.Level : very_close ou close.
+         *     string AlertOfferReadModel.Level : very_close ou close. string AlertOfferReadModel.Url et string AlertOfferReadModel.Source : vides, sauf si l'annonce est trop courte pour
+         *     adapter un CV.
          */
         AlertOfferReadModel: {
             /** Format: uuid */
@@ -2458,6 +2782,13 @@ export interface components {
             foundAt: string;
             isOpened: boolean;
         };
+        /** @description Les autres annonces de la nuit pour cette alerte, à acheter aujourd'hui, et leur prix. 0 et 0 quand il n'y en a pas. */
+        AlertOthers: {
+            /** Format: int32 */
+            offers: number;
+            /** Format: int32 */
+            credits: number;
+        };
         /** @description UC-068 : les réponses aux questions de l'offre (1 à 8). */
         AnswerOfferQuestionsRequest: {
             answers: components["schemas"]["OfferAnswerRequest"][];
@@ -2467,6 +2798,34 @@ export interface components {
             /** Format: uuid */
             offerId: string;
             isGlobalCvEnriched: boolean;
+        };
+        /** @description Le budget du mois chez Apify, en dollars. */
+        ApifyBudgetReadModel: {
+            /**
+             * Format: double
+             * @description La plus petite de la limite d'Apify et de la nôtre.
+             */
+            limitUsd: number;
+            /**
+             * Format: double
+             * @description Dépense lue chez Apify.
+             */
+            usedUsd: number;
+            /**
+             * Format: double
+             * @description Limite moins dépense, moins le pire coût des recherches pas encore comptées ; jamais négatif.
+             */
+            remainingUsd: number;
+            /**
+             * Format: date-time
+             * @description Quand la dépense repart de zéro.
+             */
+            renewsAt: string;
+            /**
+             * Format: date-time
+             * @description Quand la dépense a été lue.
+             */
+            readAt: string;
         };
         /** @description La candidature après un changement : sa nouvelle version (à renvoyer pour écrire la note) et son étape. */
         ApplicationChangedResponse: {
@@ -2620,10 +2979,86 @@ export interface components {
         BetaMetricsReadModel: {
             metrics: components["schemas"]["BetaMetricRow"][];
         };
+        /** @description Une annonce de la base. Ses textes viennent d'un site inconnu : à afficher comme du texte. */
+        CatalogPostingReadModel: {
+            /**
+             * Format: uuid
+             * @description Identifiant de l'annonce.
+             */
+            id: string;
+            /** @description Poste. */
+            title: string;
+            /** @description Employeur, éventuellement vide. */
+            company: string;
+            /** @description Lieu écrit dans l'annonce, éventuellement vide. */
+            city: string;
+            /** @description Pays de la source. */
+            countryCode: string;
+            /**
+             * Format: uuid
+             * @description La source d'où elle vient.
+             */
+            sourceId: string;
+            /** @description Le nom de cette source. */
+            sourceName: string;
+            /**
+             * Format: date
+             * @description Date de parution, si elle est écrite.
+             */
+            postedOn: null | string;
+            /**
+             * Format: date
+             * @description La nuit où elle est entrée.
+             */
+            addedOn: string;
+            /** @description Un contact est écrit dans l'annonce ; il n'est jamais renvoyé ici. */
+            hasContact: boolean;
+        };
+        /** @description 20 annonces au plus, les plus récentes d'abord. */
+        CatalogPostingsReadModel: {
+            postings: components["schemas"]["CatalogPostingReadModel"][];
+        };
+        /** @description Ce qui serait gardé d'une annonce, champs vides compris. Jamais le contact : seulement s'il y en a un. */
+        CatalogReading: {
+            url: string;
+            title: string;
+            company: string;
+            location: string;
+            contractType: string;
+            salary: string;
+            /** Format: date */
+            postedOn: null | string;
+            /** Format: date */
+            deadline: null | string;
+            isRemote: boolean;
+            isResidentsOnly: boolean;
+            missions: string[];
+            skills: string[];
+            hasContact: boolean;
+            readByAi: boolean;
+        };
         /** @description Le nouveau pays du compte connecté (UC-007b). */
         ChangeCountryRequest: {
             /** @description Code ISO 3166-1 alpha-2, en majuscules (ex. CM). Le pays doit être ouvert. */
             countryCode: string;
+        };
+        /** @description L'adresse de la liste d'offres d'une source et la façon de la lire. */
+        ChangeJobSourceAccessRequest: {
+            /**
+             * Format: int32
+             * @description La version de la source lue par l'écran.
+             */
+            version: number;
+            /** @description Adresse publique http ou https, ports 80 et 443 ; `null` si elle n'est pas connue. */
+            listUrl: null | string;
+            /** @description html, api, sitemap, rss, browser, manual ou `null`. */
+            mode: null | string;
+            /** @description Logiciel de recrutement. */
+            platform?: null | string;
+            /** @description Ce qu'un lien d'offre contient. */
+            linkFilter?: null | string;
+            /** @description Corps envoyé à une API. */
+            requestBody?: null | string;
         };
         /** @description Changement de la langue du compte connecté. Le compte est celui du jeton : aucun identifiant n'est accepté. */
         ChangeUiLanguageRequest: {
@@ -2686,6 +3121,46 @@ export interface components {
             /** Format: int32 */
             version: number;
             sheet: components["schemas"]["JobOfferSheet"];
+        };
+        CountElsewhere: {
+            /** @description Faux sans fournisseur, ou quand son budget est épuisé ou inconnu. */
+            isOpen: boolean;
+            /**
+             * Format: date
+             * @description Le jour du renouvellement quand le budget est épuisé.
+             */
+            reopensOn: null | string;
+            /**
+             * Format: int32
+             * @description 0 quand il n'y a rien à proposer.
+             */
+            offers: number;
+            /**
+             * Format: int32
+             * @description Le prix maximum ; ce qui n'est pas trouvé est rendu.
+             */
+            maxCredits: number;
+        };
+        /** @description UC-121 : compter les offres avant de payer. Un POST : le métier ne passe ni dans une adresse ni dans un journal d'accès. */
+        CountJobSearchRequest: {
+            /** @description Le métier à chercher. */
+            job: string;
+            /** @description Le pays (ex. CM), ou vide pour partout dans le monde, à distance seulement. */
+            countryCode: string;
+            /** @description La ville, ou vide pour tout le pays. */
+            town: string;
+            /** @description Vrai pour ne compter que des offres à distance. */
+            isRemote?: boolean;
+            /**
+             * Format: date
+             * @description Le premier jour de parution voulu, 60 jours en arrière au plus. Sans `from` ni `to` : les 30 derniers jours.
+             */
+            from?: null | string;
+            /**
+             * Format: date
+             * @description Le dernier jour de parution voulu, compris.
+             */
+            to?: null | string;
         };
         /** @description Les packs d'un pays et la version de ses réglages de recharge. */
         CountryCreditPacksReadModel: {
@@ -3078,6 +3553,11 @@ export interface components {
         DeleteGlobalCvResponse: {
             isDeleted: boolean;
         };
+        /** @description Écarter une source. */
+        DiscardJobSourceRequest: {
+            /** @description Pourquoi. */
+            reason: string;
+        };
         /** @description UC-061 : l'id de la copie, généré par le front. */
         DuplicateTailoredCvRequest: {
             /** Format: uuid */
@@ -3129,6 +3609,15 @@ export interface components {
             tailoredCvId: string;
             /** Format: int32 */
             version: number;
+        };
+        ElsewhereStatus: {
+            /** @description Faux sans fournisseur, ou quand son budget est épuisé ou inconnu. */
+            isOpen: boolean;
+            /**
+             * Format: date
+             * @description Le jour du renouvellement quand le budget est épuisé ; absent si la recherche est ouverte ou la date inconnue.
+             */
+            reopensOn: null | string;
         };
         EntityTagHeaderValue: {
             tag?: components["schemas"]["StringSegment"];
@@ -3199,10 +3688,8 @@ export interface components {
             excerpt: string;
             /** @description R9 : l'annonce est trop courte pour adapter un CV ; il faut coller le texte complet. */
             isShort: boolean;
-            /** @description L'adresse de l'annonce, toujours en https. */
-            url: string;
-            /** @description Le site d'où elle vient. */
-            source: string;
+            /** @description UC-113 R8 : l'adresse de l'annonce, en https, seulement si elle est trop courte (IsShort) ; sinon `null`. */
+            url: null | string;
             /**
              * Format: date
              * @description Sa date de parution, ou `null` si le site ne la donne pas.
@@ -3214,6 +3701,8 @@ export interface components {
             reason: string;
             /** @description Vrai si elle est déjà dans « Mes offres ». */
             isOpened: boolean;
+            /** @description UC-121 R15 : réservée aux citoyens ou résidents du pays. */
+            isResidentsOnly: boolean;
         };
         /** @description UC-035 : le CV global du compte, et sa version (à renvoyer pour l'enregistrer). */
         GlobalCvReadModel: {
@@ -3261,9 +3750,27 @@ export interface components {
         };
         /** Format: binary */
         IFormFile: string;
+        /** @description Ce que l'import a fait de la liste (UC-119 R3). */
+        ImportJobSourcesResponse: {
+            /**
+             * Format: int32
+             * @description Sources ajoutées, à contrôler.
+             */
+            added: number;
+            /**
+             * Format: int32
+             * @description Lignes dont le site est déjà connu, ou répété dans le fichier.
+             */
+            known: number;
+            /**
+             * Format: int32
+             * @description Lignes sans adresse valable.
+             */
+            withoutAddress: number;
+        };
         /**
          * @description string JobAlertReadModel.ContractType : cdi, cdd, internship, freelance, temporary, ou vide pour tout contrat ; string JobAlertReadModel.MinLevel : close ou
-         *             very_close.
+         *             very_close. bool JobAlertReadModel.IsWaiting : le pays du compte n'est pas prêt, l'alerte attend.
          */
         JobAlertReadModel: {
             /** Format: uuid */
@@ -3274,13 +3781,50 @@ export interface components {
             minLevel: string;
             /** Format: date-time */
             createdAt: string;
+            isWaiting: boolean;
+            others: components["schemas"]["AlertOthers"];
         };
-        /** @description UC-103 : ses alertes et les offres reçues, les plus récentes d'abord (50 au plus, gardées 30 jours). */
+        /**
+         * @description UC-103 : ses alertes et les offres reçues, les plus récentes d'abord (50 au plus, gardées 30 jours). int JobAlertsReadModel.MaxFreeOffers : les
+         *     offres gratuites par jour, toutes alertes réunies.
+         */
         JobAlertsReadModel: {
             alerts: components["schemas"]["JobAlertReadModel"][];
             offers: components["schemas"]["AlertOfferReadModel"][];
             /** Format: int32 */
             maxAlerts: number;
+            /** Format: int32 */
+            maxFreeOffers: number;
+        };
+        /** @description Le suivi de la base d'annonces. */
+        JobCatalogOverviewReadModel: {
+            /** @description Les pays préparés, dans l'ordre de passage. */
+            countries: components["schemas"]["PreparedCountryReadModel"][];
+            apify: null | components["schemas"]["ApifyBudgetReadModel"];
+            /** @description Ce qui est à traiter, le plus urgent d'abord. */
+            todo: components["schemas"]["JobCatalogTodoReadModel"][];
+            lastNight: null | components["schemas"]["LastNightReadModel"];
+        };
+        /** @description UC-122 R6 : ce qui demande un geste. Chaque champ est vide quand il ne s'applique pas. */
+        JobCatalogTodoReadModel: {
+            /** @description `source_broken`, `source_discarded`, `country_below`, `ai_cap_reached`, `apify_low` ou `no_reading`. */
+            kind: string;
+            /** @description Le pays. */
+            countryCode?: null | string;
+            /**
+             * Format: uuid
+             * @description La source.
+             */
+            sourceId?: null | string;
+            /** @description Son nom : à afficher comme du texte. */
+            sourceName?: null | string;
+            /** @description Pourquoi, un code. */
+            reason?: null | string;
+            /**
+             * Format: date
+             * @description Dernière lecture réussie de la source.
+             */
+            lastReadOn?: null | string;
         };
         /** @description UC-090 R5 : comment joindre l'employeur, tel qu'écrit dans l'annonce. Un texte vide = absent. */
         JobOfferContact: {
@@ -3323,12 +3867,56 @@ export interface components {
             deadline: null | string;
             contact?: null | components["schemas"]["JobOfferContact"];
         };
+        /** @description UC-121 : ce qu'on dit avant de payer. Seulement des nombres. */
+        JobSearchCountReadModel: {
+            /** @description Le pays est prêt ; pour « partout », au moins un pays l'est. */
+            isReady: boolean;
+            /**
+             * Format: int32
+             * @description Les annonces ouvertes qui correspondent, pas encore obtenues ; 0 si le pays n'est pas prêt.
+             */
+            offers: number;
+            /**
+             * Format: int32
+             * @description Parmi elles, celles réservées aux citoyens ou résidents (R15).
+             */
+            residentsOnly: number;
+            /** @description Ce qu'on peut acheter. Pays pas prêt : le tarif. */
+            prices: components["schemas"]["JobSearchPrice"][];
+            /** @description Ce qu'on pourrait chercher ailleurs après avoir pris les offres prêtes. */
+            elsewhere: components["schemas"]["CountElsewhere"];
+            /**
+             * Format: int32
+             * @description Les offres dans tout le pays, seulement quand Offers vaut 0.
+             */
+            wholeCountry: number;
+            /**
+             * Format: int32
+             * @description Les offres sur 60 jours, seulement quand Offers vaut 0.
+             */
+            longerPeriod: number;
+            /**
+             * Format: uuid
+             * @description La dernière recherche identique, quand Offers vaut 0 et qu'elle a donné des offres.
+             */
+            previousSearchId: null | string;
+        };
+        /** @description Le mois de la recherche, sans aucun nom. */
+        JobSearchMonthReadModel: {
+            /** @description Le mois, `2027-01`. */
+            month: string;
+            /** @description Les recherches. */
+            searches: components["schemas"]["MonthSearchesReadModel"];
+            /** @description Une ligne par usage qui a appelé l'IA. */
+            ai: components["schemas"]["MonthAiUsageReadModel"][];
+            apify: null | components["schemas"]["ApifyBudgetReadModel"];
+            /** @description La recette. */
+            credits: components["schemas"]["MonthCreditsReadModel"];
+            /** @description Les recherches sans résultat, 50 au plus. */
+            withoutResult: components["schemas"]["WithoutResult"][];
+        };
         /** @description Ce qu'on propose avant de chercher. */
         JobSearchOptionsReadModel: {
-            /** @description Faux sans fournisseur ou quand le budget du mois est atteint : la recherche ne se propose pas. */
-            isOpen: boolean;
-            /** @description UC-112 R1 : combien d'offres on peut demander, et pour combien de crédits. */
-            prices: components["schemas"]["JobSearchPrice"][];
             /** @description Faux si le candidat n'a pas encore de CV (R2). */
             hasCv: boolean;
             /** @description Le pays du compte, proposé d'abord. */
@@ -3337,6 +3925,22 @@ export interface components {
             jobs: string[];
             /** @description La ville du CV, puis les villes du pays du compte. */
             towns: string[];
+            /** @description UC-112 R1 : combien d'offres on peut demander, et pour combien de crédits. */
+            prices: components["schemas"]["JobSearchPrice"][];
+            /** @description UC-121 : les pays où notre base sait compter les offres d'avance. */
+            readyCountries: string[];
+            /**
+             * Format: int32
+             * @description Les recherches encore permises sur 24 heures.
+             */
+            remainingSearches: number;
+            /**
+             * Format: int32
+             * @description Les offres encore permises sur 30 jours.
+             */
+            remainingOffers: number;
+            /** @description La recherche chez le fournisseur. */
+            elsewhere: components["schemas"]["ElsewhereStatus"];
         };
         /** @description UC-112 R1 : Offers offres demandées, Credits crédits réservés. */
         JobSearchPrice: {
@@ -3375,7 +3979,7 @@ export interface components {
              * @description Le CV adapté de départ, ou `null` pour le CV global.
              */
             tailoredCvId: null | string;
-            /** @description searching, ready ou failed. */
+            /** @description searching, ready ou failed. Une recherche payée dans notre base est ready tout de suite. */
             status: string;
             /** @description Si failed : `NO_JOB_FOUND`, `JOB_SEARCH_UNAVAILABLE`… Les crédits sont déjà rendus. */
             errorCode: null | string;
@@ -3391,7 +3995,7 @@ export interface components {
             requestedOffers: number;
             /**
              * Format: int32
-             * @description UC-112 R2 : les crédits pris pour les offres trouvées ; ceux réservés tant que la recherche n'est pas prête.
+             * @description UC-112 R2 : tous les crédits pris pour les offres données ; ceux réservés tant que la recherche n'est pas prête.
              */
             price: number;
             /**
@@ -3399,8 +4003,12 @@ export interface components {
              * @description UC-112 R2 : les crédits rendus, faute d'avoir trouvé toutes les offres demandées.
              */
             refundedCredits: number;
-            /** @description Les offres, de la plus proche à la plus éloignée ; vide tant que la recherche n'est pas prête. */
+            /** @description Les offres, de la plus proche à la plus éloignée, puis les plus récentes ; vide tant que la recherche n'est pas prête. */
             offers: components["schemas"]["FoundOfferReadModel"][];
+            /** @description Le tri selon le CV : none, running, done ou failed (il se redemande). */
+            ranking: string;
+            /** @description La recherche ailleurs qui complète cette liste. */
+            elsewhere: components["schemas"]["SearchElsewhere"];
         };
         /** @description Une recherche dans la liste. */
         JobSearchSummary: {
@@ -3432,6 +4040,295 @@ export interface components {
              */
             requestedAt: string;
         };
+        /** @description Une source et son contrôle. */
+        JobSourceDetailReadModel: {
+            /**
+             * Format: uuid
+             * @description Identifiant de la source.
+             */
+            id: string;
+            /**
+             * Format: int32
+             * @description À renvoyer avec le changement de l'accès ou des conditions.
+             */
+            version: number;
+            /** @description Pays de la source. */
+            countryCode: string;
+            /** @description Nom du site : à afficher comme du texte. */
+            name: string;
+            /** @description Catégorie, éventuellement vide. */
+            category: string;
+            /** @description Adresse du site. */
+            siteUrl: string;
+            /** @description Adresse de la liste d'offres. */
+            listUrl: null | string;
+            /** @description html, api, sitemap, rss, browser ou manual. */
+            mode: null | string;
+            /** @description Logiciel de recrutement. */
+            platform: null | string;
+            /** @description Ce qu'un lien d'offre contient. */
+            linkFilter: null | string;
+            /** @description Corps envoyé à une API. */
+            requestBody: null | string;
+            /**
+             * Format: int32
+             * @description Augmente quand l'adresse ou le mode change.
+             */
+            revision: number;
+            /** @description to_check, active, stopped, broken ou discarded. */
+            step: string;
+            /**
+             * Format: date-time
+             * @description Date de l'étape.
+             */
+            stepSince: string;
+            /** @description Raison écrite de l'étape : mise à l'écart ou accord du site. */
+            reason: null | string;
+            robots: null | components["schemas"]["JobSourceRobotsReadModel"];
+            terms: null | components["schemas"]["JobSourceTermsReadModel"];
+            /** @description Ce qui manque pour activer : listUrl, mode, robots, terms, trial. */
+            missing: string[];
+            /** @description Ce qui refuse la lecture : robots_forbidden, terms_forbidden, terms_link_required, site_blocked (un nouvel essai sans refus le lève). La source s'écarte. */
+            refusals: string[];
+            lastTrial?: null | components["schemas"]["JobSourceTrialReadModel"];
+            /**
+             * Format: int32
+             * @description Annonces ouvertes que la source porte.
+             * @default 0
+             */
+            openPostings: number;
+            /**
+             * Format: date
+             * @description Dernière lecture réussie, vide si jamais.
+             */
+            lastReadOn?: null | string;
+            /**
+             * Format: int32
+             * @description Nuits de suite en échec.
+             * @default 0
+             */
+            failedNights: number;
+            /** @description La raison du dernier échec, un code. */
+            failureReason?: null | string;
+        };
+        /** @description Une source d'un pays. */
+        JobSourceReadModel: {
+            /**
+             * Format: uuid
+             * @description Identifiant de la source.
+             */
+            id: string;
+            /** @description Nom du site, tel qu'importé : à afficher comme du texte. */
+            name: string;
+            /** @description Catégorie écrite dans la liste, éventuellement vide. */
+            category: string;
+            /** @description Adresse du site, en http ou https. */
+            siteUrl: string;
+            /** @description Adresse de la liste d'offres, si elle est connue. */
+            listUrl: null | string;
+            /** @description Mode de lecture : html, api, sitemap, rss, browser ou manual ; vide s'il n'est pas connu. */
+            mode: null | string;
+            /** @description Étape : to_check, active, stopped, broken ou discarded. */
+            step: string;
+            /**
+             * Format: date-time
+             * @description Date de l'étape.
+             */
+            stepSince: string;
+            /** @description Raison de l'étape, s'il y en a une. */
+            reason: null | string;
+            /**
+             * Format: int32
+             * @description Annonces ouvertes que la source porte.
+             */
+            openPostings: number;
+            /**
+             * Format: date
+             * @description Dernière lecture réussie, vide si jamais.
+             */
+            lastReadOn: null | string;
+            /**
+             * Format: int32
+             * @description Nuits de suite en échec.
+             */
+            failedNights: number;
+            /** @description La raison du dernier échec, un code. */
+            failureReason: null | string;
+        };
+        /** @description La réponse de robots.txt pour l'adresse de la liste. */
+        JobSourceRobotsReadModel: {
+            /** @description allowed, forbidden ou unreachable. */
+            verdict: string;
+            /**
+             * Format: int32
+             * @description Délai demandé entre deux pages, s'il y en a un.
+             */
+            delaySeconds: null | number;
+            /**
+             * Format: date-time
+             * @description Date de la lecture.
+             */
+            checkedAt: string;
+        };
+        /** @description Une page de sources. */
+        JobSourcesReadModel: {
+            /** @description 50 sources au plus. */
+            sources: components["schemas"]["JobSourceReadModel"][];
+            /** @description Le nombre de sources du pays par étape, quel que soit le filtre. */
+            counts: components["schemas"]["JobSourceStepCountsReadModel"];
+            /**
+             * Format: uuid
+             * @description À renvoyer dans `after` pour la page suivante ; vide à la dernière.
+             */
+            nextAfter: null | string;
+        };
+        /** @description Le nombre de sources à chaque étape. */
+        JobSourceStepCountsReadModel: {
+            /** Format: int32 */
+            toCheck: number;
+            /** Format: int32 */
+            active: number;
+            /** Format: int32 */
+            stopped: number;
+            /** Format: int32 */
+            broken: number;
+            /** Format: int32 */
+            discarded: number;
+        };
+        /** @description Les conditions d'utilisation, lues par une personne. */
+        JobSourceTermsReadModel: {
+            /** @description silent, allowed, forbidden ou link_required. */
+            verdict: string;
+            /** @description Ce qui a été noté, éventuellement vide : à afficher comme du texte. */
+            note: string;
+            /** @description Qui les a lues. */
+            reviewerName: string;
+            /**
+             * Format: date
+             * @description Quand.
+             */
+            reviewedOn: string;
+        };
+        /** @description Le dernier essai d'une source. Ses textes viennent d'un site inconnu : à afficher comme du texte. */
+        JobSourceTrialReadModel: {
+            /**
+             * Format: uuid
+             * @description La tâche de l'essai.
+             */
+            jobId: string;
+            /**
+             * Format: int32
+             * @description La révision de l'accès essayée.
+             */
+            revision: number;
+            /**
+             * Format: date-time
+             * @description Date de la demande.
+             */
+            requestedAt: string;
+            /** @description running, done ou failed. */
+            state: string;
+            /** @description Pourquoi la tâche a échoué. */
+            errorCode: null | string;
+            /**
+             * Format: int32
+             * @description Annonces lues avec leur poste : l'essai est réussi à partir d'une.
+             */
+            readCount: null | number;
+            /**
+             * Format: int64
+             * @description Coût d'IA en micro-dollars ; vide s'il est inconnu.
+             */
+            costUsdMicros: null | number;
+            /**
+             * Format: int32
+             * @description Liens d'annonces trouvés dans la liste.
+             */
+            linksFound: number;
+            /** @description Pourquoi la liste n'a pas été lue. */
+            failure: null | string;
+            /** @description Filtre de liens proposé quand la source n'en a pas. */
+            suggestedLinkFilter: null | string;
+            /** @description Les annonces lues, champs vides compris, jamais le contact. */
+            postings: components["schemas"]["CatalogReading"][];
+            /** @description Les pages écartées et pourquoi. */
+            refused: components["schemas"]["RefusedPage"][];
+        };
+        /** @description Le rapport de la dernière nuit. */
+        LastNightReadModel: {
+            /**
+             * Format: date
+             * @description La nuit.
+             */
+            night: string;
+            /**
+             * Format: date-time
+             * @description Début.
+             */
+            startedAt: string;
+            /**
+             * Format: date-time
+             * @description Fin ; vide tant qu'une lecture n'est pas finie.
+             */
+            endedAt: null | string;
+            /**
+             * Format: int32
+             * @description Sources dont la liste a été lue.
+             */
+            sourcesRead: number;
+            /**
+             * Format: int32
+             * @description Sources prises.
+             */
+            sourcesPlanned: number;
+            /**
+             * Format: int32
+             * @description Annonces nouvelles.
+             */
+            added: number;
+            /**
+             * Format: int32
+             * @description Annonces modifiées.
+             */
+            updated: number;
+            /**
+             * Format: int32
+             * @description Annonces retirées.
+             */
+            removed: number;
+            /**
+             * Format: int32
+             * @description Annonces en double.
+             */
+            duplicates: number;
+            /**
+             * Format: int32
+             * @description Annonces refusées : elles demandent de l'argent.
+             */
+            money: number;
+            /**
+             * Format: int32
+             * @description Pages remises à la nuit suivante.
+             */
+            waiting: number;
+            /**
+             * Format: int32
+             * @description Annonces lues par l'IA cette nuit, celles que le plafond compte.
+             */
+            aiReadings: number;
+            /**
+             * Format: int32
+             * @description Le plafond.
+             */
+            maxAiReadings: number;
+            /**
+             * Format: int64
+             * @description Le coût de la nuit en micro-dollars, titres classés compris ; vide si aucun n'est connu.
+             */
+            aiCostUsdMicros: null | number;
+            /** @description 20 au plus, les plus longues pannes d'abord. */
+            failures: components["schemas"]["NightFailureReadModel"][];
+        };
         /** @description Le profil affiché par le front : jamais d'empreinte ni de date d'inscription. */
         MeReadModel: {
             /**
@@ -3453,6 +4350,67 @@ export interface components {
             hasGoogleSignIn: boolean;
             /** @description Vrai si le compte a le rôle admin : le front propose alors l'espace d'administration. */
             isAdmin: boolean;
+        };
+        /** @description L'IA d'un usage de la recherche. */
+        MonthAiUsageReadModel: {
+            /** @description `reading`, `trial`, `classify`, `search_ranking` ou `alert_ranking`. */
+            usage: string;
+            /**
+             * Format: int32
+             * @description Les appels.
+             */
+            calls: number;
+            /**
+             * Format: int64
+             * @description Le coût connu, en micro-dollars ; vide si aucun n'est connu.
+             */
+            costUsdMicros: null | number;
+            /**
+             * Format: int32
+             * @description Les appels sans coût connu.
+             */
+            unknownCalls: number;
+        };
+        /** @description Les crédits débités par les recherches, les rendus déduits. */
+        MonthCreditsReadModel: {
+            /**
+             * Format: int32
+             * @description Achetés.
+             */
+            purchased: number;
+            /**
+             * Format: int32
+             * @description Offerts : ils ne rapportent rien.
+             */
+            offered: number;
+        };
+        /** @description Les recherches du mois : les quatre parts font le total. */
+        MonthSearchesReadModel: {
+            /**
+             * Format: int32
+             * @description Toutes les recherches.
+             */
+            total: number;
+            /**
+             * Format: int32
+             * @description Servies par notre base seule.
+             */
+            ours: number;
+            /**
+             * Format: int32
+             * @description Notre base, puis le fournisseur.
+             */
+            oursThenElsewhere: number;
+            /**
+             * Format: int32
+             * @description Le fournisseur seul.
+             */
+            elsewhere: number;
+            /**
+             * Format: int32
+             * @description Aucune offre, tout rendu.
+             */
+            empty: number;
         };
         /** @description Le solde et les derniers mouvements, du plus récent au plus ancien (UC-021 R9). */
         MyCreditsReadModel: {
@@ -3554,6 +4512,30 @@ export interface components {
             /** @description Les 50 derniers filleuls, du plus récent au plus ancien, sans nom ni numéro. */
             referred: components["schemas"]["ReferredReadModel"][];
         };
+        /** @description Une source dont la lecture de la dernière nuit a échoué ou a été refusée. */
+        NightFailureReadModel: {
+            /**
+             * Format: uuid
+             * @description La source.
+             */
+            sourceId: string;
+            /** @description Son nom : à afficher comme du texte. */
+            name: string;
+            /** @description Son pays. */
+            countryCode: string;
+            /** @description Pourquoi, un code. */
+            reason: null | string;
+            /**
+             * Format: int32
+             * @description Nuits de suite en échec.
+             */
+            failedNights: number;
+            /**
+             * Format: date
+             * @description Dernière lecture réussie.
+             */
+            lastReadOn: null | string;
+        };
         /**
          * @description Comment ce compte est prévenu, une fois par jour au plus : sur ses appareils (bool NotificationsReadModel.HasPush), sinon par e-mail si l'adresse est
          *     vérifiée. string? NotificationsReadModel.PushPublicKey vide : les notifications ne sont pas branchées. IReadOnlyList&lt;DeadlineOffer&gt; NotificationsReadModel.Deadlines : les offres à envoyer
@@ -3565,6 +4547,16 @@ export interface components {
             emailVerified: boolean;
             remindsDeadlines: boolean;
             deadlines: components["schemas"]["DeadlineOffer"][];
+        };
+        /** @description UC-121 A3 : acheter les autres offres de la nuit d'une alerte. L'id de la recherche vient du front (UUID v7). */
+        ObtainAlertOffersRequest: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: int32
+             * @description Combien d'offres prendre, 20 au plus. On ne paie que celles qui sont données.
+             */
+            offers: number;
         };
         /** @description Un métier proposé. */
         OccupationReadModel: {
@@ -3769,6 +4761,38 @@ export interface components {
             showsPhone: boolean;
             isListed: boolean;
         };
+        /** @description Un pays préparé. */
+        PreparedCountryReadModel: {
+            /** @description Code ISO à deux lettres. */
+            countryCode: string;
+            /**
+             * Format: int32
+             * @description Ordre de passage de nuit.
+             */
+            position: number;
+            /**
+             * Format: date-time
+             * @description Vide tant que le pays n'est pas prêt.
+             */
+            readySince: null | string;
+            /** @description Nombre de sources par étape. */
+            sources: components["schemas"]["JobSourceStepCountsReadModel"];
+            /**
+             * Format: int32
+             * @description Annonces ouvertes.
+             */
+            openPostings: number;
+            /**
+             * Format: int32
+             * @description Annonces entrées la dernière nuit.
+             */
+            newPostings: number;
+            /**
+             * Format: double
+             * @description Part des annonces ouvertes sans date de parution, de 0 à 1 ; vide sans annonce.
+             */
+            undatedShare: null | number;
+        };
         ProblemDetails: {
             type?: null | string;
             title?: null | string;
@@ -3923,6 +4947,16 @@ export interface components {
             /** Format: int32 */
             earnedCredits: null | number;
         };
+        /** @description Une page que l'essai n'a pas gardée, et pourquoi (un code). */
+        RefusedPage: {
+            url: string;
+            reason: string;
+        };
+        /** @description Pourquoi une annonce est retirée. */
+        RemoveCatalogPostingRequest: {
+            /** @description Le motif, écrit au journal d'administration sans contact. */
+            reason: string;
+        };
         /** @description UC-061 : le nouveau titre (1 à 60 caractères) et la `version` lue. */
         RenameTailoredCvRequest: {
             /** Format: int32 */
@@ -3944,6 +4978,11 @@ export interface components {
              * @description Échéance du nouveau jeton d'accès : le front peut renouveler une minute avant.
              */
             accessTokenExpiresAt: string;
+        };
+        /** @description Remettre à contrôler une source écartée. */
+        ReopenJobSourceRequest: {
+            /** @description Ce que le site a écrit, et quand. */
+            writtenAgreement: string;
         };
         /** @description Demande du code de suppression (UC-010) : il part sur le numéro du compte connecté, dans la langue du compte. */
         RequestAccountDeletionCodeRequest: {
@@ -4006,6 +5045,19 @@ export interface components {
             /** Format: int32 */
             credits: number;
         };
+        /** @description La recherche ailleurs est partie. */
+        RequestElsewhereSearchResponse: {
+            /**
+             * Format: uuid
+             * @description La tâche.
+             */
+            jobId: string;
+            /**
+             * Format: int32
+             * @description Le prix maximum, réservé ; ce qui n'est pas trouvé est rendu.
+             */
+            reservedCredits: number;
+        };
         /** @description Ajout d'un e-mail au compte connecté. Le compte est celui du jeton : aucun identifiant n'est accepté. */
         RequestEmailConfirmationRequest: {
             /** @description L'adresse e-mail à confirmer (254 caractères au plus) ; elle est gardée en minuscules. */
@@ -4017,6 +5069,14 @@ export interface components {
             globalCvId: string;
             /** Format: uuid */
             jobId: null | string;
+        };
+        /** @description Le tri demandé. */
+        RequestJobSearchRankingResponse: {
+            /**
+             * Format: uuid
+             * @description La tâche à suivre ; la recherche dit où en est le tri (`ranking`).
+             */
+            jobId: string;
         };
         /** @description UC-096, UC-112 : chercher des offres. L'id vient du front (UUID v7). */
         RequestJobSearchRequest: {
@@ -4030,7 +5090,8 @@ export interface components {
             town: string;
             /**
              * Format: int32
-             * @description Combien d'offres : une quantité de `prices` (GET /me/job-searches/options). On ne paie que celles qui sont trouvées.
+             * @description Combien d'offres : une quantité de `prices` (compte gratuit dans un pays prêt, sinon les options). On ne paie que celles qui sont
+             *     données ou trouvées.
              */
             offers: number;
             /** @description Vrai pour ne chercher que des offres à distance. */
@@ -4052,17 +5113,16 @@ export interface components {
              * @description Le CV adapté de départ, ou `null` pour le CV global.
              */
             tailoredCvId?: null | string;
+            /** @description Vrai pour chercher chez le fournisseur même dans un pays prêt. */
+            isElsewhere?: boolean;
         };
-        /**
-         * @description La recherche à suivre par `GET /me/job-searches/{id}`. bool RequestJobSearchResponse.IsReused : la même recherche a moins de 24 heures, elle se rouvre
-         *     sans crédit (R10), et Guid RequestJobSearchResponse.SearchId est son id.
-         */
-        RequestJobSearchResponse: {
-            /** Format: uuid */
-            searchId: string;
-            isReused: boolean;
-            /** Format: int32 */
-            credits: number;
+        /** @description La tâche de l'essai. */
+        RequestJobSourceTrialResponse: {
+            /**
+             * Format: uuid
+             * @description Son état se lit dans le dernier essai de la source.
+             */
+            jobId: string;
         };
         /** @description UC-068 : la langue des questions (fr ou en). */
         RequestOfferComparisonRequest: {
@@ -4226,6 +5286,25 @@ export interface components {
              */
             minorPerUsd: null | number;
         };
+        /** @description Ce que disent les conditions d'utilisation. */
+        ReviewJobSourceTermsRequest: {
+            /**
+             * Format: int32
+             * @description La version de la source lue par l'écran.
+             */
+            version: number;
+            /** @description silent, allowed, forbidden ou link_required. */
+            verdict: string;
+            /** @description Ce qu'il faut retenir. */
+            note?: null | string;
+            /** @description Qui les a lues. */
+            reviewerName: string;
+            /**
+             * Format: date
+             * @description Quand (aaaa-mm-jj).
+             */
+            reviewedOn: string;
+        };
         /** @description Modifier un pack (UC-078). */
         ReviseCreditPackRequest: {
             /** @description Nom en français, 1 à 40 caractères. */
@@ -4339,6 +5418,21 @@ export interface components {
             contractType: string;
             minLevel: string;
         };
+        /** @description La réponse de robots.txt pour l'adresse de la liste. */
+        SaveJobSourceRobotsResponse: {
+            /** @description allowed, forbidden ou unreachable. */
+            verdict: string;
+            /**
+             * Format: int32
+             * @description Le délai que le site demande entre deux pages, s'il en demande un.
+             */
+            delaySeconds: null | number;
+            /**
+             * Format: date-time
+             * @description Date de la lecture.
+             */
+            checkedAt: string;
+        };
         /** @description UC-101, UC-109 : un projet. Seul le titre est obligatoire. */
         SavePortfolioProjectRequest: {
             title: string;
@@ -4399,6 +5493,42 @@ export interface components {
              * @description Identifiant du compte.
              */
             userId?: null | string;
+        };
+        SearchElsewhere: {
+            /** @description none, running, done ou failed. */
+            state: string;
+            /** @description Faux sans fournisseur, ou quand son budget est épuisé ou inconnu. */
+            isOpen: boolean;
+            /**
+             * Format: date
+             * @description Le jour du renouvellement quand le budget est épuisé.
+             */
+            reopensOn: null | string;
+            /**
+             * Format: int32
+             * @description Les offres qu'on peut encore demander ; 0 quand il n'y a rien à proposer.
+             */
+            offers: number;
+            /**
+             * Format: int32
+             * @description Leur prix maximum ; ce qui n'est pas trouvé est rendu.
+             */
+            maxCredits: number;
+            /**
+             * Format: int32
+             * @description Une fois finie, les offres trouvées ailleurs.
+             */
+            foundOffers: number;
+            /**
+             * Format: int32
+             * @description Une fois finie, les crédits pris pour elles.
+             */
+            credits: number;
+            /**
+             * Format: int32
+             * @description Une fois finie, les crédits rendus.
+             */
+            refundedCredits: number;
         };
         /** @description UC-090 : noter la candidature envoyée par le candidat. Les ids viennent du front (UUID v7) ; sans Guid? SendApplicationRequest.TailoredCvId, c'est le CV global. */
         SendApplicationRequest: {
@@ -4612,6 +5742,11 @@ export interface components {
              * @description Au-delà, sans réponse, le paiement est « expiré » pour le candidat (10 min).
              */
             expiresAt: string;
+        };
+        /** @description Arrêter une source active. */
+        StopJobSourceRequest: {
+            /** @description Pourquoi, si on veut le garder. */
+            reason?: null | string;
         };
         StringSegment: {
             buffer?: null | string;
@@ -4876,6 +6011,20 @@ export interface components {
             contentType: string;
             /** @description Vrai si elle remplace une photo (et efface sa retouche). */
             isReplaced: boolean;
+        };
+        /** @description UC-122 R5 : les recherches sans résultat par pays, métier et ville. Un métier ou une ville vides valent « Autres ». */
+        WithoutResult: {
+            /** @description Code du pays. */
+            countryCode: string;
+            /** @description Le métier écrit ; vide pour « Autres ». */
+            job: null | string;
+            /** @description La ville écrite ; `""` pour tout le pays, vide pour « Autres ». */
+            town: null | string;
+            /**
+             * Format: int32
+             * @description Le nombre de recherches.
+             */
+            count: number;
         };
         WriteApplicationNoteRequest: {
             /** Format: int32 */
@@ -9728,6 +10877,66 @@ export interface operations {
             };
         };
     };
+    CountJobSearch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CountJobSearchRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobSearchCountReadModel"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     ListMyJobSearches: {
         parameters: {
             query?: never;
@@ -9744,6 +10953,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["JobSearchSummary"][];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };
@@ -9769,7 +10987,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["RequestJobSearchResponse"];
+                    "application/json": components["schemas"]["JobSearchReadModel"];
+                };
+            };
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobSearchReadModel"];
                 };
             };
             /** @description Accepted */
@@ -9778,7 +11005,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["RequestJobSearchResponse"];
+                    "application/json": components["schemas"]["JobSearchReadModel"];
                 };
             };
             /** @description Bad Request */
@@ -9837,6 +11064,144 @@ export interface operations {
             };
         };
     };
+    RequestElsewhereSearch: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                searchId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestElsewhereSearchResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    RequestJobSearchRanking: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                searchId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestJobSearchRankingResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     GetMyJobSearch: {
         parameters: {
             query?: never;
@@ -9866,6 +11231,15 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
         };
     };
     OpenFoundOffer: {
@@ -9880,6 +11254,15 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubmitJobOfferResponse"];
+                };
+            };
             /** @description Accepted */
             202: {
                 headers: {
@@ -11294,6 +12677,15 @@ export interface operations {
                     "application/json": components["schemas"]["JobAlertsReadModel"];
                 };
             };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
         };
     };
     SaveJobAlert: {
@@ -11387,6 +12779,97 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ObtainAlertOffers: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                alertId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ObtainAlertOffersRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobSearchReadModel"];
+                };
+            };
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobSearchReadModel"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -12838,6 +14321,1047 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetJobCatalogOverview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobCatalogOverviewReadModel"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetJobSearchMonth: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                month: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobSearchMonthReadModel"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ListJobSources: {
+        parameters: {
+            query?: {
+                step?: string;
+                after?: string;
+            };
+            header?: never;
+            path: {
+                countryCode: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobSourcesReadModel"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ImportJobSources: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                countryCode: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["IFormFile"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportJobSourcesResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Payload Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    GetJobSource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JobSourceDetailReadModel"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ChangeJobSourceAccess: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeJobSourceAccessRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ReviewJobSourceTerms: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewJobSourceTermsRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    DiscardJobSource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DiscardJobSourceRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ReopenJobSource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReopenJobSourceRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    CheckJobSourceRobots: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SaveJobSourceRobotsResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    RequestJobSourceTrial: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Accepted */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestJobSourceTrialResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    ActivateJobSource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    StopJobSource: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StopJobSourceRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    SearchCatalogPostings: {
+        parameters: {
+            query: {
+                countryCode: string;
+                text: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogPostingsReadModel"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["HttpValidationProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
+    RemoveCatalogPosting: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RemoveCatalogPostingRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

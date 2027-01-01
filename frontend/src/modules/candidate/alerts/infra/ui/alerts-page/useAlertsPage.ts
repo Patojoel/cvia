@@ -4,9 +4,11 @@ import { useLocation } from "react-router-dom";
 import { useCountryName } from "@/lib/i18n/hooks/useCountryName";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { toUiLanguage } from "@/modules/auth/models/UiLanguage";
+import { useGetMyCreditsQuery } from "@/modules/candidate/credits/infra/api/creditsApi";
 import { useGetJobSearchOptionsQuery } from "@/modules/candidate/job-searches/infra/api/jobSearchesApi";
 import {
   daysAgo,
+  missingCredits,
   VISIBLE_COUNT,
 } from "@/modules/candidate/job-searches/models/JobSearch";
 import { isoDay } from "@/modules/candidate/offers/models/JobOffer";
@@ -14,6 +16,7 @@ import { isoDay } from "@/modules/candidate/offers/models/JobOffer";
 import { candidatePaths } from "../../../../routes/candidateRoutes";
 import {
   canAddAlert,
+  purchaseOfOthers,
   type AlertOffer,
   type JobAlert,
 } from "../../../models/Alert";
@@ -44,6 +47,7 @@ export function useAlertsPage() {
     language: toUiLanguage(language),
     tailoredCvId: null,
   }).data;
+  const balance = useGetMyCreditsQuery().data?.balance;
   const data = alertsQuery.isError ? undefined : alertsQuery.data;
   const settings = notificationsQuery.isError
     ? undefined
@@ -122,8 +126,23 @@ export function useAlertsPage() {
       id: alert.id,
       job: alert.job,
       detail: describe(alert),
+      isWaiting: alert.isWaiting,
       href: candidatePaths.alert(alert.id),
     })),
+    maxFreeOffers: data?.maxFreeOffers ?? 0,
+    /** UC-121 A3 : ce que chaque alerte a encore ce matin, à acheter. */
+    others: alerts
+      .filter((alert) => alert.others.offers > 0)
+      .map((alert) => {
+        const purchase = purchaseOfOthers(alert.others);
+        return {
+          alertId: alert.id,
+          from: [alert.job, alert.town || wholeCountry].join(", "),
+          waiting: alert.others.offers,
+          ...purchase,
+          missing: missingCredits(balance, purchase.credits),
+        };
+      }),
     /** Sans alerte ni CV global, la première chose à faire est le CV. */
     needsCv: alerts.length === 0 && options?.hasCv === false,
     isEmpty: alerts.length === 0,

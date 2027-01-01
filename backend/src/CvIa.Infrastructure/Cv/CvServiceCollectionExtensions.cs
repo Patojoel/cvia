@@ -98,6 +98,7 @@ internal static class CvServiceCollectionExtensions
     public static IServiceCollection AddAiInfrastructure(this IServiceCollection services)
     {
         services.AddOptions<AiJobOptions>().BindConfiguration(AiJobOptions.SectionName).ValidateDataAnnotations().ValidateOnStart();
+        services.AddSingleton<IValidateOptions<AiJobOptions>, AiJobOptionsValidator>();
         services.AddScoped<IAiJobRepository, EfAiJobRepository>();
         services.AddScoped<ICommandHandler<RequestAiJobCommand, RequestAiJobResponse>, RequestAiJobHandler>();
         services.AddScoped<ICommandHandler<CompleteAiJobCommand, CompleteAiJobResponse>, CompleteAiJobHandler>();

@@ -1,6 +1,7 @@
 using CvIa.Domain.Cv;
 using CvIa.Domain.JobAlerts;
 using CvIa.Domain.JobAlerts.Errors;
+using CvIa.Domain.JobCatalog;
 using CvIa.Domain.JobSearches;
 using CvIa.Domain.JobSearches.Errors;
 
@@ -33,42 +34,14 @@ public sealed class JobAlertTests
         Assert.Throws<JobAlertInvalid>(() => Create(Accountant with { ContractType = contract, MinLevel = level }));
 
     [Theory]
-    [InlineData("https://www.minajobs.net/offre/1", true)]
-    [InlineData("https://minajobs.net/offre/1", true)]
-    [InlineData("http://www.minajobs.net/offre/1", false)]
-    [InlineData("https://minajobs.net.piege.test/offre/1", false)]
-    [InlineData("https://fauxminajobs.net/offre/1", false)]
-    [InlineData("https://docs.google.com/document/d/abc", false)]
-    [InlineData("https://espace.emploi.cm/brouillon", false)]
-    [InlineData("https://emploi.cm/brouillon?token=XYZ", false)]
-    [InlineData("https://www.linkedin.com/jobs/view/123", true)]
-    [InlineData("https://cm.linkedin.com/jobs/view/comptable-123", true)]
-    [InlineData("https://www.linkedin.com/comm/jobs/view/123?midToken=abc&otpToken=def", false)]
-    [InlineData("https://www.linkedin.com/in/awa-ngono", false)]
-    [InlineData("https://cm.indeed.com/viewjob?jk=0a1b2c", true)]
-    [InlineData("https://cm.indeed.com/viewjob?jk=0a1b2c&tk=session", false)]
-    [InlineData("https://t.indeed.com/r?target=https://piege.test/offre", false)]
-    public void UC103_R3_only_a_page_of_a_known_job_site_is_shared_with_others(string url, bool isPublic) =>
-        Assert.Equal(isPublic, JobAlertRules.IsPublicSite(url));
-
-    [Theory]
-    [InlineData("Aide-comptable H/F", "Douala, Akwa", true)]
-    [InlineData("Comptables confirmés", "douala", true)]
-    [InlineData("Comptable", "Yaoundé", false)]
-    [InlineData("Chauffeur", "Douala", false)]
-    public void UC103_an_offer_read_for_someone_else_counts_when_the_job_and_the_town_are_the_same(string title, string location, bool isAbout) =>
-        Assert.Equal(isAbout, JobAlertRules.IsAbout(Accountant, Posting(title, location)));
-
-    [Theory]
-    [InlineData("cdi", "", true)]
-    [InlineData("cdd", "", false)]
-    [InlineData("", "Contrat à durée indéterminée à pourvoir.", true)]
-    [InlineData("", "Stage de 6 mois.", false)]
-    [InlineData("", "Stage de 6 mois, puis CDI.", true)]
-    [InlineData("", "Poste à pourvoir vite.", true)]
-    public void UC103_R1_an_offer_that_only_names_another_contract_is_left_out(string known, string text, bool fits) =>
-        Assert.Equal(fits, JobAlertRules.FitsContract(
-            Accountant with { ContractType = "cdi" }, new AlertPosting(Posting("Comptable", "Douala") with { Text = text }, known)));
+    [InlineData("cdi", "", "cdi")]
+    [InlineData("cdd", "Évolution en CDI possible.", "cdd")]
+    [InlineData("", "Contrat à durée indéterminée à pourvoir.", "cdi")]
+    [InlineData("other", "Stage de 6 mois.", "internship")]
+    [InlineData("", "Stage de 6 mois, puis CDI.", "cdi,internship")]
+    [InlineData("", "Poste à pourvoir vite.", "")]
+    public void UC103_R1_a_posting_names_the_contract_of_its_sheet_or_those_of_its_text(string known, string text, string named) =>
+        Assert.Equal(named, string.Join(',', PostingContracts.Named(known, text)));
 
     [Theory]
     [InlineData(OfferFitLevels.Close, OfferFitLevels.VeryClose, true)]

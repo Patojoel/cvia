@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Reflection;
 
 using CvIa.Application.Cv.Ports;
@@ -13,6 +14,9 @@ public class InterruptibleCvAssistant : DispatchProxy
     /// <summary>Les méthodes en panne, par leur nom.</summary>
     public HashSet<string> Down { get; } = [];
 
+    /// <summary>Les appels reçus, pannes comprises.</summary>
+    public ConcurrentQueue<(string Method, object?[] Arguments)> Calls { get; } = [];
+
     public static ICvAssistant Around(ICvAssistant inner)
     {
         var proxy = Create<ICvAssistant, InterruptibleCvAssistant>();
@@ -20,6 +24,9 @@ public class InterruptibleCvAssistant : DispatchProxy
         return proxy;
     }
 
-    protected override object? Invoke(MethodInfo? targetMethod, object?[]? args) =>
-        Down.Contains(targetMethod!.Name) ? throw new AiUnavailable() : targetMethod.Invoke(_inner, args);
+    protected override object? Invoke(MethodInfo? targetMethod, object?[]? args)
+    {
+        Calls.Enqueue((targetMethod!.Name, args ?? []));
+        return Down.Contains(targetMethod.Name) ? throw new AiUnavailable() : targetMethod.Invoke(_inner, args);
+    }
 }

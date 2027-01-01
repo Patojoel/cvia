@@ -1,4 +1,5 @@
 using CvIa.Domain.Billing;
+using CvIa.Domain.Billing.Errors;
 
 namespace CvIa.UnitTests.Billing;
 
@@ -33,6 +34,28 @@ public sealed class CreditAccountTests
         Assert.Equal(8, account.Available);
         Assert.Single(account.NewEntries);
         Assert.False(account.IsNew);
+    }
+
+    [Fact]
+    public void UC121_R5_a_spending_is_reserved_and_debited_at_once()
+    {
+        var account = CreditAccount.Restore(UserId, available: 5, version: 1);
+
+        var reservation = account.Spend(Guid.CreateVersion7(), EntryId, Guid.CreateVersion7(), 5, Now);
+
+        Assert.Equal((0, CreditReservationOutcome.Debited), (account.Available, reservation.Completion!.Outcome));
+        Assert.Equal((CreditEntryKind.Debit, -5), (Assert.Single(account.NewEntries).Kind, account.NewEntries[0].Amount));
+    }
+
+    [Fact]
+    public void UC121_R3_a_balance_one_credit_short_spends_nothing()
+    {
+        var account = CreditAccount.Restore(UserId, available: 4, version: 1);
+
+        Assert.Throws<InsufficientCredits>(() => account.Spend(Guid.CreateVersion7(), EntryId, Guid.CreateVersion7(), 5, Now));
+        Assert.Equal(4, account.Available);
+        Assert.Empty(account.NewEntries);
+        Assert.Empty(account.NewReservations);
     }
 
     [Theory]

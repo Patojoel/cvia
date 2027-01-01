@@ -1,5 +1,6 @@
 using CvIa.Application.JobOffers;
 using CvIa.Domain.JobOffers;
+using CvIa.Infrastructure.JobSearches.Persistence;
 using CvIa.Infrastructure.Shared.Persistence;
 
 using Microsoft.EntityFrameworkCore;
@@ -11,6 +12,15 @@ namespace CvIa.Infrastructure.JobOffers.Persistence;
 /// </summary>
 internal sealed class EfJobOfferRepository(CvIaDbContext db, TimeProvider clock) : IJobOfferRepository
 {
+    public Task LockAccount(Guid userId, CancellationToken cancellationToken)
+    {
+        var account = $"job-offer:{userId}";
+        return BoundedLock.Take(
+            db,
+            () => db.Database.ExecuteSqlAsync($"SELECT pg_advisory_xact_lock(hashtextextended({account}, 0))", cancellationToken),
+            cancellationToken);
+    }
+
     public async Task<JobOffer?> FindOfOwner(Guid userId, Guid id, CancellationToken cancellationToken)
     {
         var offer = await db.JobOffers.SingleOrDefaultAsync(o => o.Id == id && o.UserId == userId, cancellationToken);

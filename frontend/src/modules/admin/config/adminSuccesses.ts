@@ -4,6 +4,7 @@ import type { AppStartListening } from "@/app/store/listener";
 import { adminAccountsSuccesses } from "../accounts/infra/api/accountsSuccesses";
 import { adminAiSuccesses } from "../ai/infra/api/aiSuccesses";
 import { adminBillingSuccesses } from "../billing/infra/api/billingSuccesses";
+import { adminCatalogSuccesses } from "../catalog/infra/api/catalogSuccesses";
 
 /** Les annonces de succès de l'espace admin, branchées quand son code arrive. */
 export function registerAdminSuccesses(
@@ -14,6 +15,7 @@ export function registerAdminSuccesses(
     ...adminAccountsSuccesses,
     ...adminAiSuccesses,
     ...adminBillingSuccesses,
+    ...adminCatalogSuccesses,
   ])
     success.register(startListening, announce);
 }

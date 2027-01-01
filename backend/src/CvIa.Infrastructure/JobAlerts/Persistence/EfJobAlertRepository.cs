@@ -46,8 +46,8 @@ internal sealed class EfJobAlertRepository(CvIaDbContext db) : IJobAlertReposito
 
 internal sealed class EfJobAlertOfferRepository(CvIaDbContext db) : IJobAlertOfferRepository
 {
-    public async Task<IReadOnlySet<string>> KnownUrls(Guid userId, CancellationToken cancellationToken) =>
-        await db.JobAlertOffers.AsNoTracking().Where(o => o.UserId == userId).Select(o => o.UrlHash).ToHashSetAsync(cancellationToken);
+    public Task<int> CountSince(Guid userId, DateTimeOffset since, CancellationToken cancellationToken) =>
+        db.JobAlertOffers.CountAsync(o => o.UserId == userId && o.FoundAt >= since, cancellationToken);
 
     public async Task<JobAlertOffer?> FindOfOwner(Guid userId, Guid id, CancellationToken cancellationToken) =>
         await db.JobAlertOffers.AsNoTracking().SingleOrDefaultAsync(o => o.Id == id && o.UserId == userId, cancellationToken) is { } record
@@ -63,7 +63,6 @@ internal sealed class EfJobAlertOfferRepository(CvIaDbContext db) : IJobAlertOff
             UserId = offer.UserId,
             AlertId = offer.AlertId,
             Posting = JobSearchJson.Serialize(offer.Posting),
-            UrlHash = JobAlertRules.UrlHash(offer.Posting),
             Level = offer.Level,
             FoundAt = offer.FoundAt,
         }));

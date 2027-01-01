@@ -1,9 +1,13 @@
+using System.Data.Common;
 using System.Net;
 using System.Text.Json;
 
+using CvIa.Infrastructure.Shared.Persistence;
 using CvIa.IntegrationTests.Infrastructure;
 
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
+using Microsoft.Extensions.DependencyInjection;
 
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
@@ -25,10 +29,13 @@ public sealed class PortfolioSitesTests(PostgresFixture postgres) : IAsyncLifeti
 
     private static readonly string[] AllSections = ["about", "path", "skills", "links"];
 
+    private readonly BeforeFactsAreRead _beforeFacts = new();
     private CandidateApi _api = null!;
 
     public async ValueTask InitializeAsync() =>
-        _api = await CandidateApi.Start(postgres, new DateTimeOffset(2026, 12, 26, 9, 0, 0, TimeSpan.Zero));
+        _api = await CandidateApi.Start(
+            postgres, new DateTimeOffset(2026, 12, 26, 9, 0, 0, TimeSpan.Zero),
+            services => services.ConfigureDbContext<CvIaDbContext>(options => options.AddInterceptors(_beforeFacts)));
 
     public async ValueTask DisposeAsync() => await _api.DisposeAsync();
 
@@ -299,6 +306,18 @@ public sealed class PortfolioSitesTests(PostgresFixture postgres) : IAsyncLifeti
     }
 
     [Fact]
+    public async Task UC110_R4_a_project_removed_between_two_reads_of_the_publication_is_refused_and_never_a_server_error()
+    {
+        var access = await _api.SignUpWithGlobalCv();
+        var (projectId, _) = await Project(access, withImage: false);
+        _beforeFacts.Once = () => _api.Expect(HttpStatusCode.NoContent, access, HttpMethod.Delete, $"{Portfolio}/projects/{projectId}");
+
+        await _api.Refused(HttpStatusCode.Conflict, "PORTFOLIO_NOT_READY", access, HttpMethod.Put, Site, Publication("awa-ngono"));
+
+        Assert.Null(_beforeFacts.Once);
+    }
+
+    [Fact]
     public async Task UC110_the_images_of_one_site_are_not_served_by_another()
     {
         var owner = await _api.SignUpWithGlobalCv();
@@ -368,5 +387,23 @@ public sealed class PortfolioSitesTests(PostgresFixture postgres) : IAsyncLifeti
             }))
             .GenerateImages(new ImageGenerationSettings { ImageFormat = ImageFormat.Jpeg, RasterDpi = 72 })
             .First();
+    }
+
+    /// <summary>Joue une action une seule fois, juste avant la lecture de l'année et du lieu des projets.</summary>
+    private sealed class BeforeFactsAreRead : DbCommandInterceptor
+    {
+        public Func<Task>? Once { get; set; }
+
+        public override async ValueTask<InterceptionResult<DbDataReader>> ReaderExecutingAsync(
+            DbCommand command, CommandEventData eventData, InterceptionResult<DbDataReader> result, CancellationToken cancellationToken = default)
+        {
+            if (Once is { } action && command.CommandText.Contains("FROM portfolio_project_facts", StringComparison.Ordinal))
+            {
+                Once = null;
+                await action();
+            }
+
+            return await base.ReaderExecutingAsync(command, eventData, result, cancellationToken);
+        }
     }
 }

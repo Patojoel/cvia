@@ -32,7 +32,8 @@ internal sealed class ActivePromptVersionRecordConfiguration : IEntityTypeConfig
         builder.HasData(
             Seed(PromptFamily.CvAssistant, "cv-assistant/v9", new DateTimeOffset(2026, 12, 28, 0, 0, 0, TimeSpan.Zero)),
             Seed(PromptFamily.JobOfferReader, "job-offer-reader/v2", seededAt),
-            Seed(PromptFamily.PhotoRetouch, "photo-retouch/v1", seededAt));
+            Seed(PromptFamily.PhotoRetouch, "photo-retouch/v1", seededAt),
+            Seed(PromptFamily.PostingReader, "posting-reader/v1", new DateTimeOffset(2026, 12, 31, 0, 0, 0, TimeSpan.Zero)));
     }
 
     private static ActivePromptVersionRecord Seed(string prompt, string version, DateTimeOffset at) =>

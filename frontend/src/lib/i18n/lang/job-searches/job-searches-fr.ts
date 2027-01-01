@@ -40,6 +40,8 @@ export const jobSearchesFrLang = {
   "jobSearches.form.createCv": "Créer mon CV",
   "jobSearches.form.closed":
     "La recherche d'offres n'est pas disponible pour le moment. Vous pouvez toujours ajouter une offre que vous avez.",
+  "jobSearches.form.closedUntil":
+    "La recherche d'offres rouvre le {date}. Vous pouvez toujours ajouter une offre que vous avez.",
   "jobSearches.form.pasteOffer": "Ajouter une offre",
 
   "jobSearches.place.town": "à {town}",
@@ -62,7 +64,7 @@ export const jobSearchesFrLang = {
   "jobSearches.levels.very_close": "Très proches",
   "jobSearches.levels.close": "Proches",
   "jobSearches.levels.far": "Éloignées",
-  "jobSearches.levels.unranked": "Par date",
+  "jobSearches.levels.unranked": "Les plus récentes d'abord",
 
   "jobSearches.shortOffer.title": "Cette annonce est très courte",
   "jobSearches.shortOffer.body":
@@ -82,6 +84,8 @@ export const jobSearchesFrLang = {
     "Écrivez un métier et une ville avec des mots simples, sans numéro ni adresse. Les dates remontent à 2 mois au plus.",
   "jobSearches.errors.JOB_SEARCH_DAILY_LIMIT":
     "Vous avez fait 10 recherches aujourd'hui. Revenez demain.",
+  "jobSearches.errors.JOB_SEARCH_ELSEWHERE_CLOSED":
+    "La recherche d'offres est fermée pour le moment. Aucun crédit n'est pris. Vous pouvez ajouter une offre que vous avez.",
   "jobSearches.errors.JOB_SEARCH_UNAVAILABLE":
     "La recherche est indisponible pour le moment. Aucun crédit n'est pris. Réessayez plus tard.",
   "jobSearches.errors.JOB_SEARCH_NOT_FOUND":
@@ -97,9 +101,9 @@ export const jobSearchesFrLang = {
   "jobSearches.errors.TOO_MANY_REQUESTS":
     "Trop de demandes en peu de temps. Attendez un moment, puis réessayez.",
   "jobSearches.errors.JOB_SEARCH_MONTHLY_LIMIT":
-    "Vous avez demandé 300 offres en 30 jours. Réessayez dans quelques jours, ou collez une offre trouvée ailleurs.",
+    "La limite est de 300 offres en 30 jours. Demandez-en moins, réessayez dans quelques jours, ou collez une offre trouvée ailleurs.",
   "jobSearches.errors.JOB_SEARCH_EMPTY_LIMIT":
-    "Trois recherches sans résultat aujourd'hui. Essayez un autre métier ou une autre ville demain.",
+    "Trop de recherches sans résultat, ou encore en cours. Réessayez plus tard, avec un métier plus courant ou dans tout le pays.",
   "jobSearches.reusedEmpty":
     "C'est la même recherche que tout à l'heure : aucun crédit n'a été pris cette fois.",
   "jobSearches.errors.AI_TOO_MANY_REJECTIONS":
@@ -157,4 +161,69 @@ export const jobSearchesFrLang = {
     "{found, plural, one {# offre trouvée} other {# offres trouvées}} sur {requested} : {taken, plural, one {# crédit pris} other {# crédits pris}}, {refunded, plural, one {# rendu} other {# rendus}}.",
   "jobSearches.none.body":
     "Aucune annonce sur cette période, ou seulement des annonces que vous avez déjà.",
+  "jobSearches.count.ready":
+    "{count, plural, one {offre {ofJob} prête} other {offres {ofJob} prêtes}} {place}",
+  "jobSearches.count.residents":
+    "Dont {count, plural, one {# réservée} other {# réservées}} aux citoyens et résidents de ce pays.",
+  "jobSearches.count.thenElsewhere":
+    "Vous pourrez ensuite en chercher d'autres ailleurs.",
+  "jobSearches.count.none": "offre {ofJob} {place}",
+  "jobSearches.count.nothingToPay": "Vous n'avez rien à payer.",
+  "jobSearches.count.known": "Vous avez déjà toutes ces offres",
+  "jobSearches.count.knownBody":
+    "Rien de nouveau pour cette recherche. Revoir vos offres est gratuit.",
+  "jobSearches.count.widerTitle": "En cherchant plus large",
+  "jobSearches.count.wider":
+    "{place} : {count, plural, one {# offre} other {# offres}}",
+  "jobSearches.count.twoMonths": "Depuis 2 mois",
+  "jobSearches.count.unknown":
+    "Ici, on ne connaît pas le nombre d'offres d'avance",
+  "jobSearches.count.unknownBody": "La recherche peut prendre 2 minutes.",
+  "jobSearches.count.closed":
+    "{country} : la recherche est fermée pour le moment",
+  "jobSearches.count.closedUntil": "{country} : la recherche rouvre le {date}",
+  "jobSearches.count.closedBody":
+    "Le nombre de recherches y est limité chaque mois. Aucun crédit n'est pris.",
+  "jobSearches.count.openNow": "Ouverts maintenant",
+  "jobSearches.form.allOffers":
+    "{count, plural, one {L'offre} other {Les # offres}}",
+  "jobSearches.form.see": "Voir les offres",
+  "jobSearches.form.seeAll":
+    "{count, plural, one {Voir l'offre} other {Voir les # offres}}",
+  "jobSearches.form.seeSome": "Voir {count} offres",
+  "jobSearches.form.elsewhere": "Chercher ailleurs",
+  "jobSearches.form.reopen": "Revoir ces offres",
+  "jobSearches.form.needsJob":
+    "Écrivez un métier pour voir combien d'offres vous attendent.",
+  "jobSearches.form.freeCount": "Compter les offres est gratuit.",
+  "jobSearches.price.max": "{price} au plus",
+  "jobSearches.ranking.running": "On compare avec votre CV",
+  "jobSearches.ranking.runningHint":
+    "Quelques secondes. Vous pouvez déjà lire les offres.",
+  "jobSearches.ranking.failed": "Le tri selon votre CV n'a pas marché",
+  "jobSearches.ranking.failedHint": "Vos offres sont là, rangées par date.",
+  "jobSearches.ranking.retry": "Réessayer, gratuit",
+  "jobSearches.elsewhere.title": "Il en manque pour arriver à {total}",
+  "jobSearches.elsewhere.body":
+    "On peut en chercher {count, plural, one {# autre} other {# autres}} sur d'autres sites. Ce qui n'est pas trouvé est rendu.",
+  "jobSearches.elsewhere.running": "On cherche d'autres offres ailleurs",
+  "jobSearches.elsewhere.runningHint":
+    "Deux minutes au plus. Vous pouvez quitter cet écran.",
+  "jobSearches.elsewhere.found":
+    "{found, plural, one {# offre} other {# offres}} de plus. En tout, {total} offres pour {price, plural, one {# crédit} other {# crédits}}.{refunded, plural, =0 {} one { # crédit vous est rendu.} other { # crédits vous sont rendus.}}",
+  "jobSearches.elsewhere.nothing":
+    "Rien de plus ailleurs.{refunded, plural, =0 {} one { Votre # crédit est rendu.} other { Vos # crédits sont rendus.}}",
+  "jobSearches.elsewhere.failed":
+    "La recherche ailleurs n'a pas abouti.{refunded, plural, =0 {} one { Votre # crédit est rendu.} other { Vos # crédits sont rendus.}}",
+  "jobSearches.results.residents": "Réservée aux citoyens et résidents",
+  "jobSearches.errors.JOB_SEARCH_NOTHING_NEW":
+    "Il n'y a plus de nouvelle offre pour cette recherche. Aucun crédit n'est pris. Changez de ville ou de période.",
+  "jobSearches.errors.JOB_SEARCH_ELSEWHERE_DONE":
+    "Cette recherche a déjà été complétée ailleurs. Aucun crédit n'est pris.",
+  "jobSearches.errors.JOB_SEARCH_RANKING_DONE":
+    "Vos offres sont déjà triées. Rouvrez cette recherche.",
+  "jobSearches.errors.JOB_SEARCH_RANKING_LIMIT":
+    "Le tri n'a pas marché cette fois non plus. Vos offres restent là, rangées de la plus récente à la plus ancienne.",
+  "jobSearches.errors.JOB_SEARCH_BUSY":
+    "Beaucoup de monde cherche en ce moment. Aucun crédit n'est pris. Réessayez dans un instant.",
 } as const;

@@ -119,9 +119,11 @@ public static class AiJobKinds
     public const string CvLetter = "cv.letter";
     public const string CvComposeTailor = "cv.compose_tailor";
     public const string OffersSearch = "offers.search";
+    public const string OffersRank = "offers.rank";
     public const string CvTranslate = "cv.translate";
     public const string ApplicationMessage = "application.message";
     public const string PortfolioDescribe = "portfolio.describe";
+    public const string SourceTrial = "source.trial";
 
     /// <summary>Les tâches qui attendent longtemps un autre service : elles ont leur propre file et ne retardent pas les autres.</summary>
     public static readonly IReadOnlyList<string> Slow = [OffersSearch];

@@ -9,8 +9,6 @@ namespace CvIa.Infrastructure.JobSearches.Providers;
 /// </summary>
 internal sealed class ScriptedJobSearchProvider(TimeProvider clock) : IJobSearchProvider
 {
-    public int MonthlySearches => int.MaxValue;
-
     public Task<IReadOnlyList<FoundPosting>> Find(JobSearchQuery query, CancellationToken cancellationToken)
     {
         if (query.Job.Contains("couturier", StringComparison.OrdinalIgnoreCase))

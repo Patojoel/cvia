@@ -20,5 +20,9 @@ public static class AdminAuditActions
         "country.default_language_set",
         "currency.usd_rate_set",
         "prompt.version_activated",
+        "job_sources.imported",
+        "job_source.changed",
+        "job_source.step",
+        "job_posting.removed",
     ];
 }

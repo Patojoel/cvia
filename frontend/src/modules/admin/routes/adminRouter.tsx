@@ -14,6 +14,7 @@ import { createAdminLoader } from "../loaders/adminLoaders";
 import { adminAiApi } from "../ai/infra/api/aiApi";
 import { adminAuditApi } from "../audit/infra/api/auditApi";
 import { adminBillingApi } from "../billing/infra/api/billingApi";
+import { adminCatalogApi } from "../catalog/infra/api/catalogApi";
 import { adminMetricsApi } from "../metrics/infra/api/metricsApi";
 import { ADMIN_ROUTES, adminPaths } from "./adminRoutes";
 
@@ -30,6 +31,14 @@ const account: AppCrumb = {
   href: `${ADMIN_ROUTES.base}/${ADMIN_ROUTES.account}`,
 };
 const packs: AppCrumb = { titleId: "admin.nav.packs", href: adminPaths.packs };
+const sources: AppCrumb = {
+  titleId: "admin.nav.sources",
+  href: adminPaths.sources,
+};
+const countrySources: AppCrumb = {
+  titleId: "admin.catalog.sites",
+  href: `${ADMIN_ROUTES.base}/${ADMIN_ROUTES.countrySources}`,
+};
 
 /**
  * Espace administration (A01 à A10), ajouté au routeur à sa première
@@ -183,6 +192,62 @@ export const adminRoutes = (store: AppStore): RouteObject[] => {
             Component: async () =>
               (await import("../metrics/infra/ui/metrics-page/MetricsView"))
                 .MetricsView,
+          },
+        },
+        {
+          path: ADMIN_ROUTES.sources,
+          loader: createAdminLoader(store, () => {
+            void store.dispatch(
+              adminCatalogApi.util.prefetch(
+                "getCatalogOverview",
+                undefined,
+                {},
+              ),
+            );
+          }),
+          lazy: {
+            Component: async () =>
+              (await import("../catalog/infra/ui/catalog-page/CatalogView"))
+                .CatalogView,
+          },
+        },
+        {
+          path: ADMIN_ROUTES.searchReport,
+          handle: crumbs(sources, { titleId: "admin.report.title" }),
+          lazy: {
+            Component: async () =>
+              (await import("../catalog/infra/ui/report-page/ReportView"))
+                .ReportView,
+          },
+        },
+        {
+          path: ADMIN_ROUTES.catalogPostings,
+          handle: crumbs(sources, { titleId: "admin.postings.title" }),
+          lazy: {
+            Component: async () =>
+              (await import("../catalog/infra/ui/postings-page/PostingsView"))
+                .PostingsView,
+          },
+        },
+        {
+          path: ADMIN_ROUTES.countrySources,
+          handle: crumbs(sources, { titleId: "admin.catalog.sites" }),
+          lazy: {
+            Component: async () =>
+              (await import("../catalog/infra/ui/sources-page/SourcesView"))
+                .SourcesView,
+          },
+        },
+        {
+          path: ADMIN_ROUTES.source,
+          handle: crumbs(sources, countrySources, {
+            titleId: "admin.source.title",
+          }),
+          lazy: {
+            Component: async () =>
+              (
+                await import("../catalog/infra/ui/source-page/SourceControlView")
+              ).SourceControlView,
           },
         },
         {

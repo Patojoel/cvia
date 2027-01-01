@@ -53,8 +53,21 @@ public sealed class SmtpNoticeMailerTests
         Assert.Contains("- Comptable  Votre compte est bloqué., Groupe Exemple (Douala)", mail.TextBody, StringComparison.Ordinal);
     }
 
-    private static NoticeEmail Mail(string language, IReadOnlyList<AlertOfferReadModel> offers, IReadOnlyList<DeadlineOffer> deadlines) =>
-        new("awa@exemple.test", language, offers, deadlines, "https://cv.exemple.test/app/alerts");
+    [Theory]
+    [InlineData("fr", 6, 3, "Et 6 autres offres vous attendent : 3 crédits.")]
+    [InlineData("fr", 1, 1, "Et 1 autre offre vous attend : 1 crédit.")]
+    [InlineData("en", 6, 3, "And 6 more offers are waiting for you: 3 credits.")]
+    [InlineData("en", 2, 1, "And 2 more offers are waiting for you: 1 credit.")]
+    public void UC121_A3_the_other_offers_are_announced_with_their_price(string language, int offers, int credits, string line)
+    {
+        var mail = SmtpNoticeMailer.Build(Mail(language, [Offer("Comptable")], [], new AlertOthers(offers, credits)), Smtp);
+
+        Assert.Contains(line, mail.TextBody, StringComparison.Ordinal);
+    }
+
+    private static NoticeEmail Mail(
+        string language, IReadOnlyList<AlertOfferReadModel> offers, IReadOnlyList<DeadlineOffer> deadlines, AlertOthers? others = null) =>
+        new("awa@exemple.test", language, offers, deadlines, "https://cv.exemple.test/app/alerts", others ?? new AlertOthers(0, 0));
 
     private static AlertOfferReadModel Offer(string title) => new(
         Guid.CreateVersion7(), Guid.CreateVersion7(), title, "Groupe Exemple", "Douala", "https://exemple.test/1", "exemple.test", PostedOn: null,

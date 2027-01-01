@@ -51,6 +51,19 @@ export const pagesEnLang: Record<keyof typeof pagesFrLang, string> = {
   "pages.credits.packs.title": "Top up",
   "pages.credits.packs.credits":
     "{count, plural, one {# credit} other {# credits}}",
+  "pages.credits.packs.uses.tailoredCvs":
+    "{count, plural, one {# tailored CV} other {# tailored CVs}}",
+  "pages.credits.packs.uses.jobSearches":
+    "{count, plural, one {or # job search} other {or # job searches}}",
+  "pages.credits.packs.featured": "Most chosen",
+  "pages.credits.packs.perCredit": "{price} per credit",
+  "pages.credits.packs.choose": "Choose",
+  "pages.credits.packs.kept":
+    "One payment, no subscription. Credits you buy have no end date.",
+  "pages.credits.payment.change": "Change",
+  "pages.credits.payment.balanceAfter": "Balance after payment",
+  "pages.credits.payment.total": "To pay",
+  "pages.credits.payment.timeLeft": "Time left to approve",
   "pages.credits.packs.closed": "Top-up is not open in your country yet.",
   "pages.credits.packs.recheck": "Check again",
   "pages.credits.historyTitle": "History",
@@ -78,10 +91,10 @@ export const pagesEnLang: Record<keyof typeof pagesFrLang, string> = {
     "Credits are reserved when you start and only charged if everything works. Otherwise, they are returned to you automatically.",
   "pages.credits.faq.topUp.q": "How do I top up?",
   "pages.credits.faq.topUp.a":
-    "With Mobile Money or by card, with packs priced for your country.",
+    "Choose a pack and your Mobile Money operator, then approve with your secret code on your phone. Prices are those of your country.",
   "pages.credits.kinds.purchase": "Credit purchase",
   "pages.credits.payment.title": "Your top-up",
-  "pages.credits.payment.method": "Operator",
+  "pages.credits.payment.method": "Pay with",
   "pages.credits.payment.methods.mtn_momo": "MTN MoMo",
   "pages.credits.payment.methods.orange_money": "Orange Money",
   "pages.credits.payment.methods.moov_money": "Moov Money",
@@ -166,6 +179,8 @@ export const pagesEnLang: Record<keyof typeof pagesFrLang, string> = {
   "pages.profile.emailSheet.tooMany":
     "You have requested too many links. Try again in an hour.",
   "pages.profile.logOut": "Sign out",
+  "pages.profile.esco":
+    "This service uses the ESCO classification of the European Commission. Our list of trades is an adapted version of it.",
   "pages.profile.logOutHint": "On this phone only",
   "pages.profile.data": "My data",
   "pages.profile.export": "Download my data",
@@ -197,7 +212,5 @@ export const pagesEnLang: Record<keyof typeof pagesFrLang, string> = {
   "pages.home.latest.title": "Latest tailored CVs",
   "pages.home.latest.all": "See all",
   "pages.home.globalCvTitle": "My main CV",
-  "pages.credits.packs.unit": "{count, plural, one {credit} other {credits}}",
-  "pages.credits.packs.featuredHint": "{name} is the most popular.",
   "pages.credits.payment.packName": "{name} pack",
 };

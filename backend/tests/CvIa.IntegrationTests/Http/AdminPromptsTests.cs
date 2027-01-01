@@ -67,7 +67,7 @@ public sealed class AdminPromptsTests(PostgresFixture postgres) : IAsyncLifetime
 
         Assert.Equal(HttpStatusCode.OK, status);
         Assert.Equal(
-            ["cv-assistant", "job-offer-reader", "photo-retouch"],
+            ["cv-assistant", "job-offer-reader", "photo-retouch", "posting-reader"],
             body.GetProperty("prompts").EnumerateArray().Select(p => p.GetProperty("prompt").GetString()));
         var assistant = await Prompt("cv-assistant");
         Assert.Equal(("cv-assistant/v9", 0), (assistant.GetProperty("activeVersion").GetString(), assistant.GetProperty("version").GetInt32()));

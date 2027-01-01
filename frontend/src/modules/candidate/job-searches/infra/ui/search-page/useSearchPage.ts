@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useLocation, useParams } from "react-router-dom";
 
+import { canRetry } from "@/shared/errors/canRetry";
 import { useCountryName } from "@/lib/i18n/hooks/useCountryName";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { useGetMeQuery } from "@/modules/auth/infra/api/authApi";
@@ -16,26 +17,34 @@ import {
   isUncompared,
   jobInSentence,
   jobSearchPollingInterval,
+  missingCredits,
   ofJobInFrench,
+  partialRefund,
   searchPhase,
   VISIBLE_COUNT,
   type FoundOffer,
   type OfferGroup,
 } from "../../../models/JobSearch";
 import { priceOfOffers } from "../../../models/SearchChoices";
+import { canSearchElsewhere } from "../../../models/SearchCount";
 import {
   jobSearchesApi,
   useGetMyJobSearchQuery,
 } from "../../api/jobSearchesApi";
 import { usePeriodLabel } from "../components/usePeriodLabel";
+import { usePlaceLabel } from "../components/usePlaceLabel";
 import { useRequestJobSearch } from "../components/useRequestJobSearch";
 import { jobSearchesErrorMessage } from "../jobSearchesErrorMessage";
 import { useOpenFoundOffer } from "./useOpenFoundOffer";
+import { useSearchFollowUps } from "./useSearchFollowUps";
+
+/** L'achat vient d'apporter la recherche : inutile de la relire aussitôt. */
+const FRESH_SECONDS = 5;
 
 /**
- * UC-096, écrans 9 à 12 : la recherche se relit toutes les 2 s tant qu'elle
- * cherche (R11 : on peut partir et revenir), puis ses offres, ou le
- * remboursement et la suite.
+ * UC-096 et UC-121 : la recherche se relit toutes les 2 s tant qu'il se passe
+ * quelque chose (on peut partir et revenir). Ses offres d'abord, leur tri
+ * ensuite, puis chercher ailleurs ; ou le remboursement et la suite.
  */
 export function useSearchPage() {
   // 1. Contexte
@@ -50,8 +59,10 @@ export function useSearchPage() {
   const language = toUiLanguage(appLanguage);
   const countryName = useCountryName();
   const periodLabel = usePeriodLabel();
+  const placeLabel = usePlaceLabel();
   const { request, sending, error: requestError } = useRequestJobSearch();
   const opener = useOpenFoundOffer(searchId);
+  const followUps = useSearchFollowUps(searchId);
 
   // 3. État local
   const [expanded, setExpanded] = useState<OfferGroup["level"][]>([]);
@@ -61,8 +72,8 @@ export function useSearchPage() {
   const cached =
     jobSearchesApi.endpoints.getMyJobSearch.useQueryState(searchId);
   const query = useGetMyJobSearchQuery(searchId, {
-    pollingInterval: jobSearchPollingInterval(cached.data?.status),
-    refetchOnMountOrArgChange: true,
+    pollingInterval: jobSearchPollingInterval(cached.data),
+    refetchOnMountOrArgChange: FRESH_SECONDS,
   });
   const search = query.data;
   const creditsQuery = useGetMyCreditsQuery();
@@ -74,18 +85,7 @@ export function useSearchPage() {
     ? {
         job: jobInSentence(search.job),
         ofJob: ofJobInFrench(search.job),
-        place:
-          search.countryCode === ""
-            ? formatMessage({ id: "jobSearches.place.worldwideIn" })
-            : search.town
-              ? formatMessage({
-                  id: "jobSearches.place.town",
-                  values: { town: search.town },
-                })
-              : formatMessage({
-                  id: "jobSearches.place.country",
-                  values: { country: countryName(search.countryCode) },
-                }),
+        place: placeLabel(search),
       }
     : { job: "", ofJob: "", place: "" };
   const period = () => {
@@ -109,19 +109,28 @@ export function useSearchPage() {
         : formatDate(offer.postedOn ?? "", { day: "numeric", month: "long" });
     return text.charAt(0).toUpperCase() + text.slice(1);
   };
-  const retryTown = (town: string) => {
+  const searchAgain = (town: string, isElsewhere: boolean) => {
     if (search)
       void request({
         job: search.job,
         countryCode: search.countryCode,
         town,
         offers: search.requestedOffers,
+        isElsewhere,
         isRemote: search.isRemote,
         from: search.from,
         to: search.to,
         language,
         tailoredCvId: search.tailoredCvId,
       });
+  };
+  const count = search?.offers.length ?? 0;
+  const balance = creditsQuery.isFetching
+    ? undefined
+    : creditsQuery.data?.balance;
+  const failure = (what: "elsewhere" | "ranking") => {
+    const error = followUps.failed?.what === what && followUps.failed.error;
+    return error ? jobSearchesErrorMessage(error, formatMessage) : null;
   };
   const error = requestError ?? opener.error;
   const isReused =
@@ -138,7 +147,7 @@ export function useSearchPage() {
     alertSearch: search ? alertSearchOf(search, me?.countryCode) : null,
     isReused,
     names,
-    count: search?.offers.length ?? 0,
+    count,
     /** Le reste de la phrase : à distance, et la période. */
     criteria: search
       ? [
@@ -151,15 +160,45 @@ export function useSearchPage() {
     /** R2 : moins d'offres que demandé, une partie des crédits est rendue. */
     partialRefund:
       // Rouverte sans débit : rien ne vient d'être pris ni rendu.
-      !isReused && search && search.refundedCredits > 0
-        ? {
-            found: search.offers.length,
-            requested: search.requestedOffers,
-            taken: search.price,
-            refunded: search.refundedCredits,
-          }
-        : null,
-    isUncompared: isUncompared(search?.offers ?? []),
+      !isReused && search ? partialRefund(search) : null,
+    isUncompared: search ? isUncompared(search) : false,
+    /** UC-121 R6 : le tri arrive après les offres ; en échec, elles restent. */
+    ranking: {
+      isRunning: search?.ranking === "running",
+      hasFailed: search?.ranking === "failed",
+      retry: followUps.rank,
+      isSending: followUps.sending === "ranking",
+      errorMessage: failure("ranking"),
+    },
+    /** R8 : compléter ailleurs ; `offer` est `null` s'il n'y a rien à proposer. */
+    elsewhere: {
+      state: search?.elsewhere.state ?? "none",
+      offer:
+        search &&
+        search.elsewhere.state !== "running" &&
+        canSearchElsewhere(search.elsewhere)
+          ? {
+              count: search.elsewhere.offers,
+              total: count + search.elsewhere.offers,
+              cost: search.elsewhere.maxCredits,
+              missing: missingCredits(balance, search.elsewhere.maxCredits),
+            }
+          : null,
+      result: {
+        found: search?.elsewhere.foundOffers ?? 0,
+        refunded: search?.elsewhere.refundedCredits ?? 0,
+        total: count,
+        price: search?.price ?? 0,
+      },
+      ask: followUps.searchElsewhere,
+      isSending: followUps.sending === "elsewhere",
+      errorMessage: failure("elsewhere"),
+      retry:
+        followUps.failed?.what === "elsewhere" &&
+        canRetry(followUps.failed.error)
+          ? followUps.searchElsewhere
+          : undefined,
+    },
     groups: groupOffers(search?.offers ?? []).map((group) => {
       const shown = expanded.includes(group.level)
         ? group.offers
@@ -193,9 +232,13 @@ export function useSearchPage() {
           })
         : null,
     cost: search ? priceOfOffers(search.requestedOffers) : 0,
-    balance: creditsQuery.isFetching ? undefined : creditsQuery.data?.balance,
-    searchWholeCountry: () => retryTown(""),
-    searchAgain: () => retryTown(search?.town ?? ""),
+    refunded: search
+      ? search.refundedCredits || priceOfOffers(search.requestedOffers)
+      : 0,
+    balance,
+    // Notre base répond pour tout le pays ; à la ville, elle n'avait rien.
+    searchWholeCountry: () => searchAgain("", false),
+    searchAgain: () => searchAgain(search?.town ?? "", true),
     changeJobHref: candidatePaths.findOffers(search?.tailoredCvId ?? null),
     sending,
     errorMessage: error ? jobSearchesErrorMessage(error, formatMessage) : null,

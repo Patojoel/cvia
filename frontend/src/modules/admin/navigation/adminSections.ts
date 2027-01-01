@@ -4,6 +4,7 @@ import {
   FileCodeIcon,
   GlobeIcon,
   PackageIcon,
+  NewspaperIcon,
   ScrollTextIcon,
   SmartphoneIcon,
   UserIcon,
@@ -24,6 +25,7 @@ export interface AdminSection {
     | "costs"
     | "prompts"
     | "metrics"
+    | "sources"
     | "journal";
   titleId: LocalMessage;
   href: string;
@@ -66,6 +68,13 @@ export const ADMIN_SECTIONS: readonly AdminSection[] = [
     href: adminPaths.country,
     icon: GlobeIcon,
     tone: "teal",
+  },
+  {
+    id: "sources",
+    titleId: "admin.nav.sources",
+    href: adminPaths.sources,
+    icon: NewspaperIcon,
+    tone: "blue",
   },
   {
     id: "costs",

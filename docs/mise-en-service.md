@@ -10,7 +10,7 @@
 | **Mobile Money** (MTN, Orange) | adaptateur **Notch Pay** écrit et essayé au bac à sable. Sans ses deux clés, payer répond « indisponible » | compte Notch Pay validé, clés réelles, webhook déclaré, un vrai paiement de petit montant avant l'ouverture | `Billing:Payments:NotchPay:PublicKey`, `:WebhookSecret` |
 | **Carte bancaire** | **rien n'est écrit** : seuls MTN et Orange existent (`PaymentMethod`). PAY-01 la demande « selon le pays » | choisir un agrégateur qui la propose ; ajouter le moyen, la page de paiement du fournisseur et le retour vers l'application | |
 | **Google** (connexion) | écrit et testé. Hors `Development` et `Test`, l'API **refuse de démarrer** sans identifiants | créer l'identifiant OAuth dans la console Google, avec l'adresse de retour en https | `Google:ClientId`, `Google:ClientSecret`, `Google:RedirectUri` |
-| **Hébergement et domaine** | ni Dockerfile ni déploiement | héberger l'API et le front sous le même site (cookies), en https ; PostgreSQL 17 avec sauvegardes | voir « Réglages de production » |
+| **Hébergement et domaine** | fichiers d'installation écrits (`deploy/`, un `Dockerfile` pour l'API, un pour le site, Caddy pour le https), **jamais lancés sur le serveur** | un nom de domaine, puis suivre `docs/installation-serveur.md` | `deploy/.env`, `deploy/api.env`, sur le serveur seulement ; voir « Réglages de production » |
 
 ### Notch Pay
 
@@ -147,10 +147,24 @@ En local, garder Mailpit : tant que `Identity:Otp:Sender` vaut `Smtp`, les codes
 
 | Service | État dans le code | À faire | Configuration |
 |---|---|---|---|
-| **IA (Gemini)** | branché. Sans clé, les actions IA répondent « indisponible » | passer à une clé **payante** : avec l'offre gratuite, trois adaptations de CV en même temps dépassent le quota par minute (essai du 2026-12-25), et la retouche de photo est refusée ; ajouter les tarifs des modèles dans `ai_model_prices` par migration, sinon le tableau des coûts affiche « inconnu » | `Ai:Gemini:ApiKey`, `Ai:Gemini:Model`, `Ai:Gemini:ImageModel` |
+| **IA (Gemini)** | branché. Sans clé, les actions IA répondent « indisponible » | passer à une clé **payante** : avec l'offre gratuite, trois adaptations de CV en même temps dépassent le quota par minute (essai du 2026-12-25), et la retouche de photo est refusée ; les tarifs de `gemini-3.5-flash-lite` et `gemini-3.1-flash-image` sont posés au 2026-12-01 (migration `JobSourceTrials`) : à comparer à la page des tarifs de Google, et à ajouter par migration pour tout autre modèle, sinon le tableau des coûts affiche « inconnu » | `Ai:Gemini:ApiKey`, `Ai:Gemini:Model`, `Ai:Gemini:ImageModel` |
 | **E-mail (SMTP)** | écrit (confirmation d'adresse, alertes). Mailpit en local. TLS exigé hors développement | Brevo, choisi le 2026-12-26 : domaine à vérifier (SPF, DKIM, DMARC), voir « E-mail (Brevo) » | `Smtp:Host`, `Smtp:Port`, `Smtp:UseTls`, `Smtp:From`, `Smtp:Username`, `Smtp:Password` |
 | **Notifications du téléphone** | écrit. Sans clés, l'e-mail prend le relais | créer les clés : `npx web-push generate-vapid-keys`, puis essayer sur un vrai téléphone | `Push:PublicKey`, `Push:PrivateKey`, `Push:Subject` |
-| **Recherche d'offres (Apify)** | branché. Sans jeton, la recherche est cachée. Trois outils par recherche (Google, LinkedIn, JobsPipe), 0,05 $ au plus par outil ; mesuré : de 0,01 à 0,03 $ pour 10 offres, le double pour 20. Plafonds : 200 recherches de 10 offres sur 30 jours pour tous les candidats (une de 20 en vaut deux), 5 par jour pour les alertes | rester sur l'offre **gratuite** (décision du user, 2026-12-30 : aucun abonnement) : elle s'arrête à 5 $ par mois et à 5 outils en même temps (une recherche en prend 3), donc garder nos plafonds sous ces 5 $ ; créer un compte dédié et un **nouveau jeton** (l'actuel est passé dans une conversation), figer la version des outils ; avis juridique avant l'ouverture au public (annonces lues par Google et LinkedIn) | `JobSearch:Apify:Token`, `JobSearch:Apify:MonthlySearches`, `JobSearch:Apify:MaxParallelRuns`, `JobAlerts:SearchesPerDay` |
+| **Recherche d'offres (Apify)** | branché. Sans jeton, la recherche est cachée. Trois outils par recherche (Google, LinkedIn, JobsPipe), 0,05 $ au plus par outil ; mesuré : de 0,01 à 0,03 $ pour 10 offres, le double pour 20. Plafond en dollars (UC-121 R10) : la plus petite de la limite annoncée par Apify et de 5 $, relue toutes les heures et après chaque recherche, 0,15 $ comptés par recherche pas encore lue ; épuisée ou inconnue, la recherche est fermée ; épuisée, l'écran dit la date de réouverture. « Chercher ailleurs » (compléter une recherche de notre base) dépense le même budget : appliquer la migration `JobSearchCompletion`. Les alertes ne l'appellent plus (UC-121 A1) : elles lisent notre base après la nuit, tout le budget reste aux recherches payées. Par compte : 3 recherches vides ou en cours sur 24 heures, 10 vides sur 30 jours | rester sur l'offre **gratuite** (décision du user, 2026-12-30 : aucun abonnement) : elle s'arrête à 5 $ par mois et à 5 outils en même temps (une recherche en prend 3), donc laisser `MonthlyBudgetUsd` à 5 ; appliquer la migration `ProviderBudgets` ; créer un compte dédié et un **nouveau jeton** (l'actuel est passé dans une conversation), figer la version des outils ; avis juridique avant l'ouverture au public (annonces lues par Google et LinkedIn) | `JobSearch:Apify:Token`, `JobSearch:Apify:MonthlyBudgetUsd`, `JobSearch:Apify:MaxParallelRuns` |
+| **Annonces déjà données (notre base)** | écrit : compte gratuit, achat des offres et annonces obtenues | après la migration `ObtainedAndEmptySearches`, lancer une fois `catalog backfill-obtained` sur le serveur (relançable sans doubler ; il affiche le nombre ajouté et le nombre sauté faute de pays) | `RateLimiting:JobSearchCountsPerUserPerHour` (60) |
+| **Lecture des sites d'emploi (notre base)** | écrit : contrôle des sources, robots.txt, essai, activation, passage de nuit (de 0 h à 5 h, `Africa/Douala`). Réglages `JobCatalog:` `TimeZone`, `StartHour`, `EndHour`, `MaxParallelSites` (4), `DefaultDelaySeconds` (5), `MaxAiReadingsPerNight` (300), `MaxSourceMinutes` (60). Appliquer la migration `NightPass` ; une API laissée allumée avec un contact et des sources actives lit les sites la nuit. Sans adresse de contact, aucun site n'est lu (`503 JOB_SITE_READING_OFF`), le reste marche | une adresse e-mail du service (ou une page https), que **chaque site lira** dans le nom `CvIaJobReader/1.0 (+contact)` ; en local dans les user-secrets ; appliquer les migrations `JobSourceControl` et `Trades`, puis lancer une fois `catalog seed-trades` (la liste des métiers, relançable sans doubler) ; appliquer aussi `JobSourceTrials`. Attente entre deux pages d'un site qui n'en demande pas : 5 secondes (`JobCatalog:DefaultDelaySeconds`). Un essai dure 3 minutes au plus et le service en fait 100 par jour. `Ai:EnableScriptedAssistant` à `true` hors `Development` et `Test` fait refuser le démarrage | `JobCatalog:Contact`, `JobCatalog:DefaultDelaySeconds`, `JobCatalog:TrialMaxSeconds`, `JobCatalog:MaxTrialsPerDay`, `JobCatalog:MinActiveSources` (5), `JobCatalog:MinOpenPostings` (100 : seuils d'un pays « prêt ») |
+
+### Ouvrir un premier pays (notre base d'annonces)
+
+À faire une fois par pays, dans cet ordre. Rien n'est lu sur un site avant l'étape 4.
+
+1. Passer les migrations, puis sur le serveur : `catalog seed-trades` (les métiers), puis `catalog backfill-obtained` (les offres déjà données).
+2. Donner l'adresse de contact, `JobCatalog:Contact` : chaque site la lira. Sans elle, aucun site n'est ouvert.
+3. Dans l'administration, « Sources d'offres », choisir le pays et importer sa liste (`offersexcel/<continent>/`). Toutes les sources arrivent « À contrôler ».
+4. Pour chaque site : vérifier l'adresse de sa liste d'offres, lire son robots.txt (un bouton), **lire soi-même ses conditions d'utilisation** et les noter, puis lancer un essai (environ 4 FCFA). Un site qui refuse les robots ne s'active pas.
+5. Activer au moins 5 sites. Ils sont lus la nuit suivante, de 0 h à 5 h. `catalog night --now` lance une nuit tout de suite.
+6. Le pays passe « prêt » tout seul à 5 sites actifs et 100 annonces ouvertes. Avant cela, la recherche y passe par Apify, comme aujourd'hui.
+7. Chaque matin la première semaine : lire le rapport (sites en panne, annonces nouvelles, dépense d'IA) et comparer la dépense au plafond de 300 annonces par nuit, environ 210 FCFA.
 
 ## Prévu par le PRD, pas encore écrit
 
@@ -171,12 +185,13 @@ En local, garder Mailpit : tant que `Identity:Otp:Sender` vaut `Smtp`, les codes
 | `Frontend:BaseUrl`, `Cors:AllowedOrigins` | l'adresse https du front |
 | `ReverseProxy:KnownProxies` ou `KnownNetworks` | les adresses du proxy de l'hébergeur ; vides, toutes les limites par adresse IP comptent le proxy |
 | `AllowedHosts` | le domaine de l'API (`*` aujourd'hui) |
+| `random_page_cost` de PostgreSQL | `1.1` sur un disque SSD (4 par défaut) : la recherche d'un métier très fréquent dans notre base se sert alors de l'index. `ALTER SYSTEM SET random_page_cost = 1.1;` puis `SELECT pg_reload_conf();` |
 | `VITE_API_BASE_URL` (front) | `/api/v1` |
 
 **Base de données** : `dotnet ef migrations script --idempotent` (commande complète dans `CLAUDE.md`), à relire puis à passer avant de démarrer la nouvelle version.
 
 **Une seule instance de l'API** pour commencer : les tâches IA et les tours du jour n'ont pas de verrou entre instances.
 
-**À écrire avant le premier déploiement** (détail dans `docs/backlog.md`, « Reporté ») : HSTS et redirection https, clés Data Protection persistées (retour de Google), `/health` séparé en deux.
+Faits par l'installation (`deploy/`) : HSTS et redirection https (Caddy), clés Data Protection gardées dans un volume (retour de Google). Reste, détail dans `docs/backlog.md`, « Reporté » : `/health` séparé en deux.
 
 **Licence** : QuestPDF est en licence Community, à revoir selon le chiffre d'affaires.

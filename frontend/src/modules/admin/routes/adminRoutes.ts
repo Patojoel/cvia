@@ -13,6 +13,11 @@ export const ADMIN_ROUTES = {
   aiCosts: "ai-costs",
   prompts: "prompts",
   metrics: "metrics",
+  sources: "job-sources",
+  searchReport: "job-sources/report",
+  catalogPostings: "job-sources/postings",
+  countrySources: "job-sources/:countryCode",
+  source: "job-sources/:countryCode/:sourceId",
   journal: "journal",
 } as const;
 
@@ -37,5 +42,14 @@ export const adminPaths = {
   aiCosts: at(ADMIN_ROUTES.aiCosts),
   prompts: at(ADMIN_ROUTES.prompts),
   metrics: at(ADMIN_ROUTES.metrics),
+  sources: at(ADMIN_ROUTES.sources),
+  searchReport: at(ADMIN_ROUTES.searchReport),
+  catalogPostings: at(ADMIN_ROUTES.catalogPostings),
+  countrySources: (countryCode: string) =>
+    at(`${ADMIN_ROUTES.sources}/${encodeURIComponent(countryCode)}`),
+  source: (countryCode: string, sourceId: string) =>
+    at(
+      `${ADMIN_ROUTES.sources}/${encodeURIComponent(countryCode)}/${encodeURIComponent(sourceId)}`,
+    ),
   journal: at(ADMIN_ROUTES.journal),
 } as const;

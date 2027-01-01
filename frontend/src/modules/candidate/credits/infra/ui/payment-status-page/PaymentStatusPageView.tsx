@@ -2,15 +2,16 @@ import { WalletIcon } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { Mascot } from "@/components/mascot";
-import { PageLoader, LoadingBar } from "@/components/feedback/Loaders";
+import { LoadingBar, PageLoader } from "@/components/feedback/Loaders";
 import { AppShellActionBar } from "@/components/app-shell";
-import { PhoneApprovalIllustration } from "@/components/illustrations";
 import { buttonVariants } from "@/components/ui/button";
 import { QueryError } from "@/components/ui/query-error";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
 import { candidatePaths } from "../../../../routes/candidateRoutes";
 import { creditsErrorMessage } from "../creditsErrorMessage";
+import { PaymentMethodLogo } from "../payment-method-logo/PaymentMethodLogo";
+import { TimeLeft } from "./TimeLeft";
 import { usePaymentStatusPage } from "./usePaymentStatusPage";
 
 /** UC-023 : valider sur le téléphone, puis l'issue (reçu, refusé, sans réponse). */
@@ -55,14 +56,15 @@ export function PaymentStatusPageView() {
   const { status, payment } = page;
 
   return (
-    <section
-      className="flex flex-1 flex-col items-center justify-center gap-3 text-center"
-      aria-live="polite"
-    >
+    <section className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
       {status === "pending" ? (
         <div className="flex items-end justify-center">
-          <PhoneApprovalIllustration refused={false} />
-          <Mascot mood="wait" className="-ml-6 w-28" />
+          <PaymentMethodLogo
+            method={payment.method}
+            variant="full"
+            className="h-32"
+          />
+          <Mascot mood="wait" className="-ml-4 w-26" />
         </div>
       ) : (
         <Mascot
@@ -70,20 +72,27 @@ export function PaymentStatusPageView() {
           className="w-40"
         />
       )}
-      <h2 className="text-xl">
-        {formatMessage({ id: `pages.credits.payment.${status}.title` })}
-      </h2>
-      <p className="max-w-sm text-sm text-muted-foreground">
-        {formatMessage({
-          id: `pages.credits.payment.${status}.body`,
-          values: {
-            price: page.priceLabel,
-            method: page.methodLabel,
-            count: payment.credits,
-          },
-        })}
-      </p>
-      {status === "pending" && <LoadingBar />}
+      <div className="flex flex-col items-center gap-2" aria-live="polite">
+        <h2 className="text-xl">
+          {formatMessage({ id: `pages.credits.payment.${status}.title` })}
+        </h2>
+        <p className="max-w-sm text-[0.9375rem] text-muted-foreground">
+          {formatMessage({
+            id: `pages.credits.payment.${status}.body`,
+            values: {
+              price: page.priceLabel,
+              method: page.methodLabel,
+              count: payment.credits,
+            },
+          })}
+        </p>
+      </div>
+      {status === "pending" && (
+        <>
+          <TimeLeft payment={payment} />
+          <LoadingBar />
+        </>
+      )}
 
       <AppShellActionBar>
         <Link

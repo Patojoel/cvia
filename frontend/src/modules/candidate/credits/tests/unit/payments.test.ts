@@ -13,6 +13,7 @@ import {
   PAYMENT_POLL_MS,
   payerNumberFrom,
   paymentPollingInterval,
+  secondsLeftToApprove,
   usableMethods,
   type Payment,
 } from "../../models/Payment";
@@ -213,5 +214,18 @@ describe("Recharger par Mobile Money (UC-023)", () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
 
     expect(read.packsCalls).toBe(1);
+  });
+});
+
+describe("Le temps qui reste pour valider (UC-023 R11)", () => {
+  const at = (time: string) => Date.parse(`2026-12-21T${time}Z`);
+
+  it.each([
+    ["au départ", "10:00:00", 600],
+    ["après 19 secondes", "10:00:19", 581],
+    ["passé l'heure", "10:12:00", 0],
+    ["horloge du téléphone en retard d'une heure", "09:00:00", 600],
+  ])("%s", (_case, time, seconds) => {
+    expect(secondsLeftToApprove(PAYMENT, at(time))).toBe(seconds);
   });
 });

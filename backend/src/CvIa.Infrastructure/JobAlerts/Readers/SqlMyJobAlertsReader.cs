@@ -1,5 +1,6 @@
 using CvIa.Application.JobAlerts.Queries.ListMyJobAlerts;
 using CvIa.Domain.Cv;
+using CvIa.Domain.JobSearches;
 using CvIa.Infrastructure.Shared.Persistence;
 
 using Microsoft.EntityFrameworkCore;
@@ -14,15 +15,21 @@ internal sealed class SqlMyJobAlertsReader(CvIaDbContext db) : IMyJobAlertsReade
         await db.JobAlerts.AsNoTracking()
             .Where(a => a.UserId == userId)
             .OrderBy(a => a.CreatedAt)
-            .Select(a => new JobAlertReadModel(a.Id, a.Job, a.Town, a.ContractType, a.MinLevel, a.CreatedAt))
+            .Select(a => new JobAlertReadModel(
+                a.Id, a.Job, a.Town, a.ContractType, a.MinLevel, a.CreatedAt, false, new AlertOthers(0, 0)))
             .ToListAsync(cancellationToken);
+
+    public Task<bool> HasPassed(Guid userId, DateOnly day, CancellationToken cancellationToken) =>
+        db.DailyNotices.AnyAsync(n => n.UserId == userId && n.Day == day, cancellationToken);
 
     /// <summary>R4 : la proximité demandée est celle d'aujourd'hui ; la changer montre ou cache aussi les offres déjà trouvées.</summary>
     public async Task<IReadOnlyList<AlertOfferReadModel>> Offers(Guid userId, DateTimeOffset since, CancellationToken cancellationToken)
     {
         var rows = await db.Database.SqlQuery<OfferRow>($"""
             SELECT o.id AS id, o.alert_id AS alert_id, o.posting->>'title' AS title, o.posting->>'company' AS company,
-                   o.posting->>'location' AS location, o.posting->>'url' AS url, o.posting->>'source' AS source,
+                   o.posting->>'location' AS location,
+                   CASE WHEN length(o.posting->>'text') < {JobPosting.ShortText} THEN o.posting->>'url' ELSE '' END AS url,
+                   CASE WHEN length(o.posting->>'text') < {JobPosting.ShortText} THEN o.posting->>'source' ELSE '' END AS source,
                    (o.posting->>'postedOn')::date AS posted_on, o.level AS level, o.found_at AS found_at, j.id IS NOT NULL AS is_opened
             FROM job_alert_offers o
             JOIN job_alerts a ON a.id = o.alert_id AND a.user_id = {userId}

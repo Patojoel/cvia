@@ -129,6 +129,21 @@ public sealed class ApifyJobSearchProviderTests
         await Assert.ThrowsAsync<JobSearchUnavailable>(() => Provider(none).Find(Query, TestContext.Current.CancellationToken));
     }
 
+    /// <summary>UC-121 R10 : chaque outil est borné à 0,05 $, quel que soit le nombre d'offres : une recherche coûte au pire 0,15 $.</summary>
+    [Theory]
+    [InlineData(10)]
+    [InlineData(20)]
+    public async Task UC121_R10_the_worst_cost_of_a_search_does_not_grow_with_the_offers(int offers)
+    {
+        var server = new FakeServer();
+
+        await Provider(server).Find(Query with { Offers = offers }, TestContext.Current.CancellationToken);
+
+        Assert.Equal(3, server.Sent.Count);
+        Assert.All(server.Sent.Values, sent => Assert.EndsWith("&maxTotalChargeUsd=0.05", sent.Url, StringComparison.Ordinal));
+        Assert.Equal(new ProviderAllowance(5_000_000, 150_000), ApifyJobSearchProvider.AllowanceOf(new ApifyOptions()));
+    }
+
     [Fact]
     public async Task UC112_no_more_tools_at_once_than_the_plan_accepts()
     {

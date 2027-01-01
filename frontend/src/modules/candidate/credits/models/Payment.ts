@@ -7,6 +7,17 @@ import { isTopUpOpen, type CreditPack, type CreditPacks } from "./CreditPack";
 export type PaymentMethodCode =
   "mtn_momo" | "orange_money" | "moov_money" | "wave" | "free_money" | "other";
 
+const KNOWN_METHODS: readonly PaymentMethodCode[] = [
+  "mtn_momo",
+  "orange_money",
+  "moov_money",
+  "wave",
+  "free_money",
+];
+
+export const toPaymentMethodCode = (method: string): PaymentMethodCode =>
+  KNOWN_METHODS.find((known) => known === method) ?? "other";
+
 /**
  * Statut déduit par l'API (UC-023 R11) : `pending` pendant 10 minutes, puis
  * `expired` sans réponse ; `confirmed` ou `failed` à la réponse du fournisseur.
@@ -75,3 +86,16 @@ export const isPaymentAttemptSpent = (error: ErrorState): boolean =>
  */
 export const isAnotherPayer = (before: string, after: string): boolean =>
   nationalDigits(before) !== nationalDigits(after);
+
+/**
+ * UC-023 R11 : les secondes qui restent pour valider. L'horloge du téléphone
+ * peut être en retard : jamais plus que le délai donné par l'API.
+ */
+export const secondsLeftToApprove = (
+  payment: Pick<Payment, "requestedAt" | "expiresAt">,
+  now: number,
+): number => {
+  const end = Date.parse(payment.expiresAt);
+  const allowed = end - Date.parse(payment.requestedAt);
+  return Math.ceil(Math.min(Math.max(end - now, 0), allowed) / 1000);
+};

@@ -25,3 +25,23 @@ public sealed record SaveJobAlertRequest
     [RegularExpression("^(close|very_close)$")]
     public required string MinLevel { get; init; }
 }
+
+/// <summary>UC-121 A3 : acheter les autres offres de la nuit d'une alerte. L'id de la recherche vient du front (UUID v7).</summary>
+public sealed record ObtainAlertOffersRequest : IValidatableObject
+{
+    [Required]
+    public required Guid Id { get; init; }
+
+    /// <summary>Combien d'offres prendre, 20 au plus. On ne paie que celles qui sont données.</summary>
+    [Required]
+    [Range(1, 20)]
+    public required int Offers { get; init; }
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        if (Id == Guid.Empty)
+        {
+            yield return new ValidationResult("L'identifiant de la recherche est obligatoire.", [nameof(Id)]);
+        }
+    }
+}

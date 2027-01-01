@@ -19,6 +19,7 @@ public sealed class SubmitJobOfferLinkHandler(
 {
     public async Task<SubmitJobOfferResponse> Handle(SubmitJobOfferLinkCommand command, CancellationToken cancellationToken)
     {
+        await offers.LockAccount(command.UserId, cancellationToken);
         if (await offers.FindOfOwner(command.UserId, command.OfferId, cancellationToken) is { } existing)
         {
             return new SubmitJobOfferResponse(existing.Id, existing.JobId);

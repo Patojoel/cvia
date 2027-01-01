@@ -13,6 +13,7 @@ import { pushSubscriptionStorage } from "../../infra/storage/pushSubscriptionSto
 import {
   canAddAlert,
   needsEmail,
+  purchaseOfOthers,
   pushOffer,
   vapidKeyToBytes,
   writtenInitially,
@@ -20,6 +21,7 @@ import {
 } from "../../models/Alert";
 import { deleteJobAlertAsync } from "../../usecases/delete-job-alert/DeleteJobAlertAsync";
 import { enablePushAsync } from "../../usecases/enable-push/EnablePushAsync";
+import { obtainAlertOffersAsync } from "../../usecases/obtain-alert-offers/ObtainAlertOffersAsync";
 import { openAlertOfferAsync } from "../../usecases/open-alert-offer/OpenAlertOfferAsync";
 import { saveJobAlertAsync } from "../../usecases/save-job-alert/SaveJobAlertAsync";
 import { setDeadlineRemindersAsync } from "../../usecases/set-deadline-reminders/SetDeadlineRemindersAsync";
@@ -106,7 +108,7 @@ describe("Alertes : règles", () => {
   });
 
   it("R2 : 3 alertes au plus", () => {
-    const full = { alerts: [ALERT, ALERT, ALERT], offers: [], maxAlerts: 3 };
+    const full = { alerts: [ALERT, ALERT, ALERT], maxAlerts: 3 };
 
     expect(canAddAlert(full)).toBe(false);
     expect(canAddAlert({ ...full, alerts: [ALERT] })).toBe(true);
@@ -117,6 +119,19 @@ describe("Alertes : règles", () => {
     expect(writtenInitially("Comptable", ["Comptable"])).toBe("");
     expect(writtenInitially("", ["Comptable"])).toBe("");
     expect(writtenInitially(null, [])).toBe("");
+  });
+
+  it("prend toutes les autres offres, 20 au plus en une fois", () => {
+    expect(purchaseOfOthers({ offers: 7, credits: 4 })).toEqual({
+      offers: 7,
+      credits: 4,
+      takesAll: true,
+    });
+    expect(purchaseOfOthers({ offers: 45, credits: 23 })).toEqual({
+      offers: 20,
+      credits: 10,
+      takesAll: false,
+    });
   });
 
   it("convertit la clé publique base64url en octets", () => {
@@ -133,8 +148,15 @@ describe("Alertes : Factory", () => {
         contractType: "autre",
         minLevel: "autre",
         createdAt: "2026-12-25T00:00:00Z",
+        isWaiting: true,
+        others: { offers: 6, credits: 3 },
       }),
-    ).toEqual({ ...ALERT, contractType: "" });
+    ).toEqual({
+      ...ALERT,
+      contractType: "",
+      isWaiting: true,
+      others: { offers: 6, credits: 3 },
+    });
     expect(
       AlertsFactory.offerFromApi({
         id: "o1",
@@ -364,5 +386,28 @@ describe("Notifications du téléphone", () => {
     await dispatch(logOutAsync()).unwrap();
 
     expect(write.journal).toEqual(["logOut"]);
+  });
+});
+
+describe("UC-121 A3 : les autres offres du matin", () => {
+  it("s'achètent une fois, puis l'alerte se relit", async () => {
+    const { read, write, store, dispatch } = setup();
+    await store.dispatch(alertsApi.endpoints.getMyJobAlerts.initiate());
+
+    const response = await dispatch(
+      obtainAlertOffersAsync({
+        alertId: "a1",
+        searchId: "s1",
+        offers: 6,
+        idempotencyKey: "cle-1",
+      }),
+    ).unwrap();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(response).toEqual({ searchId: "s1" });
+    expect(write.obtained).toEqual([
+      { alertId: "a1", searchId: "s1", offers: 6, idempotencyKey: "cle-1" },
+    ]);
+    expect(read.calls.alerts).toBe(2);
   });
 });

@@ -43,6 +43,7 @@ internal sealed class DomainExceptionHandler(IProblemDetailsService problemDetai
         NotFoundError => StatusCodes.Status404NotFound,
         ConflictError => StatusCodes.Status409Conflict,
         BusinessRuleViolation => StatusCodes.Status422UnprocessableEntity,
+        PayloadTooLargeError => StatusCodes.Status413PayloadTooLarge,
         TooManyRequestsError => StatusCodes.Status429TooManyRequests,
         ServiceUnavailableError => StatusCodes.Status503ServiceUnavailable,
         _ => null,

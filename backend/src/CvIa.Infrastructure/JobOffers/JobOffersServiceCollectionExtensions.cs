@@ -32,7 +32,9 @@ internal static class JobOffersServiceCollectionExtensions
         services.AddScoped<IJobOfferRepository, EfJobOfferRepository>();
         services.AddScoped<IJobOfferLinkReadingRepository, EfJobOfferLinkReadingRepository>();
         services.AddHttpClient(HttpJobOfferPageFetcher.ClientName, HttpJobOfferPageFetcher.Configure)
-            .ConfigurePrimaryHttpMessageHandler(HttpJobOfferPageFetcher.CreateHandler);
+            .ConfigurePrimaryHttpMessageHandler(HttpJobOfferPageFetcher.CreateHandler)
+            // L'adresse donnée par un candidat ne va pas aux journaux.
+            .RemoveAllLoggers();
         services.AddSingleton<IJobOfferPageFetcher, HttpJobOfferPageFetcher>();
         services.AddSingleton<ScriptedJobOfferReader>();
         services.AddSingleton<UnavailableJobOfferReader>();

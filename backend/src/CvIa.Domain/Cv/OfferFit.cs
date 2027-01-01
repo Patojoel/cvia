@@ -45,7 +45,7 @@ public static class OfferFitRules
 
     /// <summary>Une raison décrit le candidat ; elle ne lui dit jamais quoi faire. « Vous réglez déjà les factures » reste permis.</summary>
     private static readonly string[] Orders =
-        ["payez", "versez", "reglez", "envoyez", "contactez", "appelez", "ecrivez", "cliquez", "telechargez", "postulez", "pay", "send", "click", "call", "contact us"];
+        ["payez", "versez", "reglez", "envoyez", "contactez", "appelez", "ecrivez", "cliquez", "telechargez", "postulez", "inscrivez", "pay", "send", "click", "call", "contact us"];
 
     private static readonly string[] Subjects = ["vou", "you", "already"];
 
@@ -53,7 +53,7 @@ public static class OfferFitRules
     private static readonly string[] Duties = ["faut", "faudra", "devez", "devrez", "must", "need", "should"];
 
     /// <summary>Permis si le CV en parle : tenir une caisse Mobile Money est un métier.</summary>
-    private static readonly string[] Payments = ["orange money", "mobile money", "momo", "western union", "fee"];
+    private static readonly string[] Payments = ["orange money", "mobile money", "momo", "western union", "fee", "frai dossier", "frai inscription"];
 
     /// <summary>Le jugement de chaque offre, dans l'ordre des offres ; <c>null</c> si l'assistant n'en a rien dit d'utilisable.</summary>
     public static IReadOnlyList<OfferFit?> Keep(CvDocument cv, IReadOnlyList<OfferBrief> offers, IReadOnlyList<OfferFitVerdict> verdicts)
@@ -71,7 +71,7 @@ public static class OfferFitRules
             }
 
             var reason = SafeText.Line(verdict.Reason, MaxReason, numbers: true);
-            var isUnsafe = reason.Count(char.IsNumber) > MaxDigits || IsMisleading(reason, written)
+            var isUnsafe = reason.Count(char.IsNumber) > MaxDigits || WrittenTexts.HasContact(reason) || IsMisleading(reason, written)
                 || CvFacts.AddsNumbers($"{written}\n{offer.Title}\n{offer.Text}", reason);
             return new OfferFit(LevelOf(verdict, ids), isUnsafe ? "" : reason);
         }).ToList();

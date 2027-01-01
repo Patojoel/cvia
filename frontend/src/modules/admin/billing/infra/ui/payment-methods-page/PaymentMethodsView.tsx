@@ -1,11 +1,12 @@
 import { SmartphoneIcon } from "lucide-react";
 
 import { BlockLoader } from "@/components/feedback/Loaders";
-import { PhoneApprovalIllustration } from "@/components/illustrations";
 import { ListGroup } from "@/components/ui/list-group";
 import { QueryError } from "@/components/ui/query-error";
 import { Switch } from "@/components/ui/switch";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
+import { PaymentMethodLogo } from "@/modules/candidate/credits/infra/ui/payment-method-logo/PaymentMethodLogo";
+import { toPaymentMethodCode } from "@/modules/candidate/credits/models/Payment";
 
 import { paymentMethodName } from "../../../../accounts/models/SupportAccount";
 import { ConfirmSheet } from "../../../../components/ConfirmSheet";
@@ -28,7 +29,10 @@ export function PaymentMethodsView() {
         <QueryError error={page.error} onRetry={page.retryWrite} />
       ) : page.isEmpty ? (
         <div className="flex flex-col items-center gap-2 p-4 text-center">
-          <PhoneApprovalIllustration />
+          <SmartphoneIcon
+            aria-hidden="true"
+            className="size-10 text-muted-foreground"
+          />
           <p>{formatMessage({ id: "admin.methods.empty" })}</p>
         </div>
       ) : (
@@ -37,9 +41,8 @@ export function PaymentMethodsView() {
             {page.methods.map((method) => (
               <li key={method.method} className="not-last:border-b">
                 <label className="flex min-h-16 items-center gap-3 px-3 py-2">
-                  <SmartphoneIcon
-                    aria-hidden="true"
-                    className="size-5 shrink-0 text-tile-green"
+                  <PaymentMethodLogo
+                    method={toPaymentMethodCode(method.method)}
                   />
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="text-sm font-medium">

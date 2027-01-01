@@ -4,9 +4,12 @@ import {
   ALERT_CONTRACTS,
   type AlertOffer,
   type JobAlert,
+  type MyJobAlert,
   type MyJobAlerts,
   type NotificationSettings,
 } from "../../../models/Alert";
+import type { ObtainAlertOffersCommand } from "../../../usecases/obtain-alert-offers/ObtainAlertOffersCommand";
+import type { ObtainAlertOffersResponse } from "../../../usecases/obtain-alert-offers/ObtainAlertOffersResponse";
 import type { OpenAlertOfferResponse } from "../../../usecases/open-alert-offer/OpenAlertOfferResponse";
 import type { SaveJobAlertCommand } from "../../../usecases/save-job-alert/SaveJobAlertCommand";
 
@@ -21,6 +24,8 @@ export type SavePushSubscriptionApiRequest =
 export type SetDeadlineRemindersApiRequest =
   Schemas["SetDeadlineRemindersRequest"];
 export type OpenAlertOfferApiDto = Schemas["SubmitJobOfferResponse"];
+export type ObtainAlertOffersApiRequest = Schemas["ObtainAlertOffersRequest"];
+export type ObtainAlertOffersApiDto = Schemas["JobSearchReadModel"];
 
 /** Ce que la recherche en cours préremplit dans une nouvelle alerte. */
 export interface AlertPrefill {
@@ -44,13 +49,15 @@ const levelFromApi = (value: string): JobAlert["minLevel"] =>
 
 /** Toutes les conversions du module. */
 export const AlertsFactory = {
-  alertFromApi(dto: JobAlertApiDto): JobAlert {
+  alertFromApi(dto: JobAlertApiDto): MyJobAlert {
     return {
       id: dto.id,
       job: dto.job,
       town: dto.town,
       contractType: contractFromApi(dto.contractType),
       minLevel: levelFromApi(dto.minLevel),
+      isWaiting: dto.isWaiting,
+      others: { offers: dto.others.offers, credits: dto.others.credits },
     };
   },
 
@@ -71,6 +78,7 @@ export const AlertsFactory = {
       alerts: dto.alerts.map(AlertsFactory.alertFromApi),
       offers: dto.offers.map(AlertsFactory.offerFromApi),
       maxAlerts: dto.maxAlerts,
+      maxFreeOffers: dto.maxFreeOffers,
     };
   },
 
@@ -112,6 +120,14 @@ export const AlertsFactory = {
       contractType: command.contractType,
       minLevel: command.minLevel,
     };
+  },
+
+  toObtainApi(command: ObtainAlertOffersCommand): ObtainAlertOffersApiRequest {
+    return { id: command.searchId, offers: command.offers };
+  },
+
+  obtainedFromApi(dto: ObtainAlertOffersApiDto): ObtainAlertOffersResponse {
+    return { searchId: dto.id };
   },
 
   openedFromApi(dto: OpenAlertOfferApiDto): OpenAlertOfferResponse {

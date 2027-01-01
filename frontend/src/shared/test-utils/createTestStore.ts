@@ -21,6 +21,10 @@ import {
   FakeBillingReadGateway,
   FakeBillingWriteGateway,
 } from "@/modules/admin/billing/tests/unit/FakeBillingGateways";
+import {
+  FakeCatalogReadGateway,
+  FakeCatalogWriteGateway,
+} from "@/modules/admin/catalog/tests/unit/FakeCatalogGateways";
 import { registerAdminInvalidations } from "@/modules/admin/config/adminCacheInvalidations";
 import { registerAdminSuccesses } from "@/modules/admin/config/adminSuccesses";
 import type { AdminDependencies } from "@/modules/admin/config/AdminDependencies";
@@ -106,6 +110,11 @@ export function createTestStore(overrides: TestDependencies = {}) {
         billingReadGateway: new FakeBillingReadGateway(),
         billingWriteGateway: new FakeBillingWriteGateway(),
         ...overrides.admin?.billing,
+      },
+      catalog: {
+        catalogReadGateway: new FakeCatalogReadGateway(),
+        catalogWriteGateway: new FakeCatalogWriteGateway(),
+        ...overrides.admin?.catalog,
       },
       audit: {
         auditReadGateway: new FakeAuditReadGateway(),

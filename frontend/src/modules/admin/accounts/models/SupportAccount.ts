@@ -114,9 +114,13 @@ export const AI_JOB_KINDS = [
   "cv.translate",
   "offer.compare",
   "offer.read",
+  "offers.rank",
   "offers.search",
   "photo.retouch",
   "portfolio.describe",
+  "posting.read",
+  "source.trial",
+  "trade.classify",
 ] as const;
 
 export const isAiJobKind = (

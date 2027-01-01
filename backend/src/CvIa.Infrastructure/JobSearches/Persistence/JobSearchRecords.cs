@@ -5,7 +5,6 @@ internal sealed class JobSearchRecord
 {
     public Guid Id { get; set; }
     public Guid UserId { get; set; }
-    public Guid JobId { get; set; }
     public string Query { get; set; } = "";
     public string QueryHash { get; set; } = "";
     public DateTimeOffset RequestedAt { get; set; }
@@ -21,4 +20,14 @@ internal sealed class JobSearchResultRecord
     public string Posting { get; set; } = "";
     public string? Level { get; set; }
     public string Reason { get; set; } = "";
+}
+
+/// <summary>Une tâche IA d'une recherche, insérée une fois ; son statut se lit dans la fin de la tâche.</summary>
+internal sealed class JobSearchTaskRecord
+{
+    public Guid JobId { get; set; }
+    public Guid UserId { get; set; }
+    public Guid SearchId { get; set; }
+    public string Purpose { get; set; } = "";
+    public DateTimeOffset RequestedAt { get; set; }
 }

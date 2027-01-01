@@ -66,7 +66,7 @@ public static partial class ApplicationRules
     public static string Lines(string text)
     {
         var clean = new StringBuilder(text.Length);
-        foreach (var c in text.Replace("\r\n", "\n", StringComparison.Ordinal))
+        foreach (var c in text.ReplaceLineEndings("\n"))
         {
             if (c == '\n' || !(char.IsControl(c) || IsInvisible(c)))
             {

@@ -15,6 +15,10 @@ export const AUDIT_ACTIONS = [
   "country.default_language_set",
   "currency.usd_rate_set",
   "prompt.version_activated",
+  "job_sources.imported",
+  "job_posting.removed",
+  "job_source.changed",
+  "job_source.step",
 ] as const;
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
@@ -36,6 +40,22 @@ export const AUDIT_FIELDS = [
   "default_language",
   "minor_per_usd",
   "version",
+  "added",
+  "known",
+  "withoutAddress",
+  "step",
+  "listUrl",
+  "mode",
+  "platform",
+  "linkFilter",
+  "requestBody",
+  "robots",
+  "crawlDelay",
+  "terms",
+  "reviewedOn",
+  "reviewer",
+  "note",
+  "title",
 ] as const;
 
 export interface AuditChange {
@@ -76,6 +96,12 @@ export const actorOf = (
   if (actorId === null) return "operator";
   return actorId === myId ? "you" : "other";
 };
+
+/** Un identifiant complet n'apporte rien : ses huit premiers caractères suffisent. */
+export const shortId = (value: string): string =>
+  /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value)
+    ? value.slice(0, 8)
+    : value;
 
 /** Les lignes (déjà de la plus récente à la plus ancienne) rangées par jour local. */
 export function groupByDay(entries: readonly AuditEntry[]) {

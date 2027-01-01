@@ -17,6 +17,7 @@ import { createTestStore } from "@/shared/test-utils/createTestStore";
 
 import { creditsApi } from "../../infra/api/creditsApi";
 import { CreditPrice } from "../../infra/ui/credit-price/CreditPrice";
+import { CreditPacksSection } from "../../infra/ui/credits-page/components/CreditPacksSection";
 import { OfferedCreditsView } from "../../infra/ui/offered-credits/OfferedCreditsView";
 import { TopUpAction } from "../../infra/ui/top-up/TopUpAction";
 import { TopUpCardView } from "../../infra/ui/top-up/TopUpCardView";
@@ -254,4 +255,33 @@ describe("Recharger depuis l'accueil (UC-022)", () => {
       expect(html).not.toContain("Recharger");
     },
   );
+});
+
+describe("Les packs en vente (UC-022 R2, R3)", () => {
+  const section = createElement(CreditPacksSection);
+  const packs = [
+    { id: "p1", name: "Découverte", credits: 10, priceMinor: 1000 },
+    { id: "p2", name: "Candidat", credits: 30, priceMinor: 2500 },
+  ].map((pack, index) => ({ ...pack, isFeatured: index === 1 }));
+  const open = { ...TOP_UP_OPEN, packs: { currency: "XAF", packs } };
+
+  it("chaque carte dit ses crédits, son prix, ce qu'elle permet, et mène au paiement", async () => {
+    const html = await render(section, WITH_NUMBER, NOTHING, "Fr", open);
+
+    expect(html).toContain('href="/app/credits/pay/p2"');
+    expect(html).toContain("30 crédits");
+    expect(html).toContain("2 500 FCFA");
+    expect(html).toContain("83 FCFA le crédit");
+    expect(html).toContain("10 CV adaptés");
+    expect(html).toContain("ou 6 recherches d'offres");
+    expect(html.match(/Le plus choisi/g)).toHaveLength(1);
+  });
+
+  it("recharge fermée : aucune carte, et on peut vérifier à nouveau", async () => {
+    const html = await render(section, WITH_NUMBER, NOTHING);
+
+    expect(html).toContain("pas encore ouverte");
+    expect(html).toContain("Vérifier à nouveau");
+    expect(html).not.toContain("/pay/");
+  });
 });

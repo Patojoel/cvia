@@ -35,6 +35,12 @@ internal sealed partial class DailyNoticeRunner(
                 break;
             }
 
+            // Un tour peut durer : le compte a pu être supprimé depuis la liste.
+            if (await IsDeleted(userId, cancellationToken))
+            {
+                continue;
+            }
+
             try
             {
                 await using var scope = scopes.CreateAsyncScope();
@@ -49,6 +55,13 @@ internal sealed partial class DailyNoticeRunner(
         }
 
         return sent;
+    }
+
+    private async Task<bool> IsDeleted(Guid userId, CancellationToken cancellationToken)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        return await scope.ServiceProvider.GetRequiredService<CvIaDbContext>()
+            .UserDeletions.AnyAsync(d => d.UserId == userId, cancellationToken);
     }
 
     private bool IsDaytime(DateTimeOffset now) =>

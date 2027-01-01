@@ -90,8 +90,7 @@ internal sealed partial class ChatClientJobOfferReader(
 
     private Task Report(PromptVersion version, ChatResponse? response, string outcome) =>
         calls.Record(new AiCallResult(
-            AiActions.OfferRead, response?.ModelId ?? model, version.Name, outcome, response?.Usage?.InputTokenCount,
-            response?.Usage?.OutputTokenCount));
+            AiActions.OfferRead, model, version.Name, outcome, response?.Usage?.InputTokenCount, AiUsage.OutputTokens(response?.Usage)));
 
     private static Output Parse(string text)
     {

@@ -51,6 +51,10 @@ public sealed class RateLimitingOptions
     [Range(1, 10_000)]
     public int JobSearchesPerUserPerHour { get; set; } = 20;
 
+    /// <summary>UC-121 R14 : le compte gratuit des offres de notre base, par personne et par heure.</summary>
+    [Range(1, 10_000)]
+    public int JobSearchCountsPerUserPerHour { get; set; } = 60;
+
     /// <summary>UC-068 : comparaisons gratuites d'une offre au CV, par compte et par heure (chacune est un appel IA).</summary>
     [Range(1, 1_000)]
     public int OfferComparisonsPerUserPerHour { get; set; } = 30;
@@ -82,6 +86,10 @@ public sealed class RateLimitingOptions
     /// <summary>UC-101 : lectures de ses images de portfolio par compte et par minute (un portfolio plein en a 60).</summary>
     [Range(1, 100_000)]
     public int MyImagesPerUserPerMinute { get; set; } = 600;
+
+    /// <summary>UC-096 : lectures de ses recherches par compte et par minute (l'écran relit toutes les 2 secondes pendant une recherche).</summary>
+    [Range(1, 10_000)]
+    public int JobSearchReadsPerUserPerMinute { get; set; } = 120;
 
     /// <summary>UC-113 : lectures et retraits du tableau « Mes offres » par compte et par minute (chaque lecture réunit six tables).</summary>
     [Range(1, 10_000)]

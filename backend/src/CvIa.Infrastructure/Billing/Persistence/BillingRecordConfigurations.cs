@@ -115,6 +115,9 @@ internal sealed class CreditReservationCompletedStepRecordConfiguration : IEntit
         builder.Property(s => s.CompletedAt).HasColumnType("timestamptz");
 
         builder.HasOne<CreditReservationRecord>().WithOne().HasForeignKey<CreditReservationCompletedStepRecord>(s => s.ReservationId).OnDelete(DeleteBehavior.Cascade);
+
+        // Les crédits dépensés d'un mois, lus par l'administration sans parcourir toute l'histoire.
+        builder.HasIndex(s => s.CompletedAt).HasDatabaseName("ix_credit_reservation_completed_steps_completed_at");
     }
 }
 

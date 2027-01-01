@@ -17,6 +17,7 @@ using CvIa.Application.Billing.Commands.SetPaymentMethodOpen;
 using CvIa.Application.Billing.Commands.SettlePayment;
 using CvIa.Application.Billing.Commands.SetUsdExchangeRate;
 using CvIa.Application.Billing.Commands.SetWelcomeBonus;
+using CvIa.Application.Billing.Commands.SpendCredits;
 using CvIa.Application.Billing.Commands.StartPayment;
 using CvIa.Application.Billing.Ports;
 using CvIa.Application.Billing.Queries.GetMyCreditPacks;
@@ -87,6 +88,7 @@ internal static class BillingServiceCollectionExtensions
         services.AddScoped<ICommandHandler<ExpireWelcomeBonusCommand, ExpireWelcomeBonusResponse>, ExpireWelcomeBonusHandler>();
         services.AddScoped<ICommandHandler<AdjustCreditsCommand, AdjustCreditsResponse>, AdjustCreditsHandler>();
         services.AddScoped<ICommandHandler<ReserveCreditsCommand, ReserveCreditsResponse>, ReserveCreditsHandler>();
+        services.AddScoped<ICommandHandler<SpendCreditsCommand, SpendCreditsResponse>, SpendCreditsHandler>();
         services.AddScoped<ICommandHandler<DebitReservedCreditsCommand, DebitReservedCreditsResponse>, DebitReservedCreditsHandler>();
         services.AddScoped<ICommandHandler<RefundReservedCreditsCommand, RefundReservedCreditsResponse>, RefundReservedCreditsHandler>();
 

@@ -111,10 +111,14 @@ Un terme = un mot. Tout nouveau terme entre ici **avant** d'être codé. Le code
 | Grille d'une offre | `OfferGrid` | les demandes de l'offre avec leur poids, lues une fois par l'IA ; sert à noter tous les CV face à cette offre (UC-094) |
 | Score à venir | `CvScoreStatus` | l'IA est en panne ou travaille encore : l'écran ne montre jamais un faux nombre (UC-094 R9) |
 | Recherche d'offres | `JobSearch` | un métier cherché dans un pays, une ville et une période, ou à distance partout dans le monde : 5 crédits pour 10 offres, 10 pour 20 ; ce qui n'est pas trouvé est rendu (UC-096, UC-112) |
+| Budget du fournisseur | `ProviderBudget`, `ProviderAllowance` | la dernière lecture de ce qu'il reste chez le fournisseur de recherche, en millionièmes de dollar ; notre plafond du mois et le pire coût d'une recherche (UC-121 R10) |
 | Mes offres | `MyOfferReadModel`, `OfferSteps` | le tableau de toutes les offres du compte, trouvées, reçues ou données. Étapes déduites : nouvelle, à envoyer, envoyée, réponse (UC-113) |
 | Offre retirée | `HideOffer`, table `hidden_offers` | sortie du tableau par le candidat ; son CV et sa candidature restent (UC-113) |
 | Moyen de paiement activé | `IPaymentProvider.IsActivated` | le fournisseur l'accepte sur notre compte dans ce pays ; sans cela, l'admin ne peut pas l'ouvrir (UC-115) |
-| Offre trouvée | `JobSearchResult`, `FoundOffer` | annonce rendue par le fournisseur, classée par proximité en mots, pas encore une offre du candidat ; `OpenFoundOffer` l'importe |
+| Obtenir des offres | `ObtainOffers` | dans un pays prêt, des annonces de notre base données et débitées tout de suite, 1 crédit pour 2 arrondi au-dessus (UC-121) |
+| Chercher ailleurs | `RequestElsewhereSearch`, `JobSearchPurposes.Complete` | compléter chez le fournisseur les offres prises dans notre base, au prix du total (UC-121 R8). `JobSearchPurposes.Elsewhere` : une recherche partie directement chez le fournisseur |
+| Tri d'une recherche | `offers.rank`, `JobSearchTask` | la comparaison au CV, gratuite, faite après les offres ; elle se redemande si elle échoue (UC-121 R6) |
+| Offre trouvée | `JobSearchResult`, `FoundOffer` | annonce de notre base ou du fournisseur, classée par proximité en mots, pas encore une offre du candidat ; `OpenFoundOffer` l'importe |
 | Traduction d'un CV | `RequestCvTranslation` | un nouveau CV dans l'autre langue, sans rien inventer ; l'original ne change pas (UC-097) |
 | Message de candidature rédigé | `WrittenMessage` | texte écrit par l'IA pour un e-mail ou WhatsApp, 1 crédit (UC-098). Faux ami : le message proposé d'office, gratuit et sans IA (UC-090) |
 | Lien public | `PublicLink` | adresse secrète de la page d'un CV, fermée quand le candidat le veut (UC-100). Table `public_links` |
@@ -128,6 +132,35 @@ Un terme = un mot. Tout nouveau terme entre ici **avant** d'être codé. Le code
 | Mettre en ligne, retirer | `PublishSite`, `UnpublishSite` | `published_at` rempli ou vide |
 | Code de parrainage | `ReferralCode` | 8 caractères, un par compte, partagé par un lien `?ref=` (UC-105) |
 | Parrain, filleul | `ReferrerId`, `UserId` de `Referral` | le parrain partage son code, le filleul s'inscrit avec ; chacun reçoit 5 crédits à la première recharge du filleul (UC-106) |
-| Alerte d'offres | `JobAlert` | métier, ville, contrat et proximité voulue ; les nouvelles offres sont cherchées chaque jour (UC-103) |
+| Alerte d'offres | `JobAlert` | métier, ville, contrat et proximité voulue ; les annonces de la nuit dans notre base sont comparées au CV chaque jour (UC-103, UC-121 A1) |
+| Les autres offres | `AlertOthers` | les annonces de la nuit d'une alerte au-delà des 3 gratuites du jour, avec leur prix ; calculées à la lecture, jamais gardées (UC-121 A3) |
 | Message du jour | `DailyNotice` | un seul par jour et par compte, sur le téléphone ou par e-mail, offres et dates limites réunies (UC-104) |
 | Mes données | `ExportMyData` | archive ZIP de tout ce qui appartient au compte (UC-107) |
+| Source (d'offres) | `JobSource` | un site d'emploi que notre serveur lit (UC-119). Rien à voir avec la source d'une offre donnée par le candidat (lien, image, texte) |
+| Essai (d'une source) | `JobSourceTrial` | la liste et 5 annonces au plus, lues sans rien garder dans la base d'annonces (UC-119 R10) |
+| Passage de nuit | `NightPass` | la lecture des sources actives entre `StartHour` et `EndHour` (UC-120) : les listes, puis les pages nouvelles ou modifiées |
+| Lecture (d'une source, une nuit) | `SourceReading` | une par source et par nuit : faite, en échec, refusée ou coupée, avec ses comptes |
+| Annonce de notre base | `CatalogPosting` | un poste lu sur une source, avec son empreinte et son dernier jour d'ouverture ; à distinguer de l'offre d'un candidat (`JobOffer`) |
+| Annonce lue | `PostingDraft`, `CatalogReading` | ce que la page ou l'assistant dit (`PostingDraft`), puis ce qui est gardé après vérification dans le texte visible (`CatalogReading`) |
+| Copie (d'une annonce) | `source_page_readings.reason = 'copy'` | une page qui porte une annonce lue ailleurs, ou dans l'autre langue ; elle la garde en vie, sans jamais la changer |
+| Retirer une annonce | `RemoveCatalogPosting`, `removed_postings` | l'administrateur efface une annonce signalée ; ses empreintes l'empêchent de revenir (UC-119 R14) |
+| Ménage | `NightUpkeep`, `CatalogSweep` | la fin de la nuit : traductions réunies, annonces fermées et vieilles lectures effacées, pays réévalués |
+| Activer, arrêter | `Activate`, `Stop` | étapes `active` et `stopped` d'une source |
+| Métier (de la liste) | `Trade`, `TradeName` | un des 635 métiers de la liste, et un de ses noms courants normalisé (UC-121 R2). Différent d'`occupations`, les métiers proposés à la saisie (UC-039) |
+| Métier d'un titre | `TradeFinder` | de 0 à 3 codes, lus dans la tête du titre |
+| Normalisation | `CatalogWords` | la seule : minuscules, sans accents ni apostrophes, « oe », pluriel simple, `C++` et `C#` gardés |
+| Empreinte d'une annonce | `PostingFingerprint` | SHA-256 du poste, de l'employeur et de la ville ; sans employeur, du poste, de la ville et du texte (UC-120 R9) |
+| Annonce obtenue | `obtained_postings`, `ObtainedPosting` | une empreinte qu'un compte a déjà : ni recomptée, ni repayée (UC-121 R12) |
+| Marque de copie | `PostingCopyMarks`, préfixe `copy:` | reconnaît la même offre quand un des deux sites n'écrit pas la ville : pays, poste et employeur (UC-121 R12) |
+| Recherche sans résultat | `empty_searches`, `EmptySearch` | un compte à zéro, gardé 60 jours ; son métier inconnu part à l'IA la nuit (UC-122 R5) |
+| À traiter | `todo`, `JobCatalogTodo` | les lignes de la vue d'ensemble qui demandent un geste, la plus urgente d'abord (UC-122 R6) |
+| Recherche restée sans résultat | `WithoutResult`, `SearchWithoutResult` | compte à zéro ou offres cherchées et non trouvées ; un métier ou une ville de moins de 3 comptes devient « Autres » (UC-122 R5) |
+| Annonce ouverte (à chercher) | `OpenPosting`, `IOpenPostings` | une annonce encore visible que le compte n'a pas obtenue |
+| Pays préparé | `PreparedCountry` | un pays dont on prépare les sources ; « prêt » au seuil (UC-119 R12) |
+| Liste de sources | `SourceListRow`, `ISourceListFile` | le fichier Excel ou JSON des sites d'un pays, et une de ses lignes |
+| Étape d'une source | `SourceSteps` | `to_check`, `active`, `stopped`, `broken`, `discarded` |
+| Mode de lecture | `SourceModes` | `html`, `api`, `sitemap`, `rss`, `browser`, `manual` |
+| Verdict robots.txt | `SourceRobots`, `RobotsCheck`, `RobotsRules` | `allowed`, `forbidden`, `unreachable`, pour une adresse de liste exacte (UC-119 R6) |
+| Conditions d'utilisation | `SourceTerms`, `TermsVerdicts` | `silent`, `allowed`, `forbidden`, `link_required`, lues par une personne (UC-119 R6 à R9) |
+| Ce qui manque, ce qui refuse | `SourceReadiness` | `Missing` empêche d'activer ; `Refusals` ne laisse qu'écarter |
+| Accord écrit | `WrittenAgreement` | ce que le site a écrit, seul moyen de remettre à contrôler une source écartée (UC-119 R7) |

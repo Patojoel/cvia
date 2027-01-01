@@ -4,7 +4,12 @@ import { createTestStore } from "@/shared/test-utils/createTestStore";
 
 import { adminAuditApi } from "../../infra/api/auditApi";
 import { AUDIT_API_ROUTES } from "../../infra/repo/api-routes/audit-api-routes";
-import { actorOf, groupByDay, type AuditEntry } from "../../models/AuditEntry";
+import {
+  actorOf,
+  groupByDay,
+  shortId,
+  type AuditEntry,
+} from "../../models/AuditEntry";
 import { FakeAuditReadGateway } from "./FakeAuditReadGateway";
 
 const entry = (id: string, occurredAt: string): AuditEntry => ({
@@ -18,6 +23,14 @@ const entry = (id: string, occurredAt: string): AuditEntry => ({
 });
 
 describe("Journal (UC-086)", () => {
+  it("UC086: raccourcit un identifiant, jamais un titre de la même longueur", () => {
+    const title = "Comptable confirmé pour une PME sawa";
+
+    expect(title).toHaveLength(36);
+    expect(shortId(title)).toBe(title);
+    expect(shortId("0193d5a0-0000-7000-8000-00000000ad01")).toBe("0193d5a0");
+  });
+
   it("demande la page suivante avec le curseur, filtre gardé", async () => {
     const read = new FakeAuditReadGateway();
     read.pages = {

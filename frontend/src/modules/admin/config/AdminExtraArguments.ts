@@ -7,6 +7,8 @@ import type { AiWriteGateway } from "../ai/gateway/write/AiWriteGateway";
 import type { AuditReadGateway } from "../audit/gateway/read/AuditReadGateway";
 import type { BillingReadGateway } from "../billing/gateway/read/BillingReadGateway";
 import type { BillingWriteGateway } from "../billing/gateway/write/BillingWriteGateway";
+import type { CatalogReadGateway } from "../catalog/gateway/read/CatalogReadGateway";
+import type { CatalogWriteGateway } from "../catalog/gateway/write/CatalogWriteGateway";
 import type { MetricsReadGateway } from "../metrics/gateway/read/MetricsReadGateway";
 import type { AdminDependencies } from "./AdminDependencies";
 
@@ -52,6 +54,20 @@ export const adminExtraArgument: AdminDependencies = {
         new (
           await import("../billing/infra/repo/write/HttpBillingWriteGateway")
         ).HttpBillingWriteGateway(),
+    ),
+  },
+  catalog: {
+    catalogReadGateway: lazyGateway<CatalogReadGateway>(
+      async () =>
+        new (
+          await import("../catalog/infra/repo/read/HttpCatalogReadGateway")
+        ).HttpCatalogReadGateway(),
+    ),
+    catalogWriteGateway: lazyGateway<CatalogWriteGateway>(
+      async () =>
+        new (
+          await import("../catalog/infra/repo/write/HttpCatalogWriteGateway")
+        ).HttpCatalogWriteGateway(),
     ),
   },
   audit: {

@@ -84,4 +84,11 @@ export const alertsFrLang = {
     "Vous avez ajouté 20 offres aujourd'hui. Revenez demain pour en ouvrir d'autres.",
   "alerts.errors.TOO_MANY_REQUESTS":
     "Trop de demandes en peu de temps. Attendez un moment, puis réessayez.",
+  "alerts.offers.free": "Jusqu'à {count} offres gratuites par jour.",
+  "alerts.others.title":
+    "{count, plural, one {autre offre vous attend} other {autres offres vous attendent}}",
+  "alerts.others.help":
+    "Elles correspondent au métier et au lieu de votre alerte. Nous les comparons à votre CV dès que vous les prenez.",
+  "alerts.mine.waiting":
+    "En attente : nous n'avons pas encore d'offres dans ce pays.",
 } as const;

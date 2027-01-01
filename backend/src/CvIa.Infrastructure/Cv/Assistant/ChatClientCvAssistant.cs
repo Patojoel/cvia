@@ -403,8 +403,7 @@ internal sealed partial class ChatClientCvAssistant(
 
     private Task Report(string action, PromptVersion version, ChatResponse? response, string outcome) =>
         calls.Record(new AiCallResult(
-            action, response?.ModelId ?? model, version.Name, outcome, response?.Usage?.InputTokenCount,
-            response?.Usage?.OutputTokenCount));
+            action, model, version.Name, outcome, response?.Usage?.InputTokenCount, AiUsage.OutputTokens(response?.Usage)));
 
     /// <summary>L'offre est une donnée non fiable : entre balises, sans pouvoir les fermer.</summary>
     private static TextContent Offer(CvTailorRequest request)

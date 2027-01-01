@@ -6,7 +6,7 @@ import {
 import type { RequestJobSearchCommand } from "./RequestJobSearchCommand";
 import type { RequestJobSearchResponse } from "./RequestJobSearchResponse";
 
-/** UC-096 : les crédits sont réservés au lancement, rendus si rien n'est trouvé. */
+/** UC-121 R5 : les offres de notre base sont données et débitées aussitôt ; ailleurs, les crédits sont réservés, puis rendus si rien n'est trouvé. */
 export const requestJobSearchAsync = createAppAsyncThunk<
   RequestJobSearchResponse,
   RequestJobSearchCommand

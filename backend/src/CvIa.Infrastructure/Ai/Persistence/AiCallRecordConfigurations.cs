@@ -27,6 +27,8 @@ internal sealed class AiCallRecordConfiguration : IEntityTypeConfiguration<AiCal
 
         builder.HasIndex(c => c.CalledAt).HasDatabaseName("ix_ai_calls_called_at");
         builder.HasIndex(c => c.UserId).HasDatabaseName("ix_ai_calls_user");
+        // UC-119 R10 : le coût d'un essai est celui de sa tâche.
+        builder.HasIndex(c => c.JobId).HasDatabaseName("ix_ai_calls_job");
         // R5 : à la purge du compte, l'appel et son coût restent, sans lien avec une personne.
         builder.HasOne<UserRecord>().WithMany().HasForeignKey(c => c.UserId).OnDelete(DeleteBehavior.SetNull);
     }
@@ -69,14 +71,19 @@ internal sealed class AiModelPriceRecordConfiguration : IEntityTypeConfiguration
         builder.Property(p => p.OutputUsdMicrosPerMtok).HasColumnType("bigint");
         builder.HasIndex(p => new { p.Model, p.ValidFrom }).IsUnique().HasDatabaseName("ux_ai_model_prices_model_from");
 
-        // Données de démo : le double scénarisé (Development et Test, jamais en production). Les vrais modèles n'ont pas encore de tarif.
-        builder.HasData(new AiModelPriceRecord
-        {
-            Id = Guid.Parse("0193d5a0-0000-7000-8000-0000000a1000"),
-            Model = "scripted",
-            ValidFrom = new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero),
-            InputUsdMicrosPerMtok = 100_000,
-            OutputUsdMicrosPerMtok = 400_000,
-        });
+        // Le double scénarisé (Development et Test, jamais en production), puis les modèles Gemini : tarifs publics du 2026-12-01.
+        builder.HasData(
+            Price("0193d5a0-0000-7000-8000-0000000a1000", "scripted", new DateOnly(2026, 1, 1), 100_000, 400_000),
+            Price("0193d5a0-0000-7000-8000-0000000a1001", "gemini-3.5-flash-lite", new DateOnly(2026, 12, 1), 300_000, 2_500_000),
+            Price("0193d5a0-0000-7000-8000-0000000a1002", "gemini-3.1-flash-image", new DateOnly(2026, 12, 1), 500_000, 60_000_000));
     }
+
+    private static AiModelPriceRecord Price(string id, string model, DateOnly from, long input, long output) => new()
+    {
+        Id = Guid.Parse(id),
+        Model = model,
+        ValidFrom = new DateTimeOffset(from, TimeOnly.MinValue, TimeSpan.Zero),
+        InputUsdMicrosPerMtok = input,
+        OutputUsdMicrosPerMtok = output,
+    };
 }

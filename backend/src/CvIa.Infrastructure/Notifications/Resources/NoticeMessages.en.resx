@@ -10,6 +10,10 @@
   <data name="Deadlines" xml:space="preserve"><value>To send within 2 days:</value></data>
   <data name="DeadlineLine" xml:space="preserve"><value>{0}: before {1}</value></data>
   <data name="Offers" xml:space="preserve"><value>Found today, close to your CV:</value></data>
+  <data name="Other" xml:space="preserve"><value>And {0} more offer is waiting for you: {1}.</value></data>
+  <data name="Others" xml:space="preserve"><value>And {0} more offers are waiting for you: {1}.</value></data>
+  <data name="Credit" xml:space="preserve"><value>{0} credit</value></data>
+  <data name="Credits" xml:space="preserve"><value>{0} credits</value></data>
   <data name="Open" xml:space="preserve"><value>See them and adapt your CV:</value></data>
   <data name="Stop" xml:space="preserve"><value>To stop these messages, open this page and delete your alerts or turn off reminders.</value></data>
 </root>

@@ -66,6 +66,11 @@ daily_notices.deadlines
 daily_notices.offers
 daily_notices.recorded_at
 deadline_reminder_optouts.created_at
+empty_searches.country_code
+empty_searches.id
+empty_searches.job
+empty_searches.searched_on
+empty_searches.town
 global_cv_scores.global_cv_id
 global_cv_scores.job_id
 global_cv_scores.requested_at
@@ -118,10 +123,14 @@ job_search_results.position
 job_search_results.posting
 job_search_results.reason
 job_search_results.search_id
+job_search_tasks.job_id
+job_search_tasks.purpose
+job_search_tasks.requested_at
+job_search_tasks.search_id
 job_searches.id
-job_searches.job_id
 job_searches.query
 job_searches.requested_at
+obtained_postings.obtained_at
 offer_answers.answered_at
 offer_answers.demand
 offer_answers.level

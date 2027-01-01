@@ -1,0 +1,85 @@
+# CV IA sur un seul serveur : PostgreSQL, l'API et le site. Procédure : docs/installation-serveur.md.
+name: cvia-prod
+
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: cvia
+      POSTGRES_USER: cvia
+      POSTGRES_PASSWORD: ${CVIA_DB_PASSWORD:?à remplir dans deploy/.env}
+    # Réglé pour un serveur de 12 Go partagé avec l'API.
+    command: >-
+      postgres -c shared_buffers=1GB -c effective_cache_size=4GB -c work_mem=16MB
+      -c maintenance_work_mem=256MB -c max_wal_size=2GB -c random_page_cost=1.1
+    shm_size: 256mb
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks: [interne]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cvia -d cvia"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    build: { context: ../backend, target: migrate }
+    restart: "no"
+    environment:
+      PGHOST: postgres
+      PGDATABASE: cvia
+      PGUSER: cvia
+      PGPASSWORD: ${CVIA_DB_PASSWORD}
+      CVIA_API_DB_PASSWORD: ${CVIA_API_DB_PASSWORD:?à remplir dans deploy/.env}
+    volumes:
+      - ./postgres/roles.sql:/sql/roles.sql:ro
+    networks: [interne]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    build: { context: ../backend, target: api }
+    restart: unless-stopped
+    env_file: api.env
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${CVIA_ENVIRONMENT:-Production}
+      ConnectionStrings__CvIa: "Host=postgres;Database=cvia;Username=cvia_api;Password=${CVIA_API_DB_PASSWORD};GssEncryptionMode=Disable"
+      AllowedHosts: ${CVIA_DOMAIN:?à remplir dans deploy/.env}
+      Frontend__BaseUrl: https://${CVIA_DOMAIN}
+      Cors__AllowedOrigins__0: https://${CVIA_DOMAIN}
+      Google__RedirectUri: https://${CVIA_DOMAIN}/api/v1/auth/google/callback
+      # Seul Caddy, dans le réseau interne, peut dire l'adresse IP du visiteur.
+      ReverseProxy__KnownNetworks__0: 172.30.0.0/24
+    volumes:
+      - data-protection:/home/app/.aspnet/DataProtection-Keys
+    networks: [interne]
+    mem_limit: 3g
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  web:
+    build: { context: ../frontend }
+    restart: unless-stopped
+    environment:
+      CVIA_DOMAIN: ${CVIA_DOMAIN}
+      CVIA_ACME_EMAIL: ${CVIA_ACME_EMAIL:?à remplir dans deploy/.env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    networks: [interne]
+    depends_on: [api]
+
+networks:
+  interne:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+
+volumes:
+  postgres-data:
+  data-protection:
+  caddy-data:

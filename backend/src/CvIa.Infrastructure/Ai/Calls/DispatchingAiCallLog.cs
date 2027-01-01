@@ -28,7 +28,7 @@ internal sealed partial class DispatchingAiCallLog(IServiceScopeFactory scopes, 
             await using var scope = scopes.CreateAsyncScope();
             // Sans le jeton de la requête : l'appel a été fait, et payé.
             await scope.ServiceProvider.GetRequiredService<ICommandDispatcher>()
-                .Send(new RecordAiCallCommand(caller?.UserId, caller?.JobId, call), limit.Token);
+                .Send(new RecordAiCallCommand(caller?.UserId, caller?.JobId, call, caller?.CountryCode), limit.Token);
         }
 #pragma warning disable CA1031 // Quelle que soit la panne, ne pas faire refaire un appel payé.
         catch (Exception error)

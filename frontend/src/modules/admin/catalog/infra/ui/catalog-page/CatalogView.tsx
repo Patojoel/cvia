@@ -50,7 +50,10 @@ export function CatalogView() {
               {formatMessage({ id: "admin.catalog.empty" })}
             </p>
           ) : (
-            <ListGroup title={formatMessage({ id: "admin.catalog.countries" })}>
+            <ListGroup
+              title={formatMessage({ id: "admin.catalog.countries" })}
+              pagination={page.countryPages}
+            >
               {page.countries.map((country) => (
                 <CountryRow key={country.countryCode} country={country} />
               ))}

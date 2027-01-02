@@ -2,27 +2,37 @@ import type { LucideIcon } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 
 import { MascotFace } from "@/components/mascot";
+import type { PaginationBehavior } from "@/shared/hooks/usePaging";
 import { cn } from "@/shared/lib/utils";
 
+import { Paged } from "./pagination";
 import { tileToneClassName, type TileTone } from "./tile-tone";
 
 /**
  * Liste groupée, comme les réglages d'un téléphone : un titre de section,
- * puis des lignes de 52 px dans une carte.
+ * puis des lignes de 52 px dans une carte, et ses pages quand elle est longue.
  */
 function ListGroup({
   title,
   children,
   className,
+  pagination,
 }: {
   title?: string;
   children: ReactNode;
   className?: string;
+  pagination?: PaginationBehavior;
 }) {
   return (
     <section className={cn("space-y-2", className)}>
       {title ? <h2 className="px-1 text-base font-semibold">{title}</h2> : null}
-      <ul className="surface overflow-hidden">{children}</ul>
+      <Paged
+        pagination={pagination}
+        className="surface overflow-hidden"
+        barClassName="border-t px-2 py-1.5"
+      >
+        <ul>{children}</ul>
+      </Paged>
     </section>
   );
 }

@@ -1,8 +1,10 @@
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import { useRef, type ReactNode } from "react";
 
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { cn } from "@/shared/lib/utils";
-import { pageLinks, type PageSlice } from "@/shared/utils/pagination";
+import type { PaginationBehavior } from "@/shared/hooks/usePaging";
+import { pageLinks } from "@/shared/utils/pagination";
 
 import { Button } from "./button";
 import { SelectOptions } from "./select";
@@ -19,14 +21,7 @@ function Pagination({
   onPage,
   onSize,
   className,
-}: {
-  slice: Omit<PageSlice<unknown>, "items">;
-  size: number;
-  sizes: readonly number[];
-  onPage: (page: number) => void;
-  onSize: (size: number) => void;
-  className?: string;
-}) {
+}: PaginationBehavior & { className?: string }) {
   const { formatMessage } = useI18n();
   const { page, pageCount, from, to, total } = slice;
 
@@ -122,4 +117,48 @@ function Pagination({
   );
 }
 
-export { Pagination };
+/** Hauteur de l'en-tête fixe d'`AppShell`. */
+const HEADER_PX = 72;
+
+/**
+ * Une liste et ses pages. Changer de page ramène au début de la liste ; une
+ * liste qui tient sur la plus petite page n'a pas de boutons.
+ */
+function Paged({
+  pagination,
+  children,
+  className,
+  barClassName,
+}: {
+  pagination: PaginationBehavior | undefined;
+  children: ReactNode;
+  className?: string;
+  barClassName?: string;
+}) {
+  const top = useRef<HTMLDivElement>(null);
+  const hasPages =
+    !!pagination && pagination.slice.total > (pagination.sizes[0] ?? 0);
+
+  return (
+    <div ref={top} className={cn("scroll-mt-28", className)}>
+      {children}
+      {hasPages && (
+        <Pagination
+          {...pagination}
+          onPage={(page) => {
+            pagination.onPage(page);
+            // Rien ne bouge si le début est déjà visible, sous l'en-tête fixe.
+            if ((top.current?.getBoundingClientRect().top ?? 0) < HEADER_PX)
+              top.current?.scrollIntoView({ block: "start" });
+          }}
+          className={cn(
+            pagination.slice.pageCount === 1 && "max-md:hidden",
+            barClassName,
+          )}
+        />
+      )}
+    </div>
+  );
+}
+
+export { Paged, Pagination };

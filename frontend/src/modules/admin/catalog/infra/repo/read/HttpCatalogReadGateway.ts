@@ -27,12 +27,9 @@ export class HttpCatalogReadGateway
     return CatalogFactory.fromOverviewApi(dto);
   }
 
-  async listSources(
-    { countryCode, step, after }: SourcesFilter & { after: string | null },
-    signal?: AbortSignal,
-  ) {
+  async listSources(filter: SourcesFilter, signal?: AbortSignal) {
     const dto = await this.getWithResult<JobSourcesApiDto>({
-      url: CATALOG_API_ROUTES.sources(countryCode, step, after),
+      url: CATALOG_API_ROUTES.sources(filter),
       signal,
     });
     return CatalogFactory.fromSourcesApi(dto);

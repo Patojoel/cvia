@@ -1,8 +1,5 @@
-import type { AuditAction, AuditPage } from "../../models/AuditEntry";
+import type { AuditFilter, AuditPage } from "../../models/AuditEntry";
 
 export interface AuditReadGateway {
-  listEntries(
-    filter: { action: AuditAction | null; before: string | null },
-    signal?: AbortSignal,
-  ): Promise<AuditPage>;
+  listEntries(filter: AuditFilter, signal?: AbortSignal): Promise<AuditPage>;
 }

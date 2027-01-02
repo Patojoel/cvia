@@ -2,6 +2,7 @@ import type { components } from "@/shared/api/openapi";
 
 import type { CreditPack, CreditPacks } from "../../../models/CreditPack";
 import type {
+  CreditEntriesPage,
   CreditEntry,
   CreditEntryKind,
   MyCredits,
@@ -17,6 +18,7 @@ import type { StartPaymentResponse } from "../../../usecases/start-payment/Start
 
 type Schemas = components["schemas"];
 export type MyCreditsApiDto = Schemas["MyCreditsReadModel"];
+export type CreditEntriesApiDto = Schemas["MyCreditEntriesReadModel"];
 export type CreditEntryApiDto = Schemas["CreditEntryReadModel"];
 export type CreditPacksApiDto = Schemas["CreditPacksReadModel"];
 export type CreditPackApiDto = Schemas["CreditPackReadModel"];
@@ -58,6 +60,14 @@ export class CreditsFactory {
       amount: dto.amount,
       createdAt: dto.createdAt,
       expiresAt: dto.expiresAt ?? null,
+    };
+  }
+
+  static entriesFromApi(dto: CreditEntriesApiDto): CreditEntriesPage {
+    return {
+      entries: dto.entries.map(CreditsFactory.fromEntryApi),
+      page: dto.page,
+      total: dto.total,
     };
   }
 

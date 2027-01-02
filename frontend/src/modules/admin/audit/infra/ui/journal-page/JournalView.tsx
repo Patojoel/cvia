@@ -5,6 +5,7 @@ import { BlockLoader } from "@/components/feedback/Loaders";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { ListGroup } from "@/components/ui/list-group";
+import { Paged } from "@/components/ui/pagination";
 import { SelectOptions } from "@/components/ui/select";
 import { QueryError } from "@/components/ui/query-error";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
@@ -63,28 +64,22 @@ export function JournalView() {
         </div>
       ) : (
         <Busy busy={page.isRefetching} className="flex flex-col gap-3">
-          {page.days.map((day) => (
-            <ListGroup
-              key={day.day}
-              title={formatDate(day.day, { dateStyle: "long" })}
-            >
-              {day.entries.map((entry) => (
-                <AuditRow key={entry.id} entry={entry} myId={page.myId} />
-              ))}
-            </ListGroup>
-          ))}
-          {page.hasMore && (
-            <Button
-              variant="outline"
-              pendingLabel={
-                page.isLoadingMore &&
-                formatMessage({ id: "admin.loading.journal" })
-              }
-              onClick={page.loadMore}
-            >
-              {formatMessage({ id: "admin.journal.more" })}
-            </Button>
-          )}
+          <Paged
+            pagination={page.pagination}
+            className="flex flex-col gap-3"
+            barClassName="surface px-2 py-1.5"
+          >
+            {page.days.map((day) => (
+              <ListGroup
+                key={day.day}
+                title={formatDate(day.day, { dateStyle: "long" })}
+              >
+                {day.entries.map((entry) => (
+                  <AuditRow key={entry.id} entry={entry} myId={page.myId} />
+                ))}
+              </ListGroup>
+            ))}
+          </Paged>
           <p className="px-1 text-[0.8125rem] text-muted-foreground">
             {formatMessage({ id: "admin.journal.rule" })}
           </p>

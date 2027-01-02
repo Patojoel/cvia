@@ -4,6 +4,8 @@ import { Link } from "react-router-dom";
 import { ListGroup, listRowClassName } from "@/components/ui/list-group";
 import { useCountryName } from "@/lib/i18n/hooks/useCountryName";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
+import { useListPages } from "@/shared/hooks/usePaging";
+import { SHORT_PAGE_SIZES } from "@/shared/utils/pagination";
 
 import { adminPaths } from "../../../../../routes/adminRoutes";
 import type { Todo } from "../../../../models/NightReport";
@@ -11,6 +13,7 @@ import type { Todo } from "../../../../models/NightReport";
 /** UC-122 R6 : ce qui demande un geste, en haut ; sans rien à faire, l'écran le dit. */
 export function TodoList({ todo }: { todo: readonly Todo[] }) {
   const { formatMessage } = useI18n();
+  const pages = useListPages(todo, { name: "todo", sizes: SHORT_PAGE_SIZES });
   if (todo.length === 0)
     return (
       <p className="surface p-3 text-sm">
@@ -19,8 +22,11 @@ export function TodoList({ todo }: { todo: readonly Todo[] }) {
     );
 
   return (
-    <ListGroup title={formatMessage({ id: "admin.todo.title" })}>
-      {todo.map((item) => (
+    <ListGroup
+      title={formatMessage({ id: "admin.todo.title" })}
+      pagination={pages.pagination}
+    >
+      {pages.items.map((item) => (
         <TodoRow
           key={`${item.kind}-${item.sourceId ?? item.countryCode ?? ""}`}
           item={item}

@@ -194,7 +194,6 @@ export const adminEnLang: Record<AdminMessage, string> = {
   "admin.journal.showAll": "Show all actions",
   "admin.journal.empty": "No action yet.",
   "admin.journal.emptyFiltered": "No action of this kind.",
-  "admin.journal.more": "Show more",
   "admin.journal.rule": "The log cannot be changed or deleted.",
   "admin.journal.target": "About: {target}",
   "admin.journal.set": "{field}: {after}",
@@ -552,7 +551,6 @@ export const adminEnLang: Record<AdminMessage, string> = {
   "admin.catalog.sources.none":
     "No site in this country. Import its list from the job sources.",
   "admin.catalog.sources.noneInStep": "No site at this step.",
-  "admin.catalog.sources.more": "Show more",
   "admin.catalog.step.to_check": "To check",
   "admin.catalog.step.active": "Active",
   "admin.catalog.step.stopped": "Stopped",

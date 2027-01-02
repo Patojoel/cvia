@@ -1,37 +1,39 @@
-import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 
 import { useGetMeQuery } from "@/modules/auth/infra/api/authApi";
+import { usePaging } from "@/shared/hooks/usePaging";
 
-import {
-  groupByDay,
-  isAuditAction,
-  type AuditAction,
-} from "../../../models/AuditEntry";
-import { useListAuditEntriesInfiniteQuery } from "../../api/auditApi";
+import { groupByDay, readActionFilter } from "../../../models/AuditEntry";
+import { useListAuditEntriesQuery } from "../../api/auditApi";
 
-/** UC-086 : le journal, filtré par action, page après page. */
+/** UC-086 : le journal, filtré par action, page par page. */
 export function useJournalPage() {
-  const [action, setAction] = useState<AuditAction | null>(null);
+  const [params, setParams] = useSearchParams();
+  const action = readActionFilter(params.get("action"));
+  const paging = usePaging();
   const { data: me } = useGetMeQuery();
-  const query = useListAuditEntriesInfiniteQuery(action, {
-    refetchOnMountOrArgChange: true,
-  });
-  const pages = query.isError ? undefined : query.currentData?.pages;
-  const entries = pages?.flatMap((page) => page.entries);
+  const query = useListAuditEntriesQuery(
+    { action, page: paging.page, size: paging.size },
+    { refetchOnMountOrArgChange: true },
+  );
+  // Une ancienne page sans ligne ne dit rien du nouveau filtre.
+  const read = query.isError
+    ? undefined
+    : (query.currentData ?? (query.data?.total ? query.data : undefined));
 
   return {
     action,
-    filter: (value: string) => setAction(isAuditAction(value) ? value : null),
+    // Un autre filtre repart de la première page.
+    filter: (value: string) =>
+      setParams(value ? { action: value } : {}, { replace: true }),
     myId: me?.id,
-    days: groupByDay(entries ?? []),
-    isInitialLoading: query.isLoading || (!pages && query.isFetching),
-    isRefetching: query.isFetching && !query.isFetchingNextPage && !!pages,
+    days: groupByDay(read?.entries ?? []),
+    pagination: read && paging.paginationOf(read),
+    isInitialLoading: !read && query.isFetching,
+    isRefetching: !!read && query.isFetching,
     isError: query.isError,
     error: query.error,
-    isEmpty: entries?.length === 0,
-    hasMore: !query.isError && query.hasNextPage,
-    isLoadingMore: query.isFetchingNextPage,
-    loadMore: () => void query.fetchNextPage(),
+    isEmpty: read?.total === 0,
     retry: () => void query.refetch(),
   };
 }

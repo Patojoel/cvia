@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import { useCountryName } from "@/lib/i18n/hooks/useCountryName";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
+import { useListPages } from "@/shared/hooks/usePaging";
 
 import { isAiJobKind } from "../../../../accounts/models/SupportAccount";
 import type { StatPeriod } from "../../../../models/period";
@@ -28,6 +29,8 @@ export function useAiCostsPage() {
   // Sans l'ancienne réponse : ses lignes ne se nomment pas comme les nouvelles.
   const costs = query.isError ? undefined : query.currentData;
 
+  const lines = useListPages(costs?.lines ?? []);
+
   const nameOf = ({ key }: AiCostLine): string => {
     if (key === null) return formatMessage({ id: "admin.costs.noAccount" });
     switch (groupBy) {
@@ -50,12 +53,20 @@ export function useAiCostsPage() {
 
   return {
     period,
-    setPeriod,
+    // D'autres lignes repartent de la première page.
+    setPeriod: (value: StatPeriod) => {
+      setPeriod(value);
+      lines.pagination.onPage(1);
+    },
     groupBy,
     chooseGroup: (value: string) => {
-      if (isCostGroup(value)) setGroupBy(value);
+      if (!isCostGroup(value)) return;
+      setGroupBy(value);
+      lines.pagination.onPage(1);
     },
     costs,
+    lines: lines.items,
+    linePages: lines.pagination,
     ratioIssue: costs ? ratioIssue(costs) : null,
     nameOf,
     detailOf: (line: AiCostLine) => text.usage(line),

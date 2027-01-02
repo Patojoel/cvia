@@ -1,7 +1,6 @@
 import { AppShellHeaderTitle } from "@/components/app-shell";
 import { Busy } from "@/components/feedback/Busy";
 import { BlockLoader } from "@/components/feedback/Loaders";
-import { Button } from "@/components/ui/button";
 import { Choice, ChoiceGroup } from "@/components/ui/choice-group";
 import { ListGroup } from "@/components/ui/list-group";
 import { QueryError } from "@/components/ui/query-error";
@@ -35,8 +34,8 @@ export function SourcesView() {
           })}
         </p>
       ) : (
-        <Busy busy={page.isRefetching} className="flex flex-col gap-3">
-          <ListGroup>
+        <Busy busy={page.isRefetching}>
+          <ListGroup pagination={page.pagination}>
             {page.sources.map((source) => (
               <SourceRow
                 key={source.id}
@@ -45,18 +44,6 @@ export function SourcesView() {
               />
             ))}
           </ListGroup>
-          {page.hasMore && (
-            <Button
-              variant="outline"
-              pendingLabel={
-                page.isLoadingMore &&
-                formatMessage({ id: "admin.loading.sources" })
-              }
-              onClick={page.loadMore}
-            >
-              {formatMessage({ id: "admin.catalog.sources.more" })}
-            </Button>
-          )}
         </Busy>
       )}
     </section>

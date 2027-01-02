@@ -1,3 +1,5 @@
+import type { Paging } from "@/shared/utils/pagination";
+
 import type {
   CatalogOverview,
   JobSourcesPage,
@@ -7,7 +9,7 @@ import type { CatalogPosting } from "../../models/CatalogPosting";
 import type { SearchMonth } from "../../models/SearchMonth";
 import type { SourceControl } from "../../models/SourceControl";
 
-export interface SourcesFilter {
+export interface SourcesFilter extends Paging {
   countryCode: string;
   step: SourceStep | null;
 }
@@ -20,7 +22,7 @@ export interface PostingsFilter {
 export interface CatalogReadGateway {
   getOverview(signal?: AbortSignal): Promise<CatalogOverview>;
   listSources(
-    filter: SourcesFilter & { after: string | null },
+    filter: SourcesFilter,
     signal?: AbortSignal,
   ): Promise<JobSourcesPage>;
   getSource(sourceId: string, signal?: AbortSignal): Promise<SourceControl>;

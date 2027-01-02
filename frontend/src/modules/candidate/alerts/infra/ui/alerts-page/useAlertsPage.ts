@@ -9,9 +9,10 @@ import { useGetJobSearchOptionsQuery } from "@/modules/candidate/job-searches/in
 import {
   daysAgo,
   missingCredits,
-  VISIBLE_COUNT,
 } from "@/modules/candidate/job-searches/models/JobSearch";
 import { isoDay } from "@/modules/candidate/offers/models/JobOffer";
+import { useListPages } from "@/shared/hooks/usePaging";
+import { SHORT_PAGE_SIZES } from "@/shared/utils/pagination";
 
 import { candidatePaths } from "../../../../routes/candidateRoutes";
 import {
@@ -25,6 +26,9 @@ import {
   useGetMyNotificationsQuery,
 } from "../../api/alertsApi";
 
+/** Des cartes, deux par ligne sur ordinateur. */
+const OFFER_PAGE_SIZES = [6, 12, 24];
+
 /** UC-103, UC-104 (E22) : dates limites, nouvelles offres et mes alertes. */
 export function useAlertsPage() {
   // 1. Contexte
@@ -33,7 +37,6 @@ export function useAlertsPage() {
   const countryName = useCountryName();
 
   // 3. État local
-  const [showAll, setShowAll] = useState(false);
   const [today] = useState(() => isoDay(new Date()));
 
   // 4. Lectures
@@ -54,7 +57,11 @@ export function useAlertsPage() {
     : notificationsQuery.data;
 
   // 5. Dérivées
-  const offers = data?.offers ?? [];
+  const offers = useListPages(data?.offers ?? [], { sizes: OFFER_PAGE_SIZES });
+  const deadlines = useListPages(settings?.deadlines ?? [], {
+    name: "deadlines",
+    sizes: SHORT_PAGE_SIZES,
+  });
   const alerts = data?.alerts ?? [];
   const published = (offer: AlertOffer) => {
     const days = daysAgo(offer.postedOn, today);
@@ -95,7 +102,8 @@ export function useAlertsPage() {
     settingsError: notificationsQuery.isError ? notificationsQuery.error : null,
     isRetryingSettings: notificationsQuery.isFetching,
     retrySettings: () => void notificationsQuery.refetch(),
-    deadlines: (settings?.deadlines ?? []).map((offer) => ({
+    deadlinePages: deadlines.pagination,
+    deadlines: deadlines.items.map((offer) => ({
       offerId: offer.offerId,
       title: offer.title,
       company: offer.company,
@@ -111,17 +119,14 @@ export function useAlertsPage() {
       }),
       href: candidatePaths.offer(offer.offerId),
     })),
-    offers: (showAll ? offers : offers.slice(0, VISIBLE_COUNT)).map(
-      (offer) => ({
-        offer,
-        employer: [offer.company, offer.location]
-          .filter((part) => part.trim() !== "")
-          .join(", "),
-        published: published(offer),
-      }),
-    ),
-    hiddenCount: showAll ? 0 : Math.max(0, offers.length - VISIBLE_COUNT),
-    showAll: () => setShowAll(true),
+    offerPages: offers.pagination,
+    offers: offers.items.map((offer) => ({
+      offer,
+      employer: [offer.company, offer.location]
+        .filter((part) => part.trim() !== "")
+        .join(", "),
+      published: published(offer),
+    })),
     alerts: alerts.map((alert) => ({
       id: alert.id,
       job: alert.job,

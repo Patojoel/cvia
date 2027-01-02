@@ -168,6 +168,10 @@ Cookie: cvia_at=COLLER_LE_COOKIE
 GET {{baseUrl}}/api/v1/me/credits
 Cookie: cvia_at=COLLER_LE_COOKIE
 
+### UC-021 : l'historique complet des crédits, page par page (size : 1 à 50, 10 par défaut)
+GET {{baseUrl}}/api/v1/me/credits/entries?page=2&size=10
+Cookie: cvia_at=COLLER_LE_COOKIE
+
 ### UC-022 : les packs de crédits du pays du compte (Cameroun : 10, 30 et 70 crédits, prix en XAF)
 GET {{baseUrl}}/api/v1/me/credit-packs
 Cookie: cvia_at=COLLER_LE_COOKIE
@@ -921,8 +925,8 @@ Cookie: cvia_at=COLLER_LE_COOKIE
 GET {{baseUrl}}/api/v1/admin/audit-entries
 Cookie: cvia_at=COLLER_LE_COOKIE
 
-### Journal filtré par action (UC-086) ; "nextCursor" de la réponse se repasse en before=
-GET {{baseUrl}}/api/v1/admin/audit-entries?action=credits.adjusted&limit=20
+### Journal filtré par action (UC-086), page par page
+GET {{baseUrl}}/api/v1/admin/audit-entries?action=credits.adjusted&page=1&size=20
 Cookie: cvia_at=COLLER_LE_COOKIE
 
 ### Retrouver un compte (UC-074) : phoneNumber (+237…, ou national avec countryCode), email ou userId, un seul

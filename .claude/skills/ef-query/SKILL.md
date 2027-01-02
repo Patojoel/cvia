@@ -67,7 +67,7 @@ internal sealed class SqlListTailoredCvsReader(CvIaDbContext db) : IListTailored
 2. **Projection minimale** : colonnes listées, jamais `SELECT *`, jamais un `Record` EF ni un agrégat en sortie.
 3. **Lecture pure**, sans aucune écriture. `AsNoTracking()` sur toute lecture LINQ qui matérialise des entités.
 4. **Jamais de requête dans une boucle** (N+1), jamais de lazy loading. On agrège en SQL (`json_agg`, `LATERAL`, `DISTINCT ON`).
-5. **Pagination par clé** (keyset) pour une liste qui grandit (CV adaptés, historique des crédits) : `WHERE id < @after ORDER BY id DESC LIMIT n`. `Skip`/`Take` est toléré pour une petite liste bornée.
+5. **Pagination par clé** (keyset) pour une liste qui grandit (CV adaptés, historique des crédits) : `WHERE id < @after ORDER BY id DESC LIMIT n`. `Skip`/`Take` est toléré pour une petite liste bornée, et par `PageRequest` pour un écran à pages numérotées (exception mesurée, `docs/domains.md`).
 6. Les `CancellationToken` sont transmis jusqu'à `ToListAsync(ct)`.
 
 ## Règles du SQL pur

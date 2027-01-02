@@ -1,3 +1,4 @@
+using CvIa.Api.Shared.RateLimiting;
 using CvIa.Application.Referrals.Queries.GetMyReferral;
 using CvIa.Application.Shared;
 
@@ -10,10 +11,12 @@ public static class ReferralsEndpoints
     {
         api.MapGet("/me/referral", (ICurrentUser user, IQueryDispatcher queries, CancellationToken ct) => queries.Send(new GetMyReferralQuery(user.UserId), ct))
             .RequireAuthorization()
+            .RequireRateLimiting(RateLimitPolicies.MyHistoriesPerUser)
             .WithTags("Referrals")
             .WithName("GetMyReferral")
             .WithSummary("Lire son code de parrainage, ses filleuls (sans nom ni numéro) et les crédits reçus")
-            .Produces<MyReferralReadModel>();
+            .Produces<MyReferralReadModel>()
+            .ProducesProblem(StatusCodes.Status429TooManyRequests);
         return api;
     }
 }

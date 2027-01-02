@@ -33,7 +33,7 @@ public sealed record SupportAccountReadModel(
 /// <param name="NextOfferedExpiry">Échéance des prochains crédits offerts, ou null.</param>
 public sealed record SupportBalanceReadModel(int Available, int Offered, DateTimeOffset? NextOfferedExpiry);
 
-/// <summary>Un mouvement du grand livre (les 50 derniers).</summary>
+/// <summary>Un mouvement du grand livre (les 500 derniers).</summary>
 /// <param name="Kind">Nature (ex. <c>purchase</c>, <c>refund</c>, <c>adjustment</c>).</param>
 /// <param name="Amount">Nombre de crédits, signé.</param>
 /// <param name="CreatedAt">Date.</param>
@@ -41,7 +41,7 @@ public sealed record SupportBalanceReadModel(int Available, int Offered, DateTim
 /// <param name="AdjustmentReason">Motif d'une correction, sans son commentaire ; null sinon.</param>
 public sealed record SupportMovementReadModel(string Kind, int Amount, DateTimeOffset CreatedAt, DateTimeOffset? ExpiresAt, string? AdjustmentReason);
 
-/// <summary>Un paiement (les 20 derniers). Le numéro qui a payé n'est jamais gardé.</summary>
+/// <summary>Un paiement (les 200 derniers). Le numéro qui a payé n'est jamais gardé.</summary>
 /// <param name="Id">À donner comme <c>sourceId</c> pour corriger un paiement non crédité (UC-076 R9).</param>
 /// <param name="RequestedAt">Date de la demande.</param>
 /// <param name="PackName">Le pack payé.</param>
@@ -62,7 +62,7 @@ public sealed record SupportPaymentReadModel(
     string? ProviderRef,
     string Status);
 
-/// <summary>Une tâche IA (les 20 dernières).</summary>
+/// <summary>Une tâche IA (les 200 dernières).</summary>
 /// <param name="Id">À donner comme <c>sourceId</c> pour rendre une tâche débitée (UC-076 R9).</param>
 /// <param name="RequestedAt">Date de la demande.</param>
 /// <param name="Kind">Genre (ex. <c>cv.tailor</c>).</param>

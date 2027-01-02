@@ -7,10 +7,11 @@ namespace CvIa.Application.Admin.Queries.GetSupportAccountView;
 public sealed class GetSupportAccountViewHandler(ISupportAccountViewReader reader, TimeProvider clock)
     : IQueryHandler<GetSupportAccountViewQuery, SupportAccountViewReadModel>
 {
-    public const int MaxMovements = 50;
+    /// <summary>L'écran les montre page par page ; ces plafonds bornent seulement la réponse.</summary>
+    public const int MaxMovements = 500;
 
     /// <summary>Paiements et tâches IA montrés.</summary>
-    public const int MaxRecords = 20;
+    public const int MaxRecords = 200;
 
     public async Task<SupportAccountViewReadModel> Handle(GetSupportAccountViewQuery query, CancellationToken cancellationToken)
     {

@@ -51,12 +51,13 @@ internal static class AdminJobCatalogEndpoints
                 string countryCode,
                 [AllowedValues(null, SourceSteps.ToCheck, SourceSteps.Active, SourceSteps.Stopped, SourceSteps.Broken, SourceSteps.Discarded)]
                 string? step,
-                Guid? after,
+                [Range(1, int.MaxValue)] int? page,
+                [Range(1, PageRequest.MaxSize)] int? size,
                 IQueryDispatcher queries,
                 CancellationToken ct) =>
-                    TypedResults.Ok(await queries.Send(new ListJobSourcesQuery(countryCode, step, after), ct)))
+                    TypedResults.Ok(await queries.Send(new ListJobSourcesQuery(countryCode, step, PageRequest.Of(page, size)), ct)))
             .WithName("ListJobSources")
-            .WithSummary("Les sources d'un pays, 50 par page")
+            .WithSummary("Les sources d'un pays, page par page")
             .ProducesProblem(StatusCodes.Status400BadRequest);
 
         // Multipart : champs « file » (Excel ou JSON, 5 Mo) et « isCountryConfirmed » (« true » si la liste ne dit pas son pays).

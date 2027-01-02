@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
+import { useListPages } from "@/shared/hooks/usePaging";
 
 import { candidatePaths } from "../../../../routes/candidateRoutes";
 import { isoDay } from "../../../../offers/models/JobOffer";
@@ -9,7 +10,6 @@ import { useListMyOffersQuery } from "../../api/applicationsApi";
 import { applicationsErrorMessage } from "../applicationsErrorMessage";
 import { useIsWide } from "./useIsWide";
 import { useOfferFilters } from "./useOfferFilters";
-import { useOfferPages } from "./useOfferPages";
 import { useOfferRows } from "./useOfferRows";
 import { useOpenOffer } from "./useOpenOffer";
 import { useRemoveOffer } from "./useRemoveOffer";
@@ -34,11 +34,11 @@ export function useMyOffersPage() {
 
   // 5. Dérivées
   const filters = useOfferFilters(offers, isoDay(now));
-  const paging = useOfferPages(filters.offers);
+  const pages = useListPages(filters.offers);
   const rowOf = useOfferRows(now);
   const opener = useOpenOffer();
   const removal = useRemoveOffer();
-  const rows = paging.offers.map(rowOf);
+  const rows = pages.items.map(rowOf);
   const chosen = rows.find((row) => row.id === selectedId);
   // Sur ordinateur, le détail n'est jamais vide.
   const selected = chosen ?? (isWide ? rows[0] : undefined) ?? null;
@@ -55,7 +55,7 @@ export function useMyOffersPage() {
     isEmpty: !!query.data && offers.length === 0,
     isWide,
     filters,
-    paging,
+    pagination: pages.pagination,
     rows,
     selected,
     select: (offerId: string) => setSelectedId(offerId),

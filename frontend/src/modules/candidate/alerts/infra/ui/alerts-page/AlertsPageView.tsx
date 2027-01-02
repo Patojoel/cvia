@@ -5,6 +5,7 @@ import { AppShellActionBar } from "@/components/app-shell";
 import { PageLoader } from "@/components/feedback/Loaders";
 import { DailyAlertIllustration } from "@/components/illustrations";
 import { buttonVariants } from "@/components/ui/button";
+import { Paged } from "@/components/ui/pagination";
 import { QueryError } from "@/components/ui/query-error";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
@@ -52,7 +53,7 @@ export function AlertsPageView() {
           {notify}
         </>
       )}
-      <Deadlines deadlines={page.deadlines} />
+      <Deadlines page={page} />
       {page.isEmpty ? (
         <NoAlert page={page} />
       ) : (
@@ -79,12 +80,9 @@ export function AlertsPageView() {
 }
 
 /** Rien à envoyer : le bloc n'existe pas. */
-function Deadlines({
-  deadlines,
-}: {
-  deadlines: AlertsPageBehavior["deadlines"];
-}) {
+function Deadlines({ page }: { page: AlertsPageBehavior }) {
   const { formatMessage } = useI18n();
+  const { deadlines, deadlinePages } = page;
   if (deadlines.length === 0) return null;
 
   return (
@@ -92,32 +90,34 @@ function Deadlines({
       <h2 id="deadlines" className="pt-2 text-base font-semibold">
         {formatMessage({ id: "alerts.deadlines.heading" })}
       </h2>
-      <ul>
-        {deadlines.map((offer) => (
-          <li key={offer.offerId} className="not-last:border-b">
-            <Link
-              to={offer.href}
-              className="flex min-h-13 items-center gap-3 py-2"
-            >
-              <span className="flex min-w-0 flex-1 flex-col wrap-anywhere">
-                <span className="text-[0.9375rem] font-medium">
-                  {offer.title}
+      <Paged pagination={deadlinePages} barClassName="-mx-1 border-t py-1.5">
+        <ul>
+          {deadlines.map((offer) => (
+            <li key={offer.offerId} className="not-last:border-b">
+              <Link
+                to={offer.href}
+                className="flex min-h-13 items-center gap-3 py-2"
+              >
+                <span className="flex min-w-0 flex-1 flex-col wrap-anywhere">
+                  <span className="text-[0.9375rem] font-medium">
+                    {offer.title}
+                  </span>
+                  <span className="text-[0.8125rem] text-muted-foreground">
+                    {offer.company}
+                  </span>
+                  <span className="text-[0.8125rem] font-medium text-warning">
+                    {offer.before}
+                  </span>
                 </span>
-                <span className="text-[0.8125rem] text-muted-foreground">
-                  {offer.company}
-                </span>
-                <span className="text-[0.8125rem] font-medium text-warning">
-                  {offer.before}
-                </span>
-              </span>
-              <ChevronRightIcon
-                className="size-5 shrink-0 text-muted-foreground"
-                aria-hidden="true"
-              />
-            </Link>
-          </li>
-        ))}
-      </ul>
+                <ChevronRightIcon
+                  className="size-5 shrink-0 text-muted-foreground"
+                  aria-hidden="true"
+                />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Paged>
     </section>
   );
 }

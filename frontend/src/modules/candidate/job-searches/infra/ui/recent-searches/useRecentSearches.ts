@@ -3,12 +3,13 @@ import { useState } from "react";
 import { useCountryName } from "@/lib/i18n/hooks/useCountryName";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { isoDay } from "@/modules/candidate/offers/models/JobOffer";
+import { useListPages } from "@/shared/hooks/usePaging";
+import { SHORT_PAGE_SIZES } from "@/shared/utils/pagination";
 
 import { candidatePaths } from "../../../../routes/candidateRoutes";
 import {
   daysAgo,
   NO_JOB_FOUND,
-  VISIBLE_COUNT,
   type JobSearchSummary,
 } from "../../../models/JobSearch";
 import { useListMyJobSearchesQuery } from "../../api/jobSearchesApi";
@@ -25,7 +26,6 @@ export function useRecentSearches() {
   });
 
   // 3. État local
-  const [showAll, setShowAll] = useState(false);
   const [today] = useState(() => isoDay(new Date()));
 
   // 4. Valeurs dérivées
@@ -64,7 +64,10 @@ export function useRecentSearches() {
               : formatMessage({ id: "jobSearches.place.worldwideIn" }),
           },
         });
-  const shown = showAll ? searches : searches.slice(0, VISIBLE_COUNT);
+  const pages = useListPages(searches, {
+    name: "searches",
+    sizes: SHORT_PAGE_SIZES,
+  });
 
   // 7. Contrat rendu à la vue
   return {
@@ -72,7 +75,7 @@ export function useRecentSearches() {
     error: query.error,
     isRetrying: query.isFetching,
     retry: () => void query.refetch(),
-    rows: shown.map((search) => ({
+    rows: pages.items.map((search) => ({
       id: search.id,
       title: title(search),
       detail: search.isRemote
@@ -83,8 +86,7 @@ export function useRecentSearches() {
         : detail(search),
       href: candidatePaths.jobSearch(search.id),
     })),
-    hiddenCount: searches.length - shown.length,
-    showAll: () => setShowAll(true),
+    pagination: pages.pagination,
   };
 }
 

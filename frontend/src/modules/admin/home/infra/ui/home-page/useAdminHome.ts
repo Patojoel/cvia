@@ -7,7 +7,7 @@ import { useGetMeQuery } from "@/modules/auth/infra/api/authApi";
 import { useAccountSearchForm } from "../../../../accounts/infra/ui/components/useAccountSearchForm";
 import { useGetAiCostsQuery } from "../../../../ai/infra/api/aiApi";
 import { knownCostMicros } from "../../../../ai/models/AiUsage";
-import { useListAuditEntriesInfiniteQuery } from "../../../../audit/infra/api/auditApi";
+import { useListAuditEntriesQuery } from "../../../../audit/infra/api/auditApi";
 import {
   useGetCountryPacksQuery,
   useGetCountryPaymentMethodsQuery,
@@ -31,9 +31,10 @@ export function useAdminHome() {
   const methods = useGetCountryPaymentMethodsQuery(countryCode);
   const costs = useGetAiCostsQuery({ period: "month", groupBy: "action" });
   const catalog = useGetCatalogOverviewQuery();
-  const journal = useListAuditEntriesInfiniteQuery(null, {
-    refetchOnMountOrArgChange: true,
-  });
+  const journal = useListAuditEntriesQuery(
+    { action: null, page: 1, size: LAST_ACTIONS },
+    { refetchOnMountOrArgChange: true },
+  );
   const form = useAccountSearchForm((query, text) => {
     void navigate(adminPaths.accounts, { state: { query, text } });
   });
@@ -93,9 +94,7 @@ export function useAdminHome() {
     myId: me?.id,
     countryName: admin.name,
     last: {
-      entries: journal.isError
-        ? []
-        : (journal.data?.pages[0]?.entries.slice(0, LAST_ACTIONS) ?? []),
+      entries: journal.isError ? [] : (journal.data?.entries ?? []),
       isLoading: journal.isLoading,
       isError: journal.isError,
       error: journal.error,

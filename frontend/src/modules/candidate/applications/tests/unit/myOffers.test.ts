@@ -13,10 +13,8 @@ import {
   offerAction,
   offerState,
   readFilters,
-  readPaging,
   sortOffers,
   writeFilters,
-  writePaging,
   type MyOffer,
   type OfferFilters,
 } from "../../models/MyOffer";
@@ -174,21 +172,6 @@ describe("Mes offres : règles", () => {
         new URLSearchParams("step=x&period=y&country=cameroun&from=1&to=2"),
       ),
     ).toEqual(NO_FILTERS);
-  });
-
-  it("garde la page et le nombre de lignes dans l'adresse", () => {
-    const params = new URLSearchParams("step=new&page=3&size=20");
-    expect(readPaging(params)).toEqual({ page: 3, size: 20 });
-    expect(readPaging(new URLSearchParams("page=x&size=7"))).toEqual({
-      page: 1,
-      size: 10,
-    });
-    expect(writePaging(params, { page: 1, size: 50 }).toString()).toBe(
-      "step=new&size=50",
-    );
-    expect(writePaging(params, { page: 2, size: 10 }).toString()).toBe(
-      "step=new&page=2",
-    );
   });
 
   it("revient à la première page quand un filtre change, sans perdre le nombre de lignes", () =>

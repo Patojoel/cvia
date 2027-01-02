@@ -13,6 +13,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty";
+import { Paged } from "@/components/ui/pagination";
 import { Pill } from "@/components/ui/pill";
 import { QueryError } from "@/components/ui/query-error";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
@@ -171,30 +172,32 @@ function Cards({ page }: Page) {
       <h2 className="text-base font-semibold">
         {formatMessage({ id: "cvs.tailored.listTitle" })}
       </h2>
-      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {page.cards.map((card) => (
-          <li key={card.id}>
-            <Link to={card.href} className={cn(cardClassName, "min-h-19")}>
-              <MiniPaper muted={card.status !== "ready"} />
-              <span className="flex min-w-0 flex-1 flex-col">
-                <span className="line-clamp-2 leading-tight font-semibold">
-                  {card.title}
+      <Paged pagination={page.pagination} className="flex flex-col gap-3">
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {page.cards.map((card) => (
+            <li key={card.id}>
+              <Link to={card.href} className={cn(cardClassName, "min-h-19")}>
+                <MiniPaper muted={card.status !== "ready"} />
+                <span className="flex min-w-0 flex-1 flex-col">
+                  <span className="line-clamp-2 leading-tight font-semibold">
+                    {card.title}
+                  </span>
+                  <span className="text-[0.8125rem] text-muted-foreground">
+                    {formatMessage({
+                      id:
+                        card.status === "ready" && card.translatedTo
+                          ? `cvs.translation.card.${card.translatedTo}`
+                          : `cvs.tailored.card.${card.status}`,
+                      values: { date: card.createdOn },
+                    })}
+                  </span>
                 </span>
-                <span className="text-[0.8125rem] text-muted-foreground">
-                  {formatMessage({
-                    id:
-                      card.status === "ready" && card.translatedTo
-                        ? `cvs.translation.card.${card.translatedTo}`
-                        : `cvs.tailored.card.${card.status}`,
-                    values: { date: card.createdOn },
-                  })}
-                </span>
-              </span>
-              <TailoredCvPill badge={card.badge} />
-            </Link>
-          </li>
-        ))}
-      </ul>
+                <TailoredCvPill badge={card.badge} />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Paged>
       <Link
         to={page.newOfferHref}
         className={buttonVariants({

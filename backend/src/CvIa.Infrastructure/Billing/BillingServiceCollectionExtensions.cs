@@ -25,6 +25,7 @@ using CvIa.Application.Billing.Queries.GetMyCredits;
 using CvIa.Application.Billing.Queries.GetMyPayment;
 using CvIa.Application.Billing.Queries.GetMyPaymentMethods;
 using CvIa.Application.Billing.Queries.HasPendingPayment;
+using CvIa.Application.Billing.Queries.ListMyCreditEntries;
 using CvIa.Application.Billing.Subscribers;
 using CvIa.Application.Shared;
 using CvIa.Domain.Billing;
@@ -57,6 +58,9 @@ internal static class BillingServiceCollectionExtensions
 
         services.AddScoped<IMyCreditsReader, EfMyCreditsReader>();
         services.AddScoped<IQueryHandler<GetMyCreditsQuery, MyCreditsReadModel>, GetMyCreditsHandler>();
+
+        services.AddScoped<IListMyCreditEntriesReader, EfListMyCreditEntriesReader>();
+        services.AddScoped<IQueryHandler<ListMyCreditEntriesQuery, MyCreditEntriesReadModel>, ListMyCreditEntriesHandler>();
 
         services.AddScoped<ICreditPacksReader, SqlCreditPacksReader>();
         services.AddScoped<IQueryHandler<GetMyCreditPacksQuery, CreditPacksReadModel>, GetMyCreditPacksHandler>();

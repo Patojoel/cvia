@@ -45,7 +45,6 @@ public sealed class AlertGiftAbuseTests(PostgresFixture postgres) : AlertAbuseBa
         var first = await Candidate();
         var gone = await Candidate("677777777");
         await Api.VerifyEmail(gone, "partie@exemple.test");
-        var goneId = await Api.UserId(gone);
         await Save(first, Alert());
         await Save(gone, Alert());
         await Many(9);
@@ -59,6 +58,22 @@ public sealed class AlertGiftAbuseTests(PostgresFixture postgres) : AlertAbuseBa
         await Round();
 
         Assert.Equal((1, 0), (Ranker.Ranks, Mailer.Sent.Count));
+    }
+
+    [Fact]
+    public async Task An_account_deleted_during_its_own_ranking_is_not_mailed()
+    {
+        var gone = await Candidate();
+        await Api.VerifyEmail(gone, "partie@exemple.test");
+        var goneId = await Api.UserId(gone);
+        await Save(gone, Alert());
+        await Many(9);
+        Ranker.BeforeRank = async _ =>
+            await Api.Sql($"INSERT INTO user_deletions (user_id, requested_at, confirmed_by) VALUES ('{goneId}', now(), 'sms')");
+        await Round();
+
+        Assert.Equal((1, 0), (Ranker.Ranks, Mailer.Sent.Count));
+        Assert.Equal(0, await Number($"SELECT count(*)::int FROM daily_notices WHERE user_id = '{goneId}'"));
     }
 
     [Fact]

@@ -13,8 +13,8 @@ import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { ReferralRow } from "@/modules/candidate/referral/infra/ui/referral-entry/ReferralRow";
 
 import { WaitingCreditsView } from "../waiting-credits/WaitingCreditsView";
+import { CreditHistory } from "./components/CreditHistory";
 import { CreditPacksSection } from "./components/CreditPacksSection";
-import { EntryRow } from "./components/EntryRow";
 import { useCreditsPage } from "./useCreditsPage";
 
 /** Règles du PRD : prix affiché avant clic, gratuités, réservation puis débit ou remboursement (R8), paiement. */
@@ -82,21 +82,7 @@ export function CreditsPageView() {
             <ReferralRow />
           </ListGroup>
 
-          {data && (
-            <ListGroup
-              title={formatMessage({ id: "pages.credits.historyTitle" })}
-            >
-              {page.isEmpty ? (
-                <li className="p-3 text-sm text-muted-foreground">
-                  {formatMessage({ id: "pages.credits.historyEmpty" })}
-                </li>
-              ) : (
-                data.entries.map((entry) => (
-                  <EntryRow key={entry.id} entry={entry} />
-                ))
-              )}
-            </ListGroup>
-          )}
+          <CreditHistory />
         </Busy>
       )}
 

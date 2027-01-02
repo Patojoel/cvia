@@ -5,7 +5,7 @@ namespace CvIa.Application.Referrals.Queries.GetMyReferral;
 /// <param name="CreditsEach">Les crédits offerts à chacun après la première recharge du filleul.</param>
 /// <param name="EarnedCredits">Les crédits déjà reçus par le parrain.</param>
 /// <param name="ReferredCount">Le nombre de filleuls.</param>
-/// <param name="Referred">Les 50 derniers filleuls, du plus récent au plus ancien, sans nom ni numéro.</param>
+/// <param name="Referred">Les 500 derniers filleuls, du plus récent au plus ancien, sans nom ni numéro.</param>
 public sealed record MyReferralReadModel(
     string? Code, int CreditsEach, int EarnedCredits, int ReferredCount, IReadOnlyList<ReferredReadModel> Referred);
 

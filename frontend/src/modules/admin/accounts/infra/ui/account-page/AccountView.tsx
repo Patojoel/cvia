@@ -8,27 +8,15 @@ import {
 } from "@/components/app-shell";
 import { Busy } from "@/components/feedback/Busy";
 import { PageLoader } from "@/components/feedback/Loaders";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Pill, type PillTone } from "@/components/ui/pill";
+import { Pill } from "@/components/ui/pill";
 import { QueryError } from "@/components/ui/query-error";
 import { useCountryName } from "@/lib/i18n/hooks/useCountryName";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 
 import { adminPaths } from "../../../../routes/adminRoutes";
-import {
-  paymentMethodName,
-  shortId,
-  type AiJobStatus,
-  type PaymentStatus,
-  type SupportAccount,
-} from "../../../models/SupportAccount";
-import { useSupportLabels } from "../components/useSupportLabels";
+import { shortId, type SupportAccount } from "../../../models/SupportAccount";
+import { AccountHistory } from "./components/AccountHistory";
 import { useAccountPage } from "./useAccountPage";
 
 /** A03 : la fiche de support, puis la correction du solde. */
@@ -57,7 +45,7 @@ export function AccountView() {
       ) : page.sheet ? (
         <Busy busy={page.isRefetching} className="flex flex-col gap-3">
           <Identity sheet={page.sheet} userId={page.userId} />
-          <History sheet={page.sheet} />
+          <AccountHistory sheet={page.sheet} />
           <p className="px-1 text-[0.8125rem] text-muted-foreground">
             {formatMessage({ id: "admin.sheet.noContent" })}
           </p>
@@ -198,134 +186,5 @@ function Identity({
         )}
       </div>
     </>
-  );
-}
-
-const PAYMENT_TONES: Record<PaymentStatus, PillTone> = {
-  pending: "warning",
-  expired: "neutral",
-  confirmed: "success",
-  failed: "danger",
-  other: "neutral",
-};
-
-const JOB_TONES: Record<AiJobStatus, PillTone> = {
-  pending: "warning",
-  succeeded: "success",
-  failed: "danger",
-  other: "neutral",
-};
-
-/** Les trois historiques, repliés : on ouvre celui qui sert. */
-function History({ sheet }: { sheet: SupportAccount }) {
-  const { formatMessage, formatDate, formatNumber } = useI18n();
-  const labels = useSupportLabels();
-  const { when } = labels;
-  const signed = (amount: number) =>
-    formatNumber(amount, { signDisplay: "exceptZero" });
-
-  const sections = [
-    {
-      key: "aiJobs",
-      title: "admin.sheet.aiJobs",
-      rows: sheet.aiJobs.map((job) => ({
-        title: labels.job(job),
-        detail: [
-          when(job.requestedAt),
-          job.reservedCredits === null
-            ? formatMessage({ id: "admin.sheet.free" })
-            : formatMessage({
-                id: `admin.sheet.reservation.${job.reservationOutcome ?? "open"}`,
-                values: { count: job.reservedCredits },
-              }),
-          job.errorCode,
-        ],
-        pill: {
-          tone: JOB_TONES[job.status],
-          text: formatMessage({ id: `admin.sheet.job.${job.status}` }),
-        },
-      })),
-    },
-    {
-      key: "movements",
-      title: "admin.sheet.movements",
-      rows: sheet.movements.map((movement) => ({
-        title: formatMessage({ id: `admin.sheet.kind.${movement.kind}` }),
-        detail: [
-          when(movement.createdAt),
-          movement.adjustmentReason &&
-            formatMessage({
-              id: `admin.correction.reason.${movement.adjustmentReason}`,
-            }),
-          movement.expiresAt &&
-            formatMessage({
-              id: "admin.sheet.expires",
-              values: { date: formatDate(movement.expiresAt) },
-            }),
-        ],
-        pill: {
-          tone: (movement.amount > 0 ? "success" : "neutral") as PillTone,
-          text: signed(movement.amount),
-        },
-      })),
-    },
-    {
-      key: "payments",
-      title: "admin.sheet.payments",
-      rows: sheet.payments.map((payment) => ({
-        title: labels.payment(payment),
-        detail: [
-          when(payment.requestedAt),
-          formatMessage({
-            id: "admin.credits",
-            values: { count: payment.credits },
-          }),
-          paymentMethodName(payment.method),
-          payment.providerRef,
-        ],
-        pill: {
-          tone: PAYMENT_TONES[payment.status],
-          text: formatMessage({ id: `admin.sheet.payment.${payment.status}` }),
-        },
-      })),
-    },
-  ] as const;
-
-  return (
-    <Accordion className="surface px-3">
-      {sections.map((section) => (
-        <AccordionItem key={section.key} value={section.key}>
-          <AccordionTrigger>
-            {formatMessage({ id: section.title })} ({section.rows.length})
-          </AccordionTrigger>
-          <AccordionContent>
-            {section.rows.length === 0 ? (
-              <p className="pb-2 text-sm text-muted-foreground">
-                {formatMessage({ id: "admin.sheet.empty" })}
-              </p>
-            ) : (
-              <ul>
-                {section.rows.map((row, index) => (
-                  <li
-                    key={index}
-                    className="flex min-h-13 items-center gap-3 py-2 not-last:border-b"
-                  >
-                    <span className="flex min-w-0 flex-1 flex-col">
-                      <span className="text-sm font-medium break-words">
-                        {row.title}
-                      </span>
-                      <span className="text-xs break-words text-muted-foreground">
-                        {row.detail.filter(Boolean).join(" · ")}
-                      </span>
-                    </span>
-                    <Pill tone={row.pill.tone}>{row.pill.text}</Pill>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </AccordionContent>
-        </AccordionItem>
-      ))}
-    </Accordion>
   );
 }

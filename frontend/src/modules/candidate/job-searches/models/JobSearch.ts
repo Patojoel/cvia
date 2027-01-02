@@ -128,7 +128,7 @@ export const JOB_MAX = 80;
 export const TOWN_MAX = 60;
 export const JOB_SEARCH_POLL_MS = 2000;
 export const NO_JOB_FOUND = "NO_JOB_FOUND";
-/** Au-delà, un groupe (ou la liste des recherches) se replie. */
+/** Au-delà, un groupe se replie. */
 export const VISIBLE_COUNT = 3;
 
 type Progress = Pick<JobSearch, "status" | "ranking"> & {

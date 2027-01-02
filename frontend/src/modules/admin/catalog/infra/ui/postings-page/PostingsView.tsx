@@ -45,7 +45,10 @@ export function PostingsView() {
                 {formatMessage({ id: "admin.postings.none" })}
               </p>
             ) : (
-              <ListGroup title={formatMessage({ id: "admin.postings.found" })}>
+              <ListGroup
+                title={formatMessage({ id: "admin.postings.found" })}
+                pagination={page.pagination}
+              >
                 {page.postings.map((posting) => (
                   <PostingRow
                     key={posting.id}

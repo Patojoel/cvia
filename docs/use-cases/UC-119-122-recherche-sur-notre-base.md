@@ -502,7 +502,7 @@ Préfixe `/api/v1`. `user_id` vient toujours de `ICurrentUser`. Les refus sont d
 |---|---|---|---|
 | `GET /overview` | | 200 : à traiter, pays (prêt, sources actives, annonces ouvertes, nouvelles, part sans date), budget Apify | |
 | `GET /months/{month}` | `2027-01` | 200 : coûts d'IA par usage, Apify, recette achetée et offerte, recherches sans résultat | 400 |
-| `GET /countries/{countryCode}/sources` | `step`, `after`, 50 par page | 200 : sources, étape, annonces, dernière réussite, échecs de suite et raison, nombres par étape | 400 |
+| `GET /countries/{countryCode}/sources` | `step`, `page`, `size` (1 à 50, 10 par défaut) | 200 : sources, étape, annonces, dernière réussite, échecs de suite et raison, nombres par étape, `page` et `total` | 400 |
 | `POST /countries/{countryCode}/imports` | fichier, `isCountryConfirmed` | 200 : `added`, `known`, `withoutAddress` | 413 ; 422 `JOB_SOURCE_LIST_INVALID`, `JOB_SOURCE_LIST_WRONG_COUNTRY`, `JOB_SOURCE_LIST_COUNTRY_UNSAID` |
 | `GET /sources/{id}` | | 200 : tout le contrôle, dernier essai et son coût, `missing` (ce qui manque pour activer) | 404 `JOB_SOURCE_NOT_FOUND` |
 | `PUT /sources/{id}/access` | `listUrl`, `mode`, `platform`, `linkFilter`, `requestBody` | 204 | 404 ; 422 `JOB_SOURCE_LINK_INVALID` ; 409 |
@@ -864,7 +864,7 @@ Le pas 6 tourne au moins une semaine sur de vraies sources avant le pas 9 : on m
   - **afficher « les autres » chargeait le texte entier de chaque annonce** : jusqu'à 600 textes pour rendre trois nombres. Le compte ne lit plus que des identifiants ; les textes ne se lisent que pour les 20 annonces triées. Les contrats nommés par une annonce sont notés la nuit avec ses mots (`contract:cdi`), et cette lecture s'arrête aussi après 2 secondes ;
   - **la même offre pouvait être vendue deux fois quand un seul des deux sites écrit la ville** (R12), d'une recherche à l'autre. Obtenir une offre garde maintenant deux lignes dans `obtained_postings` : son empreinte, et une marque `copy:` faite du pays, du poste et de l'employeur. Deux villes écrites font toujours deux offres ; sans employeur, il n'y a pas de marque ;
   - une base trop lente (plus de 30 secondes) faisait rappeler, donc repayer, le fournisseur ; un incident avant tout appel, lui, ne laissait aucun second essai ;
-  - un compte supprimé pendant le tour du matin n'est plus trié ni prévenu ;
+  - un compte supprimé pendant le tour du matin n'est plus trié ni prévenu, même si sa suppression arrive pendant son propre tri (complété le 2027-01-01) ;
   - changer une alerte partage la limite du compte gratuit (60 par heure), et 12 alertes demandées ensemble n'en créent que 3 ;
   - un numéro coupé par des chiffres d'une autre écriture, ou un saut de ligne caché dans un titre, ne passe plus dans l'e-mail ;
   - accepté : chaque coupure du serveur entre le don et le message, ou deux serveurs en même temps, peut donner 3 offres gratuites de plus si l'alerte est recréée à ce moment. Aucun moyen trouvé pour un candidat de provoquer la coupure ;

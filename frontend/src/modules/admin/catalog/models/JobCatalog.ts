@@ -37,7 +37,8 @@ export interface JobSource extends SourceHealth {
 export interface JobSourcesPage {
   sources: JobSource[];
   counts: SourceCounts;
-  nextAfter: string | null;
+  page: number;
+  total: number;
 }
 
 export interface PreparedCountry {

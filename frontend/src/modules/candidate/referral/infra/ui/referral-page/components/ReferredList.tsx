@@ -1,6 +1,7 @@
 import { ReferralIllustration } from "@/components/illustrations";
 import { ListGroup } from "@/components/ui/list-group";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
+import { useListPages } from "@/shared/hooks/usePaging";
 
 import { friendStateOf, type Referral } from "../../../../models/Referral";
 
@@ -10,6 +11,7 @@ const DATE_FORMAT = { day: "numeric", month: "long", year: "numeric" } as const;
 export function ReferredList({ referral }: { referral: Referral }) {
   const { formatMessage, formatDate } = useI18n();
   const { referred, referredCount } = referral;
+  const pages = useListPages(referred);
 
   if (referred.length === 0) {
     return (
@@ -32,8 +34,9 @@ export function ReferredList({ referral }: { referral: Referral }) {
           id: "referral.list.titleCount",
           values: { count: referredCount },
         })}
+        pagination={pages.pagination}
       >
-        {referred.map((friend, index) => (
+        {pages.items.map((friend, index) => (
           <li
             // Aucun identifiant de filleul ne sort de l'API (R7).
             key={`${friend.joinedAt}-${index}`}

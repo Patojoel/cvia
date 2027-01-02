@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { ListGroup, listRowClassName } from "@/components/ui/list-group";
 import { useCountryName } from "@/lib/i18n/hooks/useCountryName";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
+import { useListPages } from "@/shared/hooks/usePaging";
 
 import { useAmounts } from "../../../../../components/useAmounts";
 import { adminPaths } from "../../../../../routes/adminRoutes";
@@ -70,14 +71,23 @@ export function NightCard({ night }: { night: NightReport | null }) {
           },
         ]}
       />
-      {night.failures.length > 0 && (
-        <ListGroup title={formatMessage({ id: "admin.report.failures" })}>
-          {night.failures.map((failure) => (
-            <FailureRow key={failure.sourceId} failure={failure} />
-          ))}
-        </ListGroup>
-      )}
+      {night.failures.length > 0 && <Failures failures={night.failures} />}
     </>
+  );
+}
+
+function Failures({ failures }: { failures: NightReport["failures"] }) {
+  const { formatMessage } = useI18n();
+  const pages = useListPages(failures, { name: "failures" });
+  return (
+    <ListGroup
+      title={formatMessage({ id: "admin.report.failures" })}
+      pagination={pages.pagination}
+    >
+      {pages.items.map((failure) => (
+        <FailureRow key={failure.sourceId} failure={failure} />
+      ))}
+    </ListGroup>
   );
 }
 

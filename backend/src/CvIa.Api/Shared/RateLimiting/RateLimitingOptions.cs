@@ -95,6 +95,10 @@ public sealed class RateLimitingOptions
     [Range(1, 10_000)]
     public int MyOffersPerUserPerMinute { get; set; } = 60;
 
+    /// <summary>UC-021 R9, UC-105 : lectures de l'historique des crédits et des filleuls par compte et par minute (chaque lecture compte tout).</summary>
+    [Range(1, 10_000)]
+    public int MyHistoriesPerUserPerMinute { get; set; } = 60;
+
     /// <summary>UC-090, UC-092 : candidatures et relances notées par compte et par heure.</summary>
     [Range(1, 1_000)]
     public int ApplicationsPerUserPerHour { get; set; } = 30;

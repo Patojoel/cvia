@@ -1,13 +1,16 @@
 import { HttpProvider } from "@/infrastructure/http/HttpProvider";
+import type { Paging } from "@/shared/utils/pagination";
 
 import type { CreditsReadGateway } from "../../../gateway/read/CreditsReadGateway";
 import type { GetMyCreditPacksResponse } from "../../../usecases/get-my-credit-packs/GetMyCreditPacksResponse";
 import type { GetMyCreditsResponse } from "../../../usecases/get-my-credits/GetMyCreditsResponse";
 import type { GetMyPaymentResponse } from "../../../usecases/get-my-payment/GetMyPaymentResponse";
 import type { GetMyPaymentMethodsResponse } from "../../../usecases/get-my-payment-methods/GetMyPaymentMethodsResponse";
+import type { ListMyCreditEntriesResponse } from "../../../usecases/list-my-credit-entries/ListMyCreditEntriesResponse";
 import { creditsApiRoutes } from "../api-routes/credits-api-routes";
 import {
   CreditsFactory,
+  type CreditEntriesApiDto,
   type CreditPacksApiDto,
   type MyCreditsApiDto,
   type PaymentApiDto,
@@ -24,6 +27,17 @@ export class HttpCreditsReadGateway
       signal,
     });
     return CreditsFactory.fromApi(body);
+  }
+
+  async listMyCreditEntries(
+    paging: Paging,
+    signal?: AbortSignal,
+  ): Promise<ListMyCreditEntriesResponse> {
+    const body = await this.getWithResult<CreditEntriesApiDto>({
+      url: creditsApiRoutes.myCreditEntries(paging),
+      signal,
+    });
+    return CreditsFactory.entriesFromApi(body);
   }
 
   async listMyCreditPacks(

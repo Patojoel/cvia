@@ -2,8 +2,9 @@ namespace CvIa.Application.Admin.Queries.ListAdminAuditEntries;
 
 /// <summary>Une page du journal d'administration.</summary>
 /// <param name="Entries">Les lignes, de la plus récente à la plus ancienne.</param>
-/// <param name="NextCursor">À passer en <c>before</c> pour la page suivante ; null quand il n'y en a plus.</param>
-public sealed record AdminAuditEntriesReadModel(IReadOnlyList<AdminAuditEntryReadModel> Entries, string? NextCursor);
+/// <param name="Page">La page lue : la dernière si celle demandée n'existe pas.</param>
+/// <param name="Total">Le nombre de lignes du filtre.</param>
+public sealed record AdminAuditEntriesReadModel(IReadOnlyList<AdminAuditEntryReadModel> Entries, int Page, int Total);
 
 /// <summary>Une action inscrite au journal.</summary>
 /// <param name="Id">Identifiant de la ligne.</param>

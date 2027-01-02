@@ -6,6 +6,7 @@ import { announceSuccess } from "@/app/store/toast-announce";
 import { crumbs, type AppCrumb } from "@/components/app-shell";
 import { AppLoader } from "@/components/feedback/Loaders";
 import { createRequireSessionLoader } from "@/modules/auth/infra/loaders/sessionLoaders";
+import { readPaging } from "@/shared/utils/pagination";
 
 import { registerAdminInvalidations } from "../config/adminCacheInvalidations";
 import { registerAdminSuccesses } from "../config/adminSuccesses";
@@ -13,6 +14,7 @@ import { AdminGate } from "../layouts/AdminGate";
 import { createAdminLoader } from "../loaders/adminLoaders";
 import { adminAiApi } from "../ai/infra/api/aiApi";
 import { adminAuditApi } from "../audit/infra/api/auditApi";
+import { readActionFilter } from "../audit/models/AuditEntry";
 import { adminBillingApi } from "../billing/infra/api/billingApi";
 import { adminCatalogApi } from "../catalog/infra/api/catalogApi";
 import { adminMetricsApi } from "../metrics/infra/api/metricsApi";
@@ -252,9 +254,16 @@ export const adminRoutes = (store: AppStore): RouteObject[] => {
         },
         {
           path: ADMIN_ROUTES.journal,
-          loader: createAdminLoader(store, () => {
+          loader: createAdminLoader(store, (params) => {
             void store.dispatch(
-              adminAuditApi.endpoints.listAuditEntries.initiate(null),
+              adminAuditApi.util.prefetch(
+                "listAuditEntries",
+                {
+                  action: readActionFilter(params.get("action")),
+                  ...readPaging(params),
+                },
+                {},
+              ),
             );
           }),
           lazy: {

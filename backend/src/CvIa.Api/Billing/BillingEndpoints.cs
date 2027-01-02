@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 using CvIa.Api.Billing.Mappers;
 using CvIa.Api.Billing.Requests;
 using CvIa.Api.Shared.RateLimiting;
@@ -7,6 +9,7 @@ using CvIa.Application.Billing.Queries.GetMyCreditPacks;
 using CvIa.Application.Billing.Queries.GetMyCredits;
 using CvIa.Application.Billing.Queries.GetMyPayment;
 using CvIa.Application.Billing.Queries.GetMyPaymentMethods;
+using CvIa.Application.Billing.Queries.ListMyCreditEntries;
 using CvIa.Application.Shared;
 
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -27,6 +30,22 @@ public static class BillingEndpoints
             .WithSummary("Lire le solde et les derniers mouvements de crédits de l'utilisateur connecté")
             .Produces<MyCreditsReadModel>()
             .ProducesProblem(StatusCodes.Status401Unauthorized);
+
+        api.MapGet("/me/credits/entries", async Task<Ok<MyCreditEntriesReadModel>> (
+                [Range(1, int.MaxValue)] int? page,
+                [Range(1, PageRequest.MaxSize)] int? size,
+                ICurrentUser user,
+                IQueryDispatcher queries,
+                CancellationToken ct) =>
+                    TypedResults.Ok(await queries.Send(new ListMyCreditEntriesQuery(user.UserId, PageRequest.Of(page, size)), ct)))
+            .RequireAuthorization()
+            .RequireRateLimiting(RateLimitPolicies.MyHistoriesPerUser)
+            .WithTags("Credits")
+            .WithName("ListMyCreditEntries")
+            .WithSummary("Lire l'historique des crédits de l'utilisateur connecté, page par page")
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status429TooManyRequests);
 
         // UC-022 : les packs du pays du compte (R1), jamais d'un pays passé par le client ; un pays sans pack lit une liste vide (R6).
         api.MapGet("/me/credit-packs", (ICurrentUser user, IQueryDispatcher queries, CancellationToken ct) =>

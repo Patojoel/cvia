@@ -1,8 +1,7 @@
 import { SlidersHorizontalIcon } from "lucide-react";
-import { useRef } from "react";
 
 import { Button } from "@/components/ui/button";
-import { Pagination } from "@/components/ui/pagination";
+import { Paged } from "@/components/ui/pagination";
 import { Pill } from "@/components/ui/pill";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { cn } from "@/shared/lib/utils";
@@ -17,11 +16,10 @@ const columns =
 /** La carte du tableau : filtres, colonnes, puis une ligne par offre. */
 export function OfferList({ page }: { page: MyOffersPageBehavior }) {
   const { formatMessage } = useI18n();
-  const { filters, paging } = page;
-  const top = useRef<HTMLElement>(null);
+  const { filters, pagination } = page;
 
   return (
-    <section ref={top} className="surface min-w-0 scroll-mt-20 overflow-hidden">
+    <section className="surface min-w-0 overflow-hidden">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-b py-1.5 pr-2 pl-3.5">
         <p
           aria-live="polite"
@@ -29,7 +27,7 @@ export function OfferList({ page }: { page: MyOffersPageBehavior }) {
         >
           {formatMessage({
             id: "myOffers.count",
-            values: { count: paging.slice.total },
+            values: { count: pagination.slice.total },
           })}
         </p>
         {filters.hasAny && page.rows.length > 0 && (
@@ -65,7 +63,7 @@ export function OfferList({ page }: { page: MyOffersPageBehavior }) {
           </Button>
         </div>
       ) : (
-        <>
+        <Paged pagination={pagination} barClassName="border-t px-2 py-1.5">
           <div
             aria-hidden="true"
             className={cn(
@@ -82,22 +80,7 @@ export function OfferList({ page }: { page: MyOffersPageBehavior }) {
               <Row key={row.id} page={page} row={row} />
             ))}
           </ul>
-          <Pagination
-            slice={paging.slice}
-            size={paging.size}
-            sizes={paging.sizes}
-            onPage={(next) => {
-              paging.goTo(next);
-              // La page suivante se lit depuis son début.
-              top.current?.scrollIntoView({ block: "start" });
-            }}
-            onSize={paging.resize}
-            className={cn(
-              "border-t px-2 py-1.5",
-              paging.slice.pageCount === 1 && "max-md:hidden",
-            )}
-          />
-        </>
+        </Paged>
       )}
     </section>
   );

@@ -195,7 +195,6 @@ export const adminFrLang = {
   "admin.journal.showAll": "Voir toutes les actions",
   "admin.journal.empty": "Aucune action pour l'instant.",
   "admin.journal.emptyFiltered": "Aucune action de ce genre.",
-  "admin.journal.more": "Voir plus",
   "admin.journal.rule": "Le journal ne se modifie pas et ne se supprime pas.",
   "admin.journal.target": "Concerne : {target}",
   "admin.journal.set": "{field} : {after}",
@@ -559,7 +558,6 @@ export const adminFrLang = {
   "admin.catalog.sources.none":
     "Aucun site dans ce pays. Importez sa liste depuis les sources d'offres.",
   "admin.catalog.sources.noneInStep": "Aucun site à cette étape.",
-  "admin.catalog.sources.more": "Voir la suite",
   "admin.catalog.step.to_check": "À contrôler",
   "admin.catalog.step.active": "Actif",
   "admin.catalog.step.stopped": "Arrêté",

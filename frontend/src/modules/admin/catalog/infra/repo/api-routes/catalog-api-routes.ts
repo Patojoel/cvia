@@ -1,4 +1,4 @@
-import type { SourceStep } from "../../../models/JobCatalog";
+import type { SourcesFilter } from "../../../gateway/read/CatalogReadGateway";
 
 const country = (code: string) =>
   `admin/job-catalog/countries/${encodeURIComponent(code)}`;
@@ -8,11 +8,13 @@ const source = (id: string) =>
 
 export const CATALOG_API_ROUTES = {
   overview: "admin/job-catalog/overview",
-  sources: (code: string, step: SourceStep | null, after: string | null) => {
-    const query = new URLSearchParams();
+  sources: ({ countryCode, step, page, size }: SourcesFilter) => {
+    const query = new URLSearchParams({
+      page: String(page),
+      size: String(size),
+    });
     if (step) query.set("step", step);
-    if (after) query.set("after", after);
-    return `${country(code)}/sources${query.size ? `?${query}` : ""}`;
+    return `${country(countryCode)}/sources?${query}`;
   },
   month: (month: string) =>
     `admin/job-catalog/months/${encodeURIComponent(month)}`,

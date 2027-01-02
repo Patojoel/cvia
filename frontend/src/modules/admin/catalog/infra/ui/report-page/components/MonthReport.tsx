@@ -1,5 +1,7 @@
+import { Paged } from "@/components/ui/pagination";
 import { useCountryName } from "@/lib/i18n/hooks/useCountryName";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
+import { useListPages } from "@/shared/hooks/usePaging";
 
 import { useAmounts } from "../../../../../components/useAmounts";
 import type { aiTotal, SearchMonth } from "../../../../models/SearchMonth";
@@ -90,6 +92,7 @@ function EmptySearches({
 }) {
   const { formatMessage } = useI18n();
   const countryName = useCountryName();
+  const pages = useListPages(searches, { name: "empty" });
   const others = formatMessage({ id: "admin.report.others" });
 
   return (
@@ -105,27 +108,32 @@ function EmptySearches({
         })}
       </p>
       {searches.length > 0 && (
-        <ul className="flex flex-col text-sm">
-          {searches.map(({ countryCode, job, town, count }) => (
-            <li
-              key={JSON.stringify([countryCode, job, town])}
-              className="flex items-baseline justify-between gap-3 border-b py-2 last:border-b-0 last:pb-0"
-            >
-              <span className="min-w-0 wrap-anywhere">
-                {job ?? others}
-                <span className="block text-xs text-muted-foreground">
-                  {town ?? others}, {countryName(countryCode)}
+        <Paged
+          pagination={pages.pagination}
+          barClassName="-mx-1 border-t pt-1.5"
+        >
+          <ul className="flex flex-col text-sm">
+            {pages.items.map(({ countryCode, job, town, count }) => (
+              <li
+                key={JSON.stringify([countryCode, job, town])}
+                className="flex items-baseline justify-between gap-3 border-b py-2 last:border-b-0 last:pb-0"
+              >
+                <span className="min-w-0 wrap-anywhere">
+                  {job ?? others}
+                  <span className="block text-xs text-muted-foreground">
+                    {town ?? others}, {countryName(countryCode)}
+                  </span>
                 </span>
-              </span>
-              <span className="shrink-0 font-semibold tabular-nums">
-                {formatMessage({
-                  id: "admin.report.times",
-                  values: { count },
-                })}
-              </span>
-            </li>
-          ))}
-        </ul>
+                <span className="shrink-0 font-semibold tabular-nums">
+                  {formatMessage({
+                    id: "admin.report.times",
+                    values: { count },
+                  })}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Paged>
       )}
     </section>
   );

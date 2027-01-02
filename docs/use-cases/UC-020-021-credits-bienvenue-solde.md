@@ -182,7 +182,8 @@ Migration `BillingCredits` : 4 tables nouvelles, un seed. Elle ne détruit rien.
     "pendingWelcomeBonus": 0 }
   ```
 - `pendingWelcomeBonus` (R12) : le réglage du pays du compte s'il n'a pas de numéro, sinon 0. Un nombre à afficher, pas un droit : seul `GrantWelcomeBonus` offre des crédits (R1, R2).
-- `entries` : les 50 plus récents, du plus récent au plus ancien (R9). Pas de pagination : un compte neuf en a un. Elle viendra avec les débits (UC-025).
+- `entries` : les 50 plus récents, du plus récent au plus ancien (R9), pour l'accueil et les rappels.
+- `GET /me/credits/entries?page=&size=` (2027-01-01) : tout l'historique, page par page (`size` 1 à 50, 10 par défaut). Réponse `{ entries, page, total }` ; une page qui n'existe pas devient la plus proche. Erreurs : 400, 401, 429 (60 lectures par minute et par compte).
 - Compte sans mouvement : `{ "balance": 0, "entries": [] }`, jamais 404.
 - Erreurs : 401.
 

@@ -1,3 +1,4 @@
+using CvIa.Application.Identity.Queries.GetAccountAccess;
 using CvIa.Application.Identity.Queries.GetMe;
 using CvIa.Application.JobAlerts;
 using CvIa.Application.JobAlerts.Queries.ListMyJobAlerts;
@@ -44,6 +45,14 @@ public sealed class DailyNoticeSender(
         }
 
         await finder.Run(userId, cancellationToken);
+        // Le tri peut durer : si la suppression du compte a été demandée pendant ce temps, aucun message ne part.
+        // Les offres que ce tri vient de garder s'effacent avec le compte.
+        var account = await queries.Send(new GetAccountAccessQuery(userId), cancellationToken);
+        if (!account.IsOpen)
+        {
+            return NoticeChannel.None;
+        }
+
         // Depuis minuit, pas depuis le début de ce tour : un tour coupé avant l'envoi a déjà gardé ses offres.
         var offers = await alerts.Offers(userId, new DateTimeOffset(today, TimeOnly.MinValue, TimeSpan.Zero), cancellationToken);
         var due = await reminders.AreOn(userId, cancellationToken) ? await Due(userId, today, cancellationToken) : [];

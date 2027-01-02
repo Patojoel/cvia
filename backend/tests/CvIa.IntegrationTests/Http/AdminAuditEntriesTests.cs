@@ -39,7 +39,7 @@ public sealed class AdminAuditEntriesTests(PostgresFixture postgres) : IAsyncLif
         var newest = body.GetProperty("entries")[0];
         Assert.Equal("Geste commercial", newest.GetProperty("reason").GetString());
         Assert.Equal(AdminApi.AdminId, newest.GetProperty("actorId").GetGuid());
-        Assert.Equal(JsonValueKind.Null, body.GetProperty("nextCursor").ValueKind);
+        Assert.Equal(3, body.GetProperty("total").GetInt32());
     }
 
     [Fact]
@@ -59,24 +59,32 @@ public sealed class AdminAuditEntriesTests(PostgresFixture postgres) : IAsyncLif
     }
 
     [Fact]
-    public async Task The_cursor_goes_on_where_the_page_stopped()
+    public async Task R1_the_next_page_goes_on_where_the_first_stopped_and_the_total_follows_the_filter()
     {
-        var (_, first) = await _api.Get($"{Url}?action=credits.adjusted&limit=2");
-        var cursor = first.GetProperty("nextCursor").GetString();
+        var (_, first) = await _api.Get($"{Url}?action=credits.adjusted&size=2");
 
-        var (status, second) = await _api.Get($"{Url}?action=credits.adjusted&limit=2&before={cursor}");
+        var (status, second) = await _api.Get($"{Url}?action=credits.adjusted&size=2&page=2");
 
         Assert.Equal([Third, Second], Ids(first));
         Assert.Equal(HttpStatusCode.OK, status);
         Assert.Equal([First], Ids(second));
-        Assert.Equal(JsonValueKind.Null, second.GetProperty("nextCursor").ValueKind);
+        Assert.Equal(3, first.GetProperty("total").GetInt32());
+    }
+
+    [Fact]
+    public async Task A_page_after_the_last_one_gives_the_last_one()
+    {
+        var (_, body) = await _api.Get($"{Url}?action=credits.adjusted&size=2&page=9");
+
+        Assert.Equal(2, body.GetProperty("page").GetInt32());
+        Assert.Equal([First], Ids(body));
     }
 
     [Theory]
     [InlineData("?action=nothing.known")]
-    [InlineData("?limit=0")]
-    [InlineData("?limit=51")]
-    [InlineData("?before=pas-un-curseur")]
+    [InlineData("?size=0")]
+    [InlineData("?size=51")]
+    [InlineData("?page=0")]
     public async Task A_filter_that_is_not_understood_is_refused(string query)
     {
         var (status, _) = await _api.Get(Url + query);

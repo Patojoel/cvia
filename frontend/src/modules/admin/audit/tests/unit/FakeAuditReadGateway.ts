@@ -1,18 +1,22 @@
+import { paginate } from "@/shared/utils/pagination";
+
 import type { AuditReadGateway } from "../../gateway/read/AuditReadGateway";
-import type { AuditAction, AuditPage } from "../../models/AuditEntry";
+import type { AuditEntry, AuditFilter } from "../../models/AuditEntry";
 
 export class FakeAuditReadGateway implements AuditReadGateway {
-  /** Les pages par curseur ; "" pour la première. */
-  pages: Record<string, AuditPage> = {
-    "": { entries: [], nextCursor: null },
-  };
-  requests: { action: AuditAction | null; before: string | null }[] = [];
+  /** Tout le journal, découpé comme le fait l'API. */
+  entries: AuditEntry[] = [];
+  requests: AuditFilter[] = [];
 
-  async listEntries(filter: {
-    action: AuditAction | null;
-    before: string | null;
-  }) {
+  async listEntries(filter: AuditFilter) {
     this.requests.push(filter);
-    return this.pages[filter.before ?? ""] ?? { entries: [], nextCursor: null };
+    const { items, page, total } = paginate(
+      this.entries.filter(
+        ({ action }) => filter.action === null || action === filter.action,
+      ),
+      filter.page,
+      filter.size,
+    );
+    return { entries: items, page, total };
   }
 }

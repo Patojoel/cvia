@@ -88,11 +88,12 @@ describe("Sources d'offres : règles d'écran (UC-119)", () => {
 
 describe("Sources d'offres : contrat", () => {
   it("n'écrit dans l'adresse que les filtres choisis", () => {
-    expect(CATALOG_API_ROUTES.sources("CM", null, null)).toBe(
-      "admin/job-catalog/countries/CM/sources",
+    const list = { countryCode: "CM", page: 2, size: 20 };
+    expect(CATALOG_API_ROUTES.sources({ ...list, step: null })).toBe(
+      "admin/job-catalog/countries/CM/sources?page=2&size=20",
     );
-    expect(CATALOG_API_ROUTES.sources("CM", "broken", "id 1")).toBe(
-      "admin/job-catalog/countries/CM/sources?step=broken&after=id+1",
+    expect(CATALOG_API_ROUTES.sources({ ...list, step: "broken" })).toBe(
+      "admin/job-catalog/countries/CM/sources?page=2&size=20&step=broken",
     );
   });
 
@@ -106,7 +107,8 @@ describe("Sources d'offres : contrat", () => {
         },
       ],
       counts: { toCheck: 1, active: 2, stopped: 3, broken: 4, discarded: 5 },
-      nextAfter: null,
+      page: 1,
+      total: 1,
     });
     expect(page.sources).toEqual([jobSource("1")]);
     expect(page.counts).toEqual({
@@ -129,23 +131,24 @@ describe("Sources d'offres : contrat", () => {
 });
 
 describe("Sources d'offres : lectures et import", () => {
-  it("charge la suite de la liste après le dernier site reçu", async () => {
+  it("lit la page demandée et le nombre de sites de l'étape", async () => {
     const { dispatch, read } = setup();
-    read.pageSize = 2;
     read.sources = ["1", "2", "3"].map((id) => jobSource(id));
-    const { initiate } = adminCatalogApi.endpoints.listJobSources;
-    const filter = { countryCode: "CM", step: null };
 
-    await dispatch(initiate(filter)).unwrap();
-    const { pages } = await dispatch(
-      initiate(filter, { direction: "forward" }),
+    const page = await dispatch(
+      adminCatalogApi.endpoints.listJobSources.initiate({
+        countryCode: "CM",
+        step: "to_check",
+        page: 2,
+        size: 2,
+      }),
     ).unwrap();
 
-    expect(pages.map((page) => page.sources.map(({ id }) => id))).toEqual([
-      ["1", "2"],
-      ["3"],
+    expect(page.sources.map(({ id }) => id)).toEqual(["3"]);
+    expect(page.total).toBe(3);
+    expect(read.calls.sources).toEqual([
+      { countryCode: "CM", step: "to_check", page: 2, size: 2 },
     ]);
-    expect(read.calls.sources.at(-1)?.after).toBe("2");
   });
 
   it("R2 : un import relit les pays et les sites", async () => {
@@ -157,6 +160,8 @@ describe("Sources d'offres : lectures et import", () => {
       adminCatalogApi.endpoints.listJobSources.initiate({
         countryCode: "GA",
         step: null,
+        page: 1,
+        size: 10,
       }),
     ).unwrap();
 

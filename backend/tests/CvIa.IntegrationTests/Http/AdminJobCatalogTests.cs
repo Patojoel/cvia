@@ -128,21 +128,27 @@ public sealed class AdminJobCatalogTests(PostgresFixture postgres) : IAsyncLifet
     }
 
     [Fact]
-    public async Task UC119_the_sources_come_fifty_at_a_time_by_name()
+    public async Task UC119_the_sources_come_page_by_page_and_by_name()
     {
         await Import("CM", List("CM", [.. Enumerable.Range(1, 60).Select(i => $"s{i:D2}")]));
 
-        var (_, first) = await _api.Get($"{Root}/countries/CM/sources");
-        var after = first.GetProperty("nextAfter").GetGuid();
-        var (_, second) = await _api.Get($"{Root}/countries/CM/sources?after={after}");
+        var (_, first) = await _api.Get($"{Root}/countries/CM/sources?size=50");
+        var (_, second) = await _api.Get($"{Root}/countries/CM/sources?size=50&page=2");
 
         Assert.Equal(50, first.GetProperty("sources").GetArrayLength());
         Assert.Equal("s01", first.GetProperty("sources")[0].GetProperty("name").GetString());
         Assert.Equal(10, second.GetProperty("sources").GetArrayLength());
         Assert.Equal("s51", second.GetProperty("sources")[0].GetProperty("name").GetString());
-        Assert.Equal(JsonValueKind.Null, second.GetProperty("nextAfter").ValueKind);
+        Assert.Equal(60, second.GetProperty("total").GetInt32());
         Assert.Equal(60, second.GetProperty("counts").GetProperty("toCheck").GetInt32());
     }
+
+    [Theory]
+    [InlineData("?page=0")]
+    [InlineData("?size=0")]
+    [InlineData("?size=51")]
+    public async Task UC119_a_page_that_is_not_understood_is_refused(string query) =>
+        Assert.Equal(HttpStatusCode.BadRequest, (await _api.Get($"{Root}/countries/CM/sources{query}")).Status);
 
     [Fact]
     public async Task UC119_an_unknown_step_is_refused_and_a_country_without_sources_is_empty()

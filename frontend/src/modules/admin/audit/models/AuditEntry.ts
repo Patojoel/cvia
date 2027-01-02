@@ -1,3 +1,5 @@
+import type { Paging } from "@/shared/utils/pagination";
+
 /** Genres d'action du journal (liste fermée du serveur, UC-073). */
 export const AUDIT_ACTIONS = [
   "admin_role.granted",
@@ -77,11 +79,20 @@ export interface AuditEntry {
 
 export interface AuditPage {
   entries: AuditEntry[];
-  nextCursor: string | null;
+  page: number;
+  total: number;
+}
+
+export interface AuditFilter extends Paging {
+  action: AuditAction | null;
 }
 
 export const isAuditAction = (value: string): value is AuditAction =>
   (AUDIT_ACTIONS as readonly string[]).includes(value);
+
+/** Le filtre gardé dans l'adresse ; inconnu ou absent : toutes les actions. */
+export const readActionFilter = (value: string | null): AuditAction | null =>
+  value !== null && isAuditAction(value) ? value : null;
 
 export const isAuditField = (
   value: string,

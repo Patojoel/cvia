@@ -1,5 +1,6 @@
 import { redirect, type LoaderFunction } from "react-router-dom";
 
+import { api } from "@/app/store/api";
 import type { AppStore } from "@/app/store/create-store";
 import { CANDIDATE_ROUTES } from "@/modules/candidate/routes/candidateRoutes";
 import type { ErrorState } from "@/shared/errors/getErrorState";
@@ -26,6 +27,8 @@ async function readSession(store: AppStore) {
     // Hors ligne ou API injoignable : on laisse entrer, l'écran dira ce qui manque.
     if (kind !== "unauthorized") return "unknown" as const;
     authLocalStorage.setSignedIn(false);
+    // Un autre compte peut se connecter dans le même onglet : rien ne lui reste de celui-ci.
+    store.dispatch(api.util.resetApiState());
     return "signedOut" as const;
   } finally {
     request.unsubscribe();

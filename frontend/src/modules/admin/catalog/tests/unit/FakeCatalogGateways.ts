@@ -1,3 +1,5 @@
+import { paginate } from "@/shared/utils/pagination";
+
 import type {
   CatalogReadGateway,
   PostingsFilter,
@@ -111,10 +113,9 @@ export class FakeCatalogReadGateway implements CatalogReadGateway {
   postings: CatalogPosting[] = [];
   sources: JobSource[] = [];
   source: SourceControl = sourceControl();
-  pageSize = 50;
   calls = {
     overview: 0,
-    sources: [] as (SourcesFilter & { after: string | null })[],
+    sources: [] as SourcesFilter[],
     source: 0,
     months: [] as string[],
     postings: [] as PostingsFilter[],
@@ -125,20 +126,20 @@ export class FakeCatalogReadGateway implements CatalogReadGateway {
     return this.overview;
   }
 
-  async listSources(filter: SourcesFilter & { after: string | null }) {
+  async listSources(filter: SourcesFilter) {
     this.calls.sources.push(filter);
-    const kept = this.sources.filter(
-      ({ step }) => filter.step === null || step === filter.step,
+    const { items, page, total } = paginate(
+      this.sources.filter(
+        ({ step }) => filter.step === null || step === filter.step,
+      ),
+      filter.page,
+      filter.size,
     );
-    const from = kept.findIndex(({ id }) => id === filter.after) + 1;
-    const sources = kept.slice(from, from + this.pageSize);
     return {
-      sources,
+      sources: items,
       counts: { ...NO_SOURCES, to_check: this.sources.length },
-      nextAfter:
-        from + this.pageSize < kept.length
-          ? (sources.at(-1)?.id ?? null)
-          : null,
+      page,
+      total,
     };
   }
 

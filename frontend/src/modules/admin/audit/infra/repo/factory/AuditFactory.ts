@@ -9,7 +9,8 @@ export const AuditFactory = {
   fromApi(dto: AuditEntriesApiDto): AuditPage {
     return {
       entries: dto.entries.map((entry) => ({ ...entry })),
-      nextCursor: dto.nextCursor,
+      page: dto.page,
+      total: dto.total,
     };
   },
 };

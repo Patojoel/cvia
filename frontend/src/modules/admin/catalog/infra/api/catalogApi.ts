@@ -17,28 +17,9 @@ export const adminCatalogApi = api.injectEndpoints({
       ),
       providesTags: [{ type: "AdminJobCatalog", id: "OVERVIEW" }],
     }),
-    listJobSources: build.infiniteQuery<
-      JobSourcesPage,
-      SourcesFilter,
-      string | null
-    >({
-      infiniteQueryOptions: {
-        initialPageParam: null,
-        getNextPageParam: (lastPage) => lastPage.nextAfter ?? undefined,
-      },
-      queryFn: gatewayQuery(
-        (
-          { admin },
-          {
-            queryArg,
-            pageParam,
-          }: { queryArg: SourcesFilter; pageParam: string | null },
-          signal,
-        ) =>
-          admin.catalog.catalogReadGateway.listSources(
-            { ...queryArg, after: pageParam },
-            signal,
-          ),
+    listJobSources: build.query<JobSourcesPage, SourcesFilter>({
+      queryFn: gatewayQuery(({ admin }, filter, signal) =>
+        admin.catalog.catalogReadGateway.listSources(filter, signal),
       ),
       providesTags: [{ type: "AdminJobCatalog", id: "SOURCES" }],
     }),
@@ -65,7 +46,7 @@ export const adminCatalogApi = api.injectEndpoints({
 
 export const {
   useGetCatalogOverviewQuery,
-  useListJobSourcesInfiniteQuery,
+  useListJobSourcesQuery,
   useGetJobSourceQuery,
   useGetSearchMonthQuery,
   useSearchCatalogPostingsQuery,

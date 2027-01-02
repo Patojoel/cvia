@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { pageLinks, paginate } from "./pagination";
+import {
+  pageLinks,
+  paginate,
+  readPaging,
+  SHORT_PAGE_SIZES,
+  writePaging,
+} from "./pagination";
 
 const items = Array.from({ length: 23 }, (_, index) => index + 1);
 
@@ -58,4 +64,40 @@ describe("pageLinks", () => {
     expect(pageLinks(1, 12)).toEqual([1, 2, 3, 4, 5, "gap", 12]);
     expect(pageLinks(12, 12)).toEqual([1, "gap", 8, 9, 10, 11, 12]);
   });
+});
+
+describe("La page gardée dans l'adresse", () => {
+  const params = new URLSearchParams("step=new&page=3&size=20");
+
+  it("se lit, et une valeur inventée donne la première page", () => {
+    expect(readPaging(params)).toEqual({ page: 3, size: 20 });
+    expect(readPaging(new URLSearchParams("page=x&size=7"))).toEqual({
+      page: 1,
+      size: 10,
+    });
+  });
+
+  it("s'écrit sans toucher au reste, et se tait quand rien n'est choisi", () => {
+    expect(writePaging(params, { page: 1, size: 50 }).toString()).toBe(
+      "step=new&size=50",
+    );
+    expect(writePaging(params, { page: 2, size: 10 }).toString()).toBe(
+      "step=new&page=2",
+    );
+  });
+
+  it("deux listes du même écran gardent chacune leur page", () => {
+    const both = writePaging(params, { page: 4, size: 50 }, "payments");
+
+    expect(readPaging(both, "payments")).toEqual({ page: 4, size: 50 });
+    expect(readPaging(both)).toEqual({ page: 3, size: 20 });
+  });
+
+  it("une petite liste a ses propres nombres de lignes", () =>
+    expect(
+      ["", "size=10", "size=50"].map(
+        (query) =>
+          readPaging(new URLSearchParams(query), "", SHORT_PAGE_SIZES).size,
+      ),
+    ).toEqual([5, 10, 5]));
 });

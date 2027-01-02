@@ -11,20 +11,21 @@ namespace CvIa.Infrastructure.Admin.Readers;
 /// </summary>
 internal sealed class SqlListAdminAuditEntriesReader(CvIaDbContext db) : IListAdminAuditEntriesReader
 {
-    public async Task<IReadOnlyList<AdminAuditEntryReadModel>> List(
-        string? action, AuditEntriesCursor? before, int count, CancellationToken cancellationToken)
+    public async Task<AdminAuditEntriesReadModel> Read(ListAdminAuditEntriesQuery query, CancellationToken cancellationToken)
     {
-        // Sans curseur, une borne au-delà de toute date : la requête garde un seul plan par filtre.
-        var at = before?.OccurredAt ?? new DateTimeOffset(9999, 1, 1, 0, 0, 0, TimeSpan.Zero);
-        var id = before?.Id ?? Guid.Empty;
+        var action = query.Action;
+        // Une requête par cas : chacune garde son index.
+        var total = await (action is null
+            ? db.Database.SqlQuery<int>($"""SELECT count(*)::int AS "Value" FROM admin_audit_entries""")
+            : db.Database.SqlQuery<int>($"""SELECT count(*)::int AS "Value" FROM admin_audit_entries WHERE action = {action}""")).SingleAsync(cancellationToken);
+        var page = query.Page.Within(total);
         var rows = await (action is null
             ? db.Database.SqlQuery<Row>($"""
                 WITH page AS (
                     SELECT e.id, e.actor_id, e.action, e.target_id, e.reason, e.occurred_at
                     FROM admin_audit_entries e
-                    WHERE (e.occurred_at, e.id) < ({at}, {id})
                     ORDER BY e.occurred_at DESC, e.id DESC
-                    LIMIT {count})
+                    LIMIT {page.Size} OFFSET {page.Skip})
                 SELECT p.id, p.actor_id, p.action, p.target_id, p.reason, p.occurred_at, c.field, c.before, c.after
                 FROM page p
                 LEFT JOIN admin_audit_changes c ON c.entry_id = p.id
@@ -34,16 +35,16 @@ internal sealed class SqlListAdminAuditEntriesReader(CvIaDbContext db) : IListAd
                 WITH page AS (
                     SELECT e.id, e.actor_id, e.action, e.target_id, e.reason, e.occurred_at
                     FROM admin_audit_entries e
-                    WHERE e.action = {action} AND (e.occurred_at, e.id) < ({at}, {id})
+                    WHERE e.action = {action}
                     ORDER BY e.occurred_at DESC, e.id DESC
-                    LIMIT {count})
+                    LIMIT {page.Size} OFFSET {page.Skip})
                 SELECT p.id, p.actor_id, p.action, p.target_id, p.reason, p.occurred_at, c.field, c.before, c.after
                 FROM page p
                 LEFT JOIN admin_audit_changes c ON c.entry_id = p.id
                 ORDER BY p.occurred_at DESC, p.id DESC, c.field
                 """)).ToListAsync(cancellationToken);
 
-        return rows.GroupBy(row => row.Id).Select(lines =>
+        var entries = rows.GroupBy(row => row.Id).Select(lines =>
         {
             var entry = lines.First();
             return new AdminAuditEntryReadModel(
@@ -55,6 +56,7 @@ internal sealed class SqlListAdminAuditEntriesReader(CvIaDbContext db) : IListAd
                 entry.Reason,
                 [.. lines.Where(line => line.Field is not null).Select(line => new AdminAuditChangeReadModel(line.Field!, line.Before, line.After))]);
         }).ToList();
+        return new AdminAuditEntriesReadModel(entries, page.Number, total);
     }
 
     private sealed class Row

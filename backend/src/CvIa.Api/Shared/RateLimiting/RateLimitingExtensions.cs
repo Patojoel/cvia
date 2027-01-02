@@ -53,6 +53,7 @@ internal static class RateLimitingExtensions
             limiter.AddPolicy(RateLimitPolicies.CvEditsPerUser, context => PerUser(context, settings.Value.CvEditsPerUserPerHour, TimeSpan.FromHours(1)));
             limiter.AddPolicy(RateLimitPolicies.MyImagesPerUser, context => PerUser(context, settings.Value.MyImagesPerUserPerMinute, TimeSpan.FromMinutes(1)));
             limiter.AddPolicy(RateLimitPolicies.MyOffersPerUser, context => PerUser(context, settings.Value.MyOffersPerUserPerMinute, TimeSpan.FromMinutes(1)));
+            limiter.AddPolicy(RateLimitPolicies.MyHistoriesPerUser, context => PerUser(context, settings.Value.MyHistoriesPerUserPerMinute, TimeSpan.FromMinutes(1)));
             limiter.AddPolicy(RateLimitPolicies.ApplicationsPerUser, context => PerUser(context, settings.Value.ApplicationsPerUserPerHour, TimeSpan.FromHours(1)));
             limiter.AddPolicy(RateLimitPolicies.DataExportsPerUser, context => PerUser(context, settings.Value.DataExportsPerUserPerHour, TimeSpan.FromHours(1)));
             limiter.AddPolicy(RateLimitPolicies.SiteAddressesPerUser, context => PerUser(context, settings.Value.SiteAddressChecksPerUserPerHour, TimeSpan.FromHours(1)));

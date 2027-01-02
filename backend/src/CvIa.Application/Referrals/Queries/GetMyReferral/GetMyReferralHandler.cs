@@ -5,7 +5,7 @@ namespace CvIa.Application.Referrals.Queries.GetMyReferral;
 
 public sealed class GetMyReferralHandler(IMyReferralReader reader) : IQueryHandler<GetMyReferralQuery, MyReferralReadModel>
 {
-    private const int MaxReferred = 50;
+    private const int MaxReferred = 500;
 
     public async Task<MyReferralReadModel> Handle(GetMyReferralQuery query, CancellationToken cancellationToken)
     {

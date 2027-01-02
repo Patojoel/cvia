@@ -123,7 +123,8 @@ export const CatalogFactory = {
         ...toHealth(source),
       })),
       counts: toCounts(dto.counts),
-      nextAfter: dto.nextAfter,
+      page: dto.page,
+      total: dto.total,
     };
   },
 

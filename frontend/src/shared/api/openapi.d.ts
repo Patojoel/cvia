@@ -174,6 +174,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/credits/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lire l'historique des crédits de l'utilisateur connecté, page par page */
+        get: operations["ListMyCreditEntries"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me/credit-packs": {
         parameters: {
             query?: never;
@@ -2284,7 +2301,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Les sources d'un pays, 50 par page */
+        /** Les sources d'un pays, page par page */
         get: operations["ListJobSources"];
         put?: never;
         post?: never;
@@ -2625,8 +2642,16 @@ export interface components {
         AdminAuditEntriesReadModel: {
             /** @description Les lignes, de la plus récente à la plus ancienne. */
             entries: components["schemas"]["AdminAuditEntryReadModel"][];
-            /** @description À passer en `before` pour la page suivante ; null quand il n'y en a plus. */
-            nextCursor: null | string;
+            /**
+             * Format: int32
+             * @description La page lue : la dernière si celle demandée n'existe pas.
+             */
+            page: number;
+            /**
+             * Format: int32
+             * @description Le nombre de lignes du filtre.
+             */
+            total: number;
         };
         /** @description Une action inscrite au journal. */
         AdminAuditEntryReadModel: {
@@ -4172,15 +4197,20 @@ export interface components {
         };
         /** @description Une page de sources. */
         JobSourcesReadModel: {
-            /** @description 50 sources au plus. */
+            /** @description Les sources de la page. */
             sources: components["schemas"]["JobSourceReadModel"][];
             /** @description Le nombre de sources du pays par étape, quel que soit le filtre. */
             counts: components["schemas"]["JobSourceStepCountsReadModel"];
             /**
-             * Format: uuid
-             * @description À renvoyer dans `after` pour la page suivante ; vide à la dernière.
+             * Format: int32
+             * @description La page lue : la dernière si celle demandée n'existe pas.
              */
-            nextAfter: null | string;
+            page: number;
+            /**
+             * Format: int32
+             * @description Le nombre de sources de l'étape demandée.
+             */
+            total: number;
         };
         /** @description Le nombre de sources à chaque étape. */
         JobSourceStepCountsReadModel: {
@@ -4412,6 +4442,21 @@ export interface components {
              */
             empty: number;
         };
+        /** @description Une page de l'historique des crédits, du plus récent au plus ancien. */
+        MyCreditEntriesReadModel: {
+            /** @description Les mouvements de la page. */
+            entries: components["schemas"]["CreditEntryReadModel"][];
+            /**
+             * Format: int32
+             * @description La page lue : la dernière si celle demandée n'existe pas.
+             */
+            page: number;
+            /**
+             * Format: int32
+             * @description Le nombre de mouvements du compte.
+             */
+            total: number;
+        };
         /** @description Le solde et les derniers mouvements, du plus récent au plus ancien (UC-021 R9). */
         MyCreditsReadModel: {
             /**
@@ -4509,7 +4554,7 @@ export interface components {
              * @description Le nombre de filleuls.
              */
             referredCount: number;
-            /** @description Les 50 derniers filleuls, du plus récent au plus ancien, sans nom ni numéro. */
+            /** @description Les 500 derniers filleuls, du plus récent au plus ancien, sans nom ni numéro. */
             referred: components["schemas"]["ReferredReadModel"][];
         };
         /** @description Une source dont la lecture de la dernière nuit a échoué ou a été refusée. */
@@ -4681,11 +4726,11 @@ export interface components {
             account: components["schemas"]["SupportAccountReadModel"];
             /** @description Le solde. */
             balance: components["schemas"]["SupportBalanceReadModel"];
-            /** @description Les 50 derniers mouvements de crédits. */
+            /** @description Les 500 derniers mouvements de crédits. */
             movements: components["schemas"]["SupportMovementReadModel"][];
-            /** @description Les 20 derniers paiements. */
+            /** @description Les 200 derniers paiements. */
             payments: components["schemas"]["SupportPaymentReadModel"][];
-            /** @description Les 20 dernières tâches IA. */
+            /** @description Les 200 dernières tâches IA. */
             aiJobs: components["schemas"]["SupportAiJobReadModel"][];
         };
         /** @description Les moyens de paiement ouverts dans le pays du compte, dans l'ordre d'affichage. */
@@ -5817,7 +5862,7 @@ export interface components {
             /** @description Vrai si le compte a le rôle admin. */
             isAdmin: boolean;
         };
-        /** @description Une tâche IA (les 20 dernières). */
+        /** @description Une tâche IA (les 200 dernières). */
         SupportAiJobReadModel: {
             /**
              * Format: uuid
@@ -5861,7 +5906,7 @@ export interface components {
              */
             nextOfferedExpiry: null | string;
         };
-        /** @description Un mouvement du grand livre (les 50 derniers). */
+        /** @description Un mouvement du grand livre (les 500 derniers). */
         SupportMovementReadModel: {
             /** @description Nature (ex. `purchase`, `refund`, `adjustment`). */
             kind: string;
@@ -5883,7 +5928,7 @@ export interface components {
             /** @description Motif d'une correction, sans son commentaire ; null sinon. */
             adjustmentReason: null | string;
         };
-        /** @description Un paiement (les 20 derniers). Le numéro qui a payé n'est jamais gardé. */
+        /** @description Un paiement (les 200 derniers). Le numéro qui a payé n'est jamais gardé. */
         SupportPaymentReadModel: {
             /**
              * Format: uuid
@@ -6716,6 +6761,56 @@ export interface operations {
             };
         };
     };
+    ListMyCreditEntries: {
+        parameters: {
+            query?: {
+                page?: number;
+                size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyCreditEntriesReadModel"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
+                };
+            };
+        };
+    };
     GetMyCreditPacks: {
         parameters: {
             query?: never;
@@ -7185,6 +7280,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MyReferralReadModel"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };
@@ -13072,8 +13176,8 @@ export interface operations {
         parameters: {
             query?: {
                 action?: string;
-                before?: string;
-                limit?: number;
+                page?: number;
+                size?: number;
             };
             header?: never;
             path?: never;
@@ -14448,7 +14552,8 @@ export interface operations {
         parameters: {
             query?: {
                 step?: string;
-                after?: string;
+                page?: number;
+                size?: number;
             };
             header?: never;
             path: {

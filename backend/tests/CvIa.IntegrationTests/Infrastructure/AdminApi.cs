@@ -81,11 +81,12 @@ internal sealed class AdminApi(string connectionString, CvIaApiFactory factory) 
 
     public static string? Code(JsonElement problem) => problem.TryGetProperty("code", out var code) ? code.GetString() : null;
 
+    /// <summary>Prépare des données. Deux minutes au lieu de 30 secondes : quelques tests insèrent des dizaines de milliers de lignes, sur un poste chargé.</summary>
     public async Task Execute(string sql)
     {
         await using var connection = new NpgsqlConnection(connectionString);
         await connection.OpenAsync(Ct);
-        await using var command = new NpgsqlCommand(sql, connection);
+        await using var command = new NpgsqlCommand(sql, connection) { CommandTimeout = 120 };
         await command.ExecuteNonQueryAsync(Ct);
     }
 

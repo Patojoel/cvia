@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import type { AppDispatch } from "@/app/store/create-store";
+import { api } from "@/app/store/api";
+import type { AppDispatch, AppStore } from "@/app/store/create-store";
 import { creditsApi } from "@/modules/candidate/credits/infra/api/creditsApi";
 import { FakeCreditsReadGateway } from "@/modules/candidate/credits/tests/unit/FakeCreditsReadGateway";
 import { createTestStore } from "@/shared/test-utils/createTestStore";
@@ -8,6 +9,7 @@ import { MemoryStorage } from "@/shared/test-utils/MemoryStorage";
 import HttpException from "@/shared/exceptions/HttpException";
 
 import { authApi } from "../../infra/api/authApi";
+import { createRequireSessionLoader } from "../../infra/loaders/sessionLoaders";
 import { authLocalStorage } from "../../infra/storage/authLocalStorage";
 import type { SessionUser } from "../../models/SessionUser";
 import { addPhoneNumberAsync } from "../../usecases/add-phone-number/AddPhoneNumberAsync";
@@ -40,7 +42,7 @@ async function signedIn() {
 
   const settled = () => new Promise((resolve) => setTimeout(resolve, 0));
 
-  return { dispatch, read, write, settled };
+  return { store, dispatch, read, write, settled };
 }
 
 beforeEach(() => {
@@ -84,6 +86,27 @@ describe("Le compte connecté se relit après une écriture qui le change", () =
     await settled();
 
     expect(read.meCalls).toBe(2);
+  });
+
+  it("une session expirée ne laisse rien au compte suivant sur ce téléphone", async () => {
+    const { store, dispatch, read, settled } = await signedIn();
+    authLocalStorage.setSignedIn(true);
+    await dispatch(
+      creditsApi.endpoints.listMyCreditEntries.initiate({ page: 1, size: 10 }),
+    );
+    read.me = async () => {
+      throw new HttpException({ status: 401 } as never);
+    };
+    dispatch(api.util.invalidateTags([{ type: "Session", id: "ME" }]));
+    await settled();
+
+    await createRequireSessionLoader(store as AppStore)({} as never);
+
+    expect(
+      Object.keys(store.getState().api.queries).filter((key) =>
+        key.startsWith("listMyCreditEntries"),
+      ),
+    ).toEqual([]);
   });
 
   it("un numéro ajouté relit aussi les crédits : ceux de bienvenue n'attendent plus (UC-021 R12)", async () => {

@@ -39,6 +39,7 @@ export const loadingEnLang: Record<keyof typeof loadingFrLang, string> = {
   "loading.application": "Opening the application",
   "loading.message": "Preparing your message",
   "loading.credits": "Reading your balance",
+  "loading.creditHistory": "Getting your history",
   "loading.welcomeCredits": "Adding your free credits",
   "loading.packs": "Finding the prices in your country",
   "loading.payment": "Preparing the payment",

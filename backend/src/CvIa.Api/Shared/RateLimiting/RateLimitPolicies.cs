@@ -23,6 +23,7 @@ internal static class RateLimitPolicies
     public const string CvEditsPerUser = "cv-edit-user";
     public const string MyImagesPerUser = "my-image-user";
     public const string MyOffersPerUser = "my-offers-user";
+    public const string MyHistoriesPerUser = "my-history-user";
     public const string ApplicationsPerUser = "application-user";
     public const string DataExportsPerUser = "data-export-user";
     public const string SiteAddressesPerUser = "site-address-user";

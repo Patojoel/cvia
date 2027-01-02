@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { useCountryName } from "@/lib/i18n/hooks/useCountryName";
+import { useListPages } from "@/shared/hooks/usePaging";
 
 import type { PreparedCountry } from "../../../models/JobCatalog";
 import { useGetCatalogOverviewQuery } from "../../api/catalogApi";
@@ -16,8 +17,11 @@ export function useCatalogPage() {
   const sum = (count: (country: PreparedCountry) => number) =>
     (data?.countries ?? []).reduce((total, one) => total + count(one), 0);
 
+  const countries = useListPages(data?.countries ?? [], { name: "countries" });
+
   return {
-    countries: (data?.countries ?? []).map((country) => ({
+    countryPages: countries.pagination,
+    countries: countries.items.map((country) => ({
       ...country,
       name: countryName(country.countryCode),
     })),

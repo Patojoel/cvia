@@ -2,6 +2,7 @@ import { FilePenLineIcon } from "lucide-react";
 
 import { ActionError } from "@/components/feedback/ActionError";
 import { Button } from "@/components/ui/button";
+import { Paged } from "@/components/ui/pagination";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
 import { cn } from "@/shared/lib/utils";
 
@@ -33,55 +34,49 @@ export function AlertOffers({ page }: { page: AlertsPageBehavior }) {
           {formatMessage({ id: "alerts.offers.none" })}
         </p>
       ) : (
-        <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
-          {page.offers.map(({ offer, employer, published }) => (
-            <li
-              key={offer.id}
-              className={cn(
-                "surface flex min-w-0 flex-col gap-1 p-3 wrap-anywhere",
-                offer.isOpened && "text-muted-foreground",
-              )}
-            >
-              <h3 className="text-base leading-tight font-semibold">
-                {offer.title}
-              </h3>
-              {employer && <p className="text-[0.8125rem]">{employer}</p>}
-              <p className="text-sm font-medium">
-                {formatMessage({ id: `alerts.levels.${offer.level}` })}
-              </p>
-              {offer.isOpened && (
-                <p className="text-[0.8125rem]">
-                  {formatMessage({ id: "jobSearches.results.opened" })}
+        <Paged pagination={page.offerPages} className="flex flex-col gap-3">
+          <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            {page.offers.map(({ offer, employer, published }) => (
+              <li
+                key={offer.id}
+                className={cn(
+                  "surface flex min-w-0 flex-col gap-1 p-3 wrap-anywhere",
+                  offer.isOpened && "text-muted-foreground",
+                )}
+              >
+                <h3 className="text-base leading-tight font-semibold">
+                  {offer.title}
+                </h3>
+                {employer && <p className="text-[0.8125rem]">{employer}</p>}
+                <p className="text-sm font-medium">
+                  {formatMessage({ id: `alerts.levels.${offer.level}` })}
                 </p>
-              )}
-              <p className="text-[0.8125rem] text-muted-foreground">
-                {published}
-              </p>
-              <div className="mt-auto flex flex-col gap-1 pt-2">
-                <Button
-                  variant={offer.isOpened ? "outline" : "secondary"}
-                  disabled={opener.openingId !== null}
-                  pendingLabel={
-                    opener.openingId === offer.id &&
-                    formatMessage({ id: "loading.foundOffer" })
-                  }
-                  onClick={() => opener.open(offer.id)}
-                >
-                  <FilePenLineIcon aria-hidden="true" />
-                  {formatMessage({ id: "alerts.offers.tailor" })}
-                </Button>
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
-      {page.hiddenCount > 0 && (
-        <Button variant="ghost" className="text-primary" onClick={page.showAll}>
-          {formatMessage({
-            id: "jobSearches.results.more",
-            values: { count: page.hiddenCount },
-          })}
-        </Button>
+                {offer.isOpened && (
+                  <p className="text-[0.8125rem]">
+                    {formatMessage({ id: "jobSearches.results.opened" })}
+                  </p>
+                )}
+                <p className="text-[0.8125rem] text-muted-foreground">
+                  {published}
+                </p>
+                <div className="mt-auto flex flex-col gap-1 pt-2">
+                  <Button
+                    variant={offer.isOpened ? "outline" : "secondary"}
+                    disabled={opener.openingId !== null}
+                    pendingLabel={
+                      opener.openingId === offer.id &&
+                      formatMessage({ id: "loading.foundOffer" })
+                    }
+                    onClick={() => opener.open(offer.id)}
+                  >
+                    <FilePenLineIcon aria-hidden="true" />
+                    {formatMessage({ id: "alerts.offers.tailor" })}
+                  </Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Paged>
       )}
       {page.others.length > 0 && (
         <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">

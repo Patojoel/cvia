@@ -32,8 +32,9 @@ public sealed record JobSourceReadModel(
     string? FailureReason);
 
 /// <summary>Une page de sources.</summary>
-/// <param name="Sources">50 sources au plus.</param>
+/// <param name="Sources">Les sources de la page.</param>
 /// <param name="Counts">Le nombre de sources du pays par étape, quel que soit le filtre.</param>
-/// <param name="NextAfter">À renvoyer dans <c>after</c> pour la page suivante ; vide à la dernière.</param>
+/// <param name="Page">La page lue : la dernière si celle demandée n'existe pas.</param>
+/// <param name="Total">Le nombre de sources de l'étape demandée.</param>
 public sealed record JobSourcesReadModel(
-    IReadOnlyList<JobSourceReadModel> Sources, JobSourceStepCountsReadModel Counts, Guid? NextAfter);
+    IReadOnlyList<JobSourceReadModel> Sources, JobSourceStepCountsReadModel Counts, int Page, int Total);

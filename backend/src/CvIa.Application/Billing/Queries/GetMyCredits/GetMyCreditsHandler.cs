@@ -8,7 +8,7 @@ namespace CvIa.Application.Billing.Queries.GetMyCredits;
 public sealed class GetMyCreditsHandler(IQueryDispatcher queries, IMyCreditsReader reader, IWelcomeBonusSettings welcomeBonus)
     : IQueryHandler<GetMyCreditsQuery, MyCreditsReadModel>
 {
-    /// <summary>Pas de pagination tant qu'un compte n'a que quelques mouvements : elle viendra avec les débits (UC-025).</summary>
+    /// <summary>De quoi suivre les crédits offerts ; l'historique complet se lit page par page (<c>ListMyCreditEntries</c>).</summary>
     public const int MaxEntries = 50;
 
     public async Task<MyCreditsReadModel> Handle(GetMyCreditsQuery query, CancellationToken cancellationToken)

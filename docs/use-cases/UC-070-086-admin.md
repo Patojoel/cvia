@@ -475,7 +475,7 @@ Ce qui va dans `reason` : le commentaire d'une correction de solde (UC-076). `ta
 
 ### Lecture (UC-086)
 
-`GET /api/v1/admin/audit-entries?action=&before=&limit=` : `action` facultatif (liste blanche), pagination keyset par curseur opaque `(occurred_at, id)`, `limit` 1 à 50 (défaut 50). Réponse `{ entries: [{ id, occurredAt, actorId (null = exploitant), action, targetId, reason, changes: [{ field, before, after }] }], nextCursor }`. SQL pur (deux tables), index ci-dessus. Aucune route d'écriture (R2).
+`GET /api/v1/admin/audit-entries?action=&page=&size=` : `action` facultatif (liste blanche), pages numérotées (`size` 1 à 50, 10 par défaut ; une page qui n'existe pas devient la plus proche), à la place du curseur depuis le 2027-01-01. Réponse `{ entries: [{ id, occurredAt, actorId (null = exploitant), action, targetId, reason, changes: [{ field, before, after }] }], page, total }`. SQL pur (deux tables), index ci-dessus. Aucune route d'écriture (R2).
 
 ## UC-074, UC-075 : retrouver un compte, fiche de support
 
@@ -499,9 +499,9 @@ Contenu (R1), sans contenu de CV, lettre, offre, photo ni numéro payeur (R2) :
 |---|---|---|
 | Compte | `registeredAt`, `countryCode`, `uiLanguage`, `hasVerifiedPhone`, `hasGoogle`, `hasVerifiedEmail`, `deletionRequestedAt`, `isAdmin` | `users`, `user_registrations`, `user_emails`, `user_google_identities`, `user_deletions`, `user_admin_roles` |
 | Solde | `available`, `offered`, `nextOfferedExpiry` | `credit_balances`, `credit_entries` (lots offerts non échus) |
-| Mouvements | 50 derniers : `kind`, `amount`, `createdAt`, `expiresAt`, `adjustmentReason` (sans commentaire) | `credit_entries`, `credit_adjustments` |
-| Paiements | 20 derniers : `requestedAt`, nom du pack (langue de l'admin), `credits`, `amountMinor`, `currency`, `method`, `providerRef`, statut déduit (même règle que `GetMyPayment`) | `payments`, `payment_states`, `payment_collections`, `payment_launches`, `payment_completed_steps`, `credit_pack_names` |
-| Tâches IA | 20 dernières : `requestedAt`, `kind`, statut déduit, `errorCode`, `reservedCredits`, issue de la réservation (`debited`, `refunded`, aucune) | `ai_jobs`, `ai_job_completed_steps`, `credit_reservations`, `credit_reservation_completed_steps` |
+| Mouvements | 500 derniers, montrés page par page : `kind`, `amount`, `createdAt`, `expiresAt`, `adjustmentReason` (sans commentaire) | `credit_entries`, `credit_adjustments` |
+| Paiements | 200 derniers, page par page : `requestedAt`, nom du pack (langue de l'admin), `credits`, `amountMinor`, `currency`, `method`, `providerRef`, statut déduit (même règle que `GetMyPayment`) | `payments`, `payment_states`, `payment_collections`, `payment_launches`, `payment_completed_steps`, `credit_pack_names` |
+| Tâches IA | 200 dernières, page par page : `requestedAt`, `kind`, statut déduit, `errorCode`, `reservedCredits`, issue de la réservation (`debited`, `refunded`, aucune) | `ai_jobs`, `ai_job_completed_steps`, `credit_reservations`, `credit_reservation_completed_steps` |
 
 Lecture : `SqlSupportAccountViewReader`, une requête SQL par bloc, chacune filtrée par `user_id = {userId}` (les index existants commencent par `user_id`). Lecture seule (R3).
 
@@ -741,7 +741,7 @@ Chaque lot est livrable seul (tests verts, migration, seed, `.http`), dans cet o
 |---|---|---|---|
 | 0 | `Aggregate` (base), sans changement de comportement | aucune | suite existante verte |
 | 1 | UC-070 à UC-073 : abonnés synchrones dans le dispatcher ; `IAdministrativeAction` ; `AdminAuditEntry` + repository ; `user_admin_roles` ; `User.GrantAdminRole` / `RevokeAdminRole` ; commande d'exploitation ; `GetAccountAccess` + claim ; politique `Admin` + 404 ; `isAdmin` dans `/me` ; limiteur `admin-user` | `AdminRolesAndAudit` | unit : R2, R3, R4 de UC-070, R3 de UC-071 ; unit dispatcher : abonné appelé dans la transaction, échec de l'abonné = rien d'écrit (RC3) ; E2E : candidat : 404 sur `/admin/...` (RC1), anonyme : 401, rôle retiré : 404 à la requête suivante (RC2), compte supprimé : 401 ; intégration : `UPDATE` sur le journal refusé (trigger) ; architecture : `DatabaseModelRules` |
-| 2 | UC-086 : liste du journal | aucune | E2E : ordre décroissant, filtre par action, curseur |
+| 2 | UC-086 : liste du journal | aucune | E2E : ordre décroissant, filtre par action, pages |
 | 3 | UC-074, UC-075 : recherche, fiche (POST + journal) | aucune | E2E : S1 à S4 d'UC-074, S1 à S3 d'UC-075, ligne `support_view.opened` écrite, aucune donnée de contenu dans la réponse |
 | 4 | UC-076 : `CreditAccount.Adjust`, `credit_adjustments`, nature `adjustment`, expiration du geste commercial | `CreditAdjustments` | unit : R3, R4 (0, 100, 101), R5, R6, R7, S9 ; E2E : S1, S2, S8 (rejeu de la clé), candidat voit `adjustment` sans commentaire (R8), journal |
 | 5 | UC-077 à UC-079 : `BillingCountry`, packs, noms FR/EN, mise en vente ; `GetMyCreditPacks` en SQL et par nom ; `FindPack` en vente seulement | `AdminPacksAndMethods` (packs + moyens) | unit : bornes, aperçu sans objet, R3 mise en avant, R3 dernier pack, positions, idempotence par valeur, version périmée ; E2E : S1 à S4 d'UC-077 et UC-078, S1 à S3 d'UC-079 ; front UC-022 adapté (nom) |

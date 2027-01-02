@@ -7,6 +7,7 @@ import { AUDIT_API_ROUTES } from "../../infra/repo/api-routes/audit-api-routes";
 import {
   actorOf,
   groupByDay,
+  readActionFilter,
   shortId,
   type AuditEntry,
 } from "../../models/AuditEntry";
@@ -31,41 +32,47 @@ describe("Journal (UC-086)", () => {
     expect(shortId("0193d5a0-0000-7000-8000-00000000ad01")).toBe("0193d5a0");
   });
 
-  it("demande la page suivante avec le curseur, filtre gardé", async () => {
+  it("lit la page demandée, filtre gardé, et le nombre total de lignes", async () => {
     const read = new FakeAuditReadGateway();
-    read.pages = {
-      "": { entries: [entry("2", "2026-12-23T10:00:00Z")], nextCursor: "c1" },
-      c1: { entries: [entry("1", "2026-12-22T10:00:00Z")], nextCursor: null },
-    };
+    read.entries = ["3", "2", "1"].map((id) =>
+      entry(id, `2026-12-2${id}T10:00:00Z`),
+    );
     const { dispatch } = createTestStore({
       admin: { audit: { auditReadGateway: read } },
     });
-    const list = adminAuditApi.endpoints.listAuditEntries;
 
-    const first = dispatch(list.initiate("credits.adjusted"));
-    await first;
-    const next = await dispatch(
-      list.initiate("credits.adjusted", { direction: "forward" }),
-    );
+    const page = await dispatch(
+      adminAuditApi.endpoints.listAuditEntries.initiate({
+        action: "credits.adjusted",
+        page: 2,
+        size: 2,
+      }),
+    ).unwrap();
 
     expect(read.requests).toEqual([
-      { action: "credits.adjusted", before: null },
-      { action: "credits.adjusted", before: "c1" },
+      { action: "credits.adjusted", page: 2, size: 2 },
     ]);
-    expect(next.data?.pages.flatMap((p) => p.entries.map((e) => e.id))).toEqual(
-      ["2", "1"],
-    );
-    expect(next.hasNextPage).toBe(false);
-    first.unsubscribe();
+    expect(page.entries.map(({ id }) => id)).toEqual(["1"]);
+    expect(page.total).toBe(3);
   });
 
-  it("encode le filtre et le curseur dans l'adresse", () => {
-    expect(AUDIT_API_ROUTES.entries(null, null)).toBe(
-      "admin/audit-entries?limit=20",
+  it("écrit la page et le filtre dans l'adresse de l'API", () => {
+    expect(AUDIT_API_ROUTES.entries({ action: null, page: 1, size: 10 })).toBe(
+      "admin/audit-entries?page=1&size=10",
     );
-    expect(AUDIT_API_ROUTES.entries("credits.adjusted", "a+b=")).toBe(
-      "admin/audit-entries?limit=20&action=credits.adjusted&before=a%2Bb%3D",
-    );
+    expect(
+      AUDIT_API_ROUTES.entries({
+        action: "credits.adjusted",
+        page: 3,
+        size: 20,
+      }),
+    ).toBe("admin/audit-entries?page=3&size=20&action=credits.adjusted");
+  });
+
+  it("une action inconnue dans l'adresse montre tout le journal", () => {
+    expect(
+      ["credits.adjusted", "n'importe quoi", "", null].map(readActionFilter),
+    ).toEqual(["credits.adjusted", null, null, null]);
   });
 
   it("dit qui a agi et range par jour", () => {

@@ -12,6 +12,8 @@ Un seul cas d'usage « En cours » à la fois (skill `backend-workflow`). L'ordr
 - À décider par le user : l'export des données contient l'annonce entière, avec l'adresse et le contact que l'écran ne montre pas.
 - Le suivi d'un mois dépasse l'objectif de 0,5 s au-delà d'environ 25 000 recherches par mois : à reprendre si ce volume arrive.
 
+Pages sur toutes les listes, terminées le 2027-01-01 en mode light (demande du user) : historique des crédits entier (`GET /me/credits/entries`), CV adaptés, filleuls, recherches récentes, offres d'alerte, dates limites ; dans l'administration : journal, sites d'un pays, pays, à traiter, annonces trouvées, rapport, fiche de compte, coûts IA. Audit `backend-security` : 0 critique, 0 important, trois mineurs corrigés.
+
 Écrans Crédits et paiement refaits le 2026-12-31 (UC-022, UC-023, front seulement) : trois variantes dessinées, la recommandée codée, vrais logos MTN MoMo et Orange Money.
 
 Retouches demandées le 2026-12-30, terminées en mode light (front seulement) : tableau « Mes offres » par pages, composants sur Base UI, « Réessayer » sur les actions ratées, CV collé à l'écran sur ordinateur, lien d'origine des offres retiré. Répertoire de sources : 198 pays dans `offersexcel/`. Décision du user (2026-12-30) : notre base d'abord, Apify gratuit en complément, sans abonnement (UC-119 à UC-122).
@@ -33,7 +35,9 @@ Crédits offerts expliqués à l'écran, terminé le 2026-12-28 en mode light (U
 Crédits offerts (audit `backend-security`, 2026-12-28 : 0 critique, 0 important) :
 
 - **Avant d'ouvrir un deuxième pays**, à décider par le user : le nombre de crédits suit le pays du compte (UC-020 R3), pas celui du numéro. Un compte ouvert dans un pays plus généreux reçoit plus avec un numéro camerounais. Conseillé : accorder le plus petit des deux réglages.
-- Mineur, plus ancien : si la session expire et qu'un autre compte se connecte par code dans le même onglet, le solde du compte précédent peut s'afficher un instant. À vérifier, puis vider le cache du front quand la session se ferme (`resetApiState`).
+- Mineur, corrigé le 2027-01-01 : quand la session expire, le cache du front se vide ; le compte suivant ne voit plus le solde du précédent.
+- Mineur, corrigé le 2027-01-02 : un compte dont la suppression est demandée pendant son propre tri du matin ne reçoit plus de message. Accepté : si les services de notification de ses appareils ne répondent pas, il reste une fenêtre de 25 secondes au plus.
+- Mineur, plus ancien, à faire : une tâche IA déjà en file s'exécute même si la suppression du compte est demandée avant son tour (`AiJobRunner`), et le CV part chez le fournisseur d'IA. À décider avec : le sort des crédits réservés. Ne pas seulement l'exclure de la lecture, elle resterait en file jusqu'à la purge.
 
 Le reste du MVP est écrit (2026-12-25), sauf le paiement par carte. Services à brancher, clés et réglages : `docs/mise-en-service.md`.
 

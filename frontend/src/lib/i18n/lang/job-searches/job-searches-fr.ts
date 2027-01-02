@@ -13,8 +13,6 @@ export const jobSearchesFrLang = {
     "{count, plural, one {# offre} other {# offres}}, {when}",
   "jobSearches.recent.none": "Rien de nouveau, crédits rendus",
   "jobSearches.recent.failed": "Recherche interrompue, crédits rendus",
-  "jobSearches.recent.more":
-    "Voir {count, plural, one {la # autre} other {les # autres}}",
 
   "jobSearches.form.with": "Chercher avec",
   "jobSearches.form.globalCv": "CV global",

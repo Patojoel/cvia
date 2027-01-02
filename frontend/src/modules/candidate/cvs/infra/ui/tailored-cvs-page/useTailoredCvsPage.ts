@@ -1,4 +1,5 @@
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
+import { useListPages } from "@/shared/hooks/usePaging";
 
 import { candidatePaths } from "../../../../routes/candidateRoutes";
 import { scoreTone, tailoredCvBadge } from "../../../models/TailoredCv";
@@ -25,7 +26,8 @@ export function useTailoredCvsPage() {
     !!globalError && "kind" in globalError && globalError.kind === "notFound";
   const globalCv = hasNoGlobalCv ? undefined : globalCvQuery.data;
   const score = useGlobalCvScore(!!globalCv).value;
-  const cards = (listQuery.data ?? []).map((card) => ({
+  const pages = useListPages(listQuery.data ?? []);
+  const cards = pages.items.map((card) => ({
     id: card.id,
     title: card.title,
     status: card.status,
@@ -55,6 +57,7 @@ export function useTailoredCvsPage() {
         }
       : null,
     cards,
+    pagination: pages.pagination,
     globalCvHref: candidatePaths.globalCv,
     newOfferHref: candidatePaths.newOffer,
   };

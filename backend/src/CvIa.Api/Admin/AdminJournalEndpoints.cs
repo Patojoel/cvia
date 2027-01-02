@@ -14,10 +14,14 @@ internal static class AdminJournalEndpoints
     public static void MapAdminJournal(this RouteGroupBuilder admin)
     {
         admin.MapGet("/audit-entries", async Task<Results<Ok<AdminAuditEntriesReadModel>, ProblemHttpResult>> (
-                string? action, string? before, [Range(1, 50)] int? limit, IQueryDispatcher queries, CancellationToken ct) =>
-                    ListAdminAuditEntriesMapper.ToQuery(action, before, limit) is { } query
+                string? action,
+                [Range(1, int.MaxValue)] int? page,
+                [Range(1, PageRequest.MaxSize)] int? size,
+                IQueryDispatcher queries,
+                CancellationToken ct) =>
+                    ListAdminAuditEntriesMapper.ToQuery(action, page, size) is { } query
                         ? TypedResults.Ok(await queries.Send(query, ct))
-                        : TypedResults.Problem(statusCode: StatusCodes.Status400BadRequest, detail: "Filtre ou curseur non compris."))
+                        : TypedResults.Problem(statusCode: StatusCodes.Status400BadRequest, detail: "Filtre non compris."))
             .WithName("ListAdminAuditEntries")
             .WithSummary("Lire le journal des actions d'administration, du plus récent au plus ancien")
             .ProducesProblem(StatusCodes.Status400BadRequest)

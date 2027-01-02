@@ -5,6 +5,7 @@ import { Busy } from "@/components/feedback/Busy";
 import { BlockLoader } from "@/components/feedback/Loaders";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Field, FieldLabel } from "@/components/ui/field";
+import { Paged } from "@/components/ui/pagination";
 import { SelectOptions } from "@/components/ui/select";
 import { QueryError } from "@/components/ui/query-error";
 import { useI18n } from "@/lib/i18n/hooks/useI18n";
@@ -172,59 +173,65 @@ function UnknownCosts({ count }: { count: number }) {
 function Lines({ costs, page }: { costs: AiCosts; page: AiCostsPageBehavior }) {
   const { formatMessage } = useI18n();
   const { usd, percent } = useAmounts();
-  if (costs.lines.length === 0) return null;
+  if (page.lines.length === 0) return null;
 
   return (
     <section className="flex flex-col gap-2">
       <h2 className="px-1 text-base font-semibold">
         {formatMessage({ id: "admin.costs.lines" })}
       </h2>
-      <ul className="surface">
-        {costs.lines.map((line) => {
-          const cost = knownCostMicros(line);
-          const share = costShare(line, costs.totals);
-          return (
-            <li
-              key={line.key ?? ""}
-              className="flex flex-col gap-1.5 px-3 py-2.5 not-last:border-b"
-            >
-              <span className="flex items-baseline justify-between gap-3">
-                <span className="min-w-0 text-sm font-medium break-words">
-                  {page.nameOf(line)}
+      <Paged
+        pagination={page.linePages}
+        className="surface"
+        barClassName="border-t px-2 py-1.5"
+      >
+        <ul>
+          {page.lines.map((line) => {
+            const cost = knownCostMicros(line);
+            const share = costShare(line, costs.totals);
+            return (
+              <li
+                key={line.key ?? ""}
+                className="flex flex-col gap-1.5 px-3 py-2.5 not-last:border-b"
+              >
+                <span className="flex items-baseline justify-between gap-3">
+                  <span className="min-w-0 text-sm font-medium break-words">
+                    {page.nameOf(line)}
+                  </span>
+                  <span className="shrink-0 text-sm font-semibold tabular-nums">
+                    {cost === null
+                      ? formatMessage({ id: "admin.costs.unknown" })
+                      : usd(cost)}
+                  </span>
                 </span>
-                <span className="shrink-0 text-sm font-semibold tabular-nums">
-                  {cost === null
-                    ? formatMessage({ id: "admin.costs.unknown" })
-                    : usd(cost)}
-                </span>
-              </span>
-              {/* La part du coût : une seule couleur, le chiffre à côté. */}
-              {cost !== null && (
-                <span className="flex items-center gap-2">
-                  <span
-                    aria-hidden="true"
-                    className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted"
-                  >
+                {/* La part du coût : une seule couleur, le chiffre à côté. */}
+                {cost !== null && (
+                  <span className="flex items-center gap-2">
                     <span
-                      className="block h-full rounded-full bg-primary"
-                      style={{ width: `${share * 100}%` }}
-                    />
-                  </span>
-                  <span className="w-11 shrink-0 text-right text-xs text-muted-foreground tabular-nums">
-                    <span className="sr-only">
-                      {formatMessage({ id: "admin.costs.share" })}
+                      aria-hidden="true"
+                      className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted"
+                    >
+                      <span
+                        className="block h-full rounded-full bg-primary"
+                        style={{ width: `${share * 100}%` }}
+                      />
                     </span>
-                    {percent(share)}
+                    <span className="w-11 shrink-0 text-right text-xs text-muted-foreground tabular-nums">
+                      <span className="sr-only">
+                        {formatMessage({ id: "admin.costs.share" })}
+                      </span>
+                      {percent(share)}
+                    </span>
                   </span>
+                )}
+                <span className="text-xs text-muted-foreground">
+                  {page.detailOf(line)}
                 </span>
-              )}
-              <span className="text-xs text-muted-foreground">
-                {page.detailOf(line)}
-              </span>
-            </li>
-          );
-        })}
-      </ul>
+              </li>
+            );
+          })}
+        </ul>
+      </Paged>
     </section>
   );
 }

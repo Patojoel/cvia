@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 
 import { useCountryName } from "@/lib/i18n/hooks/useCountryName";
+import { useListPages } from "@/shared/hooks/usePaging";
 
 import {
   readPostingSearch,
@@ -30,6 +31,7 @@ export function usePostingsPage() {
   );
   const written = readPostingSearch(text);
   const postings = query.isError ? undefined : query.currentData;
+  const pages = useListPages(postings ?? []);
 
   return {
     countries: countries.map((country) => ({
@@ -47,10 +49,13 @@ export function usePostingsPage() {
     canSearch: written !== null && countryCode !== "",
     search: (event: FormEvent) => {
       event.preventDefault();
-      if (written && countryCode) setSearched({ countryCode, text: written });
+      if (!written || !countryCode) return;
+      setSearched({ countryCode, text: written });
+      pages.pagination.onPage(1);
     },
 
-    postings,
+    postings: postings && pages.items,
+    pagination: pages.pagination,
     isSearching: !!searched && !postings && query.isFetching,
     isRefetching: !!postings && query.isFetching,
     searchError: searched && query.isError ? query.error : null,

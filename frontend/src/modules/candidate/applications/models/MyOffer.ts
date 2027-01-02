@@ -187,34 +187,6 @@ export function writeFilters(
   );
 }
 
-/** Le nombre de lignes par page, au choix ; le premier sans choix. */
-export const OFFERS_PER_PAGE = [10, 20, 50] as const;
-
-export interface OfferPaging {
-  page: number;
-  size: number;
-}
-
-/** La page vit aussi dans l'adresse : le retour depuis une offre la retrouve. */
-export const readPaging = (params: URLSearchParams): OfferPaging => ({
-  page: Number(params.get("page")) || 1,
-  size:
-    OFFERS_PER_PAGE.find((size) => String(size) === params.get("size")) ??
-    OFFERS_PER_PAGE[0],
-});
-
-export function writePaging(
-  params: URLSearchParams,
-  { page, size }: OfferPaging,
-): URLSearchParams {
-  const next = new URLSearchParams(params);
-  next.delete("page");
-  next.delete("size");
-  if (page > 1) next.set("page", String(page));
-  if (size !== OFFERS_PER_PAGE[0]) next.set("size", String(size));
-  return next;
-}
-
 /** Les jours de parution demandés ; `null` : toutes les annonces. */
 function periodBounds(
   { period, from, to }: OfferFilters,

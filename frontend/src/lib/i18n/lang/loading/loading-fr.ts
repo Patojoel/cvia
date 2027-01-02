@@ -38,6 +38,7 @@ export const loadingFrLang = {
   "loading.application": "On ouvre la candidature",
   "loading.message": "On prépare votre message",
   "loading.credits": "On lit votre solde",
+  "loading.creditHistory": "On sort votre historique",
   "loading.welcomeCredits": "On ajoute vos crédits offerts",
   "loading.packs": "On cherche les prix de votre pays",
   "loading.payment": "On prépare le paiement",

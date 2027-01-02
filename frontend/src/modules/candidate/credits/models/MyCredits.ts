@@ -24,6 +24,13 @@ export interface CreditEntry {
   expiresAt: string | null;
 }
 
+/** Une page de l'historique complet, du plus récent au plus ancien. */
+export interface CreditEntriesPage {
+  entries: CreditEntry[];
+  page: number;
+  total: number;
+}
+
 /** Le solde et les derniers mouvements, du plus récent au plus ancien. */
 export interface MyCredits {
   balance: number;

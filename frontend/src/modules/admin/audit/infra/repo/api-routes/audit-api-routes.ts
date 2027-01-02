@@ -1,10 +1,12 @@
-export const AUDIT_PAGE_SIZE = 20;
+import type { AuditFilter } from "../../../models/AuditEntry";
 
 export const AUDIT_API_ROUTES = {
-  entries: (action: string | null, before: string | null) => {
-    const params = new URLSearchParams({ limit: String(AUDIT_PAGE_SIZE) });
+  entries: ({ action, page, size }: AuditFilter) => {
+    const params = new URLSearchParams({
+      page: String(page),
+      size: String(size),
+    });
     if (action) params.set("action", action);
-    if (before) params.set("before", before);
     return `admin/audit-entries?${params.toString()}`;
   },
 };

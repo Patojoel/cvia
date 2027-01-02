@@ -15,7 +15,6 @@ export const jobSearchesEnLang: Record<keyof typeof jobSearchesFrLang, string> =
       "{count, plural, one {# offer} other {# offers}}, {when}",
     "jobSearches.recent.none": "Nothing new, credits refunded",
     "jobSearches.recent.failed": "Search stopped, credits refunded",
-    "jobSearches.recent.more": "See {count} more",
 
     "jobSearches.form.with": "Search with",
     "jobSearches.form.globalCv": "Main CV",

@@ -6,11 +6,11 @@
 
 | Service | État dans le code | À faire | Configuration |
 |---|---|---|---|
-| **WhatsApp** (codes de connexion, UC-111) | adaptateur Meta Cloud API écrit, **jamais essayé avec un vrai compte**. Hors `Development` et `Test`, l'API **refuse de démarrer** sans lui | créer le compte Meta, le numéro et le modèle, puis un essai sur de vrais téléphones ; voir « WhatsApp » | `Identity:Otp:Sender`, `Identity:Otp:WhatsApp:*` |
+| **WhatsApp** (codes de connexion, UC-111) | adaptateur Meta Cloud API écrit, **jamais essayé avec un vrai compte**. Hors `Development` et `Test`, l'API ne démarre qu'avec lui, ou avec l'envoi fermé exprès (`Identity:Otp:Sender = Closed`, UC-111 R9) | créer le compte Meta, le numéro et le modèle, puis un essai sur de vrais téléphones ; voir « WhatsApp » | `Identity:Otp:Sender`, `Identity:Otp:WhatsApp:*` |
 | **Mobile Money** (MTN, Orange) | adaptateur **Notch Pay** écrit et essayé au bac à sable. Sans ses deux clés, payer répond « indisponible » | compte Notch Pay validé, clés réelles, webhook déclaré, un vrai paiement de petit montant avant l'ouverture | `Billing:Payments:NotchPay:PublicKey`, `:WebhookSecret` |
 | **Carte bancaire** | **rien n'est écrit** : seuls MTN et Orange existent (`PaymentMethod`). PAY-01 la demande « selon le pays » | choisir un agrégateur qui la propose ; ajouter le moyen, la page de paiement du fournisseur et le retour vers l'application | |
 | **Google** (connexion) | écrit et testé. Hors `Development` et `Test`, l'API **refuse de démarrer** sans identifiants | créer l'identifiant OAuth dans la console Google, avec l'adresse de retour en https | `Google:ClientId`, `Google:ClientSecret`, `Google:RedirectUri` |
-| **Hébergement et domaine** | fichiers d'installation écrits (`deploy/`, un `Dockerfile` pour l'API, un pour le site, Caddy pour le https), **jamais lancés sur le serveur** | un nom de domaine, puis suivre `docs/installation-serveur.md` | `deploy/.env`, `deploy/api.env`, sur le serveur seulement ; voir « Réglages de production » |
+| **Hébergement et domaine** | serveur Contabo préparé le 2027-01-02, essai complet réussi dessus avec de fausses clés ; domaine `makebestcv.com` chez Cloudflare, pipeline GitHub écrit | créer le tunnel et suivre `docs/installation-serveur.md` | `deploy/.env`, `deploy/api.env`, sur le serveur seulement ; voir « Réglages de production » |
 
 ### Notch Pay
 
@@ -162,7 +162,7 @@ En local, garder Mailpit : tant que `Identity:Otp:Sender` vaut `Smtp`, les codes
 2. Donner l'adresse de contact, `JobCatalog:Contact` : chaque site la lira. Sans elle, aucun site n'est ouvert.
 3. Dans l'administration, « Sources d'offres », choisir le pays et importer sa liste (`offersexcel/<continent>/`). Toutes les sources arrivent « À contrôler ».
 4. Pour chaque site : vérifier l'adresse de sa liste d'offres, lire son robots.txt (un bouton), **lire soi-même ses conditions d'utilisation** et les noter, puis lancer un essai (environ 4 FCFA). Un site qui refuse les robots ne s'active pas.
-5. Activer au moins 5 sites. Ils sont lus la nuit suivante, de 0 h à 5 h. `catalog night --now` lance une nuit tout de suite.
+5. Activer au moins 5 sites. Ils sont lus la nuit suivante, de 0 h à 5 h. `catalog night --now`, qui lance une nuit tout de suite, ne marche qu'en développement : sur un serveur, elle répond `not_here`.
 6. Le pays passe « prêt » tout seul à 5 sites actifs et 100 annonces ouvertes. Avant cela, la recherche y passe par Apify, comme aujourd'hui.
 7. Chaque matin la première semaine : lire le rapport (sites en panne, annonces nouvelles, dépense d'IA) et comparer la dépense au plafond de 300 annonces par nuit, environ 210 FCFA.
 

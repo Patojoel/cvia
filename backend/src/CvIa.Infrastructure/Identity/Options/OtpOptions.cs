@@ -8,9 +8,13 @@ public sealed class OtpOptions
     public const string SectionName = "Identity:Otp";
     public const string SmtpSender = "Smtp";
     public const string WhatsAppSender = "WhatsApp";
+    public const string ClosedSender = "Closed";
     public const int DefaultDailyBudget = 2000;
 
-    /// <summary><c>WhatsApp</c> (Meta Cloud API), ou <c>Smtp</c> (Mailpit) en Development et Test seulement.</summary>
+    /// <summary>
+    /// <c>WhatsApp</c> (Meta Cloud API), <c>Closed</c> (aucun code ne part, seul Google connecte), ou <c>Smtp</c> (Mailpit) en Development
+    /// et Test seulement.
+    /// </summary>
     [Required]
     public string Sender { get; set; } = "";
 

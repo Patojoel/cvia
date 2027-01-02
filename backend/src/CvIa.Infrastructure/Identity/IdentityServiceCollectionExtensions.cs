@@ -154,10 +154,13 @@ internal static class IdentityServiceCollectionExtensions
         WhatsAppOtpSender.AddClient(services);
         services.AddSingleton<SmtpOtpSender>();
         services.AddSingleton<WhatsAppOtpSender>();
-        services.AddSingleton<IOtpSender>(provider =>
-            provider.GetRequiredService<IOptions<OtpOptions>>().Value.Sender == OtpOptions.WhatsAppSender
-                ? provider.GetRequiredService<WhatsAppOtpSender>()
-                : provider.GetRequiredService<SmtpOtpSender>());
+        services.AddSingleton<ClosedOtpSender>();
+        services.AddSingleton<IOtpSender>(provider => provider.GetRequiredService<IOptions<OtpOptions>>().Value.Sender switch
+        {
+            OtpOptions.WhatsAppSender => provider.GetRequiredService<WhatsAppOtpSender>(),
+            OtpOptions.ClosedSender => provider.GetRequiredService<ClosedOtpSender>(),
+            _ => provider.GetRequiredService<SmtpOtpSender>(),
+        });
         services.AddSingleton<IOtpBudgetAlerts, LogOtpBudgetAlerts>();
         services.AddScoped<OtpSendBudget>();
         services.AddScoped<OtpCodeDelivery>();

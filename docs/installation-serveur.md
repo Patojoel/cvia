@@ -1,85 +1,106 @@
-# Installer CV IA sur le serveur
+# Installer makebestcv.com sur le serveur
 
-Pour une personne qui a accès au serveur (Contabo, 6 vCPU, 12 Go de mémoire, 200 Go) et au domaine. Trois programmes tournent ensemble avec Docker : PostgreSQL (la base), l'API et le site. Le site reçoit toutes les visites en https et renvoie `/api` vers l'API. La base et l'API ne sont jamais joignables depuis Internet.
+Pour une personne qui a accès au serveur (Contabo, Ubuntu 24.04, 6 cœurs, 11 Go de mémoire, 96 Go de disque) et au compte Cloudflare. Quatre programmes tournent ensemble avec Docker, dans `/opt/makecvjob` : PostgreSQL (la base), l'API, le site, et le **tunnel Cloudflare**.
 
-Les fichiers sont dans `deploy/`. Aucun secret n'est dans le dépôt : ils sont dans deux fichiers qui n'existent que sur le serveur.
+```
+visiteur ── https ── Cloudflare ── tunnel ── site (Caddy) ── /api ── API ── base
+```
 
-## Avant de commencer
+C'est le tunnel qui appelle Cloudflare : le serveur n'ouvre **aucun port web**, son adresse reste cachée, et Cloudflare s'occupe du certificat https. Seul SSH entre, par clé. Aucun secret n'est dans le dépôt : ils sont dans `deploy/.env` et `deploy/api.env`, qui n'existent que sur le serveur.
 
-| Il faut | Pourquoi |
+## 1. Préparer le serveur (fait le 2027-01-02)
+
+Depuis son ordinateur, une clé SSH déjà acceptée par le serveur :
+
+```bash
+ssh makecvjob 'bash -s' < deploy/preparer-serveur.sh
+```
+
+Mots de passe refusés en SSH, pare-feu, mises à jour automatiques, 4 Go de mémoire de secours, heure du Cameroun, Docker. Peut être relancé. Si la clé est perdue, la console du site de Contabo reste le moyen d'entrer.
+
+## 2. Créer le tunnel chez Cloudflare
+
+Le domaine est déjà chez Cloudflare. Dans le tableau de bord :
+
+1. DNS du domaine : supprimer les enregistrements `A`, `AAAA` et `CNAME` de `makebestcv.com` et de `www`, laissés par le vendeur. Le tunnel crée les siens.
+2. Créer un tunnel nommé `makecvjob`, de type Cloudflared, et copier son **jeton** (la longue suite après `--token`). Le jeton est un secret.
+3. Lui donner deux adresses publiques, `makebestcv.com` et `www.makebestcv.com`, service `http://web:80`.
+4. SSL/TLS : « Always Use HTTPS » activé, version TLS minimale 1.2.
+
+Ce que répond `https://makebestcv.com` avant le branchement du serveur : **530 (erreur 1033)**, le tunnel est connu et attend, c'est bon ; **522**, une ancienne ligne DNS envoie encore vers une adresse de serveur, à supprimer ; aucune réponse, l'adresse publique manque dans le tunnel. Une fois la règle Access en place, le site renvoie vers une page de connexion `cloudflareaccess.com`.
+
+**Site fermé, avant l'ouverture** (Zero Trust, Access) : une application sur `makebestcv.com` qui n'autorise que les adresses e-mail choisies, et une seconde sur le seul chemin `/api/v1/webhooks/payments/notchpay` avec la règle « Bypass » pour tout le monde. Notch Pay ne peut pas se connecter ; ces messages sont protégés par leur signature. Garder « Normalize incoming URLs » activé (Rules, Settings), puis vérifier que cette adresse montre la page d'Access, pas une réponse de l'API :
+
+```bash
+curl -sI --path-as-is https://makebestcv.com/api/v1/webhooks/payments/notchpay/%2e%2e/%2e%2e/%2e%2e/countries
+```
+
+## 3. Copier le projet et remplir les secrets
+
+```bash
+git clone https://github.com/Patojoel/cvia.git /opt/makecvjob
+/opt/makecvjob/deploy/saisir-cles.sh
+```
+
+Le script tire au hasard les clés internes, puis demande celles des services, sans les afficher. Entrée garde la valeur déjà là ; il se relance à tout moment, puis `docker compose up -d api` dans `deploy/`.
+
+- **Garder une copie de `Identity__Secrets__HashingKey` hors du serveur** : perdue ou changée, plus aucun numéro de téléphone n'est reconnu.
+- Brevo et Apify : de nouvelles clés, les anciennes sont passées par une conversation.
+- Tant que Meta bloque, `Identity__Otp__Sender=Closed` : seul Google connecte (UC-111 R9).
+- `CVIA_ENVIRONMENT=Staging` accepte les clés d'essai de Notch Pay. `Production` n'accepte que les vraies.
+
+## 4. Mettre en ligne
+
+Le pipeline GitHub (`.github/workflows/livraison.yml`) fait tout à chaque envoi sur `main` : tests, images rangées chez GitHub (`ghcr.io/patojoel/makecvjob-*`), **attente d'un accord**, puis `deploy/livraison.sh` sur le serveur. Ce script sauvegarde la base, prend les images, passe les tables, démarre et attend que l'API réponde. En cas d'échec, il remet la version d'avant.
+
+Le dépôt est public, donc le journal du pipeline aussi : le serveur ne lui envoie que des phrases courtes. Le détail est dans `/var/log/makecvjob-livraison.log`, sur le serveur.
+
+**Écrire sur `main` revient à commander le serveur.** À régler une fois, dans GitHub :
+
+| Où | Quoi |
 |---|---|
-| Un nom de domaine | sans lui, pas de https, donc pas de connexion |
-| WhatsApp approuvé par Meta et Google configuré | hors développement, l'API **refuse de démarrer** sans les deux (`docs/mise-en-service.md`) |
-| Savoir ce qui tourne déjà sur le serveur | les ports 80 et 443 doivent être libres (voir la fin) |
+| son compte, Password and authentication | double authentification, avec une clé d'accès |
+| Settings, Rules, règle sur `main` | « Block force pushes » et « Restrict deletions », sans personne dans « Bypass list » |
+| Settings, Environments, `production` | « Required reviewers » : soi-même ; décocher « Allow administrators to bypass » ; branche `main` seulement |
+| même environnement, **Environment secrets** (jamais « Repository secrets ») | `SERVEUR_CLE` (clé privée du pipeline), `SERVEUR_ADRESSE` (adresse IP), `SERVEUR_EMPREINTE` (ligne `known_hosts` du serveur) |
+| Settings, Variables | `LIVRAISON` = `ouverte`, quand le serveur est prêt |
+| Packages, après le premier passage | rendre publics `makecvjob-api`, `makecvjob-migrate` et `makecvjob-web` : ils ne contiennent aucun secret, et le serveur les prend sans compte |
 
-## 1. Préparer le serveur (une seule fois)
+Le compte `livraison` du serveur se crée avec la clé **publique** du pipeline : `deploy/compte-livraison.sh "ssh-ed25519 ..."`. Il n'a ni mot de passe, ni accès à Docker ; sa clé ne peut lancer que `livraison.sh`, qui refuse un commit absent de `main` ou plus ancien que celui en ligne.
 
-Se connecter avec une clé SSH, pas un mot de passe, puis (Ubuntu ou Debian) :
+À la main, depuis le serveur : `sudo /opt/makecvjob/deploy/livraison.sh <commit complet>`. Revenir en arrière : la même commande avec un ancien commit de `main`, suivi de `--retour`. Les tables, elles, ne reculent pas : si une migration a changé des données, remettre aussi la sauvegarde.
 
-```bash
-ss -tlnp | grep -E ':(80|443) '        # rien ne doit s'afficher
-df -h / && free -h                     # place et mémoire libres
-
-curl -fsSL https://get.docker.com | sh # Docker et docker compose
-timedatectl set-timezone Africa/Douala # la lecture de nuit va de 0 h à 5 h
-
-ufw allow OpenSSH && ufw allow 80 && ufw allow 443 && ufw enable
-```
-
-Chez le fournisseur du domaine, créer un enregistrement `A` qui pointe vers l'adresse IP du serveur. Vérifier avec `dig +short votre-domaine`.
-
-## 2. Copier le projet et remplir les secrets
+Vérifier :
 
 ```bash
-git clone https://github.com/Patojoel/cvia.git /opt/cvia
-cd /opt/cvia/deploy
-cp env.exemple .env && cp api.env.exemple api.env
-chmod 600 .env api.env
-nano .env       # le domaine, l'e-mail du certificat, deux mots de passe
-nano api.env    # les clés des services
-```
-
-- Mots de passe de la base : `openssl rand -hex 24`, deux fois.
-- `Jwt__SigningKey` et `Identity__Secrets__HashingKey` : `openssl rand -base64 32`, deux valeurs différentes. **Garder une copie de la seconde hors du serveur** : perdue ou changée, plus aucun numéro de téléphone n'est reconnu.
-- Remplacer avant l'ouverture les clés Brevo et Apify qui sont passées par la conversation.
-
-## 3. Démarrer
-
-```bash
-cd /opt/cvia/deploy
-docker compose up -d --build           # 5 à 15 minutes la première fois
-docker compose ps -a                   # postgres, api et web « running », migrate « exited (0) »
+cd /opt/makecvjob/deploy
+docker compose ps -a                   # postgres, api, web et tunnel « running », migrate « exited (0) »
 docker compose logs --tail 50 api      # aucune erreur
-curl -I https://votre-domaine          # 200
 ```
-
-Puis charger la liste des métiers (635 métiers, 44 396 noms en français et en anglais), qui sert à trouver les offres proches d'un CV. À relancer sans risque à chaque mise à jour :
-
-```bash
-docker compose run --rm api catalog seed-trades
-```
-
-`migrate` crée ou met à jour les tables, puis donne ses droits au compte de l'API : ce compte ne peut ni changer le schéma, ni réécrire le journal d'administration. L'API n'attend que lui pour démarrer.
 
 Si l'API s'arrête aussitôt, sa dernière ligne de journal nomme le réglage qui manque.
 
-## 4. Déclarer la nouvelle adresse aux services
+## 5. Déclarer la nouvelle adresse aux services
 
 | Service | À faire |
 |---|---|
-| Google | ajouter `https://votre-domaine/api/v1/auth/google/callback` aux adresses de retour |
-| Notch Pay | webhook `https://votre-domaine/api/v1/webhooks/payments/notchpay` |
-| Brevo | ajouter l'adresse IP du serveur aux adresses autorisées, sinon aucun e-mail ne part |
+| Google | origine `https://makebestcv.com`, adresse de retour `https://makebestcv.com/api/v1/auth/google/callback` |
+| Notch Pay | webhook `https://makebestcv.com/api/v1/webhooks/payments/notchpay` |
+| Brevo | vérifier le domaine (les enregistrements DNS se posent chez Cloudflare, sans le nuage orange), ajouter l'adresse IP du serveur aux adresses autorisées |
 
-## 5. Se donner le rôle d'administrateur
+## 6. Se donner le rôle d'administrateur
 
-Se connecter une fois au site avec son numéro, puis :
+Se connecter une fois au site, puis, tant que les comptes n'ont pas de numéro (WhatsApp fermé) :
 
 ```bash
-docker compose run --rm api admin grant-role --phone +237XXXXXXXXX
+cd /opt/makecvjob/deploy
+docker compose exec postgres psql -U cvia -d cvia -c "SELECT id, created_at FROM users ORDER BY created_at DESC LIMIT 5"
+docker compose run --rm api admin grant-role --user <id du compte>
 ```
 
-## 6. Remplir la base d'offres
+Avec un numéro vérifié : `admin grant-role --phone +237XXXXXXXXX`.
+
+## 7. Remplir la base d'offres
 
 Dans l'espace admin, « Sources d'offres » :
 
@@ -91,46 +112,40 @@ Un pays est prêt à partir de 5 sites actifs et 100 annonces ouvertes. En atten
 
 `JobCatalog__Contact` est écrit dans chaque demande faite aux sites : c'est par là qu'un site demande d'arrêter. Vide, aucun site n'est lu.
 
-## 7. Sauvegarder
+## 8. Sauvegarder
 
 ```bash
-/opt/cvia/deploy/sauvegarde.sh         # essayer une fois à la main
+/opt/makecvjob/deploy/sauvegarde.sh         # essayer une fois à la main
 crontab -e
-# 30 5 * * * /opt/cvia/deploy/sauvegarde.sh >> /var/log/cvia-sauvegarde.log 2>&1
+# 30 5 * * * /opt/makecvjob/deploy/sauvegarde.sh >> /var/log/makecvjob-sauvegarde.log 2>&1
 ```
 
-Chaque nuit à 5 h 30, après la lecture des sites. Les 14 derniers jours sont gardés dans `/var/backups/cvia`.
+Chaque nuit à 5 h 30, après la lecture des sites. Les 14 derniers jours sont gardés dans `/var/backups/makecvjob`.
 
 Ces copies sont **sur le même serveur** : elles ne protègent pas d'une panne du serveur. En copier une ailleurs au moins chaque semaine, par exemple depuis son ordinateur :
 
 ```bash
-scp 'root@votre-serveur:/var/backups/cvia/cvia-2027-01-15-0530.dump' ~/Sauvegardes/
+ssh makecvjob 'cat /var/backups/makecvjob/makecvjob-2027-01-15-0530.dump' | openssl enc -aes-256-cbc -pbkdf2 -out ~/Sauvegardes/makecvjob-2027-01-15.dump.chiffre
 ```
+
+Ces copies contiennent des CV : toujours chiffrées, et effacées après 30 jours, le délai promis à un compte supprimé. Relire une copie : `openssl enc -d -aes-256-cbc -pbkdf2 -in FICHIER.dump.chiffre -out FICHIER.dump`.
 
 Remettre une sauvegarde (à essayer une fois avant l'ouverture) :
 
 ```bash
-cd /opt/cvia/deploy
+cd /opt/makecvjob/deploy
 docker compose stop api
-docker compose exec -T postgres pg_restore -U cvia -d cvia --clean --if-exists < /var/backups/cvia/FICHIER.dump
+docker compose exec -T postgres pg_restore -U cvia -d cvia --clean --if-exists < /var/backups/makecvjob/FICHIER.dump
 docker compose up -d
 ```
 
-## 8. Mettre à jour
+## À l'ouverture au public
 
-```bash
-cd /opt/cvia && deploy/sauvegarde.sh && git pull
-cd deploy && docker compose up -d --build
-docker compose run --rm api catalog seed-trades
-```
+WhatsApp validé (ou la décision de faire sans), pages légales, vraies clés Notch Pay et `CVIA_ENVIRONMENT=Production`, base vidée des essais, règle Access retirée.
 
-Le site s'arrête quelques secondes, le temps que la nouvelle API démarre. Avant une mise à jour qui change les tables, lire le SQL de la migration (`docs/migrations-history.md`).
+## Une fois par mois
 
-Revenir en arrière : `git checkout` de la version d'avant, `docker compose up -d --build`, et la sauvegarde seulement si une migration avait changé les données.
-
-## Un autre site tourne déjà sur le serveur
-
-Les ports 80 et 443 ne peuvent servir qu'une fois. Garder alors le serveur web en place et lui faire renvoyer le domaine de CV IA vers le conteneur `web`, dont on change les ports publiés (`127.0.0.1:8088:80`). Dans ce cas, le certificat est géré par le serveur web existant : à régler ensemble selon ce qui est installé.
+Ubuntu se met à jour seul et redémarre vers 6 h quand il le faut. Docker, non : `apt update && apt upgrade` sur le serveur. La version du tunnel se relève dans `deploy/compose.yml` ; PostgreSQL 17 suit à chaque livraison.
 
 ## Ce qui n'est pas encore fait
 

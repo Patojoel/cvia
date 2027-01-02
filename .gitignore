@@ -485,3 +485,4 @@ $RECYCLE.BIN/
 
 # Secrets du serveur (deploy/)
 deploy/api.env
+deploy/.cles.*

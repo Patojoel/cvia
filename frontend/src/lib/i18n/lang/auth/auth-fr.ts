@@ -97,6 +97,8 @@ export const authFrLang = {
     "Trop de codes faux. Ce numéro est bloqué pendant {wait}, puis vous pourrez demander un nouveau code.",
   "auth.errors.OTP_DELIVERY_FAILED":
     "Le code n'a pas pu être envoyé. Vérifiez que ce numéro est sur WhatsApp, puis réessayez dans un instant.",
+  "auth.errors.OTP_SENDING_CLOSED":
+    "Les codes par WhatsApp ne sont pas encore ouverts. Pour vous connecter, utilisez Google.",
   "auth.errors.OTP_INVALID":
     "{remaining, plural, one {Code incorrect. Il vous reste # essai.} other {Code incorrect. Il vous reste # essais.}}",
   "auth.errors.OTP_EXPIRED": "Ce code a expiré. Demandez un nouveau code.",

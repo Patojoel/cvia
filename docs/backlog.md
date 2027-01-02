@@ -4,6 +4,8 @@ Un seul cas d'usage « En cours » à la fois (skill `backend-workflow`). L'ordr
 
 ## En cours
 
+**Mise en ligne de makebestcv.com** (`docs/installation-serveur.md`), commencée le 2027-01-02 : serveur préparé, Docker avec tunnel Cloudflare, pipeline GitHub avec accord avant chaque mise en ligne, envoi des codes fermé en attendant Meta (UC-111 R9). Audit `backend-security` : 0 critique, trois importants corrigés. Le site ouvrira d'abord fermé au public. Reste noté : prendre les images par empreinte plutôt que par étiquette ; copie des sauvegardes hors du serveur à rendre automatique.
+
 **UC-111 Codes par WhatsApp** (`docs/use-cases/UC-111-code-whatsapp.md`) est écrit et audité ; il attend un vrai essai chez Meta (modèle « authentification » approuvé, jeton permanent, vrai numéro). **Bloqué le 2026-12-27** : Meta refuse la création du modèle tant que, probablement, l'entreprise n'est pas vérifiée (`docs/mise-en-service.md`, « WhatsApp »). Sans WhatsApp, un compte Google n'a pas de numéro vérifié et ne peut pas payer (UC-023 R1).
 
 **Recherche sur notre base d'annonces**, codée le 2027-01-01 en mode light (UC-119 à UC-122, les 12 pas, `docs/use-cases/UC-119-122-recherche-sur-notre-base.md`) : sources contrôlées par l'administrateur, lecture chaque nuit, recherche et alertes servies par notre base, Apify en complément, suivi des coûts et de la recette. Six contrôles de sécurité, corrigés : 0 critique. À traiter :

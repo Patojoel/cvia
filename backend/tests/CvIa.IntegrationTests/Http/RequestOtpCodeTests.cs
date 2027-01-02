@@ -378,6 +378,21 @@ public sealed class RequestOtpCodeTests(PostgresFixture postgres) : IAsyncLifeti
     }
 
     [Fact]
+    public async Task UC111_R9_when_codes_are_closed_the_answer_is_503_with_its_own_code_and_nothing_is_kept()
+    {
+        await using var closed = new CvIaApiFactory(
+            _connectionString, settings: new Dictionary<string, string> { ["Identity:Otp:Sender"] = "Closed" });
+
+        var answer = await Send(closed, Valid(), cookie: null, csrf: true);
+        var again = await Send(closed, Valid(), cookie: null, csrf: true);
+
+        Assert.Equal((HttpStatusCode.ServiceUnavailable, "OTP_SENDING_CLOSED"), (answer.Status, answer.Code));
+        Assert.Equal((HttpStatusCode.ServiceUnavailable, "OTP_SENDING_CLOSED"), (again.Status, again.Code));
+        Assert.Empty(answer.SetCookies);
+        Assert.Equal(0, await CountCodes());
+    }
+
+    [Fact]
     public async Task UC111_R4_once_the_budget_of_the_country_is_used_the_answer_is_429_with_Retry_After()
     {
         await using var capped = Factory(new Dictionary<string, string> { ["Identity:Otp:DailyBudgetPerCountry"] = "1" });

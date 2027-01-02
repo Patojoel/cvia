@@ -103,6 +103,16 @@ public sealed class OtpOptionsValidatorTests
         Assert.Contains("Identity:Otp:DailyBudgetPerCountry", result.FailureMessage, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("Staging")]
+    [InlineData("Production")]
+    public void UC111_R9_sign_in_by_number_can_be_closed_on_purpose_and_then_asks_for_no_WhatsApp_setting(string environment)
+    {
+        var result = Validate(new OtpOptions { Sender = "Closed" }, environment);
+
+        Assert.True(result.Succeeded);
+    }
+
     private static WhatsAppOtpOptions Settings() =>
         new() { PhoneNumberId = "104567890123456", AccessToken = "EAAGsecret", ApiVersion = "v23.0", TemplateName = "code_cvia" };
 

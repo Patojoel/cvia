@@ -12,6 +12,7 @@ Décisions du user (2026-12-26) : API officielle de WhatsApp (Meta Cloud API) ; 
 | R8 | Une adresse IP fait au plus 300 demandes de code sur 24 heures, en plus de la limite par heure. Une demande refusée par la limite de l'heure ne compte pas dans celle du jour : beaucoup d'abonnés partagent une adresse. |
 | R5 | Le code, le numéro et le jeton n'apparaissent dans aucun journal. |
 | R6 | En Development et Test, l'envoi simulé par e-mail (Mailpit) reste possible. Ailleurs, l'API ne démarre qu'avec WhatsApp réglé. |
+| R9 | Tant que Meta bloque (2027-01-02), l'envoi peut être **fermé exprès** (`Identity:Otp:Sender = Closed`), dans tous les environnements : l'API démarre sans WhatsApp, une demande de code répond 503 `OTP_SENDING_CLOSED`, rien n'est gardé ni compté, et seul Google connecte. Sans numéro vérifié, pas de crédits offerts (UC-021) ni de paiement (UC-023 R1). Ne pas revenir de `WhatsApp` à `Closed` une fois ouvert : un compte qui n'a qu'un numéro ne pourrait plus ni se connecter ni se supprimer. |
 
 ## Technique
 

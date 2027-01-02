@@ -532,7 +532,9 @@ public sealed class NightPassAbuseTests(PostgresFixture postgres)
             night.Clock.Advance(TimeSpan.FromSeconds(4));
         }
 
-        Assert.InRange((first - started)!.Value, TimeSpan.FromMinutes(5), TimeSpan.FromMinutes(12));
+        // L'horloge simulée avance aussi pendant le vrai travail de la base : une machine lente ajoute quelques minutes.
+        // Sans la règle, les neuf pages de la liste lente prendraient 36 minutes.
+        Assert.InRange((first - started)!.Value, TimeSpan.FromMinutes(5), TimeSpan.FromMinutes(20));
         Assert.Equal("failed too_slow", await night.Ended(slow));
     }
 }

@@ -94,6 +94,8 @@ export const authEnLang: Record<keyof typeof authFrLang, string> = {
     "Too many wrong codes. This number is blocked for {wait}, then you can ask for a new code.",
   "auth.errors.OTP_DELIVERY_FAILED":
     "The code could not be sent. Check that this number is on WhatsApp, then try again in a moment.",
+  "auth.errors.OTP_SENDING_CLOSED":
+    "WhatsApp codes are not open yet. To sign in, use Google.",
   "auth.errors.OTP_INVALID":
     "{remaining, plural, one {Wrong code. You have # attempt left.} other {Wrong code. You have # attempts left.}}",
   "auth.errors.OTP_EXPIRED": "This code has expired. Ask for a new code.",

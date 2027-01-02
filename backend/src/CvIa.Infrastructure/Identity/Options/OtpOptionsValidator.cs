@@ -6,7 +6,8 @@ using Microsoft.Extensions.Options;
 namespace CvIa.Infrastructure.Identity.Options;
 
 /// <summary>
-/// Le fournisseur Smtp (Mailpit) n'atteint aucun téléphone : hors Development et Test, l'API ne démarre qu'avec WhatsApp réglé (UC-111 R6).
+/// Le fournisseur Smtp (Mailpit) n'atteint aucun téléphone : hors Development et Test, l'API ne démarre qu'avec WhatsApp réglé, ou avec
+/// l'envoi fermé exprès (UC-111 R6 et R9).
 /// </summary>
 internal sealed partial class OtpOptionsValidator(IHostEnvironment environment) : IValidateOptions<OtpOptions>
 {
@@ -17,9 +18,10 @@ internal sealed partial class OtpOptionsValidator(IHostEnvironment environment) 
             OtpOptions.WhatsAppSender when options.DailyBudgetPerCountry is null =>
                 "Identity:Otp:DailyBudgetPerCountry est obligatoire avec WhatsApp : à régler sous le quota accordé par Meta.",
             OtpOptions.WhatsAppSender => WhatsAppError(options.WhatsApp),
+            OtpOptions.ClosedSender => null,
             OtpOptions.SmtpSender when environment.IsDevelopment() || environment.IsEnvironment("Test") => null,
-            OtpOptions.SmtpSender => $"Identity:Otp:Sender = Smtp n'est accepté qu'en Development et Test : ailleurs, choisir {OtpOptions.WhatsAppSender}.",
-            _ => $"Identity:Otp:Sender doit valoir '{OtpOptions.WhatsAppSender}' ou '{OtpOptions.SmtpSender}'.",
+            OtpOptions.SmtpSender => $"Identity:Otp:Sender = Smtp n'est accepté qu'en Development et Test : ailleurs, choisir {OtpOptions.WhatsAppSender} ou {OtpOptions.ClosedSender}.",
+            _ => $"Identity:Otp:Sender doit valoir '{OtpOptions.WhatsAppSender}', '{OtpOptions.ClosedSender}' ou '{OtpOptions.SmtpSender}'.",
         };
         if (error is not null)
         {

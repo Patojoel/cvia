@@ -1,8 +1,19 @@
 {
-	email {$CVIA_ACME_EMAIL}
+	# Le certificat https est chez Cloudflare ; le tunnel arrive ici en http, dans un réseau fermé.
+	auto_https off
+	admin off
+	servers {
+		# Seul le tunnel atteint ce serveur : lui seul peut dire l'adresse IP du visiteur, que Cloudflare écrit lui-même.
+		trusted_proxies static 172.30.1.0/28
+		client_ip_headers CF-Connecting-IP
+	}
 }
 
-{$CVIA_DOMAIN} {
+http://www.{$CVIA_DOMAIN} {
+	redir https://{$CVIA_DOMAIN}{uri} permanent
+}
+
+http://{$CVIA_DOMAIN} {
 	encode zstd gzip
 	header Strict-Transport-Security "max-age=31536000"
 	header -Server
@@ -12,7 +23,10 @@
 		request_body {
 			max_size 12MB
 		}
-		reverse_proxy api:8080
+		reverse_proxy api:8080 {
+			# Une seule adresse, la vraie : l'API compte ses limites dessus.
+			header_up X-Forwarded-For {client_ip}
+		}
 	}
 
 	# Le nom de ces fichiers change avec leur contenu. Un fichier disparu répond 404, jamais la page d'accueil.

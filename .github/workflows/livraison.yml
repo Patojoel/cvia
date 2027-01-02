@@ -1,0 +1,119 @@
+# À chaque envoi sur main : tests, images, puis mise en ligne après l'accord d'une personne (environnement « production »).
+# Une demande de fusion lance les tests seulement. Procédure et réglages : docs/installation-serveur.md.
+name: Livraison
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Rien par défaut : chaque travail demande ce qu'il lui faut.
+permissions: {}
+
+# « shell: bash » active pipefail : un échec au milieu d'une ligne arrête l'étape.
+defaults: { run: { shell: bash } }
+
+concurrency:
+  group: livraison-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+
+jobs:
+  backend:
+    name: Backend, unités et règles
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions: { contents: read }
+    defaults: { run: { shell: bash, working-directory: backend } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with: { global-json-file: backend/global.json }
+      - run: dotnet build CvIa.slnx -c Release
+      - run: dotnet test --no-build -c Release --project tests/CvIa.UnitTests
+      - run: dotnet test --no-build -c Release --project tests/CvIa.ArchitectureTests
+      - run: dotnet format CvIa.slnx --verify-no-changes --no-restore
+      - name: Paquets vulnérables
+        run: |
+          dotnet list CvIa.slnx package --vulnerable --include-transitive | tee /tmp/paquets.txt
+          ! grep -qE '\b(High|Critical)\b' /tmp/paquets.txt
+
+  integration:
+    name: Backend, ${{ matrix.lot }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions: { contents: read }
+    strategy:
+      fail-fast: false
+      matrix:
+        lot: [http1, http2, http3, http4, catalogue, base, autres]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with: { global-json-file: backend/global.json }
+      - run: .github/lot-de-tests.sh ${{ matrix.lot }}
+
+  site:
+    name: Site
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions: { contents: read }
+    defaults: { run: { shell: bash, working-directory: frontend } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: 24, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - run: npm ci
+      - run: npm run check
+        env: { VITE_API_BASE_URL: /api/v1 }
+
+  images:
+    name: Images
+    if: github.event_name == 'push'
+    needs: [backend, integration, site]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions: { contents: read, packages: write }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Construire et ranger les trois images
+        env:
+          JETON: ${{ github.token }}
+        run: |
+          printf '%s' "$JETON" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          depot=ghcr.io/patojoel/makecvjob
+          source="org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          docker build --label "$source" --target api -t "$depot-api:$GITHUB_SHA" backend
+          docker build --label "$source" --target migrate -t "$depot-migrate:$GITHUB_SHA" backend
+          docker build --label "$source" -t "$depot-web:$GITHUB_SHA" frontend
+          for image in api migrate web; do docker push --quiet "$depot-$image:$GITHUB_SHA"; done
+
+  mise-en-ligne:
+    name: Mise en ligne
+    # La variable LIVRAISON se règle à « ouverte » quand le serveur est prêt.
+    if: github.event_name == 'push' && vars.LIVRAISON == 'ouverte'
+    needs: images
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: { name: production, url: https://makebestcv.com }
+    concurrency: { group: mise-en-ligne, cancel-in-progress: false }
+    steps:
+      - name: Demander la mise à jour au serveur
+        env:
+          CLE: ${{ secrets.SERVEUR_CLE }}
+          ADRESSE: ${{ secrets.SERVEUR_ADRESSE }}
+          EMPREINTE: ${{ secrets.SERVEUR_EMPREINTE }}
+        run: |
+          install -d -m 700 ~/.ssh
+          (umask 077; printf '%s\n' "$CLE" > ~/.ssh/livraison)
+          printf '%s\n' "$EMPREINTE" > ~/.ssh/known_hosts
+          # La clé ne peut lancer que deploy/livraison.sh, qui refuse un commit absent de main.
+          ssh -i ~/.ssh/livraison -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o ServerAliveInterval=30 \
+            "livraison@$ADRESSE" "$GITHUB_SHA"
